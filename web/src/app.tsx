@@ -1,0 +1,70 @@
+import { useEffect, useState } from 'preact/hooks'
+import { caricaCatalogo } from './dati/catalogo'
+import { leggiStato, type StatoGruppo } from './dati/gruppo'
+import { messaggio, supabase } from './dati/supabase'
+import { Classifica } from './pagine/Classifica'
+import { DettaglioCattura } from './pagine/DettaglioCattura'
+import { InArrivo } from './pagine/InArrivo'
+import { Icona } from './ui'
+
+const SCHEDE = [
+  { percorso: 'meteo', titolo: 'Meteo', icona: 'sole' },
+  { percorso: 'diario', titolo: 'Diario', icona: 'diario' },
+  { percorso: 'catalogo', titolo: 'Catalogo', icona: 'amo' },
+  { percorso: 'classifica', titolo: 'Classifica', icona: 'coppa' },
+] as const
+
+/** Percorso dopo il #: "classifica/cattura/123" → ["classifica", "cattura", "123"]. */
+function usePercorso(): string[] {
+  const leggi = () => (location.hash.replace(/^#\/?/, '') || 'classifica').split('/')
+  const [p, setP] = useState(leggi)
+  useEffect(() => {
+    const su = () => { setP(leggi()); window.scrollTo(0, 0) }
+    addEventListener('hashchange', su)
+    return () => removeEventListener('hashchange', su)
+  }, [])
+  return p
+}
+
+export function App() {
+  const percorso = usePercorso()
+  const [stato, setStato] = useState<StatoGruppo>({ tipo: 'caricamento' })
+  const [, setCatalogo] = useState(0)
+
+  const aggiorna = async () => {
+    try {
+      setStato(await leggiStato())
+    } catch (e) {
+      setStato({ tipo: 'errore', messaggio: messaggio(e) })
+    }
+  }
+
+  useEffect(() => {
+    aggiorna()
+    caricaCatalogo().then(() => setCatalogo((n) => n + 1))
+    const { data } = supabase.auth.onAuthStateChange((evento) => {
+      if (evento === 'SIGNED_IN' || evento === 'SIGNED_OUT') aggiorna()
+    })
+    return () => data.subscription.unsubscribe()
+  }, [])
+
+  const [scheda, ...resto] = percorso
+  let pagina
+  if (scheda === 'classifica' && resto[0] === 'cattura') pagina = <DettaglioCattura stato={stato} id={resto[1]} />
+  else if (scheda === 'classifica') pagina = <Classifica stato={stato} aggiorna={aggiorna} />
+  else pagina = <InArrivo titolo={SCHEDE.find((s) => s.percorso === scheda)?.titolo ?? 'Hook Gang'} />
+
+  return (
+    <>
+      {pagina}
+      <nav class="barra" aria-label="Schede">
+        {SCHEDE.map((s) => (
+          <a key={s.percorso} href={`#/${s.percorso}`} class={s.percorso === scheda ? 'attiva' : ''} aria-current={s.percorso === scheda ? 'page' : undefined} aria-label={s.titolo}>
+            <Icona nome={s.icona} />
+            <span>{s.titolo}</span>
+          </a>
+        ))}
+      </nav>
+    </>
+  )
+}

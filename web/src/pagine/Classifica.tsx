@@ -1,0 +1,300 @@
+import { useEffect, useState } from 'preact/hooks'
+import { nomeSpecie } from '../dati/catalogo'
+import {
+  bacheca, classifica, creaGruppo, entraNelGruppo, esci, inviaCodice, posizione, salvaNome, verificaCodice,
+  type CatturaGruppo, type Gruppo, type Periodo, type Posto, type StatoGruppo,
+} from '../dati/gruppo'
+import { messaggio } from '../dati/supabase'
+import { Avatar, Avviso, Giro, Icona, Selettore, Testata, formato } from '../ui'
+
+/** Catture già caricate, per aprire il dettaglio senza riscaricarle. */
+export const memoriaCatture = new Map<string, CatturaGruppo>()
+
+type Props = { stato: StatoGruppo; aggiorna: () => Promise<void> }
+
+/** Scheda Classifica: accesso, nome, gruppo e poi classifica con le ultime catture. */
+export function Classifica({ stato, aggiorna }: Props) {
+  switch (stato.tipo) {
+    case 'caricamento':
+      return <main class="pagina"><Giro /></main>
+    case 'ospite':
+      return <Accesso />
+    case 'senzaNome':
+      return <SceltaNome aggiorna={aggiorna} />
+    case 'senzaGruppo':
+      return <SceltaGruppo nome={stato.nome} aggiorna={aggiorna} />
+    case 'errore':
+      return (
+        <main class="pagina colonna">
+          <div class="icona-grande"><Icona nome="nuvola" /></div>
+          <p class="centro">{stato.messaggio}</p>
+          <button class="bottone tonale" onClick={aggiorna}>Riprova</button>
+        </main>
+      )
+    case 'nelGruppo':
+      return <Vista stato={stato} />
+  }
+}
+
+/** Esegue un'operazione con rotellina ed errore in italiano. */
+function useAzione() {
+  const [occupato, setOccupato] = useState(false)
+  const [errore, setErrore] = useState<string | null>(null)
+  const esegui = async (azione: () => Promise<unknown>) => {
+    if (occupato) return
+    setOccupato(true)
+    setErrore(null)
+    try {
+      await azione()
+    } catch (e) {
+      setErrore(messaggio(e))
+    } finally {
+      setOccupato(false)
+    }
+  }
+  return { occupato, errore, esegui }
+}
+
+function Pagina({ icona, titolo, testo, errore, children }: { icona: string; titolo: string; testo: string; errore: string | null; children: preact.ComponentChildren }) {
+  return (
+    <main class="pagina colonna">
+      <div class="icona-grande"><Icona nome={icona} /></div>
+      <h2 class="centro" style={{ margin: 0, fontSize: 24, fontWeight: 650 }}>{titolo}</h2>
+      <p class="centro tenue" style={{ margin: '0 8px 8px' }}>{testo}</p>
+      {errore && <Avviso testo={errore} />}
+      {children}
+    </main>
+  )
+}
+
+const emailValida = (e: string) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e.trim())
+
+function Accesso() {
+  const [email, setEmail] = useState('')
+  const [codice, setCodice] = useState('')
+  const [inviato, setInviato] = useState(false)
+  const { occupato, errore, esegui } = useAzione()
+  const manda = () => esegui(async () => { await inviaCodice(email); setInviato(true); setCodice('') })
+
+  if (!inviato) {
+    return (
+      <Pagina icona="coppa" titolo="La classifica del gruppo" errore={errore}
+        testo="Entra con la tua email: ti mandiamo un codice, niente password da ricordare. Al gruppo arrivano solo le catture, e di ognuna solo quello che scegli di condividere.">
+        <form class="colonna" onSubmit={(e) => { e.preventDefault(); if (emailValida(email)) manda() }}>
+          <input class="campo" type="email" inputMode="email" autoComplete="email" placeholder="nome@esempio.it"
+            value={email} onInput={(e) => setEmail(e.currentTarget.value)} />
+          <button class="bottone" disabled={!emailValida(email) || occupato}>{occupato ? 'Invio…' : 'Mandami il codice'}</button>
+        </form>
+      </Pagina>
+    )
+  }
+  return (
+    <Pagina icona="posta" titolo="Controlla l'email" errore={errore}
+      testo={`Ti abbiamo mandato un codice a ${email}. Scrivilo qui sotto. Se non lo trovi, guarda nello spam.`}>
+      <form class="colonna" onSubmit={(e) => { e.preventDefault(); if (codice.length >= 6) esegui(() => verificaCodice(email, codice)) }}>
+        <input class="campo codice" inputMode="numeric" autoComplete="one-time-code" maxLength={10}
+          value={codice} onInput={(e) => setCodice(e.currentTarget.value.replace(/\D/g, ''))} />
+        <button class="bottone" disabled={codice.length < 6 || occupato}>{occupato ? 'Verifica…' : 'Entra'}</button>
+      </form>
+      <div class="riga" style={{ justifyContent: 'space-between' }}>
+        <button class="bottone testo" style={{ width: 'auto' }} onClick={() => setInviato(false)}>Cambia email</button>
+        <button class="bottone testo" style={{ width: 'auto' }} onClick={manda} disabled={occupato}>Rimanda il codice</button>
+      </div>
+    </Pagina>
+  )
+}
+
+function SceltaNome({ aggiorna }: { aggiorna: () => Promise<void> }) {
+  const [nome, setNome] = useState('')
+  const { occupato, errore, esegui } = useAzione()
+  return (
+    <Pagina icona="pesce" titolo="Come ti chiamano?" testo="È il nome che gli amici vedono in classifica." errore={errore}>
+      <form class="colonna" onSubmit={(e) => { e.preventDefault(); if (nome.trim()) esegui(async () => { await salvaNome(nome); await aggiorna() }) }}>
+        <input class="campo" autoCapitalize="words" placeholder="Nome o soprannome" maxLength={40}
+          value={nome} onInput={(e) => setNome(e.currentTarget.value)} />
+        <button class="bottone" disabled={!nome.trim() || occupato}>Continua</button>
+      </form>
+      <button class="bottone testo" onClick={() => esci()}>Non sei tu? Esci dall'account</button>
+    </Pagina>
+  )
+}
+
+function SceltaGruppo({ nome, aggiorna }: { nome: string; aggiorna: () => Promise<void> }) {
+  const [codice, setCodice] = useState('')
+  const [nomeGruppo, setNomeGruppo] = useState('Hook Gang')
+  const { occupato, errore, esegui } = useAzione()
+  return (
+    <Pagina icona="gruppo" titolo={`Ciao ${nome}`} errore={errore}
+      testo="Entra nel gruppo con il codice che ti ha mandato un amico, oppure crea un gruppo nuovo e invita gli altri.">
+      <form class="vetro scheda colonna" onSubmit={(e) => { e.preventDefault(); if (codice.length === 6) esegui(async () => { await entraNelGruppo(codice); await aggiorna() }) }}>
+        <div class="riga" style={{ fontWeight: 600 }}><Icona nome="invita" /> Ho un codice di invito</div>
+        <input class="campo codice" autoCapitalize="characters" maxLength={6} placeholder="ABC123"
+          value={codice} onInput={(e) => setCodice(e.currentTarget.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))} />
+        <button class="bottone" disabled={codice.length !== 6 || occupato}>Entra nel gruppo</button>
+      </form>
+      <form class="vetro scheda colonna" onSubmit={(e) => { e.preventDefault(); if (nomeGruppo.trim()) esegui(async () => { await creaGruppo(nomeGruppo); await aggiorna() }) }}>
+        <div class="riga" style={{ fontWeight: 600 }}><Icona nome="gruppo" /> Crea un gruppo nuovo</div>
+        <input class="campo" maxLength={60} value={nomeGruppo} onInput={(e) => setNomeGruppo(e.currentTarget.value)} />
+        <button class="bottone tonale" disabled={!nomeGruppo.trim() || occupato}>Crea</button>
+      </form>
+      <button class="bottone testo" onClick={() => esci()}>Esci dall'account</button>
+    </Pagina>
+  )
+}
+
+const PERIODI: [Periodo, string][] = [['mese', 'Mese'], ['anno', 'Anno'], ['sempre', 'Sempre']]
+const MEDAGLIE = ['var(--oro)', 'var(--argento)', 'var(--bronzo)']
+const medaglia = (pos: number, totale: number) => (totale > 0 && pos <= 3 ? MEDAGLIE[pos - 1] : undefined)
+
+function Vista({ stato }: { stato: Extract<StatoGruppo, { tipo: 'nelGruppo' }> }) {
+  const [periodo, setPeriodo] = useState<Periodo>('mese')
+  const [posti, setPosti] = useState<Partial<Record<Periodo, Posto[]>>>({})
+  const [ultime, setUltime] = useState<CatturaGruppo[] | null>(null)
+  const [errore, setErrore] = useState<string | null>(null)
+  const [invito, setInvito] = useState(false)
+  const [menu, setMenu] = useState(false)
+
+  const carica = async () => {
+    setErrore(null)
+    try {
+      const [m, a, s, b] = await Promise.all([
+        classifica(stato.gruppo.id, 'mese'), classifica(stato.gruppo.id, 'anno'),
+        classifica(stato.gruppo.id, 'sempre'), bacheca(stato.gruppo.id),
+      ])
+      setPosti({ mese: m, anno: a, sempre: s })
+      b.forEach((c) => memoriaCatture.set(c.id, c))
+      setUltime(b)
+    } catch (e) {
+      setErrore(messaggio(e))
+    }
+  }
+  useEffect(() => { carica() }, [stato.gruppo.id])
+
+  const lista = posti[periodo] ?? []
+  return (
+    <main class="pagina">
+      <Testata titolo={stato.gruppo.nome} sotto={stato.nome}>
+        <button class="tondo" aria-label="Invita amici" onClick={() => setInvito(true)}><Icona nome="invita" /></button>
+        <button class="tondo" aria-label="Altro" onClick={() => setMenu(true)}><Icona nome="altro" /></button>
+        <Avatar url={stato.urlAvatar} nome={stato.nome} lato={42} />
+      </Testata>
+
+      <div class="colonna">
+        <Selettore voci={PERIODI} scelta={periodo} onScegli={setPeriodo} />
+        {errore && <Avviso testo={`${errore} · tocca per riprovare`} onTocco={carica} />}
+        {!ultime && !errore && <Giro />}
+        {ultime && (
+          <>
+            {lista.length > 1 && lista[0].totale > 0 && <Podio primi={lista.slice(0, 3)} io={stato.io} />}
+            {lista.map((p) => <RigaClassifica key={p.profilo_id} pos={posizione(lista, p)} p={p} io={p.profilo_id === stato.io} />)}
+            {lista.length <= 1 && (
+              <div class="vetro scheda colonna" style={{ background: 'var(--verde-tenue)', color: 'var(--su-verde-tenue)' }}>
+                <b>Sei solo in classifica</b>
+                <span>Manda agli amici il codice {stato.gruppo.codice_invito}: lo scrivono nell'app e sono dentro.</span>
+                <button class="bottone" onClick={() => setInvito(true)}><Icona nome="condividi" /> Invita</button>
+              </div>
+            )}
+            <div class="titoletto">Ultime catture</div>
+            {ultime.length === 0 && <p class="tenue">Ancora niente. Le catture arrivano qui da sole.</p>}
+            {ultime.map((c) => <CartaCattura key={c.id} c={c} />)}
+          </>
+        )}
+      </div>
+
+      {invito && <Invito gruppo={stato.gruppo} onChiudi={() => setInvito(false)} />}
+      {menu && (
+        <div class="dialogo-fondo" onClick={() => setMenu(false)}>
+          <div class="dialogo colonna" onClick={(e) => e.stopPropagation()}>
+            <b style={{ fontSize: 18 }}>Uscire dall'account?</b>
+            <span class="tenue">Per rientrare ti servirà un nuovo codice via email.</span>
+            <button class="bottone" onClick={() => { setMenu(false); esci() }}><Icona nome="esci" /> Esci</button>
+            <button class="bottone testo" onClick={() => setMenu(false)}>Annulla</button>
+          </div>
+        </div>
+      )}
+    </main>
+  )
+}
+
+function Podio({ primi, io }: { primi: Posto[]; io: string }) {
+  const ordine = [primi[1], primi[0], primi[2]].filter(Boolean)
+  return (
+    <div class="podio">
+      {ordine.map((p) => {
+        const pos = posizione(primi, p)
+        const colore = medaglia(pos, p.totale) ?? 'var(--vetro-pieno)'
+        return (
+          <div key={p.profilo_id}>
+            <Avatar url={p.urlAvatar} nome={p.nome} lato={pos === 1 ? 56 : 46} colore={colore} bordo={colore} />
+            <div class="taglia" style={{ marginTop: 4, fontWeight: p.profilo_id === io ? 700 : 500, maxWidth: '100%' }}>{p.nome}</div>
+            <div class="piccolo tenue">{formato.pesci(p.totale)}</div>
+            <div class="gradino" style={{ height: pos === 1 ? 96 : pos === 2 ? 72 : 56, background: `color-mix(in srgb, ${colore} 35%, transparent)`, marginTop: 4 }}>{pos}</div>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+function RigaClassifica({ pos, p, io }: { pos: number; p: Posto; io: boolean }) {
+  const m = medaglia(pos, p.totale)
+  return (
+    <div class={`vetro riga ${io ? 'io' : ''}`} style={{ padding: '10px 14px' }}>
+      <span class="posizione">{pos}</span>
+      <Avatar url={p.urlAvatar} nome={p.nome} lato={38} colore={m ?? 'var(--vetro-pieno)'} bordo={m} />
+      <div class="cresce">
+        <div class="taglia" style={{ fontWeight: 600 }}>{io ? `${p.nome} (tu)` : p.nome}</div>
+        <div class="piccolo tenue">{p.uscite === 0 ? 'Nessuna cattura' : p.uscite === 1 ? '1 cattura' : `${p.uscite} catture`}</div>
+      </div>
+      <span class="numero-grande">{p.totale}</span>
+    </div>
+  )
+}
+
+function CartaCattura({ c }: { c: CatturaGruppo }) {
+  const specie = nomeSpecie(c.specieId, c.specieLibera)
+  const dettagli = [
+    `${formato.giorno(c.dataOra)} ${formato.ora(c.dataOra)}`,
+    c.lunghezzaCm ? `${formato.numero(c.lunghezzaCm)} cm` : null,
+    c.rilasciati <= 0 ? null : c.rilasciati >= c.numero ? (c.numero > 1 ? 'rilasciati' : 'rilasciato') : `${c.rilasciati} rilasciati`,
+  ].filter(Boolean).join(' · ')
+  return (
+    <a class="vetro" href={`#/classifica/cattura/${c.id}`}>
+      {c.urlFoto && <img class="foto-cattura" src={c.urlFoto} alt={specie} loading="lazy" />}
+      <div class="riga" style={{ padding: 14 }}>
+        <Avatar url={c.urlAvatar} nome={c.nome} lato={36} />
+        <div class="cresce">
+          <div style={{ fontWeight: 600 }}>{c.nome} · {c.numero > 1 ? `${c.numero} × ` : ''}{specie}</div>
+          <div class="piccolo tenue">{dettagli}</div>
+        </div>
+        {c.lat != null && <span style={{ color: 'var(--verde)' }}><Icona nome="posto" dimensione={18} /></span>}
+        <span class="tenue"><Icona nome="avanti" dimensione={20} /></span>
+      </div>
+    </a>
+  )
+}
+
+function Invito({ gruppo, onChiudi }: { gruppo: Gruppo; onChiudi: () => void }) {
+  const [copiato, setCopiato] = useState(false)
+  const testo = `Entra nel gruppo "${gruppo.nome}" su Hook Gang: apri la scheda Classifica e scrivi il codice ${gruppo.codice_invito}`
+  const condividi = async () => {
+    if (navigator.share) {
+      try { await navigator.share({ text: `${testo}\n${location.origin}${location.pathname}` }) } catch { /* annullato */ }
+    } else {
+      await navigator.clipboard?.writeText(testo)
+      setCopiato(true)
+    }
+  }
+  return (
+    <div class="dialogo-fondo" onClick={onChiudi}>
+      <div class="dialogo colonna" onClick={(e) => e.stopPropagation()}>
+        <b style={{ fontSize: 20 }}>Invita amici</b>
+        <span class="tenue centro">Codice del gruppo</span>
+        <div class="codice-invito" onClick={() => { navigator.clipboard?.writeText(gruppo.codice_invito); setCopiato(true) }}>{gruppo.codice_invito}</div>
+        <span class="piccolo tenue centro">{copiato ? 'Copiato' : "Chi ha il codice entra nel gruppo e vede classifica, catture e foto condivise. Tocca il codice per copiarlo."}</span>
+        <button class="bottone" onClick={condividi}><Icona nome="condividi" /> Condividi</button>
+        <button class="bottone testo" onClick={onChiudi}>Chiudi</button>
+      </div>
+    </div>
+  )
+}
