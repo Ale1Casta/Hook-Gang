@@ -23,6 +23,17 @@ android {
         )
     }
 
+    buildTypes {
+        release {
+            // APK piccolo da passare agli amici: R8 toglie il codice e le icone non usate.
+            // Per ora firmato con la chiave di debug; una chiave vera servirà prima di distribuirla.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            signingConfig = signingConfigs.getByName("debug")
+        }
+    }
+
     buildFeatures {
         compose = true
         buildConfig = true
