@@ -1,0 +1,128 @@
+{
+  "versione": 1,
+  "specie": [
+    {
+      "id": "spicara-maena",
+      "nome": "Menola",
+      "scientifico": "Spicara maena",
+      "foto": "img/menola.jpg",
+      "descrizione": "Piccolo pesce di branco, comunissimo in Adriatico in autunno e inverno.",
+      "riconoscimento": [
+        "Macchia scura rettangolare a metà fianco, sopra la pinna pettorale: è il segno distintivo",
+        "Corpo affusolato ma compresso, occhio grande",
+        "Bocca piccola e protrattile (si allunga a tubo se la tiri)",
+        "In estate i maschi diventano più scuri, con riflessi e puntini blu su testa e pinne"
+      ],
+      "confusione": [
+        "Zerro (Spicara smaris): più snello e piccolo",
+        "Boga: non ha la macchia e ha la bocca non protrattile"
+      ],
+      "tagliaComuneCm": [12, 18],
+      "tagliaMaxCm": 25,
+      "misuraMinimaCm": null,
+      "habitat": "Fondali rocciosi e praterie di posidonia, 10–100 m; in inverno scende più a fondo in grandi branchi",
+      "periodo": "Ottobre–marzo",
+      "mesiMigliori": [10, 11, 12, 1, 2, 3],
+      "riproduzione": "Estate: i maschi scavano e difendono nidi sul fondo",
+      "tecniche": ["Bolentino leggero", "Bolognese", "Inglese"],
+      "consigli": [
+        "Bolentino leggero dalla barca su fondali misti, con pasturazione a sarda: è la tecnica principe",
+        "Canna bolognese o inglese da scogliera o molo profondo, con galleggiante e terminale sottile (0,12–0,14 mm)",
+        "Ami piccoli, n. 14–18"
+      ],
+      "esche": ["Coreano", "Gamberetto sgusciato", "Sarda a pezzetti"],
+      "cucina": "Fritte intere, in saor o marinate. Vanno eviscerate subito perché si deteriorano in fretta."
+    },
+    {
+      "id": "pagellus-erythrinus",
+      "nome": "Pagello fragolino",
+      "scientifico": "Pagellus erythrinus",
+      "foto": "img/fragolino.jpg",
+      "descrizione": "Sparide rosato dei fondali sabbiosi e detritici, tra i più pregiati in cucina.",
+      "riconoscimento": [
+        "Colore rosa-argento, più rosso sul dorso; in primavera–estate compaiono puntini azzurri sul dorso",
+        "Muso appuntito, occhio grande, bordo dell'opercolo e interno della bocca rossastri",
+        "Nessuna macchia nera alla base della pinna pettorale"
+      ],
+      "confusione": [
+        "Pagello mafrone (Pagellus acarne, minima 17 cm): macchia nera alla base della pettorale e bocca arancione all'interno"
+      ],
+      "tagliaComuneCm": [15, 25],
+      "tagliaMaxCm": 50,
+      "misuraMinimaCm": 15,
+      "habitat": "Fondali sabbiosi, fangosi e detritici, 20–100 m; i giovani più sotto costa",
+      "periodo": "Autunno e primavera",
+      "mesiMigliori": [3, 4, 5, 9, 10, 11],
+      "riproduzione": "Primavera–estate; nasce femmina e diventa maschio crescendo",
+      "tecniche": ["Bolentino", "Surfcasting"],
+      "consigli": [
+        "Bolentino dalla barca su sabbia o detrito, vicino a secche e cigli: la tecnica più redditizia",
+        "Surfcasting serale da spiagge che scendono rapidamente sul fondo",
+        "Ami n. 8–12, terminale 0,18–0,22 mm"
+      ],
+      "esche": ["Gamberetto", "Calamaro a strisce", "Coreano", "Americano"],
+      "cucina": "Al forno, al cartoccio o alla griglia; carne bianca e delicata."
+    },
+    {
+      "id": "lithognathus-mormyrus",
+      "nome": "Mormora",
+      "scientifico": "Lithognathus mormyrus",
+      "foto": "img/mormora.jpg",
+      "descrizione": "Il pesce simbolo del surfcasting: vive sui fondali sabbiosi bassi e si pesca soprattutto di notte.",
+      "riconoscimento": [
+        "Corpo argenteo con 13–15 bande verticali scure sottili, alternate a bande chiare",
+        "Muso lungo e appuntito, labbra carnose, bocca un po' rivolta verso il basso: la usa per frugare nella sabbia",
+        "Corpo più allungato e meno alto di saraghi e orate"
+      ],
+      "confusione": [
+        "Sarago maggiore e sarago fasciato: muso corto, corpo più alto e macchia nera sul peduncolo caudale"
+      ],
+      "tagliaComuneCm": [20, 30],
+      "tagliaMaxCm": 50,
+      "misuraMinimaCm": 20,
+      "habitat": "Sabbia e sabbia fangosa, dalla battigia a ~20 m, spesso in branchi",
+      "periodo": "Da fine primavera all'autunno, al tramonto e di notte; meglio con mare leggermente mosso",
+      "mesiMigliori": [5, 6, 7, 8, 9, 10],
+      "riproduzione": "Estate",
+      "tecniche": ["Surfcasting", "Beach ledgering"],
+      "consigli": [
+        "Surfcasting da spiaggia: la tecnica principale, con lanci anche brevi nel canalone dietro la prima onda",
+        "Beach ledgering con canne leggere su spiagge riparate",
+        "Ami a gambo lungo n. 4–8, terminale lungo (1–2 m) da 0,18–0,22 mm"
+      ],
+      "esche": ["Bibi", "Coreano", "Cannolicchio", "Arenicola", "Americano"],
+      "cucina": "Alla griglia, al forno o all'acqua pazza."
+    },
+    {
+      "id": "spondyliosoma-cantharus",
+      "nome": "Tanuta",
+      "scientifico": "Spondyliosoma cantharus",
+      "foto": "img/tanuta.jpg",
+      "descrizione": "Sparide robusto degli scogli e dei relitti, combattivo per la sua taglia.",
+      "riconoscimento": [
+        "Corpo ovale, alto e compresso, con testa piccola e muso corto; bocca piccola con labbra sottili",
+        "Colore grigio-argento con sottili linee longitudinali dorate e linea laterale scura ben marcata",
+        "Coda forcuta con margine scuro; nei maschi in fregola il corpo si scurisce con riflessi bluastri"
+      ],
+      "confusione": [
+        "Occhiata: macchia nera ben netta sul peduncolo caudale",
+        "Salpa: righe dorate molto evidenti, muso tozzo, corpo più cilindrico"
+      ],
+      "tagliaComuneCm": [20, 35],
+      "tagliaMaxCm": 60,
+      "misuraMinimaCm": null,
+      "habitat": "Scogliere, posidonia, relitti e strutture artificiali, 5–50 m",
+      "periodo": "Primavera e autunno",
+      "mesiMigliori": [3, 4, 5, 9, 10, 11],
+      "riproduzione": "Marzo–maggio: i maschi scavano un nido nella sabbia e lo difendono; nasce femmina e diventa maschio",
+      "tecniche": ["Bolentino", "Light rockfishing", "Bolognese"],
+      "consigli": [
+        "Bolentino su fondali rocciosi, secche e relitti, con pasturazione",
+        "Light rockfishing e canna bolognese da scogliera o diga",
+        "Ami n. 8–12, terminale 0,18–0,22 mm"
+      ],
+      "esche": ["Gamberetto", "Cozza", "Coreano", "Calamaro a strisce"],
+      "cucina": "Al forno o alla griglia; meglio pulita e squamata appena possibile."
+    }
+  ]
+}

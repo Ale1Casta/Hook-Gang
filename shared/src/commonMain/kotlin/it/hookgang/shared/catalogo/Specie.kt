@@ -1,0 +1,56 @@
+package it.hookgang.shared.catalogo
+
+import kotlinx.serialization.Serializable
+
+/** Contenuto di catalogo/specie.json. */
+@Serializable
+data class Catalogo(
+    val versione: Int,
+    val specie: List<Specie> = emptyList(),
+)
+
+/** Contenuto di catalogo/versione.json: serve a sapere se scaricare il catalogo senza scaricarlo tutto. */
+@Serializable
+data class VersioneCatalogo(val versione: Int)
+
+/**
+ * Una scheda del catalogo. I campi oltre a id e nome sono facoltativi,
+ * così una scheda nuova o incompleta non blocca la lettura del file.
+ */
+@Serializable
+data class Specie(
+    val id: String,
+    val nome: String,
+    val scientifico: String = "",
+    /** Percorso relativo alla cartella catalogo/, per esempio "img/menola.jpg". */
+    val foto: String? = null,
+    val descrizione: String? = null,
+    val riconoscimento: List<String> = emptyList(),
+    val confusione: List<String> = emptyList(),
+    /** Taglia comune [min, max] in cm. */
+    val tagliaComuneCm: List<Int> = emptyList(),
+    val tagliaMaxCm: Int? = null,
+    /** null = nessuna misura minima di legge. */
+    val misuraMinimaCm: Int? = null,
+    val habitat: String? = null,
+    /** Descrizione a parole del periodo migliore. */
+    val periodo: String? = null,
+    /** Mesi migliori, 1 = gennaio. */
+    val mesiMigliori: List<Int> = emptyList(),
+    val riproduzione: String? = null,
+    val tecniche: List<String> = emptyList(),
+    val consigli: List<String> = emptyList(),
+    val esche: List<String> = emptyList(),
+    val cucina: String? = null,
+) {
+    val tagliaComuneTesto: String?
+        get() = when {
+            tagliaComuneCm.size >= 2 -> "${tagliaComuneCm[0]}–${tagliaComuneCm[1]} cm" +
+                (tagliaMaxCm?.let { " (max ~$it cm)" } ?: "")
+            tagliaComuneCm.size == 1 -> "${tagliaComuneCm[0]} cm"
+            else -> tagliaMaxCm?.let { "max ~$it cm" }
+        }
+
+    val misuraMinimaTesto: String
+        get() = misuraMinimaCm?.let { "$it cm" } ?: "Nessuna"
+}

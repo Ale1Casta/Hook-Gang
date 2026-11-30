@@ -1,0 +1,212 @@
+package it.hookgang.app.ui.catalogo
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.CloudDone
+import androidx.compose.material.icons.outlined.CloudOff
+import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import it.hookgang.shared.catalogo.OrigineCatalogo
+import it.hookgang.shared.catalogo.Specie
+import it.hookgang.shared.catalogo.StatoAggiornamento
+import java.time.LocalDate
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CatalogoScreen(
+    onApriSpecie: (String) -> Unit,
+    vm: CatalogoViewModel = viewModel(factory = CatalogoViewModel.Factory),
+) {
+    val ui by vm.ui.collectAsStateWithLifecycle()
+    val focus = LocalFocusManager.current
+    val inCorso = ui.aggiornamento is StatoAggiornamento.InCorso
+
+    Column(Modifier.fillMaxSize()) {
+        TopAppBar(
+            title = { Text("Catalogo specie") },
+            actions = {
+                if (inCorso) {
+                    CircularProgressIndicator(Modifier.padding(12.dp).size(24.dp), strokeWidth = 2.dp)
+                } else {
+                    IconButton(onClick = vm::aggiorna) {
+                        Icon(Icons.Outlined.Refresh, contentDescription = "Controlla aggiornamenti")
+                    }
+                }
+            },
+        )
+
+        OutlinedTextField(
+            value = ui.ricerca,
+            onValueChange = vm::cerca,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+            placeholder = { Text("Cerca per nome, tecnica o esca") },
+            leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+            trailingIcon = {
+                if (ui.ricerca.isNotEmpty()) {
+                    IconButton(onClick = { vm.cerca("") }) {
+                        Icon(Icons.Outlined.Close, contentDescription = "Cancella ricerca")
+                    }
+                }
+            },
+            singleLine = true,
+            shape = RoundedCornerShape(28.dp),
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }),
+        )
+
+        RigaStato(ui, Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
+
+        PullToRefreshBox(
+            isRefreshing = inCorso,
+            onRefresh = vm::aggiorna,
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            when {
+                !ui.caricato -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
+                ui.totale == 0 -> MessaggioVuoto("Il catalogo è vuoto.\nTira giù per scaricarlo da GitHub.")
+                ui.risultati.isEmpty() -> MessaggioVuoto("Nessuna specie trovata per \"${ui.ricerca}\".")
+                else -> LazyColumn(
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.fillMaxSize(),
+                ) {
+                    items(ui.risultati, key = { it.id }) { specie ->
+                        SchedaElenco(
+                            specie = specie,
+                            urlFoto = vm.urlFoto(specie),
+                            onClick = { focus.clearFocus(); onApriSpecie(specie.id) },
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun RigaStato(ui: CatalogoUi, modifier: Modifier = Modifier) {
+    val versione = ui.versione?.let { "Versione $it" } ?: "Nessun catalogo"
+    val (icona, testo) = when (val a = ui.aggiornamento) {
+        is StatoAggiornamento.Aggiornato -> Icons.Outlined.CloudDone to "aggiornato ora da GitHub"
+        StatoAggiornamento.GiaAggiornato -> Icons.Outlined.CloudDone to "aggiornato"
+        is StatoAggiornamento.Errore -> Icons.Outlined.CloudOff to "offline · ${a.messaggio.lowercase()}"
+        StatoAggiornamento.InCorso -> Icons.Outlined.Refresh to "controllo aggiornamenti…"
+        StatoAggiornamento.MaiControllato -> Icons.Outlined.CloudOff to when (ui.origine) {
+            OrigineCatalogo.INCLUSO -> "copia inclusa nell'app"
+            OrigineCatalogo.CACHE -> "copia salvata"
+            else -> ""
+        }
+    }
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        Icon(icona, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.outline)
+        Spacer(Modifier.width(6.dp))
+        Text(
+            listOf(versione, "${ui.totale} specie", testo).filter { it.isNotEmpty() }.joinToString(" · "),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun SchedaElenco(specie: Specie, urlFoto: String?, onClick: () -> Unit) {
+    val meseCorrente = LocalDate.now().monthValue
+    Card(
+        onClick = onClick,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            FotoSpecie(
+                specie = specie,
+                urlRete = urlFoto,
+                modifier = Modifier
+                    .size(width = 104.dp, height = 72.dp)
+                    .clip(RoundedCornerShape(10.dp)),
+            )
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text(specie.nome, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    specie.scientifico,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontStyle = FontStyle.Italic,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(Modifier.height(6.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Etichetta(
+                        testo = specie.misuraMinimaCm?.let { "Min $it cm" } ?: "Nessuna minima",
+                        evidenza = specie.misuraMinimaCm != null,
+                    )
+                    if (meseCorrente in specie.mesiMigliori) {
+                        Etichetta(testo = "In stagione", evidenza = false, stagione = true)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MessaggioVuoto(testo: String) {
+    // Colonna scorrevole così il "tira giù per aggiornare" funziona anche a elenco vuoto.
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(32.dp)) {
+        item {
+            Text(
+                testo,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    }
+}
