@@ -1,13 +1,17 @@
 package it.hookgang.shared.diario
 
 import androidx.room.ColumnInfo
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
 /**
- * Una cattura del diario. Tutto resta sul telefono; nella fase 6 al server arriveranno
- * solo specie, numero, data e, se scelto, foto e posizione.
+ * Una cattura del diario. Al gruppo arrivano solo specie, numero, misura e data;
+ * foto e posizione solo se scelto. Luogo e note restano sempre sul telefono.
  */
 @Entity(
     tableName = "catture",
@@ -42,6 +46,8 @@ data class Cattura(
     val meteoJson: String? = null,
     val creata: Long,
     val modificata: Long,
+    /** Valore di [modificata] dell'ultima versione mandata al gruppo; null se è ancora da mandare. */
+    val inviata: Long? = null,
 ) {
     val haPosizione: Boolean get() = lat != null && lon != null
 }
@@ -54,3 +60,21 @@ data class RiepilogoSpecie(
     val pesci: Int,
     val ultima: Long,
 )
+
+/** Cattura cancellata sul telefono che va cancellata anche sul server del gruppo. */
+@Entity(tableName = "eliminazioni")
+data class Eliminazione(
+    @PrimaryKey val uuid: String,
+)
+
+@Dao
+interface EliminazioneDao {
+    @Query("SELECT * FROM eliminazioni")
+    suspend fun tutte(): List<Eliminazione>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun aggiungi(e: Eliminazione)
+
+    @Query("DELETE FROM eliminazioni WHERE uuid IN (:uuid)")
+    suspend fun togli(uuid: List<String>)
+}

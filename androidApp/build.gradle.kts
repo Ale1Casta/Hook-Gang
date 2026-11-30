@@ -5,6 +5,8 @@ plugins {
 
 val catalogoRepo = providers.gradleProperty("catalogo.repo").get()
 val catalogoBranch = providers.gradleProperty("catalogo.branch").get()
+val supabaseUrl = providers.gradleProperty("supabase.url").get()
+val supabaseKey = providers.gradleProperty("supabase.key").get()
 
 android {
     namespace = "it.hookgang.app"
@@ -14,11 +16,13 @@ android {
         applicationId = "it.hookgang.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 8
-        versionName = "0.8.1"
+        versionCode = 11
+        versionName = "0.9.2"
         val raw = "https://raw.githubusercontent.com/$catalogoRepo/$catalogoBranch"
         buildConfigField("String", "CATALOGO_URL", "\"$raw/catalogo/\"")
         buildConfigField("String", "CONFIG_URL", "\"$raw/config/\"")
+        buildConfigField("String", "SUPABASE_URL", "\"$supabaseUrl\"")
+        buildConfigField("String", "SUPABASE_KEY", "\"$supabaseKey\"")
     }
 
     buildTypes {

@@ -152,7 +152,8 @@ fun MappaLuogo(
                     Spacer(Modifier.height(8.dp))
                 }
                 PulsanteMappa(Icons.Outlined.MyLocation, "Meteo della posizione attuale") {
-                    if (ui.luogo == LuogoScelto.Attuale && centro != null) mappa.controller.animateTo(centro)
+                    // Se la posizione non era stata trovata (o manca il permesso), il bottone riprova.
+                    if (ui.luogo == LuogoScelto.Attuale && ui.problema == null && centro != null) mappa.controller.animateTo(centro)
                     else onPosizioneAttuale()
                 }
             }

@@ -1,8 +1,5 @@
 package it.hookgang.app.ui.diario
 
-import android.content.ActivityNotFoundException
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,7 +17,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
@@ -43,7 +39,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -52,6 +47,7 @@ import it.hookgang.app.ui.Formati
 import it.hookgang.app.ui.catalogo.Etichetta
 import it.hookgang.app.ui.meteo.nomeVento
 import it.hookgang.shared.meteo.MeteoRepository
+import it.hookgang.app.ui.mappa.AnteprimaPunto
 import it.hookgang.shared.astro.Astro
 import it.hookgang.shared.meteo.TipoMarea
 import it.hookgang.shared.diario.avvisoSottoMisura
@@ -65,6 +61,7 @@ fun DettaglioCatturaScreen(
     onIndietro: () -> Unit,
     onModifica: (Long) -> Unit,
     onApriSpecie: (String) -> Unit,
+    onApriMappa: (lat: Double, lon: Double, titolo: String) -> Unit,
     vm: DiarioViewModel = viewModel(factory = DiarioViewModel.Factory),
 ) {
     val flusso = remember(idCattura) { vm.cattura(idCattura) }
@@ -156,26 +153,14 @@ fun DettaglioCatturaScreen(
                     }
                 }
 
+                if (c.lat != null && c.lon != null) {
+                    AnteprimaPunto(c.lat!!, c.lon!!, onApri = { onApriMappa(c.lat!!, c.lon!!, c.luogo ?: v.nome) })
+                }
+
                 CondizioniCattura(c.meteoJson, haPosizione = c.haPosizione, dataOra = c.dataOra)
 
-                val contesto = LocalContext.current
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    if (c.lat != null && c.lon != null) {
-                        OutlinedButton(onClick = {
-                            val uri = Uri.parse("geo:${c.lat},${c.lon}?q=${c.lat},${c.lon}(${Uri.encode(v.nome)})")
-                            try {
-                                contesto.startActivity(Intent(Intent.ACTION_VIEW, uri))
-                            } catch (_: ActivityNotFoundException) {
-                            }
-                        }) {
-                            Icon(Icons.Outlined.Map, null)
-                            Spacer(Modifier.width(8.dp))
-                            Text("Apri nella mappa")
-                        }
-                    }
-                    v.specie?.let { s ->
-                        OutlinedButton(onClick = { onApriSpecie(s.id) }) { Text("Scheda specie") }
-                    }
+                v.specie?.let { s ->
+                    OutlinedButton(onClick = { onApriSpecie(s.id) }) { Text("Scheda specie") }
                 }
                 Spacer(Modifier.height(8.dp))
             }
@@ -200,9 +185,10 @@ fun DettaglioCatturaScreen(
 }
 
 @Composable
-private fun CondizioniCattura(meteoJson: String?, haPosizione: Boolean, dataOra: Long) {
+internal fun CondizioniCattura(meteoJson: String?, haPosizione: Boolean, dataOra: Long, spiegaSeManca: Boolean = true) {
     val m = MeteoRepository.decodifica(meteoJson)
     if (m == null) {
+        if (!spiegaSeManca) return
         val testo = when {
             !haPosizione -> "Senza posizione il meteo non viene allegato."
             System.currentTimeMillis() - dataOra > 92L * 24 * 3600 * 1000 -> "Cattura troppo vecchia per il meteo (oltre 92 giorni)."

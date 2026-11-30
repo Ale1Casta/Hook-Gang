@@ -54,8 +54,20 @@ interface CatturaDao {
     @Query("SELECT * FROM catture WHERE meteoJson IS NULL AND lat IS NOT NULL AND lon IS NOT NULL AND dataOra >= :da")
     suspend fun senzaMeteo(da: Long): List<Cattura>
 
-    @Query("UPDATE catture SET meteoJson = :meteoJson WHERE id = :id")
+    // Il meteo nuovo va mandato anche al gruppo (se la posizione è condivisa).
+    @Query("UPDATE catture SET meteoJson = :meteoJson, inviata = NULL WHERE id = :id")
     suspend fun allegaMeteo(id: Long, meteoJson: String?)
+
+    /** Catture nuove o cambiate dall'ultimo invio al gruppo. */
+    @Query("SELECT * FROM catture WHERE inviata IS NULL OR inviata != modificata")
+    suspend fun daInviare(): List<Cattura>
+
+    @Query("UPDATE catture SET inviata = :modificata WHERE id = :id AND modificata = :modificata")
+    suspend fun segnaInviata(id: Long, modificata: Long)
+
+    /** Tutte da rimandare, per esempio entrando in un gruppo nuovo. */
+    @Query("UPDATE catture SET inviata = NULL")
+    suspend fun reimpostaInvii()
 
     @Insert
     suspend fun inserisci(cattura: Cattura): Long

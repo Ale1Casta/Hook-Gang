@@ -1,0 +1,290 @@
+-- Hook Gang · schema del database condiviso su Supabase (Fase 6: gruppo e classifica).
+--
+-- Si esegue una volta sola: Supabase → SQL Editor → New query → incolla tutto → Run.
+-- Si può rieseguire senza danni: crea solo quello che manca e aggiorna funzioni e regole.
+--
+-- Cosa arriva qui dal telefono: solo le catture, e di ognuna solo quello che si sceglie di condividere.
+-- Le coordinate arrivano solo con "Condividi posizione", la foto solo con "Condividi foto".
+
+-- ---------------------------------------------------------------------------------------------
+-- Tabelle
+-- ---------------------------------------------------------------------------------------------
+
+-- Una riga per persona, con lo stesso id dell'utente di Supabase Auth.
+create table if not exists public.profili (
+    id          uuid primary key references auth.users (id) on delete cascade,
+    nome        text not null check (char_length(trim(nome)) between 1 and 40),
+    avatar_path text,
+    creato      timestamptz not null default now()
+);
+
+create table if not exists public.gruppi (
+    id            uuid primary key default gen_random_uuid(),
+    nome          text not null check (char_length(trim(nome)) between 1 and 60),
+    codice_invito text not null unique,
+    creato_da     uuid references public.profili (id) on delete set null,
+    creato        timestamptz not null default now()
+);
+
+create table if not exists public.membri_gruppo (
+    gruppo_id  uuid not null references public.gruppi (id) on delete cascade,
+    profilo_id uuid not null references public.profili (id) on delete cascade,
+    ruolo      text not null default 'membro' check (ruolo in ('admin', 'membro')),
+    entrato    timestamptz not null default now(),
+    primary key (gruppo_id, profilo_id)
+);
+
+-- L'id è lo stesso uuid della cattura sul telefono: rimandarla la aggiorna, non la duplica.
+create table if not exists public.catture (
+    id                  uuid primary key,
+    profilo_id          uuid not null default auth.uid() references public.profili (id) on delete cascade,
+    gruppo_id           uuid references public.gruppi (id) on delete set null,
+    specie_id           text,          -- id della specie in catalogo/specie.json
+    specie_libera       text,          -- "specie da schedare", scritta a mano
+    numero              integer not null check (numero between 1 and 999),
+    rilasciati          integer not null default 0 check (rilasciati >= 0),
+    lunghezza_cm        real,
+    data_ora            timestamptz not null,
+    tecnica             text,
+    esca                text,
+    foto_path           text,
+    foto_condivisa      boolean not null default false,
+    lat                 double precision,
+    lon                 double precision,
+    posizione_condivisa boolean not null default false,
+    meteo               jsonb,
+    creata              timestamptz not null default now(),
+    modificata          timestamptz not null default now(),
+    check (specie_id is not null or specie_libera is not null),
+    -- La privacy è garantita anche dal server: senza consenso questi campi restano vuoti.
+    check (posizione_condivisa or (lat is null and lon is null and meteo is null)),
+    check (foto_condivisa or foto_path is null)
+);
+
+create index if not exists catture_gruppo_data on public.catture (gruppo_id, data_ora desc);
+create index if not exists catture_profilo on public.catture (profilo_id);
+create index if not exists membri_profilo on public.membri_gruppo (profilo_id);
+
+-- ---------------------------------------------------------------------------------------------
+-- Funzioni di appoggio per le regole (security definer: leggono membri_gruppo senza ricorsione)
+-- ---------------------------------------------------------------------------------------------
+
+create or replace function public.sono_membro(gruppo uuid)
+returns boolean language sql stable security definer set search_path = '' as $$
+    select exists (
+        select 1 from public.membri_gruppo m
+        where m.gruppo_id = gruppo and m.profilo_id = auth.uid()
+    );
+$$;
+
+-- Vero se l'utente corrente e "altro" sono nello stesso gruppo (per vedere nome e avatar).
+create or replace function public.stesso_gruppo(altro uuid)
+returns boolean language sql stable security definer set search_path = '' as $$
+    select exists (
+        select 1 from public.membri_gruppo io
+        join public.membri_gruppo lui on lui.gruppo_id = io.gruppo_id
+        where io.profilo_id = auth.uid() and lui.profilo_id = altro
+    );
+$$;
+
+-- Codice di invito di 6 caratteri, senza lettere che si confondono (0/O, 1/I/L).
+create or replace function public.nuovo_codice_invito()
+returns text language sql volatile set search_path = '' as $$
+    select string_agg(substr('ABCDEFGHJKMNPQRSTUVWXYZ23456789', 1 + floor(random() * 31)::int, 1), '')
+    from generate_series(1, 6);
+$$;
+
+-- ---------------------------------------------------------------------------------------------
+-- Operazioni sul gruppo (chiamate dall'app con rpc)
+-- ---------------------------------------------------------------------------------------------
+
+-- Crea un gruppo e ne fa admin chi lo crea.
+create or replace function public.crea_gruppo(nome text)
+returns public.gruppi language plpgsql security definer set search_path = '' as $$
+declare
+    g public.gruppi;
+    codice text;
+begin
+    if auth.uid() is null then raise exception 'Accesso richiesto'; end if;
+    if not exists (select 1 from public.profili where id = auth.uid()) then
+        raise exception 'Prima scegli il tuo nome';
+    end if;
+    loop
+        codice := public.nuovo_codice_invito();
+        exit when not exists (select 1 from public.gruppi where codice_invito = codice);
+    end loop;
+    insert into public.gruppi (nome, codice_invito, creato_da)
+    values (trim(crea_gruppo.nome), codice, auth.uid())
+    returning * into g;
+    insert into public.membri_gruppo (gruppo_id, profilo_id, ruolo) values (g.id, auth.uid(), 'admin');
+    return g;
+end;
+$$;
+
+-- Entra in un gruppo con il codice di invito (maiuscole o minuscole, spazi ignorati).
+create or replace function public.entra_nel_gruppo(codice text)
+returns public.gruppi language plpgsql security definer set search_path = '' as $$
+declare
+    g public.gruppi;
+begin
+    if auth.uid() is null then raise exception 'Accesso richiesto'; end if;
+    if not exists (select 1 from public.profili where id = auth.uid()) then
+        raise exception 'Prima scegli il tuo nome';
+    end if;
+    select * into g from public.gruppi
+    where codice_invito = upper(replace(entra_nel_gruppo.codice, ' ', ''));
+    if g.id is null then raise exception 'Codice di invito non valido'; end if;
+    insert into public.membri_gruppo (gruppo_id, profilo_id) values (g.id, auth.uid())
+    on conflict do nothing;
+    return g;
+end;
+$$;
+
+-- Tiene aggiornato "modificata" a ogni modifica di una cattura.
+create or replace function public.aggiorna_modificata()
+returns trigger language plpgsql set search_path = '' as $$
+begin
+    new.modificata := now();
+    return new;
+end;
+$$;
+
+drop trigger if exists catture_modificata on public.catture;
+create trigger catture_modificata before update on public.catture
+for each row execute function public.aggiorna_modificata();
+
+-- ---------------------------------------------------------------------------------------------
+-- Regole di accesso per riga (RLS)
+-- ---------------------------------------------------------------------------------------------
+
+alter table public.profili       enable row level security;
+alter table public.gruppi        enable row level security;
+alter table public.membri_gruppo enable row level security;
+alter table public.catture       enable row level security;
+
+-- Profili: ognuno vede il proprio e quelli dei compagni di gruppo, modifica solo il proprio.
+drop policy if exists profili_lettura on public.profili;
+create policy profili_lettura on public.profili for select to authenticated
+    using (id = auth.uid() or public.stesso_gruppo(id));
+drop policy if exists profili_inserimento on public.profili;
+create policy profili_inserimento on public.profili for insert to authenticated
+    with check (id = auth.uid());
+drop policy if exists profili_modifica on public.profili;
+create policy profili_modifica on public.profili for update to authenticated
+    using (id = auth.uid()) with check (id = auth.uid());
+
+-- Gruppi: visibili ai membri; si creano e si entra solo con le funzioni sopra.
+drop policy if exists gruppi_lettura on public.gruppi;
+create policy gruppi_lettura on public.gruppi for select to authenticated
+    using (public.sono_membro(id));
+drop policy if exists gruppi_modifica on public.gruppi;
+create policy gruppi_modifica on public.gruppi for update to authenticated
+    using (exists (select 1 from public.membri_gruppo m
+                   where m.gruppo_id = id and m.profilo_id = auth.uid() and m.ruolo = 'admin'));
+
+-- Membri: ognuno vede i membri dei propri gruppi e può uscire da un gruppo.
+drop policy if exists membri_lettura on public.membri_gruppo;
+create policy membri_lettura on public.membri_gruppo for select to authenticated
+    using (public.sono_membro(gruppo_id));
+drop policy if exists membri_uscita on public.membri_gruppo;
+create policy membri_uscita on public.membri_gruppo for delete to authenticated
+    using (profilo_id = auth.uid());
+
+-- Catture: si leggono le proprie e quelle del proprio gruppo, si scrivono solo le proprie.
+drop policy if exists catture_lettura on public.catture;
+create policy catture_lettura on public.catture for select to authenticated
+    using (profilo_id = auth.uid() or (gruppo_id is not null and public.sono_membro(gruppo_id)));
+drop policy if exists catture_inserimento on public.catture;
+create policy catture_inserimento on public.catture for insert to authenticated
+    with check (profilo_id = auth.uid() and (gruppo_id is null or public.sono_membro(gruppo_id)));
+drop policy if exists catture_modifica on public.catture;
+create policy catture_modifica on public.catture for update to authenticated
+    using (profilo_id = auth.uid())
+    with check (profilo_id = auth.uid() and (gruppo_id is null or public.sono_membro(gruppo_id)));
+drop policy if exists catture_eliminazione on public.catture;
+create policy catture_eliminazione on public.catture for delete to authenticated
+    using (profilo_id = auth.uid());
+
+-- ---------------------------------------------------------------------------------------------
+-- Classifica: somma del numero di pesci (rilasciati compresi) per persona e periodo.
+-- security_invoker: la vista rispetta le regole sopra, quindi ognuno vede solo il suo gruppo.
+-- I periodi seguono l'ora italiana.
+-- ---------------------------------------------------------------------------------------------
+
+create or replace view public.classifica_gruppo with (security_invoker = true) as
+with membri as (
+    select m.gruppo_id, p.id as profilo_id, p.nome, p.avatar_path
+    from public.membri_gruppo m
+    join public.profili p on p.id = m.profilo_id
+),
+periodi (periodo, inizio) as (
+    values
+        ('mese',   date_trunc('month', now() at time zone 'Europe/Rome') at time zone 'Europe/Rome'),
+        ('anno',   date_trunc('year',  now() at time zone 'Europe/Rome') at time zone 'Europe/Rome'),
+        ('sempre', '-infinity'::timestamptz)
+)
+select
+    m.gruppo_id,
+    m.profilo_id,
+    m.nome,
+    m.avatar_path,
+    per.periodo,
+    coalesce(sum(c.numero), 0)::integer as totale,
+    count(c.id)::integer as uscite,
+    max(c.data_ora) as ultima_cattura
+from membri m
+cross join periodi per
+left join public.catture c
+    on c.profilo_id = m.profilo_id
+   and c.gruppo_id = m.gruppo_id
+   and c.data_ora >= per.inizio
+group by m.gruppo_id, m.profilo_id, m.nome, m.avatar_path, per.periodo;
+
+grant select on public.classifica_gruppo to authenticated;
+
+-- ---------------------------------------------------------------------------------------------
+-- Foto: archivio privato "foto", percorso {gruppo_id}/{profilo_id}/{cattura_id}.jpg.
+-- Le vede solo il gruppo; ognuno carica e cancella solo le proprie.
+-- ---------------------------------------------------------------------------------------------
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('foto', 'foto', false, 1048576, array['image/jpeg'])
+on conflict (id) do update
+    set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists foto_lettura on storage.objects;
+create policy foto_lettura on storage.objects for select to authenticated
+    using (bucket_id = 'foto' and public.sono_membro(((storage.foldername(name))[1])::uuid));
+drop policy if exists foto_caricamento on storage.objects;
+create policy foto_caricamento on storage.objects for insert to authenticated
+    with check (bucket_id = 'foto'
+                and (storage.foldername(name))[2] = auth.uid()::text
+                and public.sono_membro(((storage.foldername(name))[1])::uuid));
+drop policy if exists foto_sostituzione on storage.objects;
+create policy foto_sostituzione on storage.objects for update to authenticated
+    using (bucket_id = 'foto' and (storage.foldername(name))[2] = auth.uid()::text);
+drop policy if exists foto_eliminazione on storage.objects;
+create policy foto_eliminazione on storage.objects for delete to authenticated
+    using (bucket_id = 'foto' and (storage.foldername(name))[2] = auth.uid()::text);
+
+-- Permessi espliciti: i progetti Supabase nuovi non li danno più da soli alle tabelle create in SQL.
+-- Cosa può fare ognuno lo decidono comunque le regole RLS qui sopra.
+grant usage on schema public to authenticated;
+grant select, insert, update on public.profili to authenticated;
+grant select, update on public.gruppi to authenticated;
+grant select, delete on public.membri_gruppo to authenticated;
+grant select, insert, update, delete on public.catture to authenticated;
+grant execute on function public.sono_membro(uuid), public.stesso_gruppo(uuid) to authenticated;
+
+-- Chi non ha fatto l'accesso non vede niente.
+revoke all on public.profili, public.gruppi, public.membri_gruppo, public.catture from anon;
+revoke all on public.classifica_gruppo from anon;
+revoke execute on function public.crea_gruppo(text), public.entra_nel_gruppo(text) from anon, public;
+grant execute on function public.crea_gruppo(text), public.entra_nel_gruppo(text) to authenticated;
+
+-- Il "battito": la GitHub Action lo chiama ogni 3 giorni perché il piano gratuito
+-- mette in pausa i progetti senza attività per una settimana.
+create or replace function public.battito()
+returns timestamptz language sql stable set search_path = '' as $$ select now(); $$;
+grant usage on schema public to anon;
+grant execute on function public.battito() to anon;

@@ -566,8 +566,8 @@ private fun Condivisione(ui: FormUi, vm: FormCatturaViewModel) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Titolo("Condivisione con il gruppo")
         Text(
-            "Arriverà con la classifica (fase 6). Quello che non condividi non lascia il telefono: " +
-                "al gruppo vanno solo specie, numero e data.",
+            "Al gruppo arrivano solo specie, numero, misura e data. Con la posizione condivisa anche " +
+                "il punto, il meteo, la tecnica e l'esca. Luogo e note restano sempre sul telefono.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

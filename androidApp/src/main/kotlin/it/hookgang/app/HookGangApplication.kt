@@ -3,6 +3,7 @@ package it.hookgang.app
 import android.app.Application
 import it.hookgang.app.dati.ArchivioCatalogoAndroid
 import it.hookgang.app.dati.ArchivioMeteoAndroid
+import it.hookgang.app.dati.ArchivioSessioneAndroid
 import it.hookgang.app.dati.FotoCatture
 import it.hookgang.app.dati.PosizioneTelefono
 import it.hookgang.shared.catalogo.CatalogoRepository
@@ -13,6 +14,18 @@ import it.hookgang.shared.meteo.MeteoRepository
 import it.hookgang.shared.meteo.OpenMeteoClient
 import it.hookgang.shared.meteo.RicercaLuoghi
 import it.hookgang.shared.indice.PesiRepository
+import it.hookgang.shared.gruppo.GruppoRepository
+import it.hookgang.shared.gruppo.StatoGruppo
+import it.hookgang.shared.gruppo.Supabase
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.withContext
 import org.osmdroid.config.Configuration
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
@@ -42,6 +55,8 @@ class HookGangApplication : Application() {
         private set
     lateinit var posizione: PosizioneTelefono
         private set
+    lateinit var gruppo: GruppoRepository
+        private set
 
     private var lavoroMeteoCatture: Job? = null
     private val meteoDaRifare = AtomicBoolean(false)
@@ -53,7 +68,7 @@ class HookGangApplication : Application() {
             archivio = ArchivioCatalogoAndroid(this),
         )
         val db = creaDiarioDatabase(this)
-        diario = DiarioRepository(db.catture())
+        diario = DiarioRepository(db.catture(), db.eliminazioni())
         spot = db.spot()
         pesi = PesiRepository(
             url = BuildConfig.CONFIG_URL + "indice.json",
@@ -67,6 +82,14 @@ class HookGangApplication : Application() {
         ricercaLuoghi = RicercaLuoghi()
         foto = FotoCatture(this)
         posizione = PosizioneTelefono(this)
+        gruppo = GruppoRepository(
+            server = Supabase(BuildConfig.SUPABASE_URL, BuildConfig.SUPABASE_KEY, ArchivioSessioneAndroid(this)),
+            catture = db.catture(),
+            eliminazioni = db.eliminazioni(),
+            leggiFoto = { percorso ->
+                withContext(Dispatchers.IO) { File(percorso).takeIf { it.isFile }?.readBytes() }
+            },
+        )
 
         // All'avvio: catalogo aggiornato da GitHub e meteo per le catture rimaste senza.
         scopeApp.launch { catalogo.aggiorna() }
@@ -79,6 +102,31 @@ class HookGangApplication : Application() {
         }
         allegaMeteoAlleCatture()
         foto.pulisciScatti()
+        avviaInvioAlGruppo()
+    }
+
+    /**
+     * Manda al gruppo le catture: all'avvio, appena si entra in un gruppo e, con 3 secondi di calma,
+     * a ogni cambio del diario (nuova cattura, modifica, eliminazione, meteo allegato).
+     * Senza rete non succede niente: ci riprova al cambio successivo o al prossimo avvio.
+     */
+    @OptIn(FlowPreview::class)
+    private fun avviaInvioAlGruppo() {
+        scopeApp.launch { gruppo.aggiorna() }
+        gruppo.stato
+            .map { (it as? StatoGruppo.NelGruppo)?.gruppo?.id }
+            .distinctUntilChanged()
+            .onEach { if (it != null) inviaAlGruppo() }
+            .launchIn(scopeApp)
+        diario.catture()
+            .drop(1)
+            .debounce(3_000)
+            .onEach { inviaAlGruppo() }
+            .launchIn(scopeApp)
+    }
+
+    fun inviaAlGruppo() {
+        scopeApp.launch { runCatching { gruppo.sincronizza() } }
     }
 
     /** Scarica in background il meteo delle catture che non lo hanno ancora. */

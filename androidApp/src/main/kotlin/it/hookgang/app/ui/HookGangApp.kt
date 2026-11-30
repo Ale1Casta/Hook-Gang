@@ -20,6 +20,8 @@ import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -36,7 +38,11 @@ import it.hookgang.app.ui.meteo.MeteoViewModel
 import it.hookgang.app.ui.meteo.SceltaLuogoScreen
 import androidx.compose.runtime.remember
 import androidx.lifecycle.viewmodel.compose.viewModel
-import it.hookgang.app.ui.segnaposto.SegnapostoScreen
+import it.hookgang.app.ui.gruppo.ClassificaScreen
+import it.hookgang.app.ui.gruppo.DettaglioCatturaGruppoScreen
+import it.hookgang.app.ui.gruppo.GruppoViewModel
+import it.hookgang.app.ui.mappa.Coordinate
+import it.hookgang.app.ui.mappa.MappaPuntoScreen
 
 /** Le quattro schede della barra in basso. Ogni scheda è un grafo con la sua pila di schermate. */
 enum class Scheda(val grafo: String, val home: String, val titolo: String, val icona: ImageVector) {
@@ -57,7 +63,8 @@ private object Rotte {
     fun cattura(prefisso: String, id: Long) = "$prefisso/cattura/$id"
     fun modifica(prefisso: String, id: Long) = "$prefisso/modifica/$id"
     /** Schermate a tutto schermo, senza barra in basso. */
-    fun eModulo(rotta: String?) = rotta != null && (rotta == NUOVA_CATTURA || rotta == SCELTA_LUOGO || "/modifica/" in rotta)
+    fun eModulo(rotta: String?) = rotta != null &&
+        (rotta == NUOVA_CATTURA || rotta == SCELTA_LUOGO || "/modifica/" in rotta || "/mappa" in rotta)
 }
 
 @Composable
@@ -142,14 +149,23 @@ fun HookGangApp() {
 
             navigation(startDestination = Scheda.Classifica.home, route = Scheda.Classifica.grafo) {
                 composable(Scheda.Classifica.home) {
-                    SegnapostoScreen(
-                        titolo = "Classifica",
-                        icona = Scheda.Classifica.icona,
-                        testo = "Catture del gruppo per questo mese, quest'anno e da sempre, " +
-                            "con la bacheca delle ultime foto condivise.",
-                        fase = "Fase 6",
+                    ClassificaScreen(
+                        vm = viewModel(factory = GruppoViewModel.Factory),
+                        onApriCattura = { nav.navigate("classifica/gruppo/$it") },
                     )
                 }
+                composable("classifica/gruppo/{id}") { voce ->
+                    // Stesso ViewModel della classifica: la cattura è già nella bacheca caricata.
+                    val voceClassifica = remember(voce) { nav.getBackStackEntry(Scheda.Classifica.home) }
+                    DettaglioCatturaGruppoScreen(
+                        id = voce.arguments?.getString("id").orEmpty(),
+                        vm = viewModel(viewModelStoreOwner = voceClassifica, factory = GruppoViewModel.Factory),
+                        onIndietro = { nav.popBackStack() },
+                        onApriSpecie = { nav.navigate(Rotte.specie("classifica", it)) },
+                        onApriMappa = { lat, lon, titolo -> nav.navigate(Coordinate.rotta("classifica", lat, lon, titolo)) },
+                    )
+                }
+                schermateComuni("classifica", nav)
             }
         }
     }
@@ -171,6 +187,23 @@ private fun NavGraphBuilder.schermateComuni(prefisso: String, nav: NavHostContro
             onIndietro = { nav.popBackStack() },
             onModifica = { nav.navigate(Rotte.modifica(prefisso, it)) },
             onApriSpecie = { nav.navigate(Rotte.specie(prefisso, it)) },
+            onApriMappa = { lat, lon, titolo -> nav.navigate(Coordinate.rotta(prefisso, lat, lon, titolo)) },
+        )
+    }
+    composable(
+        "$prefisso/mappa?lat={lat}&lon={lon}&titolo={titolo}",
+        arguments = listOf(
+            navArgument("lat") { type = NavType.StringType; defaultValue = "0" },
+            navArgument("lon") { type = NavType.StringType; defaultValue = "0" },
+            navArgument("titolo") { type = NavType.StringType; defaultValue = "" },
+        ),
+    ) { voce ->
+        val a = voce.arguments
+        MappaPuntoScreen(
+            lat = a?.getString("lat")?.toDoubleOrNull() ?: 0.0,
+            lon = a?.getString("lon")?.toDoubleOrNull() ?: 0.0,
+            titolo = a?.getString("titolo").orEmpty(),
+            onIndietro = { nav.popBackStack() },
         )
     }
     composable("$prefisso/modifica/{id}") {

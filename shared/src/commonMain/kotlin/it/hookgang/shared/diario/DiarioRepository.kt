@@ -50,6 +50,7 @@ fun BozzaCattura.errore(): ErroreBozza? = when {
 @OptIn(ExperimentalTime::class, ExperimentalUuidApi::class)
 class DiarioRepository(
     private val dao: CatturaDao,
+    private val eliminazioni: EliminazioneDao? = null,
     private val adesso: () -> Long = { Clock.System.now().toEpochMilliseconds() },
     private val nuovoUuid: () -> String = { Uuid.random().toString() },
 ) {
@@ -82,6 +83,7 @@ class DiarioRepository(
         } else {
             dao.aggiorna(
                 pulita.inCattura(uuid = esistente.uuid, creata = esistente.creata, modificata = ora)
+                    .copy(inviata = esistente.inviata)
                     // Se cambiano posizione o ora, il meteo allegato non vale più: verrà riscaricato.
                     .copy(meteoJson = esistente.meteoJson.takeIf {
                         esistente.lat == pulita.lat && esistente.lon == pulita.lon && esistente.dataOra == pulita.dataOra
@@ -91,7 +93,11 @@ class DiarioRepository(
         }
     }
 
-    suspend fun elimina(cattura: Cattura) = dao.elimina(cattura)
+    suspend fun elimina(cattura: Cattura) {
+        // Se era già arrivata al gruppo, la si cancella anche lì al prossimo invio.
+        if (cattura.inviata != null) eliminazioni?.aggiungi(Eliminazione(cattura.uuid))
+        dao.elimina(cattura)
+    }
 
     /** Catture con posizione che aspettano ancora il meteo, dalla data indicata (millisecondi). */
     suspend fun senzaMeteo(da: Long): List<Cattura> = dao.senzaMeteo(da)

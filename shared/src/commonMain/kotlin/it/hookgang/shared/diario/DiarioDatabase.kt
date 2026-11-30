@@ -12,17 +12,19 @@ import androidx.room.RoomDatabaseConstructor
  *
  * - v1: catture
  * - v2: spot
+ * - v3: invio al gruppo (catture.inviata, eliminazioni)
  */
 @Database(
-    entities = [Cattura::class, Spot::class],
-    version = 2,
+    entities = [Cattura::class, Spot::class, Eliminazione::class],
+    version = 3,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
 )
 @ConstructedBy(DiarioDatabaseConstructor::class)
 abstract class DiarioDatabase : RoomDatabase() {
     abstract fun catture(): CatturaDao
     abstract fun spot(): SpotDao
+    abstract fun eliminazioni(): EliminazioneDao
 
     companion object {
         const val NOME_FILE = "diario.db"

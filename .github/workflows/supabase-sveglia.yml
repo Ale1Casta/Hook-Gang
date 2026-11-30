@@ -1,0 +1,23 @@
+# Tiene sveglio il progetto Supabase gratuito: senza attività per una settimana va in pausa.
+# Ogni 3 giorni chiama la funzione "battito" del database.
+# Indirizzo e chiave "publishable" sono quelli dell'app (in gradle.properties): non sono segreti,
+# i dati li proteggono le regole RLS. Si possono sostituire con i segreti SUPABASE_URL e SUPABASE_KEY.
+name: Supabase sveglio
+
+on:
+  schedule:
+    - cron: "17 6 */3 * *"
+  workflow_dispatch:
+
+jobs:
+  battito:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Chiama il database
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL || 'https://ddtwgrotpeskcivkhzbx.supabase.co' }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY || 'sb_publishable_snJ05n_0O_oHdtNwa-kgDA_YgzH-Ybo' }}
+        run: |
+          curl --fail --silent --show-error -X POST "$SUPABASE_URL/rest/v1/rpc/battito" \
+            -H "apikey: $SUPABASE_KEY" \
+            -H "Content-Type: application/json" -d '{}'
