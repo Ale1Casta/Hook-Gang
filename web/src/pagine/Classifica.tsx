@@ -59,7 +59,7 @@ function Pagina({ icona, titolo, testo, errore, children }: { icona: string; tit
   return (
     <main class="pagina colonna">
       <div class="icona-grande"><Icona nome={icona} /></div>
-      <h2 class="centro" style={{ margin: 0, fontSize: 24, fontWeight: 650 }}>{titolo}</h2>
+      <h2 class="centro" style={{ margin: '0px', fontSize: '24px', fontWeight: 650 }}>{titolo}</h2>
       <p class="centro tenue" style={{ margin: '0 8px 8px' }}>{testo}</p>
       {errore && <Avviso testo={errore} />}
       {children}
@@ -205,7 +205,7 @@ function Vista({ stato }: { stato: Extract<StatoGruppo, { tipo: 'nelGruppo' }> }
       {menu && (
         <div class="dialogo-fondo" onClick={() => setMenu(false)}>
           <div class="dialogo colonna" onClick={(e) => e.stopPropagation()}>
-            <b style={{ fontSize: 18 }}>Uscire dall'account?</b>
+            <b style={{ fontSize: '18px' }}>Uscire dall'account?</b>
             <span class="tenue">Per rientrare ti servirà un nuovo codice via email.</span>
             <button class="bottone" onClick={() => { setMenu(false); esci() }}><Icona nome="esci" /> Esci</button>
             <button class="bottone testo" onClick={() => setMenu(false)}>Annulla</button>
@@ -226,9 +226,9 @@ function Podio({ primi, io }: { primi: Posto[]; io: string }) {
         return (
           <div key={p.profilo_id}>
             <Avatar url={p.urlAvatar} nome={p.nome} lato={pos === 1 ? 56 : 46} colore={colore} bordo={colore} />
-            <div class="taglia" style={{ marginTop: 4, fontWeight: p.profilo_id === io ? 700 : 500, maxWidth: '100%' }}>{p.nome}</div>
+            <div class="taglia" style={{ marginTop: '4px', fontWeight: p.profilo_id === io ? 700 : 500, maxWidth: '100%' }}>{p.nome}</div>
             <div class="piccolo tenue">{formato.pesci(p.totale)}</div>
-            <div class="gradino" style={{ height: pos === 1 ? 96 : pos === 2 ? 72 : 56, background: `color-mix(in srgb, ${colore} 35%, transparent)`, marginTop: 4 }}>{pos}</div>
+            <div class="gradino" style={{ height: pos === 1 ? '96px' : pos === 2 ? '72px' : '56px', background: `color-mix(in srgb, ${colore} 35%, transparent)`, marginTop: '4px' }}>{pos}</div>
           </div>
         )
       })}
@@ -261,7 +261,7 @@ function CartaCattura({ c }: { c: CatturaGruppo }) {
   return (
     <a class="vetro" href={`#/classifica/cattura/${c.id}`}>
       {c.urlFoto && <img class="foto-cattura" src={c.urlFoto} alt={specie} loading="lazy" />}
-      <div class="riga" style={{ padding: 14 }}>
+      <div class="riga" style={{ padding: '14px' }}>
         <Avatar url={c.urlAvatar} nome={c.nome} lato={36} />
         <div class="cresce">
           <div style={{ fontWeight: 600 }}>{c.nome} · {c.numero > 1 ? `${c.numero} × ` : ''}{specie}</div>
@@ -288,7 +288,7 @@ function Invito({ gruppo, onChiudi }: { gruppo: Gruppo; onChiudi: () => void }) 
   return (
     <div class="dialogo-fondo" onClick={onChiudi}>
       <div class="dialogo colonna" onClick={(e) => e.stopPropagation()}>
-        <b style={{ fontSize: 20 }}>Invita amici</b>
+        <b style={{ fontSize: '20px' }}>Invita amici</b>
         <span class="tenue centro">Codice del gruppo</span>
         <div class="codice-invito" onClick={() => { navigator.clipboard?.writeText(gruppo.codice_invito); setCopiato(true) }}>{gruppo.codice_invito}</div>
         <span class="piccolo tenue centro">{copiato ? 'Copiato' : "Chi ha il codice entra nel gruppo e vede classifica, catture e foto condivise. Tocca il codice per copiarlo."}</span>

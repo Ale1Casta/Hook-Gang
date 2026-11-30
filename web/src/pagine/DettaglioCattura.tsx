@@ -28,7 +28,7 @@ export function DettaglioCattura({ stato, id }: { stato: StatoGruppo; id?: strin
         <button class="tondo" aria-label="Indietro" onClick={() => history.length > 1 ? history.back() : (location.hash = '#/classifica')}>
           <Icona nome="indietro" />
         </button>
-        <h1 style={{ fontSize: 22 }} class="taglia">{nome}</h1>
+        <h1 style={{ fontSize: '22px' }} class="taglia">{nome}</h1>
       </header>
       {errore && <Avviso testo={errore} />}
       {!c && !errore && <Giro />}
@@ -36,13 +36,13 @@ export function DettaglioCattura({ stato, id }: { stato: StatoGruppo; id?: strin
         <div class="colonna">
           <div class="vetro" style={{ overflow: 'hidden' }}>
             {c.urlFoto && <img class="foto-cattura" src={c.urlFoto} alt={nome} />}
-            <div class="scheda colonna" style={{ gap: 6 }}>
+            <div class="scheda colonna" style={{ gap: '6px' }}>
               <div class="riga">
                 <div class="cresce">
-                  <div style={{ fontSize: 26, fontWeight: 650 }}>{nome}</div>
+                  <div style={{ fontSize: '26px', fontWeight: 650 }}>{nome}</div>
                   {specie?.scientifico && <div class="tenue" style={{ fontStyle: 'italic' }}>{specie.scientifico}</div>}
                 </div>
-                <div style={{ fontSize: 26, fontWeight: 650, color: 'var(--verde)' }}>× {c.numero}</div>
+                <div style={{ fontSize: '26px', fontWeight: 650, color: 'var(--verde)' }}>× {c.numero}</div>
               </div>
               {c.rilasciati > 0 && (
                 <div class="piccolo" style={{ color: 'var(--verde)' }}>
@@ -52,7 +52,7 @@ export function DettaglioCattura({ stato, id }: { stato: StatoGruppo; id?: strin
             </div>
           </div>
 
-          <div class="vetro scheda colonna" style={{ gap: 10 }}>
+          <div class="vetro scheda colonna" style={{ gap: '10px' }}>
             <Voce etichetta="Pescatore" valore={c.nome} />
             <Voce etichetta="Data" valore={`${formato.giornoLungo(c.dataOra)}, ${formato.ora(c.dataOra)}`} />
             {c.lunghezzaCm != null && <Voce etichetta="Lunghezza" valore={`${formato.numero(c.lunghezzaCm)} cm`} />}
@@ -102,10 +102,10 @@ function Condizioni({ m }: { m: Record<string, any> }) {
   if (m.mareaCrescente != null) righe.push(['Marea', m.mareaCrescente ? 'crescente' : 'calante'])
   if (righe.length === 0) return null
   return (
-    <div class="vetro scheda colonna" style={{ gap: 6, background: 'var(--verde-tenue)', color: 'var(--su-verde-tenue)' }}>
+    <div class="vetro scheda colonna" style={{ gap: '6px', background: 'var(--verde-tenue)', color: 'var(--su-verde-tenue)' }}>
       <b>Condizioni al momento</b>
       {righe.map(([e, v]) => (
-        <div key={e} class="riga" style={{ gap: 8 }}><span style={{ width: 90 }}>{e}</span><span>{v}</span></div>
+        <div key={e} class="riga" style={{ gap: '8px' }}><span style={{ width: '90px' }}>{e}</span><span>{v}</span></div>
       ))}
       <span class="piccolo">Fonte: {m.fonte ?? 'Open-Meteo'}</span>
     </div>

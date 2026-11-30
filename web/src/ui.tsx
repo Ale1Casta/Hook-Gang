@@ -32,7 +32,7 @@ export function Icona({ nome, dimensione = 24 }: { nome: keyof typeof PERCORSI |
 
 export function Avatar({ url, nome, lato, colore, bordo }: { url?: string; nome: string; lato: number; colore?: string; bordo?: string }) {
   return (
-    <div class="avatar" style={{ width: lato, height: lato, fontSize: lato * 0.42, background: colore, boxShadow: bordo ? `0 0 0 2px ${bordo}` : undefined }}>
+    <div class="avatar" style={{ width: `${lato}px`, height: `${lato}px`, fontSize: `${Math.round(lato * 0.42)}px`, background: colore, boxShadow: bordo ? `0 0 0 2px ${bordo}` : undefined }}>
       {url ? <img src={url} alt={nome} loading="lazy" /> : (nome.trim()[0] ?? '?').toUpperCase()}
     </div>
   )

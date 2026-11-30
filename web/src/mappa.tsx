@@ -43,8 +43,8 @@ export function AnteprimaPunto({ lat, lon, titolo }: { lat: number; lon: number;
     return () => mappa.remove()
   }, [lat, lon])
   return (
-    <div class="vetro" style={{ overflow: 'hidden', padding: 0 }}>
-      <div ref={el} style={{ height: 220 }} aria-label={`Mappa: ${titolo}`} />
+    <div class="vetro" style={{ overflow: 'hidden', padding: '0px' }}>
+      <div ref={el} style={{ height: '220px' }} aria-label={`Mappa: ${titolo}`} />
     </div>
   )
 }
