@@ -20,7 +20,7 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.CenterFocusStrong
 import androidx.compose.material.icons.outlined.OpenInFull
-import androidx.compose.material3.Card
+import it.hookgang.app.ui.tema.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -70,7 +70,7 @@ fun AnteprimaPunto(lat: Double, lon: Double, onApri: () -> Unit, modifier: Modif
             Surface(
                 onClick = onApri,
                 shape = CircleShape,
-                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.94f),
                 shadowElevation = 2.dp,
                 modifier = Modifier.align(Alignment.BottomEnd).padding(10.dp).size(40.dp),
             ) {
@@ -91,7 +91,7 @@ fun MappaPuntoScreen(lat: Double, lon: Double, titolo: String, onIndietro: () ->
 
         Surface(
             shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surface,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
             shadowElevation = 4.dp,
             modifier = Modifier.statusBarsPadding().padding(12.dp).fillMaxWidth(),
         ) {
@@ -118,7 +118,7 @@ fun MappaPuntoScreen(lat: Double, lon: Double, titolo: String, onIndietro: () ->
 
         Surface(
             shape = CircleShape,
-            color = MaterialTheme.colorScheme.surface,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
             shadowElevation = 4.dp,
             modifier = Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(16.dp).size(48.dp),
         ) {

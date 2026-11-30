@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Card
+import it.hookgang.app.ui.tema.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -172,7 +172,7 @@ private fun Quadrante(g: GiornoAstro, selezionata: Long, coloreLuna: Color) {
     val misuratore = rememberTextMeasurer()
     val testo = colori.onSurfaceVariant
     val forte = colori.onSurface
-    val sfondoCarta = colori.surfaceContainer
+    val sfondoCarta = colori.surfaceContainerHigh
     val bordo = colori.outlineVariant
     val contorno = colori.outline
     val angoloSel by animateFloatAsState(angolo(selezionata - g.inizio), label = "lancetta")

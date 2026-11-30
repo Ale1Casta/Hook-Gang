@@ -1,5 +1,6 @@
 package it.hookgang.app.ui.profilo
 
+import it.hookgang.app.ui.tema.spazioBarra
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -30,7 +31,7 @@ import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.Phishing
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
+import it.hookgang.app.ui.tema.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -91,7 +92,7 @@ fun ProfiloScreen(
             navigationIcon = { IconButton(onClick = onIndietro) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, "Indietro") } },
         )
         Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp),
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp + spazioBarra()),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             // Testata: foto, nome, gruppo.
@@ -114,8 +115,7 @@ fun ProfiloScreen(
                             onClick = { galleria.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
                             shape = CircleShape,
                             color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.align(Alignment.BottomEnd).size(34.dp)
-                                .border(3.dp, MaterialTheme.colorScheme.surface, CircleShape),
+                            modifier = Modifier.align(Alignment.BottomEnd).size(34.dp),
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(Icons.Outlined.PhotoCamera, "Cambia foto", Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onPrimary)

@@ -1,5 +1,7 @@
 package it.hookgang.app.ui.gruppo
 
+import it.hookgang.app.ui.tema.spazioBarra
+import it.hookgang.app.ui.tema.SelettorePillola
 import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -40,7 +42,7 @@ import androidx.compose.material.icons.outlined.Phishing
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
+import it.hookgang.app.ui.tema.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -260,7 +262,7 @@ private fun Classifica(
             TopAppBar(
                 title = {
                     Column {
-                        Text(s.gruppo.nome, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(s.gruppo.nome, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.headlineMedium)
                         Text(s.nome, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 },
@@ -268,7 +270,7 @@ private fun Classifica(
                     IconButton(onClick = { invito = true }) { Icon(Icons.Outlined.PersonAdd, "Invita amici") }
                     Box {
                         IconButton(onClick = { menu = true }) { Icon(Icons.Outlined.MoreVert, "Altro") }
-                        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
                             DropdownMenuItem(
                                 text = { Text("Esci dall'account") },
                                 leadingIcon = { Icon(Icons.AutoMirrored.Outlined.Logout, null) },
@@ -294,20 +296,16 @@ private fun Classifica(
         ) {
             val posti = ui.posti[ui.periodo].orEmpty()
             LazyColumn(
-                contentPadding = PaddingValues(16.dp),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp + spazioBarra()),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier.fillMaxSize(),
             ) {
                 item {
-                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                        Periodo.entries.forEachIndexed { i, p ->
-                            SegmentedButton(
-                                selected = ui.periodo == p,
-                                onClick = { vm.scegliPeriodo(p) },
-                                shape = SegmentedButtonDefaults.itemShape(i, Periodo.entries.size),
-                            ) { Text(p.titolo) }
-                        }
-                    }
+                    SelettorePillola(
+                        voci = Periodo.entries.map { it.titolo },
+                        selezionata = Periodo.entries.indexOf(ui.periodo),
+                        onSeleziona = { vm.scegliPeriodo(Periodo.entries[it]) },
+                    )
                 }
                 ui.errore?.let { e ->
                     item { Avviso(e) }
@@ -571,7 +569,7 @@ private fun Pagina(
     contenuto: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
 ) {
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).imePadding().padding(24.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).imePadding().padding(24.dp).padding(bottom = spazioBarra()),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Spacer(Modifier.height(24.dp))

@@ -32,7 +32,7 @@ import androidx.compose.material.icons.outlined.MyLocation
 import androidx.compose.material.icons.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material3.Card
+import it.hookgang.app.ui.tema.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -92,8 +92,7 @@ fun MappaLuogo(
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
     Card(
-        shape = RoundedCornerShape(20.dp),
-        elevation = CardDefaults.cardElevation(2.dp),
+        shape = RoundedCornerShape(24.dp),
         modifier = Modifier.fillMaxWidth().height(240.dp),
     ) {
         Box(Modifier.fillMaxSize()) {
@@ -258,7 +257,7 @@ private fun TendinaLuoghi(
                 Icon(Icons.Outlined.ArrowDropDown, contentDescription = "Cambia luogo")
             }
         }
-        DropdownMenu(expanded = aperta, onDismissRequest = { aperta = false }) {
+        DropdownMenu(expanded = aperta, onDismissRequest = { aperta = false }, containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
             Text(
                 if (ui.spot.isEmpty()) "Nessuno spot salvato" else "I tuoi spot",
                 style = MaterialTheme.typography.labelMedium,

@@ -49,7 +49,7 @@ import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
+import it.hookgang.app.ui.tema.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
@@ -175,7 +175,7 @@ fun FormCatturaScreen(
             Spacer(Modifier.height(8.dp))
         }
 
-        Surface(tonalElevation = 3.dp) {
+        Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh) {
             Button(
                 onClick = vm::salva,
                 enabled = ui.puoSalvare,
@@ -449,7 +449,7 @@ private fun PosizioneCattura(
                     leadingIcon = { Icon(Icons.Outlined.Bookmark, null, Modifier.size(18.dp)) },
                     trailingIcon = { Icon(Icons.Outlined.ArrowDropDown, null, Modifier.size(18.dp)) },
                 )
-                DropdownMenu(expanded = menuSpot, onDismissRequest = { menuSpot = false }) {
+                DropdownMenu(expanded = menuSpot, onDismissRequest = { menuSpot = false }, containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
                     if (ui.spot.isEmpty()) {
                         DropdownMenuItem(
                             text = { Text("Nessuno spot salvato: scegli il punto sulla mappa e salvalo") },

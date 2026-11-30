@@ -1,5 +1,15 @@
 package it.hookgang.app.ui
 
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Box
+import it.hookgang.app.ui.tema.LocalSpazioBarra
+import it.hookgang.app.ui.tema.ALTEZZA_BARRA
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -8,8 +18,6 @@ import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.Phishing
 import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,6 +49,10 @@ import it.hookgang.app.ui.meteo.SceltaLuogoScreen
 import androidx.compose.runtime.remember
 import androidx.lifecycle.viewmodel.compose.viewModel
 import it.hookgang.app.ui.gruppo.ClassificaScreen
+import it.hookgang.app.ui.tema.BarraPillola
+import it.hookgang.app.ui.tema.SfondoVetro
+import it.hookgang.app.ui.tema.VoceBarra
+import androidx.compose.ui.graphics.Color
 import it.hookgang.app.ui.gruppo.DettaglioCatturaGruppoScreen
 import it.hookgang.app.ui.gruppo.GruppoViewModel
 import it.hookgang.app.ui.mappa.Coordinate
@@ -80,38 +92,16 @@ fun HookGangApp() {
     val voceCorrente by nav.currentBackStackEntryAsState()
     val destinazione = voceCorrente?.destination
 
-    Scaffold(
-        contentWindowInsets = WindowInsets(0),
-        bottomBar = {
-            // Nel modulo della cattura la barra si nasconde per lasciare spazio al pulsante Salva.
-            if (!Rotte.eModulo(destinazione?.route)) NavigationBar {
-                Scheda.entries.forEach { scheda ->
-                    val selezionata = destinazione?.hierarchy?.any { it.route == scheda.grafo } == true
-                    NavigationBarItem(
-                        selected = selezionata,
-                        onClick = {
-                            if (selezionata) {
-                                // Tocco sulla scheda già aperta: torna alla prima schermata della scheda.
-                                nav.popBackStack(scheda.home, inclusive = false)
-                            } else {
-                                nav.navigate(scheda.grafo) {
-                                    popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            }
-                        },
-                        icon = { Icon(scheda.icona, contentDescription = null) },
-                        label = { Text(scheda.titolo) },
-                    )
-                }
-            }
-        },
-    ) { padding ->
+    // Nel modulo della cattura e sulle mappe a tutto schermo la barra si nasconde.
+    val conBarra = !Rotte.eModulo(destinazione?.route)
+    val spazio = if (conBarra) ALTEZZA_BARRA + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() else 0.dp
+    SfondoVetro {
+    CompositionLocalProvider(LocalSpazioBarra provides spazio) {
+    Box(Modifier.fillMaxSize()) {
         NavHost(
             navController = nav,
             startDestination = Scheda.Diario.grafo,
-            modifier = Modifier.padding(padding),
+            modifier = Modifier.fillMaxSize(),
         ) {
             navigation(startDestination = Scheda.Meteo.home, route = Scheda.Meteo.grafo) {
                 composable(Scheda.Meteo.home) {
@@ -217,6 +207,34 @@ fun HookGangApp() {
                 schermateComuni("classifica", nav)
             }
         }
+
+        // La barra galleggia sopra la pagina: niente fascia di sfondo sotto.
+        if (conBarra) {
+            Box(Modifier.align(Alignment.BottomCenter)) {
+                    val attiva = Scheda.entries.indexOfFirst { scheda ->
+                        destinazione?.hierarchy?.any { it.route == scheda.grafo } == true
+                    }
+                    BarraPillola(
+                        voci = Scheda.entries.map { VoceBarra(it.titolo, it.icona) },
+                        selezionata = attiva,
+                        onSeleziona = { i ->
+                            val scheda = Scheda.entries[i]
+                            if (i == attiva) {
+                                // Tocco sulla scheda già aperta: torna alla prima schermata della scheda.
+                                nav.popBackStack(scheda.home, inclusive = false)
+                            } else {
+                                nav.navigate(scheda.grafo) {
+                                    popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                            }
+                        },
+                    )
+            }
+        }
+    }
+    }
     }
 }
 

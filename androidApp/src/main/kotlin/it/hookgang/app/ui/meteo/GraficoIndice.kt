@@ -30,10 +30,17 @@ import java.time.ZoneId
 /** Colore dell'indice: dal grigio (basso) al verde acqua (alto). */
 @Composable
 fun coloreIndice(valore: Int): Color {
-    val basso = MaterialTheme.colorScheme.surfaceContainerHigh
-    val alto = MaterialTheme.colorScheme.secondary
-    return lerp(basso, alto, (valore / 80f).coerceIn(0.15f, 1f))
+    val basso = MaterialTheme.colorScheme.surfaceContainerHighest
+    val alto = MaterialTheme.colorScheme.primary
+    return lerp(basso, alto, forzaIndice(valore))
 }
+
+/** Colore del numero sopra [coloreIndice]: chiaro sul verde pieno, scuro sul verde tenue. */
+@Composable
+fun testoIndice(valore: Int): Color =
+    if (forzaIndice(valore) > 0.55f) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+
+private fun forzaIndice(valore: Int) = (valore / 80f).coerceIn(0.15f, 1f)
 
 /** Barre orarie dell'indice di attività per un giorno; tocca o trascina per scegliere l'ora. */
 @Composable
@@ -52,7 +59,7 @@ fun GraficoIndice(voci: List<VoceIndice>, selezionata: Int, onSeleziona: (Int) -
     Canvas(
         Modifier
             .fillMaxWidth()
-            .height(120.dp)
+            .height(180.dp)
             .semantics { contentDescription = "Indice di attività ora per ora, massimo ${migliore.valore} su 100" }
             .pointerInput(voci.size) {
                 detectTapGestures { p -> seleziona((p.x / size.width * voci.size).toInt().coerceIn(0, voci.lastIndex)) }

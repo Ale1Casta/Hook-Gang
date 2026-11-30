@@ -299,7 +299,7 @@ internal fun MappaScelta(
             Surface(
                 shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
                 shadowElevation = 12.dp,
-                color = colori.surfaceContainerLow,
+                color = colori.surfaceContainerHigh,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(

@@ -1,5 +1,6 @@
 package it.hookgang.app.ui.catalogo
 
+import it.hookgang.app.ui.tema.spazioBarra
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,7 +24,7 @@ import androidx.compose.material.icons.outlined.CloudDone
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material3.Card
+import it.hookgang.app.ui.tema.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -63,7 +64,7 @@ fun CatalogoScreen(
 
     Column(Modifier.fillMaxSize()) {
         TopAppBar(
-            title = { Text("Catalogo specie") },
+            title = { Text("Catalogo", style = MaterialTheme.typography.headlineMedium) },
             actions = {
                 if (inCorso) {
                     CircularProgressIndicator(Modifier.padding(12.dp).size(24.dp), strokeWidth = 2.dp)
@@ -110,7 +111,7 @@ fun CatalogoScreen(
                 ui.totale == 0 -> MessaggioVuoto("Il catalogo è vuoto.\nTira giù per scaricarlo da GitHub.")
                 ui.risultati.isEmpty() -> MessaggioVuoto("Nessuna specie trovata per \"${ui.ricerca}\".")
                 else -> LazyColumn(
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp + spazioBarra()),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                     modifier = Modifier.fillMaxSize(),
                 ) {

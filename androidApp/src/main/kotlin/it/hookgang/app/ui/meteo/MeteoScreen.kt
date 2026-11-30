@@ -1,5 +1,6 @@
 package it.hookgang.app.ui.meteo
 
+import it.hookgang.app.ui.tema.spazioBarra
 import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -41,7 +42,7 @@ import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
+import it.hookgang.app.ui.tema.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -118,7 +119,7 @@ fun MeteoScreen(vm: MeteoViewModel, onScegliLuogo: () -> Unit) {
 
     Column(Modifier.fillMaxSize()) {
         TopAppBar(
-            title = { Text("Meteo e mare") },
+            title = { Text("Meteo", style = MaterialTheme.typography.headlineMedium) },
             actions = {
                 if (ui.caricamento) {
                     CircularProgressIndicator(Modifier.padding(12.dp).size(24.dp), strokeWidth = 2.dp)
@@ -131,7 +132,7 @@ fun MeteoScreen(vm: MeteoViewModel, onScegliLuogo: () -> Unit) {
             Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState(), enabled = !mappaToccata)
-                .padding(bottom = 24.dp),
+                .padding(bottom = 24.dp + spazioBarra()),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             MappaLuogo(
@@ -295,21 +296,23 @@ private fun SchedaGiorno(g: Giorno, oggi: LocalDate, scelto: Boolean, onClick: (
         oggi.plusDays(1) -> "Domani"
         else -> DateTimeFormatter.ofPattern("EEE d", Locale.ITALIAN).format(g.data).replaceFirstChar { it.titlecase(Locale.ITALIAN) }
     }
+    // Tutte le caselle larghe uguali, qualunque sia il nome del giorno.
     Card(
         onClick = onClick,
         colors = CardDefaults.cardColors(
             containerColor = if (scelto) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
         ),
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(18.dp),
+        modifier = Modifier.width(78.dp),
     ) {
-        Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(nome, style = MaterialTheme.typography.labelLarge)
+        Column(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(nome, style = MaterialTheme.typography.labelLarge, maxLines = 1)
             Spacer(Modifier.height(6.dp))
             Box(
                 Modifier.size(36.dp).clip(CircleShape).background(coloreIndice(g.massimo)),
                 contentAlignment = Alignment.Center,
             ) {
-                Text("${g.massimo}", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                Text("${g.massimo}", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = testoIndice(g.massimo))
             }
             val vento = g.ore.mapNotNull { it.ventoKn }.maxOrNull()
             Spacer(Modifier.height(4.dp))
@@ -341,7 +344,7 @@ private fun MomentiMigliori(g: Giorno, onScegli: (it.hookgang.shared.indice.Fine
                     Box(
                         Modifier.size(40.dp).clip(CircleShape).background(coloreIndice(f.picco)),
                         contentAlignment = Alignment.Center,
-                    ) { Text("${f.picco}", fontWeight = FontWeight.Bold) }
+                    ) { Text("${f.picco}", fontWeight = FontWeight.Bold, color = testoIndice(f.picco)) }
                     Spacer(Modifier.width(12.dp))
                     Column {
                         Text(
@@ -381,7 +384,11 @@ private fun Grafici(ore: List<OraMeteo>, maree: List<EventoMarea>, haMare: Boole
         val segni = maree.map { m ->
             Segno(ore.indexOfLast { it.t <= m.t }.coerceAtLeast(0), if (m.tipo == TipoMarea.ALTA) "A" else "B")
         }
-        GraficoOrario("Marea (livello del mare)", ore, { it.livelloMare }, { "${segno(it)} m" }, c.tertiary, sel, onSel, segni = segni)
+        GraficoOrario(
+            "Marea (livello del mare)", ore, { it.livelloMare }, { "${segno(it)} m" }, c.tertiary, sel, onSel,
+            segni = segni,
+            formatoAsse = { v -> if (v == 0.0) "0 m" else "%+.1f m".format(Locale.ITALIAN, v) },
+        )
     }
     GraficoOrario("Pressione (hPa)", ore, { it.pressione }, { "%.0f hPa".format(it) }, c.onSurfaceVariant, sel, onSel)
     if (haMare) {

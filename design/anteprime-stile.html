@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hook Gang · anteprime di stile</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --pagina:#eef1f0; --testo-pagina:#1d2422; }
+  body.notte { --pagina:#0c100f; --testo-pagina:#e4ebe9; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Inter, system-ui, sans-serif; background:var(--pagina); color:var(--testo-pagina); transition:background .3s; }
+  header.pagina { max-width:1180px; margin:0 auto; padding:28px 20px 8px; display:flex; flex-wrap:wrap; gap:16px; align-items:center; justify-content:space-between; }
+  header.pagina h1 { font-size:22px; font-weight:600; margin:0; }
+  header.pagina p { margin:4px 0 0; opacity:.7; font-size:14px; }
+  .interruttore { display:flex; padding:4px; border-radius:999px; background:rgba(127,140,136,.18); }
+  .interruttore button { border:0; background:transparent; color:inherit; font:inherit; font-size:14px; padding:8px 16px; border-radius:999px; cursor:pointer; display:flex; gap:6px; align-items:center; }
+  .interruttore button.attivo { background:var(--testo-pagina); color:var(--pagina); }
+  .griglia { max-width:1180px; margin:0 auto; padding:16px 20px 48px; display:grid; grid-template-columns:repeat(auto-fit, minmax(330px, 1fr)); gap:28px; justify-items:center; }
+  .proposta { display:flex; flex-direction:column; align-items:center; gap:14px; }
+  .proposta h2 { margin:0; font-size:17px; font-weight:600; }
+  .proposta .descr { margin:0; font-size:13px; opacity:.7; text-align:center; max-width:330px; line-height:1.5; }
+
+  .telefono { width:330px; height:690px; border-radius:44px; padding:10px; background:#111; box-shadow:0 20px 50px rgba(0,0,0,.25); }
+  .schermo { position:relative; width:100%; height:100%; border-radius:36px; overflow:hidden; background:var(--sfondo); color:var(--testo); }
+  .sfondo-forme { position:absolute; inset:0; pointer-events:none; }
+  .contenuto { position:relative; height:100%; padding:14px 16px 0; overflow:hidden; }
+  .stato { display:flex; justify-content:space-between; font-size:12px; font-weight:600; padding:2px 10px 10px; opacity:.85; }
+  .titolo { display:flex; align-items:center; justify-content:space-between; margin:6px 2px 14px; }
+  .titolo h3 { margin:0; font-size:28px; font-weight:600; letter-spacing:-.5px; }
+  .tondo { width:38px; height:38px; border-radius:50%; display:grid; place-items:center; background:var(--vetro); border:1px solid var(--bordo-vetro); backdrop-filter:blur(var(--sfoc)); -webkit-backdrop-filter:blur(var(--sfoc)); font-size:19px; }
+  .scheda { background:var(--vetro); border:1px solid var(--bordo-vetro); border-radius:24px; backdrop-filter:blur(var(--sfoc)) saturate(1.4); -webkit-backdrop-filter:blur(var(--sfoc)) saturate(1.4); box-shadow:var(--ombra); }
+  .riassunto { padding:16px 18px; display:flex; justify-content:space-between; margin-bottom:12px; }
+  .riassunto div { text-align:center; flex:1; }
+  .riassunto b { display:block; font-size:24px; font-weight:600; color:var(--accento); }
+  .riassunto span { font-size:11px; opacity:.65; }
+  .seg { display:flex; padding:4px; border-radius:999px; background:var(--vetro); border:1px solid var(--bordo-vetro); backdrop-filter:blur(var(--sfoc)); -webkit-backdrop-filter:blur(var(--sfoc)); margin-bottom:12px; }
+  .seg div { flex:1; text-align:center; font-size:13px; padding:7px 0; border-radius:999px; opacity:.7; }
+  .seg div.on { background:var(--pill); color:var(--su-pill); opacity:1; font-weight:500; }
+  .cattura { display:flex; align-items:center; gap:12px; padding:10px; margin-bottom:10px; }
+  .foto { width:52px; height:52px; border-radius:16px; flex:none; background:var(--foto); display:grid; place-items:center; color:var(--accento); font-size:22px; }
+  .cattura .t { flex:1; min-width:0; }
+  .cattura .t b { display:block; font-size:15px; font-weight:500; }
+  .cattura .t span { font-size:12px; opacity:.6; }
+  .num { font-size:15px; font-weight:600; color:var(--accento); }
+  .fab { position:absolute; right:18px; bottom:104px; height:52px; padding:0 20px; border-radius:999px; display:flex; align-items:center; gap:8px; font-size:14px; font-weight:500; background:var(--pill); color:var(--su-pill); box-shadow:0 8px 22px var(--ombra-fab); }
+
+  .barra { position:absolute; left:14px; right:14px; bottom:22px; display:flex; padding:6px; border-radius:999px; background:var(--vetro-barra); border:1px solid var(--bordo-vetro); backdrop-filter:blur(24px) saturate(1.6); -webkit-backdrop-filter:blur(24px) saturate(1.6); box-shadow:var(--ombra); }
+  .barra div { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; height:52px; border-radius:999px; font-size:11px; opacity:.65; }
+  .barra div i { font-size:21px; }
+  .barra div.on { background:var(--pill); color:var(--su-pill); opacity:1; font-weight:500; }
+  .barra.solo-testo div { flex-direction:row; gap:0; font-size:13px; height:44px; }
+  .barra.solo-testo div i { display:none; }
+  .barra.espandi div:not(.on) span { display:none; }
+  .barra.espandi div { flex:0 0 52px; }
+  .barra.espandi div.on { flex:1; flex-direction:row; gap:8px; font-size:13px; }
+  .barra.espandi { justify-content:space-between; }
+
+  /* Direzione A: vetro su forme verdi sfocate */
+  .A { --sfondo:#f3f7f5; --testo:#14201d; --vetro:rgba(255,255,255,.55); --vetro-barra:rgba(255,255,255,.62); --bordo-vetro:rgba(255,255,255,.75); --sfoc:18px; --accento:#2E7D74; --pill:#2E7D74; --su-pill:#fff; --foto:rgba(46,125,116,.12); --ombra:0 6px 20px rgba(20,60,55,.08); --ombra-fab:rgba(46,125,116,.35); }
+  .notte .A { --sfondo:#0b1311; --testo:#e6f0ed; --vetro:rgba(255,255,255,.07); --vetro-barra:rgba(30,42,39,.55); --bordo-vetro:rgba(255,255,255,.12); --accento:#8FD4C9; --pill:#8FD4C9; --su-pill:#0b2420; --foto:rgba(143,212,201,.12); --ombra:0 6px 24px rgba(0,0,0,.35); --ombra-fab:rgba(143,212,201,.25); }
+  /* Direzione B: essenziale, superfici piene, vetro solo su barra */
+  .B { --sfondo:#fafbfa; --testo:#161a19; --vetro:#ffffff; --vetro-barra:rgba(255,255,255,.72); --bordo-vetro:rgba(22,26,25,.08); --sfoc:0px; --accento:#2E7D74; --pill:#161a19; --su-pill:#fff; --foto:#eef3f1; --ombra:none; --ombra-fab:rgba(0,0,0,.18); }
+  .notte .B { --sfondo:#0e0f0f; --testo:#ececec; --vetro:#171919; --vetro-barra:rgba(28,30,30,.72); --bordo-vetro:rgba(255,255,255,.08); --accento:#8FD4C9; --pill:#ececec; --su-pill:#0e0f0f; --foto:#1d2221; --ombra:none; --ombra-fab:rgba(0,0,0,.5); }
+  /* Direzione C: laguna, fondo verde sfumato e vetro più trasparente */
+  .C { --sfondo:linear-gradient(170deg,#dff1ec 0%,#cfe8e1 45%,#e9f4ef 100%); --testo:#0f2a25; --vetro:rgba(255,255,255,.42); --vetro-barra:rgba(255,255,255,.5); --bordo-vetro:rgba(255,255,255,.65); --sfoc:22px; --accento:#145149; --pill:rgba(20,81,73,.92); --su-pill:#e8f7f3; --foto:rgba(255,255,255,.55); --ombra:0 8px 24px rgba(15,60,52,.10); --ombra-fab:rgba(20,81,73,.35); }
+  .notte .C { --sfondo:linear-gradient(170deg,#0d2622 0%,#0a1a17 50%,#081311 100%); --testo:#e3f4ef; --vetro:rgba(143,212,201,.08); --vetro-barra:rgba(143,212,201,.10); --bordo-vetro:rgba(143,212,201,.18); --accento:#8FD4C9; --pill:rgba(143,212,201,.9); --su-pill:#062220; --foto:rgba(143,212,201,.10); --ombra:0 8px 28px rgba(0,0,0,.4); --ombra-fab:rgba(143,212,201,.2); }
+</style>
+</head>
+<body>
+<header class="pagina">
+  <div>
+    <h1>Hook Gang · tre direzioni di stile</h1>
+    <p>Stessa schermata (Diario) in tre stili. Usa il selettore per vedere il tema giorno e notte.</p>
+  </div>
+  <div class="interruttore" role="group" aria-label="Tema">
+    <button id="giorno" class="attivo"><i class="ti ti-sun"></i>Giorno</button>
+    <button id="notte"><i class="ti ti-moon"></i>Notte</button>
+  </div>
+</header>
+
+<div class="griglia" id="griglia"></div>
+
+<template id="schermata">
+  <div class="telefono"><div class="schermo">
+    <svg class="sfondo-forme" viewBox="0 0 310 670" preserveAspectRatio="none"></svg>
+    <div class="contenuto">
+      <div class="stato"><span>9:41</span><span><i class="ti ti-antenna-bars-5"></i> <i class="ti ti-battery-3"></i></span></div>
+      <div class="titolo"><h3>Diario</h3><div class="tondo"><i class="ti ti-search"></i></div></div>
+      <div class="scheda riassunto">
+        <div><b>42</b><span>pesci</span></div>
+        <div><b>18</b><span>catture</span></div>
+        <div><b>9</b><span>giorni</span></div>
+      </div>
+      <div class="seg"><div class="on">Catture</div><div>Per specie</div></div>
+      <div class="scheda cattura"><div class="foto"><i class="ti ti-fish"></i></div><div class="t"><b>Menola</b><span>Oggi 07:40 · Diga Barcola</span></div><div class="num">× 3</div></div>
+      <div class="scheda cattura"><div class="foto"><i class="ti ti-fish"></i></div><div class="t"><b>Fragolino</b><span>24 nov · Santa Croce</span></div><div class="num">× 1</div></div>
+      <div class="scheda cattura"><div class="foto"><i class="ti ti-fish"></i></div><div class="t"><b>Mormora</b><span>24 nov · 21 cm</span></div><div class="num">× 1</div></div>
+      <div class="scheda cattura"><div class="foto"><i class="ti ti-fish"></i></div><div class="t"><b>Tanuta</b><span>24 nov · rilasciata</span></div><div class="num">× 1</div></div>
+    </div>
+    <div class="fab"><i class="ti ti-plus"></i>Nuova cattura</div>
+    <div class="barra">
+      <div><i class="ti ti-sun"></i><span>Meteo</span></div>
+      <div class="on"><i class="ti ti-notebook"></i><span>Diario</span></div>
+      <div><i class="ti ti-fish-hook"></i><span>Catalogo</span></div>
+      <div><i class="ti ti-trophy"></i><span>Classifica</span></div>
+    </div>
+  </div></div>
+</template>
+
+<script>
+  const proposte = [
+    { cls: 'A', nome: 'A · Vetro', barra: '',
+      descr: 'Schede di vetro smerigliato sopra macchie verdi sfocate. Barra a pillola con icona e nome, la scheda attiva piena di verde.' },
+    { cls: 'B', nome: 'B · Essenziale', barra: 'solo-testo',
+      descr: 'Superfici piene e bordi sottilissimi, il verde solo per i numeri. Vetro solo sulla barra, che ha solo testo, come un selettore Traduzione / Chat.' },
+    { cls: 'C', nome: 'C · Laguna', barra: 'espandi',
+      descr: 'Fondo verde sfumato, vetro più trasparente. Barra con sole icone, la scheda attiva si allarga e mostra il nome.' },
+  ];
+  const forme = {
+    A: [['#5ec4b0', 60, 170, 120], ['#2E7D74', 270, 420, 140], ['#b6e6d8', 40, 600, 110]],
+    B: [],
+    C: [['#ffffff', 280, 120, 120], ['#8FD4C9', 30, 520, 130]],
+  };
+  const griglia = document.getElementById('griglia');
+  const modello = document.getElementById('schermata');
+  for (const p of proposte) {
+    const box = document.createElement('div');
+    box.className = 'proposta';
+    box.innerHTML = `<h2>${p.nome}</h2>`;
+    const tel = modello.content.cloneNode(true);
+    const schermo = tel.querySelector('.schermo');
+    schermo.classList.add(p.cls);
+    if (p.barra) tel.querySelector('.barra').classList.add(p.barra);
+    const svg = tel.querySelector('svg');
+    svg.innerHTML = '<defs><filter id="f' + p.cls + '"><feGaussianBlur stdDeviation="40"/></filter></defs>' +
+      forme[p.cls].map(([c, x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity=".55" filter="url(#f${p.cls})"/>`).join('');
+    box.appendChild(tel);
+    const d = document.createElement('p');
+    d.className = 'descr';
+    d.textContent = p.descr;
+    box.appendChild(d);
+    griglia.appendChild(box);
+  }
+  const g = document.getElementById('giorno'), n = document.getElementById('notte');
+  g.onclick = () => { document.body.classList.remove('notte'); g.classList.add('attivo'); n.classList.remove('attivo'); };
+  n.onclick = () => { document.body.classList.add('notte'); n.classList.add('attivo'); g.classList.remove('attivo'); };
+</script>
+</body>
+</html>

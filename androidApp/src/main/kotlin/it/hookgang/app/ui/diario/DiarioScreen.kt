@@ -1,5 +1,9 @@
 package it.hookgang.app.ui.diario
 
+import it.hookgang.app.ui.tema.spazioBarra
+import androidx.compose.material3.FloatingActionButtonDefaults
+import androidx.compose.foundation.shape.CircleShape
+import it.hookgang.app.ui.tema.SelettorePillola
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -23,7 +27,7 @@ import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Phishing
-import androidx.compose.material3.Card
+import it.hookgang.app.ui.tema.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -43,6 +47,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -70,20 +75,27 @@ fun DiarioScreen(
 
     Scaffold(
         contentWindowInsets = WindowInsets(0),
-        topBar = { TopAppBar(title = { Text("Diario") }) },
+        topBar = { TopAppBar(title = { Text("Diario", style = MaterialTheme.typography.headlineMedium) }) },
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = onNuovaCattura,
+                shape = CircleShape,
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+                elevation = FloatingActionButtonDefaults.elevation(2.dp, 2.dp, 2.dp, 2.dp),
+                modifier = Modifier.padding(bottom = spazioBarra()),
                 icon = { Icon(Icons.Outlined.Add, contentDescription = null) },
                 text = { Text("Nuova cattura") },
             )
         },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
-            PrimaryTabRow(selectedTabIndex = scheda) {
-                Tab(selected = scheda == 0, onClick = { scheda = 0 }, text = { Text("Catture") })
-                Tab(selected = scheda == 1, onClick = { scheda = 1 }, text = { Text("Per specie") })
-            }
+            SelettorePillola(
+                voci = listOf("Catture", "Per specie"),
+                selezionata = scheda,
+                onSeleziona = { scheda = it },
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            )
             when {
                 !ui.caricato -> Unit
                 ui.catture.isEmpty() -> DiarioVuoto(
@@ -101,7 +113,7 @@ fun DiarioScreen(
 private fun ElencoCatture(catture: List<VoceCattura>, onApri: (Long) -> Unit) {
     val perGiorno = catture.groupBy { Formati.data(it.cattura.dataOra) }
     LazyColumn(
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp + spazioBarra()),
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.fillMaxSize(),
     ) {
@@ -170,7 +182,7 @@ private fun RigaCattura(voce: VoceCattura, onClick: () -> Unit) {
 @Composable
 private fun ElencoPerSpecie(ui: DiarioUi, onApriSpecie: (String) -> Unit) {
     LazyColumn(
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 96.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 96.dp + spazioBarra()),
         modifier = Modifier.fillMaxSize(),
     ) {
         item {
@@ -212,7 +224,7 @@ private fun ElencoPerSpecie(ui: DiarioUi, onApriSpecie: (String) -> Unit) {
                 Icon(
                     Icons.Outlined.ChevronRight,
                     contentDescription = null,
-                    tint = if (id != null) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.surface,
+                    tint = if (id != null) MaterialTheme.colorScheme.outline else Color.Transparent,
                 )
             }
             HorizontalDivider()
@@ -223,7 +235,7 @@ private fun ElencoPerSpecie(ui: DiarioUi, onApriSpecie: (String) -> Unit) {
 @Composable
 private fun DiarioVuoto(puoImportare: Boolean, onImporta: () -> Unit) {
     Column(
-        Modifier.fillMaxSize().padding(32.dp),
+        Modifier.fillMaxSize().padding(32.dp).padding(bottom = spazioBarra()),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
