@@ -32,6 +32,10 @@ import it.hookgang.app.ui.diario.DettaglioCatturaScreen
 import it.hookgang.app.ui.diario.DiarioScreen
 import it.hookgang.app.ui.diario.FormCatturaScreen
 import it.hookgang.app.ui.meteo.MeteoScreen
+import it.hookgang.app.ui.meteo.MeteoViewModel
+import it.hookgang.app.ui.meteo.SceltaLuogoScreen
+import androidx.compose.runtime.remember
+import androidx.lifecycle.viewmodel.compose.viewModel
 import it.hookgang.app.ui.segnaposto.SegnapostoScreen
 
 /** Le quattro schede della barra in basso. Ogni scheda è un grafo con la sua pila di schermate. */
@@ -48,10 +52,12 @@ enum class Scheda(val grafo: String, val home: String, val titolo: String, val i
  */
 private object Rotte {
     const val NUOVA_CATTURA = "diario/nuova"
+    const val SCELTA_LUOGO = "meteo/luogo"
     fun specie(prefisso: String, id: String) = "$prefisso/specie/$id"
     fun cattura(prefisso: String, id: Long) = "$prefisso/cattura/$id"
     fun modifica(prefisso: String, id: Long) = "$prefisso/modifica/$id"
-    fun eModulo(rotta: String?) = rotta != null && (rotta == NUOVA_CATTURA || "/modifica/" in rotta)
+    /** Schermate a tutto schermo, senza barra in basso. */
+    fun eModulo(rotta: String?) = rotta != null && (rotta == NUOVA_CATTURA || rotta == SCELTA_LUOGO || "/modifica/" in rotta)
 }
 
 @Composable
@@ -94,7 +100,20 @@ fun HookGangApp() {
             modifier = Modifier.padding(padding),
         ) {
             navigation(startDestination = Scheda.Meteo.home, route = Scheda.Meteo.grafo) {
-                composable(Scheda.Meteo.home) { MeteoScreen() }
+                composable(Scheda.Meteo.home) {
+                    MeteoScreen(
+                        vm = viewModel(factory = MeteoViewModel.Factory),
+                        onScegliLuogo = { nav.navigate(Rotte.SCELTA_LUOGO) },
+                    )
+                }
+                composable(Rotte.SCELTA_LUOGO) {
+                    // Stesso ViewModel della schermata Meteo: il luogo scelto arriva direttamente lì.
+                    val voceMeteo = remember(it) { nav.getBackStackEntry(Scheda.Meteo.home) }
+                    SceltaLuogoScreen(
+                        vm = viewModel(viewModelStoreOwner = voceMeteo, factory = MeteoViewModel.Factory),
+                        onIndietro = { nav.popBackStack() },
+                    )
+                }
             }
 
             navigation(startDestination = Scheda.Diario.home, route = Scheda.Diario.grafo) {

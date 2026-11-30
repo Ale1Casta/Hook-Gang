@@ -14,13 +14,11 @@ android {
         applicationId = "it.hookgang.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.4-meteo"
-        buildConfigField(
-            "String",
-            "CATALOGO_URL",
-            "\"https://raw.githubusercontent.com/$catalogoRepo/$catalogoBranch/catalogo/\"",
-        )
+        versionCode = 8
+        versionName = "0.8.1"
+        val raw = "https://raw.githubusercontent.com/$catalogoRepo/$catalogoBranch"
+        buildConfigField("String", "CATALOGO_URL", "\"$raw/catalogo/\"")
+        buildConfigField("String", "CONFIG_URL", "\"$raw/config/\"")
     }
 
     buildTypes {
@@ -29,7 +27,7 @@ android {
             // Per ora firmato con la chiave di debug; una chiave vera servirà prima di distribuirla.
             isMinifyEnabled = true
             isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.getByName("debug")
         }
     }
@@ -45,7 +43,10 @@ android {
     }
 }
 
-/** Copia la cartella catalogo/ del repository negli asset dell'app: è la copia usata offline al primo avvio. */
+/**
+ * Copia una cartella del repository (catalogo/, config/) negli asset dell'app:
+ * è la copia usata offline al primo avvio, finché non arriva quella da GitHub.
+ */
 abstract class CopiaCatalogo : DefaultTask() {
     @get:InputDirectory
     @get:PathSensitive(PathSensitivity.RELATIVE)
@@ -58,17 +59,22 @@ abstract class CopiaCatalogo : DefaultTask() {
     fun copia() {
         val out = destinazione.get().asFile
         out.deleteRecursively()
-        sorgente.get().asFile.copyRecursively(File(out, "catalogo"))
+        val cartella = sorgente.get().asFile
+        cartella.copyRecursively(File(out, cartella.name))
     }
 }
 
 val copiaCatalogo = tasks.register<CopiaCatalogo>("copiaCatalogo") {
     sorgente.set(rootProject.layout.projectDirectory.dir("catalogo"))
 }
+val copiaConfig = tasks.register<CopiaCatalogo>("copiaConfig") {
+    sorgente.set(rootProject.layout.projectDirectory.dir("config"))
+}
 
 androidComponents {
     onVariants { variant ->
         variant.sources.assets?.addGeneratedSourceDirectory(copiaCatalogo, CopiaCatalogo::destinazione)
+        variant.sources.assets?.addGeneratedSourceDirectory(copiaConfig, CopiaCatalogo::destinazione)
     }
 }
 
@@ -91,6 +97,8 @@ dependencies {
     implementation(libs.play.services.location)
     implementation(libs.kotlinx.coroutines.play.services)
     implementation(libs.androidx.exifinterface)
+
+    implementation(libs.osmdroid)
 
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)

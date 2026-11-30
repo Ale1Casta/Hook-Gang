@@ -141,6 +141,70 @@ class MeteoTest {
     }
 
     @Test
+    fun piuPostiRestanoDisponibiliOffline() = runTest {
+        val archivio = ArchivioFinto()
+        var ora = 0L
+        val online = MeteoRepository(client(), archivio, adesso = { ora })
+        online.previsione(45.6, 13.7)
+        online.previsione(43.5, 10.3)
+        ora += 2 * 3600_000
+        val offline = MeteoRepository(client(rete = false), archivio, adesso = { ora })
+        assertNotNull(offline.previsione(45.6, 13.7).previsione)
+        assertNotNull(offline.previsione(43.5, 10.3).previsione)
+    }
+
+    @Test
+    fun vecchioFormatoDellArchivioAncoraLeggibile() = runTest {
+        // La 0.4 salvava una sola previsione, non una lista.
+        val p = OpenMeteoClient.unisci(45.6, 13.7, Json.parseToJsonElement(rispostaMeteo).jsonObject, null, 0)
+        val archivio = ArchivioFinto(Json.encodeToString(PrevisioneMeteo.serializer(), p))
+        val offline = MeteoRepository(client(rete = false), archivio, adesso = { 0 })
+        assertNotNull(offline.previsione(45.6, 13.7).previsione)
+    }
+
+    @Test
+    fun ricercaLuoghiItaliaPerPrima() = runTest {
+        val r = RicercaLuoghi(HttpClient(MockEngine {
+            respond(
+                """{"results":[{"name":"Barcola","latitude":27.8,"longitude":-81.9,"country":"Stati Uniti","admin1":"Florida"},
+                {"name":"Barcola","latitude":45.68,"longitude":13.75,"country":"Italia","admin1":"Friuli Venezia Giulia","admin2":"Provincia di Trieste"}]}"""
+            )
+        }))
+        val luoghi = r.cerca("Barcola")
+        assertEquals("Italia", luoghi.first().country)
+        assertEquals("Provincia di Trieste, Friuli Venezia Giulia, Italia", luoghi.first().dettaglio)
+        assertTrue(r.cerca("B").isEmpty(), "troppo corto")
+    }
+
+    @Test
+    fun ricercaLuoghiTrovaIPorticcioliConPhoton() = runTest {
+        val r = RicercaLuoghi(HttpClient(MockEngine { richiesta ->
+            assertEquals("photon.komoot.io", richiesta.url.host)
+            assertEquals("45.6", richiesta.url.parameters["lat"])
+            respond(
+                """{"features":[
+                {"properties":{"osm_value":"marina","name":"Porticciolo di Santa Croce","city":"Trieste","county":"Trieste","state":"Friuli Venezia Giulia","country":"Italia"},"geometry":{"coordinates":[13.6910051,45.7259529]}},
+                {"properties":{"osm_value":"locality","name":"Porticciolo di Santa Croce / Kriški pristan","city":"Trieste","state":"Friuli Venezia Giulia","country":"Italia"},"geometry":{"coordinates":[13.6912398,45.7259704]}},
+                {"properties":{"osm_value":"beach","name":"Spiaggia senza coordinate"}}
+                ]}"""
+            )
+        }))
+        val luoghi = r.cerca("porticciolo santa cr", vicinoLat = 45.6, vicinoLon = 13.7)
+        assertEquals(1, luoghi.size, "il doppione e il risultato senza coordinate vanno scartati")
+        assertEquals(45.7259529, luoghi.first().latitude)
+        assertEquals("Porticciolo · Trieste, Friuli Venezia Giulia, Italia", luoghi.first().dettaglio)
+    }
+
+    @Test
+    fun ricercaLuoghiSenzaPhotonUsaOpenMeteo() = runTest {
+        val r = RicercaLuoghi(HttpClient(MockEngine { richiesta ->
+            if (richiesta.url.host == "photon.komoot.io") respondError(HttpStatusCode.ServiceUnavailable)
+            else respond("""{"results":[{"name":"Grado","latitude":45.67,"longitude":13.38,"country":"Italia"}]}""")
+        }))
+        assertEquals("Grado", r.cerca("Grado").single().name)
+    }
+
+    @Test
     fun condizioniDiUnaCattura() {
         val p = OpenMeteoClient.unisci(
             45.6, 13.7,
@@ -152,6 +216,8 @@ class MeteoTest {
         assertEquals(t0 + 3600, c.oraRiferimento)
         assertEquals(22.6, c.ventoKn)
         assertEquals(0.9, c.onde)
+        assertNotNull(c.faseLunare)
+        assertNotNull(c.indiceAttivita)
         assertNull(MeteoRepository.condizioni(p, (t0 + 50 * 3600) * 1000))
     }
 

@@ -52,6 +52,7 @@ import it.hookgang.app.ui.Formati
 import it.hookgang.app.ui.catalogo.Etichetta
 import it.hookgang.app.ui.meteo.nomeVento
 import it.hookgang.shared.meteo.MeteoRepository
+import it.hookgang.shared.astro.Astro
 import it.hookgang.shared.meteo.TipoMarea
 import it.hookgang.shared.diario.avvisoSottoMisura
 import java.io.File
@@ -230,6 +231,8 @@ private fun CondizioniCattura(meteoJson: String?, haPosizione: Boolean, dataOra:
                 },
                 m.tempAcqua?.let { t -> "Acqua" to "%.1f °C".format(it, t) },
                 m.tempAria?.let { t -> "Aria" to "%.0f °C".format(t) },
+                m.faseLunare?.let { f -> "Luna" to Astro.nomeFase(f) },
+                m.indiceAttivita?.let { i -> "Indice" to "$i/100" },
                 m.mareaCrescente?.let { cresc ->
                     "Marea" to ((if (cresc) "crescente" else "calante") + (m.prossimaMarea?.let { p ->
                         ", ${if (p.tipo == TipoMarea.ALTA) "alta" else "bassa"} alle ${Formati.ora(p.t * 1000)}"

@@ -11,6 +11,10 @@ import it.hookgang.shared.diario.SpotDao
 import it.hookgang.shared.diario.creaDiarioDatabase
 import it.hookgang.shared.meteo.MeteoRepository
 import it.hookgang.shared.meteo.OpenMeteoClient
+import it.hookgang.shared.meteo.RicercaLuoghi
+import it.hookgang.shared.indice.PesiRepository
+import org.osmdroid.config.Configuration
+import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -30,6 +34,10 @@ class HookGangApplication : Application() {
         private set
     lateinit var meteo: MeteoRepository
         private set
+    lateinit var pesi: PesiRepository
+        private set
+    lateinit var ricercaLuoghi: RicercaLuoghi
+        private set
     lateinit var foto: FotoCatture
         private set
     lateinit var posizione: PosizioneTelefono
@@ -47,12 +55,28 @@ class HookGangApplication : Application() {
         val db = creaDiarioDatabase(this)
         diario = DiarioRepository(db.catture())
         spot = db.spot()
-        meteo = MeteoRepository(OpenMeteoClient(), ArchivioMeteoAndroid(this), adesso = System::currentTimeMillis)
+        pesi = PesiRepository(
+            url = BuildConfig.CONFIG_URL + "indice.json",
+            archivio = ArchivioCatalogoAndroid(this, cartella = "config", nomeFile = "indice.json"),
+        )
+        meteo = MeteoRepository(
+            OpenMeteoClient(), ArchivioMeteoAndroid(this),
+            adesso = System::currentTimeMillis,
+            pesi = { pesi.pesi.value },
+        )
+        ricercaLuoghi = RicercaLuoghi()
         foto = FotoCatture(this)
         posizione = PosizioneTelefono(this)
 
         // All'avvio: catalogo aggiornato da GitHub e meteo per le catture rimaste senza.
         scopeApp.launch { catalogo.aggiorna() }
+        scopeApp.launch { pesi.aggiorna() }
+        // Mappa OpenStreetMap: identificazione richiesta dai server delle mappe, cache nella memoria dell'app.
+        Configuration.getInstance().apply {
+            userAgentValue = packageName
+            osmdroidBasePath = File(cacheDir, "osmdroid")
+            osmdroidTileCache = File(cacheDir, "osmdroid/tiles")
+        }
         allegaMeteoAlleCatture()
         foto.pulisciScatti()
     }

@@ -1,6 +1,9 @@
 package it.hookgang.shared.meteo
 
+import it.hookgang.shared.astro.Astro
 import it.hookgang.shared.diario.DiarioRepository
+import it.hookgang.shared.indice.IndiceAttivita
+import it.hookgang.shared.indice.PesiIndice
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -42,8 +45,10 @@ data class MeteoCattura(
     val livelloMare: Double? = null,
     val mareaCrescente: Boolean? = null,
     val prossimaMarea: EventoMarea? = null,
-    /** Fase lunare 0–1 (0 nuova, 0,5 piena): calcolata dalla fase 5. */
+    /** Fase lunare 0–1 (0 nuova, 0,5 piena). */
     val faseLunare: Double? = null,
+    /** Indice di attività 0–100 dell'ora della cattura. */
+    val indiceAttivita: Int? = null,
     val fonte: String = "Open-Meteo",
 )
 
@@ -51,26 +56,40 @@ class MeteoRepository(
     private val client: OpenMeteoClient,
     private val archivio: MeteoArchivio,
     private val adesso: () -> Long,
+    /** Pesi attuali dell'indice di attività, per l'indice allegato alle catture. */
+    private val pesi: () -> PesiIndice = { PesiIndice() },
 ) {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
     private val mutex = Mutex()
-    private var ultima: PrevisioneMeteo? = null
+
+    /** Ultime previsioni scaricate (più recente per prima), anche per pianificare più posti offline. */
+    private var recenti: List<PrevisioneMeteo>? = null
+
+    private suspend fun leggiRecenti(): List<PrevisioneMeteo> = recenti ?: run {
+        val testo = archivio.leggi()
+        val lista = testo?.let {
+            runCatching { json.decodeFromString<List<PrevisioneMeteo>>(it) }.getOrNull()
+                ?: runCatching { listOf(json.decodeFromString<PrevisioneMeteo>(it)) }.getOrNull()
+        }.orEmpty()
+        lista.also { recenti = it }
+    }
 
     /**
      * Previsione per il punto indicato: se ce n'è una recente (30 minuti) per lo stesso punto
      * la riusa, altrimenti la scarica. Senza rete restituisce l'ultima salvata, se è dello stesso punto.
      */
     suspend fun previsione(lat: Double, lon: Double, forza: Boolean = false): EsitoMeteo = mutex.withLock {
-        val salvata = ultima ?: archivio.leggi()?.let { runCatching { json.decodeFromString<PrevisioneMeteo>(it) }.getOrNull() }
-        ultima = salvata
-        val stessoPunto = salvata != null && vicino(salvata.lat, salvata.lon, lat, lon)
-        if (!forza && stessoPunto && adesso() - salvata!!.scaricata < VALIDITA_MS) {
+        val lista = leggiRecenti()
+        val salvata = lista.firstOrNull { vicino(it.lat, it.lon, lat, lon) }
+        val stessoPunto = salvata != null
+        if (!forza && salvata != null && adesso() - salvata.scaricata < VALIDITA_MS) {
             return@withLock EsitoMeteo(salvata)
         }
         try {
-            val nuova = client.scarica(lat, lon, giorniPassati = 1, giorniFuturi = 3, adessoMillis = adesso())
-            ultima = nuova
-            archivio.scrivi(json.encodeToString(nuova))
+            val nuova = client.scarica(lat, lon, giorniPassati = 1, giorniFuturi = GIORNI_PREVISIONE, adessoMillis = adesso())
+            val aggiornata = (listOf(nuova) + lista.filterNot { vicino(it.lat, it.lon, lat, lon) }).take(MAX_SALVATE)
+            recenti = aggiornata
+            archivio.scrivi(json.encodeToString(aggiornata))
             EsitoMeteo(nuova)
         } catch (e: CancellationException) {
             throw e
@@ -97,7 +116,7 @@ class MeteoRepository(
             giorniFuturi = if (dataOraMillis > ora) ceil((dataOraMillis - ora) / GIORNO_MS.toDouble()).toInt() + 1 else 1,
             adessoMillis = ora,
         )
-        return condizioni(previsione, dataOraMillis)
+        return condizioni(previsione, dataOraMillis, pesi())
     }
 
     /**
@@ -130,13 +149,16 @@ class MeteoRepository(
             testo?.let { runCatching { jsonLettura.decodeFromString<MeteoCattura>(it) }.getOrNull() }
 
         private const val VALIDITA_MS = 30 * 60 * 1000L
+        const val GIORNI_PREVISIONE = 7
+        private const val MAX_SALVATE = 5
         private const val GIORNO_MS = 24 * 3600 * 1000L
 
         /** Fotografia delle condizioni in un istante (millisecondi), dalla previsione oraria. */
-        fun condizioni(p: PrevisioneMeteo, dataOraMillis: Long): MeteoCattura? {
+        fun condizioni(p: PrevisioneMeteo, dataOraMillis: Long, pesi: PesiIndice = PesiIndice()): MeteoCattura? {
             val tSec = (dataOraMillis / 1000.0).roundToLong()
             val o = p.oraVicina(tSec) ?: return null
             val marea = p.statoMarea(tSec)
+            val indice = IndiceAttivita.calcola(p, pesi).lastOrNull { it.t <= tSec }
             return MeteoCattura(
                 oraRiferimento = o.t,
                 ventoKn = o.ventoKn,
@@ -152,6 +174,8 @@ class MeteoRepository(
                 livelloMare = o.livelloMare,
                 mareaCrescente = marea?.crescente,
                 prossimaMarea = marea?.prossima,
+                faseLunare = Astro.faseLunare(dataOraMillis),
+                indiceAttivita = indice?.valore,
             )
         }
 

@@ -10,8 +10,11 @@ catalogo/            catalogo delle specie, pubblicato su GitHub
   specie.json        le schede (oggi: menola, fragolino, mormora, tanuta)
   versione.json      solo il numero di versione: l'app lo legge per sapere se riscaricare specie.json
   img/               le foto
-shared/              logica comune (KMP): modello Specie, ricerca, download con versione e cache
-androidApp/          app Android: navigazione a quattro schede e schermate Compose
+config/
+  indice.json        pesi dell'indice di attività (mangianza), scaricati dall'app all'avvio
+shared/              logica comune (KMP): catalogo, diario (Room), meteo Open-Meteo, maree,
+                     sole e luna, indice di attività
+androidApp/          app Android: schermate Compose, foto, GPS, mappa OpenStreetMap
 ```
 
 ## Come funziona il catalogo
@@ -32,6 +35,17 @@ Finché il repository non esiste o è privato, la riga di stato nel Catalogo dic
 2. Aumenta `versione` **sia** in `specie.json` **sia** in `versione.json`.
 3. Controlla il file: `./gradlew :shared:jvmTest` (verifica JSON, id duplicati, foto mancanti, versioni coerenti).
 4. Commit e push: alla prossima apertura l'app di tutti scarica il catalogo nuovo.
+
+## Regolare l'indice di attività
+
+L'indice (0–100, ora per ora) somma una base, i periodi solunari (luna al transito e al sorgere/tramonto,
+pesati con la fase), alba e tramonto e il cambio di marea; toglie punti con pressione in forte calo,
+mare mosso e vento forte. Tutti i numeri sono in `config/indice.json`:
+
+1. Cambia i valori (le durate sono in minuti, le soglie in hPa, metri e nodi).
+2. Aumenta `versione`.
+3. Controlla con `./gradlew :shared:jvmTest` (segnala nomi sbagliati e valori assurdi).
+4. Commit e push: l'app scarica i pesi nuovi alla prossima apertura.
 
 ## Compilare e installare
 

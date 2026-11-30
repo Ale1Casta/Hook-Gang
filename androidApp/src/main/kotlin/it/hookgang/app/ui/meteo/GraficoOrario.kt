@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -59,6 +61,9 @@ fun GraficoOrario(
     val valori2 = secondario?.let { ore.map(it) }
     if (valori.all { it == null }) return
 
+    // I gesti restano attivi tra una ricomposizione e l'altra: usano sempre la callback più recente
+    // (cambiando giorno la selezione è uno stato nuovo).
+    val seleziona by rememberUpdatedState(onSeleziona)
     val misuratore = rememberTextMeasurer()
     val coloreTesto = MaterialTheme.colorScheme.onSurfaceVariant
     val coloreGriglia = MaterialTheme.colorScheme.outlineVariant
@@ -98,11 +103,11 @@ fun GraficoOrario(
                 .height(110.dp)
                 .semantics { contentDescription = "Grafico $titolo, da ${formato(tutti.min())} a ${formato(tutti.max())}" }
                 .pointerInput(ore.size) {
-                    detectTapGestures { p -> onSeleziona(indice(p.x, size.width.toFloat(), ore.size)) }
+                    detectTapGestures { p -> seleziona(indice(p.x, size.width.toFloat(), ore.size)) }
                 }
                 .pointerInput(ore.size) {
                     detectHorizontalDragGestures { cambio, _ ->
-                        onSeleziona(indice(cambio.position.x, size.width.toFloat(), ore.size))
+                        seleziona(indice(cambio.position.x, size.width.toFloat(), ore.size))
                     }
                 },
         ) {
@@ -111,10 +116,17 @@ fun GraficoOrario(
             fun x(i: Int) = if (ore.size <= 1) 0f else i * size.width / (ore.size - 1)
             fun y(v: Double) = (basso - (v - minimo) / (massimo - minimo) * (basso - alto)).toFloat()
 
-            // Mezzanotte: linea e nome del giorno.
+            // Un giorno solo: ore 0, 6, 12, 18. Più giorni: linea e nome a mezzanotte.
+            val unGiorno = ore.size <= 30
             ore.forEachIndexed { i, o ->
                 val ora = Instant.ofEpochSecond(o.t).atZone(zona)
-                if (ora.hour == 0 || i == 0) {
+                if (unGiorno) {
+                    if (ora.hour % 6 == 0) {
+                        val testo = misuratore.measure("${ora.hour}", TextStyle(fontSize = 10.sp, color = coloreTesto))
+                        val xs = (x(i) - testo.size.width / 2f).coerceIn(0f, size.width - testo.size.width)
+                        drawText(testo, topLeft = Offset(xs, basso + 2.dp.toPx()))
+                    }
+                } else if (ora.hour == 0 || i == 0) {
                     if (i > 0) drawLine(coloreGriglia, Offset(x(i), 0f), Offset(x(i), basso), strokeWidth = 1.dp.toPx())
                     val testo = misuratore.measure(
                         giorno.format(ora).replaceFirstChar { it.titlecase(Locale.ITALIAN) },
