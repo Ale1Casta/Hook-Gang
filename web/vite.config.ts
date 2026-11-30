@@ -9,6 +9,7 @@ export default defineConfig({
     preact(),
     VitePWA({
       registerType: 'autoUpdate',
+      injectRegister: false,
       includeAssets: ['icona.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'Hook Gang',

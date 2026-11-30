@@ -73,6 +73,7 @@ body::before {
     var(--fondo);
 }
 button, input { font: inherit; color: inherit; }
+img { max-width: 100%; }
 a { color: var(--verde); }
 
 .pagina {
@@ -160,7 +161,7 @@ button.vetro, a.vetro { cursor: pointer; text-align: left; width: 100%; text-dec
 .barra a.attiva span { max-width: 120px; opacity: 1; }
 
 .avatar { border-radius: 50%; display: grid; place-items: center; overflow: hidden; flex: none; font-weight: 700; color: #1b1f27; background: var(--verde-tenue); }
-.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
 .podio { display: flex; gap: 8px; align-items: flex-end; margin-top: 8px; }
 .podio > div { flex: 1; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
