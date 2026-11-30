@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'preact/hooks'
 import { nomeSpecie, specieDa } from '../dati/catalogo'
+import { eliminaCattura, privatiDi } from '../dati/catture'
 import { bacheca, type CatturaGruppo, type StatoGruppo } from '../dati/gruppo'
 import { messaggio } from '../dati/supabase'
 import { AnteprimaPunto } from '../mappa'
@@ -19,6 +20,20 @@ export function DettaglioCattura({ stato, id }: { stato: StatoGruppo; id?: strin
       .catch((e) => setErrore(messaggio(e)))
   }, [id, stato.tipo])
 
+  const [conferma, setConferma] = useState(false)
+  const mia = !!c && stato.tipo === 'nelGruppo' && c.profiloId === stato.io
+  const privati = c && mia ? privatiDi(c.id) : {}
+  const elimina = async () => {
+    if (!c || stato.tipo !== 'nelGruppo') return
+    try {
+      await eliminaCattura(c.id, stato.gruppo.id)
+      memoriaCatture.delete(c.id)
+      history.back()
+    } catch (e) {
+      setErrore(messaggio(e))
+      setConferma(false)
+    }
+  }
   const specie = specieDa(c?.specieId)
   const nome = c ? nomeSpecie(c.specieId, c.specieLibera) : 'Cattura'
 
@@ -29,6 +44,12 @@ export function DettaglioCattura({ stato, id }: { stato: StatoGruppo; id?: strin
           <Icona nome="indietro" />
         </button>
         <h1 style={{ fontSize: '22px' }} class="taglia">{nome}</h1>
+        {mia && (
+          <>
+            <a class="tondo" aria-label="Modifica" href={`#/diario/modifica/${c!.id}`}><Icona nome="matita" /></a>
+            <button class="tondo" aria-label="Elimina" onClick={() => setConferma(true)}><Icona nome="cestino" /></button>
+          </>
+        )}
       </header>
       {errore && <Avviso testo={errore} />}
       {!c && !errore && <Giro />}
@@ -58,6 +79,8 @@ export function DettaglioCattura({ stato, id }: { stato: StatoGruppo; id?: strin
             {c.lunghezzaCm != null && <Voce etichetta="Lunghezza" valore={`${formato.numero(c.lunghezzaCm)} cm`} />}
             {c.tecnica && <Voce etichetta="Tecnica" valore={c.tecnica} />}
             {c.esca && <Voce etichetta="Esca" valore={c.esca} />}
+            {privati.luogo && <Voce etichetta="Luogo (solo tuo)" valore={privati.luogo} />}
+            {privati.note && <Voce etichetta="Note (solo tue)" valore={privati.note} />}
           </div>
 
           {c.lat != null && c.lon != null ? (
@@ -68,6 +91,16 @@ export function DettaglioCattura({ stato, id }: { stato: StatoGruppo; id?: strin
           ) : (
             <p class="piccolo tenue riga"><Icona nome="posto" dimensione={18} /> {c.nome} non ha condiviso la posizione di questa cattura.</p>
           )}
+        </div>
+      )}
+      {conferma && c && (
+        <div class="dialogo-fondo" onClick={() => setConferma(false)}>
+          <div class="dialogo colonna" onClick={(e) => e.stopPropagation()}>
+            <b style={{ fontSize: '18px' }}>Eliminare la cattura?</b>
+            <span class="tenue">{nome} × {c.numero} del {formato.giorno(c.dataOra)}. Sparisce anche dal gruppo, con la foto. Non si può annullare.</span>
+            <button class="bottone" style={{ background: 'var(--errore)', color: 'var(--fondo)' }} onClick={elimina}><Icona nome="cestino" /> Elimina</button>
+            <button class="bottone testo" onClick={() => setConferma(false)}>Annulla</button>
+          </div>
         </div>
       )}
     </main>

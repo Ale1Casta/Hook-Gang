@@ -5,6 +5,10 @@ import { messaggio, supabase } from './dati/supabase'
 import { Classifica } from './pagine/Classifica'
 import { DettaglioCattura } from './pagine/DettaglioCattura'
 import { InArrivo } from './pagine/InArrivo'
+import { Profilo } from './pagine/Profilo'
+import { Diario } from './pagine/Diario'
+import { FormCattura } from './pagine/FormCattura'
+import { svuotaCoda } from './dati/catture'
 import { Icona } from './ui'
 
 const SCHEDE = [
@@ -32,6 +36,11 @@ export function App() {
   const [, setCatalogo] = useState(0)
 
   const aggiorna = async () => {
+    // Solo in sviluppo, con ?prova: un utente finto per guardare le schermate senza accesso.
+    if (import.meta.env.DEV && location.search.includes('prova')) {
+      setStato({ tipo: 'nelGruppo', io: 'prova', nome: 'Prova', gruppo: { id: 'prova', nome: 'Gruppo di prova', codice_invito: 'ABC123' } })
+      return
+    }
     try {
       setStato(await leggiStato())
     } catch (e) {
@@ -41,6 +50,8 @@ export function App() {
 
   useEffect(() => {
     aggiorna()
+    svuotaCoda().catch(() => {})
+    addEventListener('online', () => svuotaCoda().catch(() => {}))
     caricaCatalogo().then(() => setCatalogo((n) => n + 1))
     const { data } = supabase.auth.onAuthStateChange((evento) => {
       if (evento === 'SIGNED_IN' || evento === 'SIGNED_OUT') aggiorna()
@@ -51,20 +62,25 @@ export function App() {
   const [scheda, ...resto] = percorso
   let pagina
   if (scheda === 'classifica' && resto[0] === 'cattura') pagina = <DettaglioCattura stato={stato} id={resto[1]} />
+  else if (scheda === 'classifica' && resto[0] === 'profilo') pagina = <Profilo stato={stato} id={resto[1]} aggiorna={aggiorna} />
   else if (scheda === 'classifica') pagina = <Classifica stato={stato} aggiorna={aggiorna} />
+  else if (scheda === 'diario' && resto[0] === 'cattura') pagina = <DettaglioCattura stato={stato} id={resto[1]} />
+  else if (scheda === 'diario' && resto[0] === 'nuova') pagina = <FormCattura key="nuova" stato={stato} />
+  else if (scheda === 'diario' && resto[0] === 'modifica') pagina = <FormCattura key={resto[1]} stato={stato} id={resto[1]} />
+  else if (scheda === 'diario') pagina = <Diario stato={stato} />
   else pagina = <InArrivo titolo={SCHEDE.find((s) => s.percorso === scheda)?.titolo ?? 'Hook Gang'} />
 
   return (
     <>
       {pagina}
-      <nav class="barra" aria-label="Schede">
+      {!(scheda === 'diario' && (resto[0] === 'nuova' || resto[0] === 'modifica')) && <nav class="barra" aria-label="Schede">
         {SCHEDE.map((s) => (
           <a key={s.percorso} href={`#/${s.percorso}`} class={s.percorso === scheda ? 'attiva' : ''} aria-current={s.percorso === scheda ? 'page' : undefined} aria-label={s.titolo}>
             <Icona nome={s.icona} />
             <span>{s.titolo}</span>
           </a>
         ))}
-      </nav>
+      </nav>}
     </>
   )
 }

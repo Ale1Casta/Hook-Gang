@@ -19,6 +19,13 @@ const PERCORSI: Record<string, string> = {
   pesce: 'M3 12c3-5 9-6.5 13-3.5l4-2.5v12l-4-2.5C12 18.5 6 17 3 12zM14 10.5v.01',
   nuvola: 'M7 18h10a4 4 0 0 0 .6-8A6 6 0 0 0 6 9.5A4.3 4.3 0 0 0 7 18zM4 4l16 16',
   altro: 'M12 5v.01M12 12v.01M12 19v.01',
+  fotocamera: 'M4 8h3l1.5-2h7L17 8h3v11H4zM12 10.5a3 3 0 1 1 0 6a3 3 0 0 1 0-6z',
+  matita: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4',
+  piu: 'M12 5v14M5 12h14',
+  cestino: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6',
+  mirino: 'M12 8a4 4 0 1 1 0 8a4 4 0 0 1 0-8zM12 2v3M12 19v3M2 12h3M19 12h3',
+  mappa: 'M3 6l6-2l6 2l6-2v14l-6 2l-6-2l-6 2zM9 4v14M15 6v14',
+  chiudi: 'M6 6l12 12M18 6L6 18',
 }
 
 export function Icona({ nome, dimensione = 24 }: { nome: keyof typeof PERCORSI | string; dimensione?: number }) {

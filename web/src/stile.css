@@ -178,3 +178,35 @@ button.vetro, a.vetro { cursor: pointer; text-align: left; width: 100%; text-dec
 @keyframes giro { to { transform: rotate(360deg); } }
 .icona-grande { width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; margin: 28px auto 8px; background: var(--verde-tenue); color: var(--su-verde-tenue); }
 .icona-grande svg { width: 38px; height: 38px; }
+a.vetro.riga, button.vetro.riga { display: flex; }
+
+.fab {
+  position: fixed; right: 20px; bottom: calc(env(safe-area-inset-bottom) + 92px); z-index: 9;
+  height: 54px; padding: 0 22px; border-radius: 999px; border: 0;
+  display: flex; align-items: center; gap: 8px;
+  background: var(--verde); color: var(--su-verde); font-weight: 600; font-size: 16px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25); text-decoration: none;
+}
+.fab svg { width: 22px; height: 22px; }
+
+/* Interruttore */
+.interruttore { display: flex; align-items: center; gap: 12px; padding: 6px 2px; cursor: pointer; }
+.interruttore input { appearance: none; -webkit-appearance: none; width: 50px; height: 30px; border-radius: 999px; background: var(--contorno); position: relative; transition: background .2s; flex: none; margin: 0; }
+.interruttore input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform .2s; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+.interruttore input:checked { background: var(--verde); }
+.interruttore input:checked::after { transform: translateX(20px); }
+.interruttore input:disabled { opacity: .4; }
+
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--contorno); background: var(--vetro); cursor: pointer; font-size: 15px; }
+.chip.scelto { background: var(--verde-tenue); color: var(--su-verde-tenue); border-color: transparent; }
+.chip svg { width: 18px; height: 18px; }
+.contatore { display: flex; align-items: center; gap: 16px; }
+.contatore button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--contorno); background: var(--vetro); font-size: 22px; cursor: pointer; }
+.contatore span { font-size: 28px; font-weight: 700; min-width: 40px; text-align: center; }
+.suggerimenti { display: flex; flex-direction: column; border-radius: 16px; overflow: hidden; background: var(--vetro-pieno); }
+.suggerimenti button { border: 0; background: transparent; text-align: left; padding: 12px 16px; cursor: pointer; border-bottom: 1px solid var(--contorno); }
+.suggerimenti button:last-child { border-bottom: 0; }
+.mappa-intera { position: fixed; inset: 0; z-index: 30; background: var(--fondo); }
+.mappa-intera .sopra { position: absolute; left: 12px; right: 12px; top: calc(env(safe-area-inset-top) + 10px); z-index: 1000; }
+.mappa-intera .sotto { position: absolute; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 14px); z-index: 1000; }
+textarea.campo { height: auto; min-height: 84px; padding: 14px 16px; resize: vertical; }

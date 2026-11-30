@@ -123,9 +123,9 @@ export const bacheca = (gruppo: string, quante = 30) =>
 export const catturePersona = (gruppo: string, profilo: string) =>
   leggiCatture((q) => q.eq('gruppo_id', gruppo).eq('profilo_id', profilo).order('data_ora', { ascending: false }))
 
-type Query = ReturnType<ReturnType<typeof supabase.from>['select']>
+export type Query = ReturnType<ReturnType<typeof supabase.from>['select']>
 
-async function leggiCatture(filtro: (q: Query) => Query): Promise<CatturaGruppo[]> {
+export async function leggiCatture(filtro: (q: Query) => Query): Promise<CatturaGruppo[]> {
   const q = supabase
     .from('catture')
     .select('id,profilo_id,specie_id,specie_libera,numero,rilasciati,lunghezza_cm,data_ora,foto_path,lat,lon,tecnica,esca,meteo,profili(nome,avatar_path)')
@@ -172,4 +172,17 @@ async function linkAvatar(percorsi: string[]): Promise<Record<string, string>> {
     for (const [p, url] of Object.entries(nuovi)) cacheAvatar.set(p, { url, scade: ora + 50 * 60_000 })
   }
   return Object.fromEntries(percorsi.flatMap((p) => (cacheAvatar.has(p) ? [[p, cacheAvatar.get(p)!.url]] : [])))
+}
+
+/** Carica la nuova foto profilo e toglie quella vecchia (nome nuovo a ogni cambio, come su Android). */
+export async function cambiaAvatar(jpeg: Blob, vecchio?: string) {
+  const { data } = await supabase.auth.getSession()
+  const id = data.session?.user.id
+  if (!id) throw new Error("Serve rifare l'accesso")
+  const percorso = `${id}/${Date.now()}.jpg`
+  const su = await supabase.storage.from('avatar').upload(percorso, jpeg, { upsert: true, contentType: 'image/jpeg' })
+  if (su.error) throw su.error
+  const { error } = await supabase.from('profili').update({ avatar_path: percorso }).eq('id', id)
+  if (error) throw error
+  if (vecchio && vecchio !== percorso) await supabase.storage.from('avatar').remove([vecchio])
 }

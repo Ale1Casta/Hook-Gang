@@ -176,7 +176,7 @@ function Vista({ stato }: { stato: Extract<StatoGruppo, { tipo: 'nelGruppo' }> }
       <Testata titolo={stato.gruppo.nome} sotto={stato.nome}>
         <button class="tondo" aria-label="Invita amici" onClick={() => setInvito(true)}><Icona nome="invita" /></button>
         <button class="tondo" aria-label="Altro" onClick={() => setMenu(true)}><Icona nome="altro" /></button>
-        <Avatar url={stato.urlAvatar} nome={stato.nome} lato={42} />
+        <a href={`#/classifica/profilo/${stato.io}`} aria-label="Il tuo profilo"><Avatar url={stato.urlAvatar} nome={stato.nome} lato={42} /></a>
       </Testata>
 
       <div class="colonna">
@@ -224,7 +224,7 @@ function Podio({ primi, io }: { primi: Posto[]; io: string }) {
         const pos = posizione(primi, p)
         const colore = medaglia(pos, p.totale) ?? 'var(--vetro-pieno)'
         return (
-          <div key={p.profilo_id}>
+          <div key={p.profilo_id} onClick={() => (location.hash = `#/classifica/profilo/${p.profilo_id}`)}>
             <Avatar url={p.urlAvatar} nome={p.nome} lato={pos === 1 ? 56 : 46} colore={colore} bordo={colore} />
             <div class="taglia" style={{ marginTop: '4px', fontWeight: p.profilo_id === io ? 700 : 500, maxWidth: '100%' }}>{p.nome}</div>
             <div class="piccolo tenue">{formato.pesci(p.totale)}</div>
@@ -239,7 +239,7 @@ function Podio({ primi, io }: { primi: Posto[]; io: string }) {
 function RigaClassifica({ pos, p, io }: { pos: number; p: Posto; io: boolean }) {
   const m = medaglia(pos, p.totale)
   return (
-    <div class={`vetro riga ${io ? 'io' : ''}`} style={{ padding: '10px 14px' }}>
+    <a href={`#/classifica/profilo/${p.profilo_id}`} class={`vetro riga ${io ? 'io' : ''}`} style={{ padding: '10px 14px' }}>
       <span class="posizione">{pos}</span>
       <Avatar url={p.urlAvatar} nome={p.nome} lato={38} colore={m ?? 'var(--vetro-pieno)'} bordo={m} />
       <div class="cresce">
@@ -247,7 +247,7 @@ function RigaClassifica({ pos, p, io }: { pos: number; p: Posto; io: boolean }) 
         <div class="piccolo tenue">{p.uscite === 0 ? 'Nessuna cattura' : p.uscite === 1 ? '1 cattura' : `${p.uscite} catture`}</div>
       </div>
       <span class="numero-grande">{p.totale}</span>
-    </div>
+    </a>
   )
 }
 
