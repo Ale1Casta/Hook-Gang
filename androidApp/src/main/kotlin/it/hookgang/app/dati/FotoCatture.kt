@@ -56,6 +56,36 @@ class FotoCatture(context: Context) {
         }.getOrNull()
     }
 
+    /** Foto profilo: ritaglio quadrato al centro, 512 x 512, JPEG. Null se l'immagine non si legge. */
+    suspend fun avatar(sorgente: Uri): ByteArray? = withContext(Dispatchers.IO) {
+        runCatching {
+            val resolver = appContext.contentResolver
+            val limiti = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            resolver.openInputStream(sorgente)?.use { BitmapFactory.decodeStream(it, null, limiti) }
+            if (limiti.outWidth <= 0 || limiti.outHeight <= 0) return@runCatching null
+            var campione = 1
+            while (minOf(limiti.outWidth, limiti.outHeight) / (campione * 2) >= LATO_AVATAR) campione *= 2
+            val bitmap = resolver.openInputStream(sorgente)?.use {
+                BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = campione })
+            } ?: return@runCatching null
+            val rotazione = resolver.openInputStream(sorgente)?.use { ExifInterface(it).rotationDegrees } ?: 0
+            val lato = minOf(bitmap.width, bitmap.height)
+            val scala = LATO_AVATAR.toFloat() / lato
+            val matrice = Matrix().apply {
+                postScale(scala, scala)
+                postRotate(rotazione.toFloat())
+            }
+            val quadrata = Bitmap.createBitmap(
+                bitmap, (bitmap.width - lato) / 2, (bitmap.height - lato) / 2, lato, lato, matrice, true,
+            )
+            val out = ByteArrayOutputStream()
+            quadrata.compress(Bitmap.CompressFormat.JPEG, 85, out)
+            if (quadrata != bitmap) quadrata.recycle()
+            bitmap.recycle()
+            out.toByteArray()
+        }.getOrNull()
+    }
+
     fun elimina(percorso: String?) {
         if (percorso == null) return
         val file = File(percorso)
@@ -93,6 +123,7 @@ class FotoCatture(context: Context) {
 
     private companion object {
         const val LATO_MAX = 1600
+        const val LATO_AVATAR = 512
         val BYTE_OBIETTIVO = (220 * 1024f).roundToInt()
     }
 }

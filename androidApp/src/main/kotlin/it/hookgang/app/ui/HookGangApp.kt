@@ -33,6 +33,8 @@ import it.hookgang.app.ui.diario.CattureSpecie
 import it.hookgang.app.ui.diario.DettaglioCatturaScreen
 import it.hookgang.app.ui.diario.DiarioScreen
 import it.hookgang.app.ui.diario.FormCatturaScreen
+import it.hookgang.app.ui.diario.FormCatturaViewModel
+import it.hookgang.app.ui.diario.PosizioneCatturaScreen
 import it.hookgang.app.ui.meteo.MeteoScreen
 import it.hookgang.app.ui.meteo.MeteoViewModel
 import it.hookgang.app.ui.meteo.SceltaLuogoScreen
@@ -42,6 +44,11 @@ import it.hookgang.app.ui.gruppo.ClassificaScreen
 import it.hookgang.app.ui.gruppo.DettaglioCatturaGruppoScreen
 import it.hookgang.app.ui.gruppo.GruppoViewModel
 import it.hookgang.app.ui.mappa.Coordinate
+import it.hookgang.app.ui.profilo.ProfiloScreen
+import it.hookgang.app.ui.profilo.ProfiloViewModel
+import it.hookgang.shared.gruppo.Periodo
+import it.hookgang.shared.gruppo.StatoGruppo
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.hookgang.app.ui.mappa.MappaPuntoScreen
 
 /** Le quattro schede della barra in basso. Ogni scheda è un grafo con la sua pila di schermate. */
@@ -64,7 +71,7 @@ private object Rotte {
     fun modifica(prefisso: String, id: Long) = "$prefisso/modifica/$id"
     /** Schermate a tutto schermo, senza barra in basso. */
     fun eModulo(rotta: String?) = rotta != null &&
-        (rotta == NUOVA_CATTURA || rotta == SCELTA_LUOGO || "/modifica/" in rotta || "/mappa" in rotta)
+        (rotta == NUOVA_CATTURA || rotta == SCELTA_LUOGO || "/modifica/" in rotta || "/mappa" in rotta || "/posizione" in rotta)
 }
 
 @Composable
@@ -135,6 +142,7 @@ fun HookGangApp() {
                     FormCatturaScreen(
                         onChiudi = { nav.popBackStack() },
                         onSalvata = { nav.popBackStack(Scheda.Diario.home, inclusive = false) },
+                        onScegliSullaMappa = { nav.navigate("diario/posizione") },
                     )
                 }
                 schermateComuni("diario", nav)
@@ -152,14 +160,55 @@ fun HookGangApp() {
                     ClassificaScreen(
                         vm = viewModel(factory = GruppoViewModel.Factory),
                         onApriCattura = { nav.navigate("classifica/gruppo/$it") },
+                        onApriProfilo = { nav.navigate("classifica/profilo/$it") },
                     )
                 }
                 composable("classifica/gruppo/{id}") { voce ->
                     // Stesso ViewModel della classifica: la cattura è già nella bacheca caricata.
                     val voceClassifica = remember(voce) { nav.getBackStackEntry(Scheda.Classifica.home) }
+                    val vmGruppo: GruppoViewModel = viewModel(viewModelStoreOwner = voceClassifica, factory = GruppoViewModel.Factory)
+                    val bacheca by vmGruppo.classifica.collectAsStateWithLifecycle()
+                    val id = voce.arguments?.getString("id").orEmpty()
                     DettaglioCatturaGruppoScreen(
-                        id = voce.arguments?.getString("id").orEmpty(),
-                        vm = viewModel(viewModelStoreOwner = voceClassifica, factory = GruppoViewModel.Factory),
+                        c = bacheca.bacheca.firstOrNull { it.id == id },
+                        specieDi = vmGruppo::specie,
+                        onIndietro = { nav.popBackStack() },
+                        onApriSpecie = { nav.navigate(Rotte.specie("classifica", it)) },
+                        onApriMappa = { lat, lon, titolo -> nav.navigate(Coordinate.rotta("classifica", lat, lon, titolo)) },
+                    )
+                }
+                composable("classifica/profilo/{id}") { voce ->
+                    val id = voce.arguments?.getString("id").orEmpty()
+                    val voceClassifica = remember(voce) { nav.getBackStackEntry(Scheda.Classifica.home) }
+                    val vmGruppo: GruppoViewModel = viewModel(viewModelStoreOwner = voceClassifica, factory = GruppoViewModel.Factory)
+                    val stato by vmGruppo.stato.collectAsStateWithLifecycle()
+                    val classifica by vmGruppo.classifica.collectAsStateWithLifecycle()
+                    val vm: ProfiloViewModel = viewModel(key = "profilo-$id", factory = ProfiloViewModel.factory(id))
+                    val nel = stato as? StatoGruppo.NelGruppo
+                    val posto = classifica.posti[Periodo.Sempre]?.firstOrNull { it.profiloId == id }
+                    ProfiloScreen(
+                        vm = vm,
+                        nome = if (vm.mio) nel?.nome.orEmpty() else posto?.nome ?: "?",
+                        urlAvatar = if (vm.mio) nel?.urlAvatar else posto?.urlAvatar,
+                        nomeGruppo = nel?.gruppo?.nome,
+                        onIndietro = { nav.popBackStack() },
+                        onApriCattura = { v ->
+                            v.locale?.let { nav.navigate(Rotte.cattura("classifica", it.id)) }
+                            v.remota?.let { nav.navigate("classifica/profilo/$id/cattura/${it.id}") }
+                        },
+                    )
+                }
+                composable("classifica/profilo/{pid}/cattura/{id}") { voce ->
+                    val pid = voce.arguments?.getString("pid").orEmpty()
+                    val id = voce.arguments?.getString("id").orEmpty()
+                    val voceProfilo = remember(voce) { nav.previousBackStackEntry ?: voce }
+                    val vm: ProfiloViewModel = viewModel(
+                        viewModelStoreOwner = voceProfilo, key = "profilo-$pid", factory = ProfiloViewModel.factory(pid),
+                    )
+                    val ui by vm.ui.collectAsStateWithLifecycle()
+                    DettaglioCatturaGruppoScreen(
+                        c = ui.voci.firstNotNullOfOrNull { v -> v.remota?.takeIf { it.id == id } },
+                        specieDi = vm::specie,
                         onIndietro = { nav.popBackStack() },
                         onApriSpecie = { nav.navigate(Rotte.specie("classifica", it)) },
                         onApriMappa = { lat, lon, titolo -> nav.navigate(Coordinate.rotta("classifica", lat, lon, titolo)) },
@@ -211,6 +260,15 @@ private fun NavGraphBuilder.schermateComuni(prefisso: String, nav: NavHostContro
         FormCatturaScreen(
             onChiudi = { nav.popBackStack() },
             onSalvata = { nav.popBackStack() },
+            onScegliSullaMappa = { nav.navigate("$prefisso/posizione") },
+        )
+    }
+    composable("$prefisso/posizione") { voce ->
+        // Stesso ViewModel del modulo da cui si arriva: il punto scelto finisce direttamente lì.
+        val voceModulo = remember(voce) { nav.previousBackStackEntry ?: voce }
+        PosizioneCatturaScreen(
+            vm = viewModel(viewModelStoreOwner = voceModulo, factory = FormCatturaViewModel.Factory),
+            onIndietro = { nav.popBackStack() },
         )
     }
 }

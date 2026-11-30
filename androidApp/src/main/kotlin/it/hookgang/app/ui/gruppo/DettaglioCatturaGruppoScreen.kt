@@ -26,32 +26,30 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import it.hookgang.app.ui.Formati
 import it.hookgang.app.ui.catalogo.Etichetta
 import it.hookgang.app.ui.diario.CondizioniCattura
 import it.hookgang.app.ui.mappa.AnteprimaPunto
+import it.hookgang.shared.catalogo.Specie
+import it.hookgang.shared.gruppo.CatturaGruppo
 
 /** Una cattura di un compagno di gruppo, con tutto quello che ha scelto di condividere. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DettaglioCatturaGruppoScreen(
-    id: String,
-    vm: GruppoViewModel,
+    c: CatturaGruppo?,
+    specieDi: (String?) -> Specie?,
     onIndietro: () -> Unit,
     onApriSpecie: (String) -> Unit,
     onApriMappa: (lat: Double, lon: Double, titolo: String) -> Unit,
 ) {
-    val ui by vm.classifica.collectAsStateWithLifecycle()
-    val c = ui.bacheca.firstOrNull { it.id == id }
-    val specie = vm.specie(c?.specieId)
+    val specie = specieDi(c?.specieId)
     val nome = specie?.nome ?: c?.specieLibera ?: "Cattura"
 
     Column(Modifier.fillMaxSize()) {

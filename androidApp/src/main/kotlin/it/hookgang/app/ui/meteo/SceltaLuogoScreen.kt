@@ -75,7 +75,7 @@ import org.osmdroid.views.overlay.MapEventsOverlay
 import java.util.Locale
 
 /** Il punto scelto sulla mappa: da un tocco, dalla ricerca, da uno spot salvato o dal GPS. */
-private data class Scelta(val punto: GeoPoint, val nome: String?, val spot: Spot? = null, val attuale: Boolean = false)
+internal data class Scelta(val punto: GeoPoint, val nome: String?, val spot: Spot? = null, val attuale: Boolean = false)
 
 /**
  * Scelta di un posto per pianificare un'uscita: ricerca per nome o tocco sulla mappa.
@@ -84,6 +84,57 @@ private data class Scelta(val punto: GeoPoint, val nome: String?, val spot: Spot
 @Composable
 fun SceltaLuogoScreen(vm: MeteoViewModel, onIndietro: () -> Unit) {
     val ui by vm.ui.collectAsStateWithLifecycle()
+    // Si parte dal luogo che si sta già guardando.
+    val iniziale = remember {
+        when (val l = ui.luogo) {
+            is LuogoScelto.DiSpot -> Scelta(GeoPoint(l.spot.lat, l.spot.lon), l.spot.nome, spot = l.spot)
+            is LuogoScelto.Punto -> Scelta(GeoPoint(l.lat, l.lon), l.nome)
+            LuogoScelto.Attuale -> ui.lat?.let { la -> ui.lon?.let { lo -> Scelta(GeoPoint(la, lo), l.nome, attuale = true) } }
+        }
+    }
+    MappaScelta(
+        iniziale = iniziale,
+        spot = ui.spot,
+        vicinoLat = ui.lat,
+        vicinoLon = ui.lon,
+        suggerimento = "Tocca la mappa dove vuoi pescare",
+        testoConferma = "Vedi meteo",
+        testoSalvaConferma = "Salva e vedi meteo",
+        onSalvaSpot = { nome, q ->
+            vm.salvaSpot(nome, q.punto.latitude, q.punto.longitude)
+            onIndietro()
+        },
+        onConferma = { q ->
+            vm.scegli(
+                when {
+                    q.spot != null -> LuogoScelto.DiSpot(q.spot)
+                    q.attuale -> LuogoScelto.Attuale
+                    else -> LuogoScelto.Punto(q.nome ?: "Punto sulla mappa", q.punto.latitude, q.punto.longitude)
+                },
+            )
+            onIndietro()
+        },
+        onIndietro = onIndietro,
+    )
+}
+
+/**
+ * Mappa a tutto schermo per scegliere un punto: ricerca per nome, tocco sulla mappa, spot salvati o GPS.
+ * Usata dal Meteo e dal modulo della cattura.
+ */
+@Composable
+internal fun MappaScelta(
+    iniziale: Scelta?,
+    spot: List<Spot>,
+    vicinoLat: Double?,
+    vicinoLon: Double?,
+    suggerimento: String,
+    testoConferma: String,
+    testoSalvaConferma: String,
+    onSalvaSpot: (nome: String, Scelta) -> Unit,
+    onConferma: (Scelta) -> Unit,
+    onIndietro: () -> Unit,
+) {
     val contesto = LocalContext.current
     val app = contesto.applicationContext as HookGangApplication
     val focus = LocalFocusManager.current
@@ -96,16 +147,7 @@ fun SceltaLuogoScreen(vm: MeteoViewModel, onIndietro: () -> Unit) {
     var dialogoSpot by remember { mutableStateOf(false) }
     var cercoPosizione by remember { mutableStateOf(false) }
 
-    // Si parte dal luogo che si sta già guardando.
-    var scelta by remember {
-        mutableStateOf(
-            when (val l = ui.luogo) {
-                is LuogoScelto.DiSpot -> Scelta(GeoPoint(l.spot.lat, l.spot.lon), l.spot.nome, spot = l.spot)
-                is LuogoScelto.Punto -> Scelta(GeoPoint(l.lat, l.lon), l.nome)
-                LuogoScelto.Attuale -> ui.lat?.let { la -> ui.lon?.let { lo -> Scelta(GeoPoint(la, lo), l.nome, attuale = true) } }
-            },
-        )
-    }
+    var scelta by remember { mutableStateOf(iniziale) }
 
     // Ricerca mentre scrivi, con una piccola pausa per non chiamare il servizio a ogni lettera.
     LaunchedEffect(testo) {
@@ -114,7 +156,7 @@ fun SceltaLuogoScreen(vm: MeteoViewModel, onIndietro: () -> Unit) {
         delay(400)
         cercando = true
         risultati = try {
-            app.ricercaLuoghi.cerca(testo, vicinoLat = ui.lat, vicinoLon = ui.lon)
+            app.ricercaLuoghi.cerca(testo, vicinoLat = vicinoLat, vicinoLon = vicinoLon)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -153,7 +195,7 @@ fun SceltaLuogoScreen(vm: MeteoViewModel, onIndietro: () -> Unit) {
                 }
             },
             update = { m ->
-                mostraSpot(m, ui.spot, iconaSpot) { s -> vaiA(Scelta(GeoPoint(s.lat, s.lon), s.nome, spot = s)) }
+                mostraSpot(m, spot, iconaSpot) { s -> vaiA(Scelta(GeoPoint(s.lat, s.lon), s.nome, spot = s)) }
                 val s = scelta
                 m.overlays.remove(segnaposto)
                 if (s != null) {
@@ -227,7 +269,7 @@ fun SceltaLuogoScreen(vm: MeteoViewModel, onIndietro: () -> Unit) {
                     Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Outlined.TouchApp, null, Modifier.size(18.dp), tint = colori.inverseOnSurface)
                         Spacer(Modifier.width(8.dp))
-                        Text("Tocca la mappa dove vuoi pescare", style = MaterialTheme.typography.labelLarge, color = colori.inverseOnSurface)
+                        Text(suggerimento, style = MaterialTheme.typography.labelLarge, color = colori.inverseOnSurface)
                     }
                 }
             }
@@ -285,20 +327,10 @@ fun SceltaLuogoScreen(vm: MeteoViewModel, onIndietro: () -> Unit) {
                             }
                         }
                         Button(
-                            onClick = {
-                                val q = scelta ?: return@Button
-                                vm.scegli(
-                                    when {
-                                        q.spot != null -> LuogoScelto.DiSpot(q.spot)
-                                        q.attuale -> LuogoScelto.Attuale
-                                        else -> LuogoScelto.Punto(q.nome ?: "Punto sulla mappa", q.punto.latitude, q.punto.longitude)
-                                    },
-                                )
-                                onIndietro()
-                            },
+                            onClick = { scelta?.let(onConferma) },
                             enabled = s != null,
                             modifier = Modifier.weight(1f),
-                        ) { Text("Vedi meteo") }
+                        ) { Text(testoConferma) }
                     }
                 }
             }
@@ -323,10 +355,9 @@ fun SceltaLuogoScreen(vm: MeteoViewModel, onIndietro: () -> Unit) {
             confirmButton = {
                 TextButton(enabled = nome.isNotBlank(), onClick = {
                     val q = scelta ?: return@TextButton
-                    vm.salvaSpot(nome, q.punto.latitude, q.punto.longitude)
                     dialogoSpot = false
-                    onIndietro()
-                }) { Text("Salva e vedi meteo") }
+                    onSalvaSpot(nome.trim(), q)
+                }) { Text(testoSalvaConferma) }
             },
             dismissButton = { TextButton(onClick = { dialogoSpot = false }) { Text("Annulla") } },
         )

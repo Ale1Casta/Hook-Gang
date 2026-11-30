@@ -61,7 +61,7 @@ class Supabase(
     private val chiave: String,
     private val archivio: ArchivioSessione,
     private val http: HttpClient = HttpClient(),
-    private val adessoSecondi: () -> Long = { Clock.System.now().epochSeconds },
+    internal val adessoSecondi: () -> Long = { Clock.System.now().epochSeconds },
 ) {
     val url = url.trimEnd('/')
     internal val json = Json { ignoreUnknownKeys = true }

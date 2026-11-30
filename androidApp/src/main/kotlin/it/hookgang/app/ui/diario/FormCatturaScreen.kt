@@ -1,5 +1,13 @@
 package it.hookgang.app.ui.diario
 
+import androidx.compose.material.icons.outlined.Bookmark
+import androidx.compose.material.icons.outlined.Place
+import androidx.compose.material.icons.outlined.Map
+import androidx.compose.material.icons.outlined.ArrowDropDown
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.ui.text.style.TextOverflow
+import it.hookgang.shared.diario.Spot
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -93,6 +101,7 @@ import java.time.ZoneOffset
 fun FormCatturaScreen(
     onChiudi: () -> Unit,
     onSalvata: (Long) -> Unit,
+    onScegliSullaMappa: () -> Unit = {},
     vm: FormCatturaViewModel = viewModel(factory = FormCatturaViewModel.Factory),
 ) {
     val ui by vm.ui.collectAsStateWithLifecycle()
@@ -146,7 +155,14 @@ fun FormCatturaScreen(
             SceltaSpecie(ui, vm)
             Numero(ui.bozza.numero, vm::numero)
             DataOra(ui.bozza.dataOra, vm::impostaData, vm::impostaOra)
-            PosizioneCattura(ui, onRileva = vm::rilevaPosizione, onChiediPermesso = chiediPosizione, onRimuovi = vm::rimuoviPosizione)
+            PosizioneCattura(
+                ui,
+                onRileva = vm::rilevaPosizione,
+                onChiediPermesso = chiediPosizione,
+                onRimuovi = vm::rimuoviPosizione,
+                onSpot = vm::usaSpot,
+                onMappa = onScegliSullaMappa,
+            )
             Luogo(ui, vm)
             FotoCattura(
                 ui = ui,
@@ -361,42 +377,99 @@ private fun PosizioneCattura(
     onRileva: () -> Unit,
     onChiediPermesso: () -> Unit,
     onRimuovi: () -> Unit,
+    onSpot: (Spot) -> Unit,
+    onMappa: () -> Unit,
 ) {
     val b = ui.bozza
+    val colori = MaterialTheme.colorScheme
+    var menuSpot by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Titolo("Posizione")
         Card(
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+            colors = CardDefaults.cardColors(containerColor = colori.surfaceContainer),
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Row(Modifier.padding(start = 14.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                when (ui.posizione) {
-                    StatoPosizione.IN_CORSO -> CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-                    StatoPosizione.TROVATA -> Icon(Icons.Outlined.MyLocation, null, tint = MaterialTheme.colorScheme.secondary)
-                    else -> Icon(Icons.Outlined.LocationOff, null, tint = MaterialTheme.colorScheme.outline)
+            Row(Modifier.padding(start = 14.dp, end = 4.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                when {
+                    ui.posizione == StatoPosizione.IN_CORSO -> CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                    ui.posizione != StatoPosizione.TROVATA -> Icon(Icons.Outlined.LocationOff, null, tint = colori.outline)
+                    ui.origine == OriginePosizione.SPOT -> Icon(Icons.Outlined.Bookmark, null, tint = colori.tertiary)
+                    ui.origine == OriginePosizione.MAPPA -> Icon(Icons.Outlined.Place, null, tint = colori.primary)
+                    else -> Icon(Icons.Outlined.MyLocation, null, tint = colori.secondary)
                 }
                 Spacer(Modifier.width(12.dp))
-                val testo = when (ui.posizione) {
-                    StatoPosizione.IN_CORSO -> "Rilevo la posizione…"
-                    StatoPosizione.TROVATA -> if (b.lat != null && b.lon != null) {
-                        "%.5f, %.5f".format(java.util.Locale.ROOT, b.lat, b.lon) +
-                            (b.precisioneM?.let { " (±${it.toInt()} m)" } ?: "")
-                    } else "Posizione salvata"
-                    StatoPosizione.SENZA_PERMESSO -> "Permesso posizione non concesso"
-                    StatoPosizione.NON_DISPONIBILE -> "Posizione non disponibile"
-                    StatoPosizione.RIMOSSA -> "Nessuna posizione"
-                }
-                Text(testo, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                when (ui.posizione) {
-                    StatoPosizione.SENZA_PERMESSO -> TextButton(onClick = onChiediPermesso) { Text("Consenti") }
-                    StatoPosizione.TROVATA -> {
-                        TextButton(onClick = onRileva) { Text("Aggiorna") }
-                        IconButton(onClick = onRimuovi) { Icon(Icons.Outlined.Close, contentDescription = "Togli posizione") }
+                Column(Modifier.weight(1f)) {
+                    val coordinate = if (b.lat != null && b.lon != null) {
+                        "%.5f, %.5f".format(java.util.Locale.ROOT, b.lat, b.lon) + (b.precisioneM?.let { " (±${it.toInt()} m)" } ?: "")
+                    } else null
+                    val titolo = when (ui.posizione) {
+                        StatoPosizione.IN_CORSO -> "Rilevo la posizione…"
+                        StatoPosizione.TROVATA -> when (ui.origine) {
+                            OriginePosizione.GPS -> "Qui (GPS)"
+                            OriginePosizione.SPOT -> ui.nomePosizione ?: "Spot salvato"
+                            OriginePosizione.MAPPA -> ui.nomePosizione ?: "Punto sulla mappa"
+                            null -> "Posizione salvata"
+                        }
+                        StatoPosizione.SENZA_PERMESSO -> "GPS: permesso non concesso"
+                        StatoPosizione.NON_DISPONIBILE -> "GPS: posizione non disponibile"
+                        StatoPosizione.RIMOSSA -> "Nessuna posizione"
                     }
+                    Text(titolo, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (ui.posizione == StatoPosizione.TROVATA && coordinate != null) {
+                        Text(coordinate, style = MaterialTheme.typography.bodySmall, color = colori.onSurfaceVariant)
+                    }
+                }
+                when (ui.posizione) {
+                    StatoPosizione.TROVATA -> IconButton(onClick = onRimuovi) { Icon(Icons.Outlined.Close, contentDescription = "Togli posizione") }
                     StatoPosizione.IN_CORSO -> TextButton(onClick = onRimuovi) { Text("Salta") }
-                    else -> TextButton(onClick = onRileva) { Text("Rileva") }
+                    else -> Unit
                 }
             }
+        }
+
+        if (ui.forseAltrove) {
+            Text(
+                "La cattura è di qualche ora fa: se non sei più dove hai pescato, scegli lo spot o il punto sulla mappa.",
+                style = MaterialTheme.typography.bodySmall,
+                color = colori.tertiary,
+            )
+        }
+
+        // Tre modi per dire dove: il GPS di adesso, uno spot salvato, un punto sulla mappa.
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            AssistChip(
+                onClick = if (ui.posizione == StatoPosizione.SENZA_PERMESSO) onChiediPermesso else onRileva,
+                label = { Text("Qui") },
+                leadingIcon = { Icon(Icons.Outlined.MyLocation, null, Modifier.size(18.dp)) },
+            )
+            Box {
+                AssistChip(
+                    onClick = { menuSpot = true },
+                    label = { Text("Spot") },
+                    leadingIcon = { Icon(Icons.Outlined.Bookmark, null, Modifier.size(18.dp)) },
+                    trailingIcon = { Icon(Icons.Outlined.ArrowDropDown, null, Modifier.size(18.dp)) },
+                )
+                DropdownMenu(expanded = menuSpot, onDismissRequest = { menuSpot = false }) {
+                    if (ui.spot.isEmpty()) {
+                        DropdownMenuItem(
+                            text = { Text("Nessuno spot salvato: scegli il punto sulla mappa e salvalo") },
+                            onClick = { menuSpot = false; onMappa() },
+                        )
+                    }
+                    ui.spot.forEach { sp ->
+                        DropdownMenuItem(
+                            text = { Text(sp.nome) },
+                            leadingIcon = { Icon(Icons.Outlined.Bookmark, null, tint = colori.tertiary) },
+                            onClick = { menuSpot = false; onSpot(sp) },
+                        )
+                    }
+                }
+            }
+            AssistChip(
+                onClick = onMappa,
+                label = { Text("Mappa") },
+                leadingIcon = { Icon(Icons.Outlined.Map, null, Modifier.size(18.dp)) },
+            )
         }
     }
 }

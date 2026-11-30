@@ -88,6 +88,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import it.hookgang.app.ui.Formati
+import it.hookgang.app.ui.profilo.Avatar
+import androidx.compose.foundation.clickable
 import it.hookgang.shared.gruppo.CatturaGruppo
 import it.hookgang.shared.gruppo.Gruppo
 import it.hookgang.shared.gruppo.Periodo
@@ -99,6 +101,7 @@ import it.hookgang.shared.gruppo.StatoGruppo
 fun ClassificaScreen(
     vm: GruppoViewModel = viewModel(factory = GruppoViewModel.Factory),
     onApriCattura: (String) -> Unit = {},
+    onApriProfilo: (String) -> Unit = {},
 ) {
     val stato by vm.stato.collectAsStateWithLifecycle()
     val errore by vm.errore.collectAsStateWithLifecycle()
@@ -109,7 +112,7 @@ fun ClassificaScreen(
         StatoGruppo.Ospite -> Accesso(vm, occupato, errore)
         is StatoGruppo.SenzaNome -> SceltaNome(vm, occupato, errore)
         is StatoGruppo.SenzaGruppo -> SceltaGruppo(s.nome, vm, occupato, errore)
-        is StatoGruppo.NelGruppo -> Classifica(s, vm, onApriCattura)
+        is StatoGruppo.NelGruppo -> Classifica(s, vm, onApriCattura, onApriProfilo)
         is StatoGruppo.NonRaggiungibile -> Centro {
             Icon(Icons.Outlined.CloudOff, null, Modifier.size(48.dp), tint = MaterialTheme.colorScheme.outline)
             Spacer(Modifier.height(12.dp))
@@ -241,7 +244,12 @@ private fun SceltaGruppo(nome: String, vm: GruppoViewModel, occupato: Boolean, e
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun Classifica(s: StatoGruppo.NelGruppo, vm: GruppoViewModel, onApriCattura: (String) -> Unit) {
+private fun Classifica(
+    s: StatoGruppo.NelGruppo,
+    vm: GruppoViewModel,
+    onApriCattura: (String) -> Unit,
+    onApriProfilo: (String) -> Unit,
+) {
     val ui by vm.classifica.collectAsStateWithLifecycle()
     var invito by remember { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
@@ -267,6 +275,13 @@ private fun Classifica(s: StatoGruppo.NelGruppo, vm: GruppoViewModel, onApriCatt
                                 onClick = { menu = false; esci = true },
                             )
                         }
+                    }
+                    // In alto a destra: la propria foto, che apre il profilo.
+                    IconButton(onClick = { vm.io?.let(onApriProfilo) }) {
+                        Avatar(
+                            url = s.urlAvatar, nome = s.nome, colore = MaterialTheme.colorScheme.primaryContainer,
+                            dimensione = 34.dp, chiave = s.avatarPath,
+                        )
                     }
                 },
             )
@@ -301,9 +316,9 @@ private fun Classifica(s: StatoGruppo.NelGruppo, vm: GruppoViewModel, onApriCatt
                     item { Box(Modifier.fillMaxWidth().padding(32.dp), Alignment.Center) { CircularProgressIndicator() } }
                 }
                 if (ui.caricata) {
-                    if (posti.size > 1 && posti.first().totale > 0) item { Podio(posti.take(3), vm.io) }
+                    if (posti.size > 1 && posti.first().totale > 0) item { Podio(posti.take(3), vm.io, onApriProfilo) }
                     items(posti, key = { "p-" + it.profiloId }) { p ->
-                        RigaClassifica(posizione(posti, p), p, io = p.profiloId == vm.io)
+                        RigaClassifica(posizione(posti, p), p, io = p.profiloId == vm.io) { onApriProfilo(p.profiloId) }
                     }
                     if (posti.size <= 1) item { InvitaAmici(s.gruppo) { invito = true } }
                     item {
@@ -346,7 +361,7 @@ private fun coloreMedaglia(pos: Int, totale: Int) = when {
 }
 
 @Composable
-private fun Podio(primi: List<PostoClassifica>, io: String?) {
+private fun Podio(primi: List<PostoClassifica>, io: String?, onApriProfilo: (String) -> Unit) {
     // Ordine del podio: secondo, primo, terzo.
     val ordine = listOfNotNull(primi.getOrNull(1), primi.getOrNull(0), primi.getOrNull(2))
     Row(
@@ -358,8 +373,11 @@ private fun Podio(primi: List<PostoClassifica>, io: String?) {
             val pos = posizione(primi, p)
             val colore = coloreMedaglia(pos, p.totale) ?: MaterialTheme.colorScheme.surfaceContainerHigh
             val altezza = when (pos) { 1 -> 96.dp; 2 -> 72.dp; else -> 56.dp }
-            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                Iniziale(p.nome, colore, if (pos == 1) 52.dp else 44.dp)
+            Column(
+                Modifier.weight(1f).clickable { onApriProfilo(p.profiloId) },
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Avatar(p.urlAvatar, p.nome, colore, if (pos == 1) 56.dp else 46.dp, bordo = colore, chiave = p.avatarPath)
                 Spacer(Modifier.height(4.dp))
                 Text(
                     p.nome, maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -382,15 +400,20 @@ private fun Podio(primi: List<PostoClassifica>, io: String?) {
 }
 
 @Composable
-private fun RigaClassifica(pos: Int, p: PostoClassifica, io: Boolean) {
+private fun RigaClassifica(pos: Int, p: PostoClassifica, io: Boolean, onApri: () -> Unit) {
     Card(
+        onClick = onApri,
         colors = CardDefaults.cardColors(
             containerColor = if (io) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
         ),
     ) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("$pos", style = MaterialTheme.typography.titleMedium, modifier = Modifier.width(28.dp))
-            Iniziale(p.nome, coloreMedaglia(pos, p.totale) ?: MaterialTheme.colorScheme.surfaceContainerHighest, 36.dp)
+            val medaglia = coloreMedaglia(pos, p.totale)
+            Avatar(
+                p.urlAvatar, p.nome, medaglia ?: MaterialTheme.colorScheme.surfaceContainerHighest, 38.dp,
+                bordo = medaglia, chiave = p.avatarPath,
+            )
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(if (io) "${p.nome} (tu)" else p.nome, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -423,7 +446,7 @@ private fun CartaCattura(c: CatturaGruppo, vm: GruppoViewModel, onApri: () -> Un
                 )
             }
             Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                Iniziale(c.nome, MaterialTheme.colorScheme.secondaryContainer, 36.dp)
+                Avatar(c.urlAvatar, c.nome, MaterialTheme.colorScheme.secondaryContainer, 36.dp)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(

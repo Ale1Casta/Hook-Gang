@@ -48,6 +48,9 @@ data class PostoClassifica(
     /** Quante catture (registrazioni) nel periodo. */
     @SerialName("uscite") val catture: Int,
     @SerialName("ultima_cattura") val ultimaCattura: String? = null,
+    @SerialName("avatar_path") val avatarPath: String? = null,
+    /** Link temporaneo alla foto profilo. */
+    @kotlinx.serialization.Transient val urlAvatar: String? = null,
 )
 
 /** Una cattura di un compagno di gruppo, per la bacheca. */
@@ -71,7 +74,11 @@ data class CatturaGruppo(
     val esca: String? = null,
     /** Meteo al momento della cattura, nello stesso formato del diario. */
     val meteoJson: String? = null,
-)
+    val urlAvatar: String? = null,
+) {
+    /** Foto o posizione condivise: le altre contano nelle statistiche ma non si mostrano nel calendario. */
+    val condivisa: Boolean get() = urlFoto != null || lat != null
+}
 
 /** A che punto è l'utente: accesso, nome, gruppo. */
 sealed interface StatoGruppo {
@@ -79,7 +86,13 @@ sealed interface StatoGruppo {
     data object Ospite : StatoGruppo
     data class SenzaNome(val email: String?) : StatoGruppo
     data class SenzaGruppo(val nome: String) : StatoGruppo
-    data class NelGruppo(val nome: String, val gruppo: Gruppo, val admin: Boolean) : StatoGruppo
+    data class NelGruppo(
+        val nome: String,
+        val gruppo: Gruppo,
+        val admin: Boolean,
+        val avatarPath: String? = null,
+        val urlAvatar: String? = null,
+    ) : StatoGruppo
     /** Accesso fatto ma il server non risponde: si riprova più tardi. */
     data class NonRaggiungibile(val messaggio: String) : StatoGruppo
 }
@@ -113,8 +126,10 @@ class GruppoRepository(
     suspend fun aggiorna(): StatoGruppo {
         val sessione = server.sessione.value ?: return StatoGruppo.Ospite.also { _stato.value = it }
         val nuovo = try {
-            val nome = leggiLista("/rest/v1/profili?select=nome&id=eq.${sessione.utenteId}")
-                .firstOrNull()?.let { (it as JsonObject).testo("nome") }
+            val profilo = leggiLista("/rest/v1/profili?select=nome,avatar_path&id=eq.${sessione.utenteId}")
+                .firstOrNull() as? JsonObject
+            val nome = profilo?.testo("nome")
+            val avatar = profilo?.testo("avatar_path")
             if (nome == null) {
                 StatoGruppo.SenzaNome(sessione.email)
             } else {
@@ -124,7 +139,11 @@ class GruppoRepository(
                 ).firstOrNull() as? JsonObject
                 val gruppo = membro?.get("gruppi")?.let { json.decodeFromJsonElement(Gruppo.serializer(), it) }
                 if (gruppo == null) StatoGruppo.SenzaGruppo(nome)
-                else StatoGruppo.NelGruppo(nome, gruppo, admin = membro.testo("ruolo") == "admin")
+                else StatoGruppo.NelGruppo(
+                    nome, gruppo, admin = membro.testo("ruolo") == "admin",
+                    avatarPath = avatar,
+                    urlAvatar = avatar?.let { linkAvatarSicuri(listOf(it))[it] },
+                )
             }
         } catch (e: ErroreServer) {
             if (server.sessione.value == null) StatoGruppo.Ospite else StatoGruppo.NonRaggiungibile(e.message.orEmpty())
@@ -176,21 +195,34 @@ class GruppoRepository(
     suspend fun classifica(periodo: Periodo): List<PostoClassifica> {
         val g = gruppoAttuale ?: return emptyList()
         val lista = leggiLista(
-            "/rest/v1/classifica_gruppo?select=profilo_id,nome,totale,uscite,ultima_cattura" +
+            "/rest/v1/classifica_gruppo?select=profilo_id,nome,totale,uscite,ultima_cattura,avatar_path" +
                 "&gruppo_id=eq.${g.id}&periodo=eq.${periodo.chiave}&order=totale.desc,ultima_cattura.desc.nullslast,nome.asc"
         )
-        return json.decodeFromJsonElement(ListSerializer(PostoClassifica.serializer()), lista)
+        val posti = json.decodeFromJsonElement(ListSerializer(PostoClassifica.serializer()), lista)
+        val link = linkAvatarSicuri(posti.mapNotNull { it.avatarPath })
+        return posti.map { it.copy(urlAvatar = it.avatarPath?.let(link::get)) }
     }
 
     /** Le ultime catture del gruppo, con i link alle foto condivise (validi un'ora). */
     suspend fun bacheca(quante: Int = 30): List<CatturaGruppo> {
         val g = gruppoAttuale ?: return emptyList()
+        return leggiCatture("&gruppo_id=eq.${g.id}&order=data_ora.desc&limit=$quante")
+    }
+
+    /** Tutte le catture di un compagno nel gruppo, per il suo profilo. */
+    suspend fun catturePersona(profiloId: String): List<CatturaGruppo> {
+        val g = gruppoAttuale ?: return emptyList()
+        return leggiCatture("&gruppo_id=eq.${g.id}&profilo_id=eq.$profiloId&order=data_ora.desc")
+    }
+
+    private suspend fun leggiCatture(filtro: String): List<CatturaGruppo> {
         val righe = leggiLista(
             "/rest/v1/catture?select=id,profilo_id,specie_id,specie_libera,numero,rilasciati,lunghezza_cm," +
-                "data_ora,foto_path,lat,lon,tecnica,esca,meteo,profili(nome)&gruppo_id=eq.${g.id}&order=data_ora.desc&limit=$quante"
+                "data_ora,foto_path,lat,lon,tecnica,esca,meteo,profili(nome,avatar_path)$filtro"
         ).map { it as JsonObject }
         val percorsi = righe.mapNotNull { it.testo("foto_path") }
         val link = if (percorsi.isEmpty()) emptyMap() else linkFoto(percorsi)
+        val avatar = linkAvatarSicuri(righe.mapNotNull { (it["profili"] as? JsonObject)?.testo("avatar_path") }.distinct())
         return righe.map { o ->
             CatturaGruppo(
                 id = o.testo("id").orEmpty(),
@@ -208,12 +240,53 @@ class GruppoRepository(
                 tecnica = o.testo("tecnica"),
                 esca = o.testo("esca"),
                 meteoJson = (o["meteo"] as? JsonObject)?.toString(),
+                urlAvatar = (o["profili"] as? JsonObject)?.testo("avatar_path")?.let(avatar::get),
             )
         }
     }
 
-    private suspend fun linkFoto(percorsi: List<String>): Map<String, String> {
-        val r = server.chiama(HttpMethod.Post, "/storage/v1/object/sign/$BUCKET") {
+    // ------------------------------------------------------------------ foto profilo
+
+    /** Carica la nuova foto profilo (JPEG quadrato) e toglie quella vecchia. */
+    suspend fun cambiaAvatar(jpeg: ByteArray, adessoMs: Long): StatoGruppo {
+        val id = server.sessione.value?.utenteId ?: throw ErroreServer("Serve rifare l'accesso")
+        val vecchio = (stato.value as? StatoGruppo.NelGruppo)?.avatarPath
+        // Un nome nuovo a ogni cambio: chi ha in memoria la foto vecchia vede subito quella nuova.
+        val percorso = "$id/$adessoMs.jpg"
+        val r = server.chiama(HttpMethod.Post, "/storage/v1/object/$BUCKET_AVATAR/$percorso") {
+            header("x-upsert", "true")
+            contentType(ContentType.Image.JPEG)
+            setBody(jpeg)
+        }
+        server.controlla(r)
+        val p = server.chiama(HttpMethod.Patch, "/rest/v1/profili?id=eq.$id") {
+            header("Prefer", "return=minimal")
+            with(server) { corpo(buildJsonObject { put("avatar_path", percorso) }) }
+        }
+        server.controlla(p)
+        if (vecchio != null && vecchio != percorso) runCatching { eliminaFoto(listOf(vecchio), BUCKET_AVATAR) }
+        return aggiorna()
+    }
+
+    /** Link alle foto profilo, tenuti in memoria per 50 minuti (valgono un'ora). */
+    private val cacheAvatar = mutableMapOf<String, Pair<String, Long>>()
+
+    private suspend fun linkAvatar(percorsi: List<String>): Map<String, String> {
+        val ora = server.adessoSecondi()
+        val mancanti = percorsi.filter { p -> cacheAvatar[p]?.let { it.second > ora } != true }
+        if (mancanti.isNotEmpty()) {
+            linkFoto(mancanti, BUCKET_AVATAR).forEach { (p, u) -> cacheAvatar[p] = u to ora + 3000 }
+        }
+        return percorsi.mapNotNull { p -> cacheAvatar[p]?.let { p to it.first } }.toMap()
+    }
+
+    /** Come [linkAvatar], ma senza foto profilo se il server non le dà (per esempio prima dell'SQL avatar). */
+    private suspend fun linkAvatarSicuri(percorsi: List<String>): Map<String, String> =
+        if (percorsi.isEmpty()) emptyMap()
+        else try { linkAvatar(percorsi) } catch (e: ErroreServer) { emptyMap() }
+
+    private suspend fun linkFoto(percorsi: List<String>, bucket: String = BUCKET): Map<String, String> {
+        val r = server.chiama(HttpMethod.Post, "/storage/v1/object/sign/$bucket") {
             with(server) {
                 corpo(buildJsonObject {
                     put("expiresIn", 3600)
@@ -280,8 +353,8 @@ class GruppoRepository(
         return true
     }
 
-    private suspend fun eliminaFoto(percorsi: List<String>) {
-        server.chiama(HttpMethod.Delete, "/storage/v1/object/$BUCKET") {
+    private suspend fun eliminaFoto(percorsi: List<String>, bucket: String = BUCKET) {
+        server.chiama(HttpMethod.Delete, "/storage/v1/object/$bucket") {
             with(server) { corpo(buildJsonObject { putJsonArray("prefixes") { percorsi.forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } } }) }
         }
     }
@@ -293,6 +366,7 @@ class GruppoRepository(
 
     internal companion object {
         const val BUCKET = "foto"
+        const val BUCKET_AVATAR = "avatar"
 
         fun percorsoFoto(gruppo: Gruppo, utente: String, cattura: String) = "${gruppo.id}/$utente/$cattura.jpg"
 

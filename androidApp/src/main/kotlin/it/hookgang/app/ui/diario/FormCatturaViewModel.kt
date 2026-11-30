@@ -1,5 +1,8 @@
 package it.hookgang.app.ui.diario
 
+import it.hookgang.shared.diario.Spot
+import it.hookgang.shared.diario.SpotDao
+
 import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -32,6 +35,9 @@ import java.time.LocalTime
 
 enum class StatoPosizione { SENZA_PERMESSO, IN_CORSO, TROVATA, NON_DISPONIBILE, RIMOSSA }
 
+/** Da dove viene la posizione della cattura. */
+enum class OriginePosizione { GPS, SPOT, MAPPA }
+
 data class FormUi(
     val caricato: Boolean = false,
     val modifica: Boolean = false,
@@ -41,6 +47,11 @@ data class FormUi(
     val ricercaSpecie: String = "",
     val lunghezzaTesto: String = "",
     val posizione: StatoPosizione = StatoPosizione.NON_DISPONIBILE,
+    /** null per una cattura già salvata: non si sa più da dove venisse. */
+    val origine: OriginePosizione? = null,
+    /** Nome dello spot o del posto cercato sulla mappa. */
+    val nomePosizione: String? = null,
+    val spot: List<Spot> = emptyList(),
     val luoghiRecenti: List<String> = emptyList(),
     val fotoInCaricamento: Boolean = false,
     val erroreFoto: Boolean = false,
@@ -51,6 +62,9 @@ data class FormUi(
     val haSpecie: Boolean get() = specie != null || !bozza.specieLibera.isNullOrBlank()
     val puoSalvare: Boolean get() = caricato && !salvataggio && !fotoInCaricamento && bozza.errore() == null
     val avvisoMisura: String? get() = avvisoSottoMisura(specie, bozza.lunghezzaCm)
+    /** Cattura di qualche ora fa con la posizione del GPS: forse non si è più dove si è pescato. */
+    val forseAltrove: Boolean get() = !modifica && origine == OriginePosizione.GPS &&
+        System.currentTimeMillis() - bozza.dataOra > 3 * 3600_000L
 }
 
 class FormCatturaViewModel(
@@ -59,6 +73,7 @@ class FormCatturaViewModel(
     private val catalogo: CatalogoRepository,
     private val foto: FotoCatture,
     private val gps: PosizioneTelefono,
+    private val spotDao: SpotDao,
     /** Chiamata dopo il salvataggio: scarica in background il meteo da allegare. */
     private val dopoSalvataggio: () -> Unit = {},
 ) : ViewModel() {
@@ -88,6 +103,9 @@ class FormCatturaViewModel(
         }
         viewModelScope.launch {
             diario.luoghiRecenti().collect { l -> _ui.update { it.copy(luoghiRecenti = l) } }
+        }
+        viewModelScope.launch {
+            spotDao.tutti().collect { l -> _ui.update { it.copy(spot = l) } }
         }
         viewModelScope.launch {
             if (idModifica != 0L) {
@@ -167,6 +185,35 @@ class FormCatturaViewModel(
         if (concesso) rilevaPosizione() else _ui.update { it.copy(posizione = StatoPosizione.SENZA_PERMESSO) }
     }
 
+    /**
+     * Posizione scelta a mano: uno spot salvato o un punto sulla mappa, per le catture registrate dopo.
+     * Se il campo Luogo è vuoto (o aveva il nome scelto prima), prende il nome del posto.
+     */
+    fun usaPunto(lat: Double, lon: Double, nome: String?, daSpot: Boolean) {
+        lavoroGps?.cancel()
+        _ui.update {
+            val luogo = it.bozza.luogo
+            val nuovoLuogo = if (nome != null && (luogo.isNullOrBlank() || luogo == it.nomePosizione)) nome else luogo
+            it.copy(
+                posizione = StatoPosizione.TROVATA,
+                origine = if (daSpot) OriginePosizione.SPOT else OriginePosizione.MAPPA,
+                nomePosizione = nome,
+                bozza = it.bozza.copy(lat = lat, lon = lon, precisioneM = null, luogo = nuovoLuogo),
+            )
+        }
+    }
+
+    fun usaSpot(spot: Spot) = usaPunto(spot.lat, spot.lon, spot.nome, daSpot = true)
+
+    /** Salva il punto scelto sulla mappa come nuovo spot e lo usa per la cattura. */
+    fun salvaSpotEUsa(nome: String, lat: Double, lon: Double) {
+        if (nome.isBlank()) return
+        viewModelScope.launch {
+            spotDao.inserisci(Spot(nome = nome.trim(), lat = lat, lon = lon, creato = System.currentTimeMillis()))
+        }
+        usaPunto(lat, lon, nome.trim(), daSpot = true)
+    }
+
     fun rilevaPosizione() {
         lavoroGps?.cancel()
         if (!gps.haPermesso()) {
@@ -180,6 +227,8 @@ class FormCatturaViewModel(
                 if (p == null) it.copy(posizione = StatoPosizione.NON_DISPONIBILE)
                 else it.copy(
                     posizione = StatoPosizione.TROVATA,
+                    origine = OriginePosizione.GPS,
+                    nomePosizione = null,
                     bozza = it.bozza.copy(lat = p.lat, lon = p.lon, precisioneM = p.precisioneM),
                 )
             }
@@ -277,7 +326,7 @@ class FormCatturaViewModel(
             initializer {
                 val app = this[APPLICATION_KEY] as HookGangApplication
                 FormCatturaViewModel(
-                    createSavedStateHandle(), app.diario, app.catalogo, app.foto, app.posizione,
+                    createSavedStateHandle(), app.diario, app.catalogo, app.foto, app.posizione, app.spot,
                     dopoSalvataggio = app::allegaMeteoAlleCatture,
                 )
             }
