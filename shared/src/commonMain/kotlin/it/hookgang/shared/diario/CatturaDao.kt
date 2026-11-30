@@ -1,0 +1,64 @@
+package it.hookgang.shared.diario
+
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.Query
+import androidx.room.Update
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface CatturaDao {
+    @Query("SELECT * FROM catture ORDER BY dataOra DESC, id DESC")
+    fun tutte(): Flow<List<Cattura>>
+
+    @Query("SELECT * FROM catture WHERE id = :id")
+    fun osserva(id: Long): Flow<Cattura?>
+
+    @Query("SELECT * FROM catture WHERE id = :id")
+    suspend fun leggi(id: Long): Cattura?
+
+    @Query("SELECT * FROM catture WHERE specieId = :specieId ORDER BY dataOra DESC, id DESC")
+    fun perSpecie(specieId: String): Flow<List<Cattura>>
+
+    @Query(
+        """
+        SELECT specieId,
+               CASE WHEN specieId IS NULL THEN specieLibera END AS specieLibera,
+               COUNT(*) AS catture,
+               SUM(numero) AS pesci,
+               MAX(dataOra) AS ultima
+        FROM catture
+        GROUP BY specieId, CASE WHEN specieId IS NULL THEN lower(trim(specieLibera)) END
+        ORDER BY pesci DESC, ultima DESC
+        """
+    )
+    fun riepilogoPerSpecie(): Flow<List<RiepilogoSpecie>>
+
+    /** Nomi dei posti usati di recente, per proporli nel modulo. */
+    @Query(
+        """
+        SELECT luogo FROM catture WHERE luogo IS NOT NULL
+        GROUP BY luogo ORDER BY MAX(dataOra) DESC LIMIT :quanti
+        """
+    )
+    fun luoghiRecenti(quanti: Int): Flow<List<String>>
+
+    @Query("SELECT COUNT(*) FROM catture")
+    suspend fun conta(): Int
+
+    @Query("SELECT COUNT(*) FROM catture WHERE note LIKE :segno")
+    suspend fun contaConNota(segno: String): Int
+
+    @Insert
+    suspend fun inserisci(cattura: Cattura): Long
+
+    @Insert
+    suspend fun inserisciTutte(catture: List<Cattura>)
+
+    @Update
+    suspend fun aggiorna(cattura: Cattura)
+
+    @Delete
+    suspend fun elimina(cattura: Cattura)
+}

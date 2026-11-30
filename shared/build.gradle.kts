@@ -2,12 +2,14 @@ plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.kmp.library)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.room)
 }
 
 kotlin {
     jvmToolchain(17)
 
-    androidLibrary {
+    android {
         namespace = "it.hookgang.shared"
         compileSdk = 36
         minSdk = 26
@@ -21,12 +23,14 @@ kotlin {
             api(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.serialization.json)
             api(libs.ktor.client.core)
+            api(libs.androidx.room.runtime)
         }
         androidMain.dependencies {
             implementation(libs.ktor.client.okhttp)
         }
         jvmMain.dependencies {
             implementation(libs.ktor.client.okhttp)
+            implementation(libs.androidx.sqlite.bundled)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
@@ -34,4 +38,14 @@ kotlin {
             implementation(libs.ktor.client.mock)
         }
     }
+}
+
+dependencies {
+    add("kspAndroid", libs.androidx.room.compiler)
+    add("kspJvm", libs.androidx.room.compiler)
+}
+
+room {
+    // Lo schema di ogni versione del database finisce qui: serve per le migrazioni future.
+    schemaDirectory("$projectDir/schemas")
 }

@@ -18,15 +18,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
-import androidx.navigation.NavType
+import androidx.navigation.NavGraphBuilder
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.navArgument
 import it.hookgang.app.ui.catalogo.CatalogoScreen
 import it.hookgang.app.ui.catalogo.SchedaSpecieScreen
+import it.hookgang.app.ui.diario.CattureSpecie
+import it.hookgang.app.ui.diario.DettaglioCatturaScreen
+import it.hookgang.app.ui.diario.DiarioScreen
+import it.hookgang.app.ui.diario.FormCatturaScreen
 import it.hookgang.app.ui.segnaposto.SegnapostoScreen
 
 /** Le quattro schede della barra in basso. Ogni scheda è un grafo con la sua pila di schermate. */
@@ -37,13 +41,16 @@ enum class Scheda(val grafo: String, val home: String, val titolo: String, val i
     Classifica("classifica", "classifica/home", "Classifica", Icons.Outlined.EmojiEvents),
 }
 
+/**
+ * Rotte delle schermate che si aprono da più schede (scheda specie, cattura, modifica).
+ * Ognuna esiste in ogni scheda con il prefisso della scheda, così "Indietro" resta nella scheda giusta.
+ */
 private object Rotte {
-    val METEO = Scheda.Meteo.home
-    val DIARIO = Scheda.Diario.home
-    val CATALOGO = Scheda.Catalogo.home
-    const val SPECIE = "catalogo/specie/{id}"
-    fun specie(id: String) = "catalogo/specie/$id"
-    val CLASSIFICA = Scheda.Classifica.home
+    const val NUOVA_CATTURA = "diario/nuova"
+    fun specie(prefisso: String, id: String) = "$prefisso/specie/$id"
+    fun cattura(prefisso: String, id: Long) = "$prefisso/cattura/$id"
+    fun modifica(prefisso: String, id: Long) = "$prefisso/modifica/$id"
+    fun eModulo(rotta: String?) = rotta != null && (rotta == NUOVA_CATTURA || "/modifica/" in rotta)
 }
 
 @Composable
@@ -55,7 +62,8 @@ fun HookGangApp() {
     Scaffold(
         contentWindowInsets = WindowInsets(0),
         bottomBar = {
-            NavigationBar {
+            // Nel modulo della cattura la barra si nasconde per lasciare spazio al pulsante Salva.
+            if (!Rotte.eModulo(destinazione?.route)) NavigationBar {
                 Scheda.entries.forEach { scheda ->
                     val selezionata = destinazione?.hierarchy?.any { it.route == scheda.grafo } == true
                     NavigationBarItem(
@@ -81,12 +89,11 @@ fun HookGangApp() {
     ) { padding ->
         NavHost(
             navController = nav,
-            // In questa fase l'app si apre sul Catalogo, l'unica scheda già funzionante.
-            startDestination = Scheda.Catalogo.grafo,
+            startDestination = Scheda.Diario.grafo,
             modifier = Modifier.padding(padding),
         ) {
-            navigation(startDestination = Rotte.METEO, route = Scheda.Meteo.grafo) {
-                composable(Rotte.METEO) {
+            navigation(startDestination = Scheda.Meteo.home, route = Scheda.Meteo.grafo) {
+                composable(Scheda.Meteo.home) {
                     SegnapostoScreen(
                         titolo = "Meteo e mare",
                         icona = Scheda.Meteo.icona,
@@ -96,33 +103,33 @@ fun HookGangApp() {
                     )
                 }
             }
-            navigation(startDestination = Rotte.DIARIO, route = Scheda.Diario.grafo) {
-                composable(Rotte.DIARIO) {
-                    SegnapostoScreen(
-                        titolo = "Diario",
-                        icona = Scheda.Diario.icona,
-                        testo = "Nuova cattura in tre tocchi, con foto, GPS e meteo allegato. " +
-                            "Funziona anche senza rete.",
-                        fase = "Fase 3",
+
+            navigation(startDestination = Scheda.Diario.home, route = Scheda.Diario.grafo) {
+                composable(Scheda.Diario.home) {
+                    DiarioScreen(
+                        onNuovaCattura = { nav.navigate(Rotte.NUOVA_CATTURA) },
+                        onApriCattura = { nav.navigate(Rotte.cattura("diario", it)) },
+                        onApriSpecie = { nav.navigate(Rotte.specie("diario", it)) },
                     )
                 }
-            }
-            navigation(startDestination = Rotte.CATALOGO, route = Scheda.Catalogo.grafo) {
-                composable(Rotte.CATALOGO) {
-                    CatalogoScreen(onApriSpecie = { id -> nav.navigate(Rotte.specie(id)) })
-                }
-                composable(
-                    Rotte.SPECIE,
-                    arguments = listOf(navArgument("id") { type = NavType.StringType }),
-                ) { voce ->
-                    SchedaSpecieScreen(
-                        idSpecie = voce.arguments?.getString("id").orEmpty(),
-                        onIndietro = { nav.popBackStack() },
+                composable(Rotte.NUOVA_CATTURA) {
+                    FormCatturaScreen(
+                        onChiudi = { nav.popBackStack() },
+                        onSalvata = { nav.popBackStack(Scheda.Diario.home, inclusive = false) },
                     )
                 }
+                schermateComuni("diario", nav)
             }
-            navigation(startDestination = Rotte.CLASSIFICA, route = Scheda.Classifica.grafo) {
-                composable(Rotte.CLASSIFICA) {
+
+            navigation(startDestination = Scheda.Catalogo.home, route = Scheda.Catalogo.grafo) {
+                composable(Scheda.Catalogo.home) {
+                    CatalogoScreen(onApriSpecie = { id -> nav.navigate(Rotte.specie("catalogo", id)) })
+                }
+                schermateComuni("catalogo", nav)
+            }
+
+            navigation(startDestination = Scheda.Classifica.home, route = Scheda.Classifica.grafo) {
+                composable(Scheda.Classifica.home) {
                     SegnapostoScreen(
                         titolo = "Classifica",
                         icona = Scheda.Classifica.icona,
@@ -133,5 +140,32 @@ fun HookGangApp() {
                 }
             }
         }
+    }
+}
+
+private fun NavGraphBuilder.schermateComuni(prefisso: String, nav: NavHostController) {
+    composable("$prefisso/specie/{id}") { voce ->
+        SchedaSpecieScreen(
+            idSpecie = voce.arguments?.getString("id").orEmpty(),
+            onIndietro = { nav.popBackStack() },
+            sezioneFinale = { specie ->
+                CattureSpecie(specie.id, onApriCattura = { nav.navigate(Rotte.cattura(prefisso, it)) })
+            },
+        )
+    }
+    composable("$prefisso/cattura/{id}") { voce ->
+        DettaglioCatturaScreen(
+            idCattura = voce.arguments?.getString("id")?.toLongOrNull() ?: 0L,
+            onIndietro = { nav.popBackStack() },
+            onModifica = { nav.navigate(Rotte.modifica(prefisso, it)) },
+            onApriSpecie = { nav.navigate(Rotte.specie(prefisso, it)) },
+        )
+    }
+    composable("$prefisso/modifica/{id}") {
+        // L'id arriva al ViewModel tramite SavedStateHandle.
+        FormCatturaScreen(
+            onChiudi = { nav.popBackStack() },
+            onSalvata = { nav.popBackStack() },
+        )
     }
 }

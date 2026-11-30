@@ -1,0 +1,280 @@
+package it.hookgang.app.ui.diario
+
+import android.net.Uri
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
+import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import it.hookgang.app.HookGangApplication
+import it.hookgang.app.dati.FotoCatture
+import it.hookgang.app.dati.PosizioneTelefono
+import it.hookgang.app.ui.Formati
+import it.hookgang.shared.catalogo.CatalogoRepository
+import it.hookgang.shared.catalogo.Specie
+import it.hookgang.shared.catalogo.cerca
+import it.hookgang.shared.diario.BozzaCattura
+import it.hookgang.shared.diario.DiarioRepository
+import it.hookgang.shared.diario.avvisoSottoMisura
+import it.hookgang.shared.diario.errore
+import it.hookgang.shared.diario.inBozza
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalTime
+
+enum class StatoPosizione { SENZA_PERMESSO, IN_CORSO, TROVATA, NON_DISPONIBILE, RIMOSSA }
+
+data class FormUi(
+    val caricato: Boolean = false,
+    val modifica: Boolean = false,
+    val bozza: BozzaCattura = BozzaCattura(dataOra = System.currentTimeMillis()),
+    val specie: Specie? = null,
+    val tutteSpecie: List<Specie> = emptyList(),
+    val ricercaSpecie: String = "",
+    val lunghezzaTesto: String = "",
+    val posizione: StatoPosizione = StatoPosizione.NON_DISPONIBILE,
+    val luoghiRecenti: List<String> = emptyList(),
+    val fotoInCaricamento: Boolean = false,
+    val erroreFoto: Boolean = false,
+    val salvataggio: Boolean = false,
+    val salvataId: Long? = null,
+) {
+    val suggerimenti: List<Specie> get() = tutteSpecie.cerca(ricercaSpecie)
+    val haSpecie: Boolean get() = specie != null || !bozza.specieLibera.isNullOrBlank()
+    val puoSalvare: Boolean get() = caricato && !salvataggio && !fotoInCaricamento && bozza.errore() == null
+    val avvisoMisura: String? get() = avvisoSottoMisura(specie, bozza.lunghezzaCm)
+}
+
+class FormCatturaViewModel(
+    savedState: SavedStateHandle,
+    private val diario: DiarioRepository,
+    private val catalogo: CatalogoRepository,
+    private val foto: FotoCatture,
+    private val gps: PosizioneTelefono,
+) : ViewModel() {
+
+    private val idModifica: Long = savedState.get<String>("id")?.toLongOrNull() ?: 0L
+    private val _ui = MutableStateFlow(FormUi(modifica = idModifica != 0L))
+    val ui: StateFlow<FormUi> = _ui.asStateFlow()
+
+    /** Foto originale della cattura modificata e foto create in questa schermata. */
+    private var fotoOriginale: String? = null
+    private val fotoNuove = mutableSetOf<String>()
+    private var scattoInCorso: Uri? = null
+    private var lavoroGps: Job? = null
+
+    init {
+        viewModelScope.launch {
+            catalogo.caricaLocale()
+            catalogo.stato.collect { s ->
+                val specie = s.catalogo?.specie.orEmpty()
+                _ui.update { u ->
+                    u.copy(
+                        tutteSpecie = specie,
+                        specie = u.bozza.specieId?.let { id -> specie.firstOrNull { it.id == id } } ?: u.specie,
+                    )
+                }
+            }
+        }
+        viewModelScope.launch {
+            diario.luoghiRecenti().collect { l -> _ui.update { it.copy(luoghiRecenti = l) } }
+        }
+        viewModelScope.launch {
+            if (idModifica != 0L) {
+                val c = diario.leggi(idModifica)
+                if (c != null) {
+                    fotoOriginale = c.fotoPath
+                    _ui.update { u ->
+                        u.copy(
+                            bozza = c.inBozza(),
+                            specie = c.specieId?.let { id -> u.tutteSpecie.firstOrNull { it.id == id } },
+                            lunghezzaTesto = c.lunghezzaCm?.let(Formati::numero).orEmpty(),
+                            posizione = when {
+                                c.haPosizione -> StatoPosizione.TROVATA
+                                gps.haPermesso() -> StatoPosizione.RIMOSSA
+                                else -> StatoPosizione.SENZA_PERMESSO
+                            },
+                        )
+                    }
+                }
+                _ui.update { it.copy(caricato = true) }
+            } else {
+                _ui.update {
+                    it.copy(
+                        caricato = true,
+                        bozza = it.bozza.copy(dataOra = System.currentTimeMillis()),
+                        posizione = if (gps.haPermesso()) StatoPosizione.IN_CORSO else StatoPosizione.SENZA_PERMESSO,
+                    )
+                }
+                if (gps.haPermesso()) rilevaPosizione()
+            }
+        }
+    }
+
+    // --- Specie ---
+
+    fun cercaSpecie(testo: String) = _ui.update { it.copy(ricercaSpecie = testo) }
+
+    fun scegliSpecie(specie: Specie) = _ui.update {
+        it.copy(specie = specie, ricercaSpecie = "", bozza = it.bozza.copy(specieId = specie.id, specieLibera = null))
+    }
+
+    fun usaSpecieLibera() = _ui.update {
+        val nome = it.ricercaSpecie.trim().replaceFirstChar { c -> c.titlecase() }
+        if (nome.isEmpty()) it
+        else it.copy(specie = null, ricercaSpecie = "", bozza = it.bozza.copy(specieId = null, specieLibera = nome))
+    }
+
+    fun cambiaSpecie() = _ui.update {
+        it.copy(
+            specie = null,
+            ricercaSpecie = it.bozza.specieLibera.orEmpty(),
+            bozza = it.bozza.copy(specieId = null, specieLibera = null),
+        )
+    }
+
+    // --- Numero, data, ora ---
+
+    fun numero(delta: Int) = _ui.update {
+        it.copy(bozza = it.bozza.copy(numero = (it.bozza.numero + delta).coerceIn(1, 999)))
+    }
+
+    fun impostaData(giorno: LocalDate) = _ui.update {
+        val zona = Formati.zona()
+        val ora = Instant.ofEpochMilli(it.bozza.dataOra).atZone(zona).toLocalTime()
+        it.copy(bozza = it.bozza.copy(dataOra = giorno.atTime(ora).atZone(zona).toInstant().toEpochMilli()))
+    }
+
+    fun impostaOra(ore: Int, minuti: Int) = _ui.update {
+        val zona = Formati.zona()
+        val giorno = Formati.data(it.bozza.dataOra)
+        it.copy(bozza = it.bozza.copy(dataOra = giorno.atTime(LocalTime.of(ore, minuti)).atZone(zona).toInstant().toEpochMilli()))
+    }
+
+    // --- Posizione ---
+
+    fun permessoPosizione(concesso: Boolean) {
+        if (concesso) rilevaPosizione() else _ui.update { it.copy(posizione = StatoPosizione.SENZA_PERMESSO) }
+    }
+
+    fun rilevaPosizione() {
+        lavoroGps?.cancel()
+        if (!gps.haPermesso()) {
+            _ui.update { it.copy(posizione = StatoPosizione.SENZA_PERMESSO) }
+            return
+        }
+        _ui.update { it.copy(posizione = StatoPosizione.IN_CORSO) }
+        lavoroGps = viewModelScope.launch {
+            val p = gps.attuale()
+            _ui.update {
+                if (p == null) it.copy(posizione = StatoPosizione.NON_DISPONIBILE)
+                else it.copy(
+                    posizione = StatoPosizione.TROVATA,
+                    bozza = it.bozza.copy(lat = p.lat, lon = p.lon, precisioneM = p.precisioneM),
+                )
+            }
+        }
+    }
+
+    fun rimuoviPosizione() {
+        lavoroGps?.cancel()
+        _ui.update {
+            it.copy(
+                posizione = StatoPosizione.RIMOSSA,
+                bozza = it.bozza.copy(lat = null, lon = null, precisioneM = null, posizioneCondivisa = false),
+            )
+        }
+    }
+
+    // --- Foto ---
+
+    fun nuovoScatto(): Uri = foto.nuovoScatto().second.also { scattoInCorso = it }
+
+    fun scattoTerminato(riuscito: Boolean) {
+        val uri = scattoInCorso ?: return
+        scattoInCorso = null
+        if (riuscito) importaFoto(uri)
+    }
+
+    fun importaFoto(uri: Uri) {
+        _ui.update { it.copy(fotoInCaricamento = true, erroreFoto = false) }
+        viewModelScope.launch {
+            val percorso = foto.importa(uri)
+            if (percorso == null) {
+                _ui.update { it.copy(fotoInCaricamento = false, erroreFoto = true) }
+                return@launch
+            }
+            fotoNuove += percorso
+            val precedente = _ui.value.bozza.fotoPath
+            _ui.update { it.copy(fotoInCaricamento = false, bozza = it.bozza.copy(fotoPath = percorso)) }
+            scartaSeNuova(precedente)
+        }
+    }
+
+    fun rimuoviFoto() {
+        val precedente = _ui.value.bozza.fotoPath
+        _ui.update { it.copy(bozza = it.bozza.copy(fotoPath = null, fotoCondivisa = false)) }
+        scartaSeNuova(precedente)
+    }
+
+    private fun scartaSeNuova(percorso: String?) {
+        if (percorso != null && percorso in fotoNuove) {
+            fotoNuove -= percorso
+            foto.elimina(percorso)
+        }
+    }
+
+    // --- Altri campi ---
+
+    fun modifica(trasforma: (BozzaCattura) -> BozzaCattura) = _ui.update { it.copy(bozza = trasforma(it.bozza)) }
+
+    fun lunghezza(testo: String) {
+        val pulito = testo.filter { it.isDigit() || it == ',' || it == '.' }.take(6)
+        _ui.update {
+            it.copy(
+                lunghezzaTesto = pulito,
+                bozza = it.bozza.copy(lunghezzaCm = pulito.replace(',', '.').toDoubleOrNull()?.takeIf { v -> v > 0 }),
+            )
+        }
+    }
+
+    // --- Salvataggio ---
+
+    fun salva() {
+        val stato = _ui.value
+        if (!stato.puoSalvare) return
+        _ui.update { it.copy(salvataggio = true) }
+        viewModelScope.launch {
+            val id = diario.salva(stato.bozza)
+            val finale = stato.bozza.fotoPath
+            if (fotoOriginale != null && fotoOriginale != finale) foto.elimina(fotoOriginale)
+            fotoNuove.remove(finale)
+            fotoNuove.forEach(foto::elimina)
+            fotoNuove.clear()
+            _ui.update { it.copy(salvataggio = false, salvataId = id) }
+        }
+    }
+
+    override fun onCleared() {
+        // Uscita senza salvare: le foto scattate qui non servono più.
+        fotoNuove.forEach(foto::elimina)
+        fotoNuove.clear()
+    }
+
+    companion object {
+        val Factory = viewModelFactory {
+            initializer {
+                val app = this[APPLICATION_KEY] as HookGangApplication
+                FormCatturaViewModel(createSavedStateHandle(), app.diario, app.catalogo, app.foto, app.posizione)
+            }
+        }
+    }
+}

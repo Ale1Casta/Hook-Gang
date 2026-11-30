@@ -42,6 +42,8 @@ import java.time.LocalDate
 fun SchedaSpecieScreen(
     idSpecie: String,
     onIndietro: () -> Unit,
+    /** Sezione in fondo alla scheda (le catture del diario per questa specie). */
+    sezioneFinale: @Composable (Specie) -> Unit = {},
     vm: CatalogoViewModel = viewModel(factory = CatalogoViewModel.Factory),
 ) {
     // Si osserva lo stato così la scheda si aggiorna se arriva un catalogo nuovo.
@@ -62,13 +64,13 @@ fun SchedaSpecieScreen(
                 Text("Questa specie non è nel catalogo.", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         } else {
-            ContenutoScheda(specie, vm.urlFoto(specie))
+            ContenutoScheda(specie, vm.urlFoto(specie), sezioneFinale)
         }
     }
 }
 
 @Composable
-private fun ContenutoScheda(specie: Specie, urlFoto: String?) {
+private fun ContenutoScheda(specie: Specie, urlFoto: String?, sezioneFinale: @Composable (Specie) -> Unit) {
     Column(
         Modifier
             .fillMaxSize()
@@ -144,6 +146,7 @@ private fun ContenutoScheda(specie: Specie, urlFoto: String?) {
             specie.cucina?.let {
                 Sezione("In cucina") { Text(it, style = MaterialTheme.typography.bodyMedium) }
             }
+            sezioneFinale(specie)
         }
     }
 }

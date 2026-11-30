@@ -14,8 +14,8 @@ android {
         applicationId = "it.hookgang.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.2-catalogo"
+        versionCode = 2
+        versionName = "0.3-diario"
         buildConfigField(
             "String",
             "CATALOGO_URL",
@@ -87,6 +87,10 @@ dependencies {
     implementation(libs.androidx.compose.material.icons)
     implementation(libs.androidx.compose.ui.tooling.preview)
     debugImplementation(libs.androidx.compose.ui.tooling)
+
+    implementation(libs.play.services.location)
+    implementation(libs.kotlinx.coroutines.play.services)
+    implementation(libs.androidx.exifinterface)
 
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)

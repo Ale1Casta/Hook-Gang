@@ -1,0 +1,117 @@
+package it.hookgang.shared.diario
+
+import androidx.room.Room
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import it.hookgang.shared.catalogo.Specie
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class DiarioRepositoryTest {
+    private val db = Room.inMemoryDatabaseBuilder<DiarioDatabase>()
+        .setDriver(BundledSQLiteDriver())
+        .setQueryCoroutineContext(Dispatchers.IO)
+        .build()
+    private var orologio = 1_000L
+    private var contatore = 0
+    private val repo = DiarioRepository(db.catture(), adesso = { orologio }, nuovoUuid = { "uuid-${++contatore}" })
+
+    @AfterTest fun chiudi() = db.close()
+
+    @Test
+    fun salvaELeggeInOrdineDiData() = runTest {
+        repo.salva(BozzaCattura(specieId = "spicara-maena", numero = 3, dataOra = 100))
+        repo.salva(BozzaCattura(specieLibera = "  Sugarello ", numero = 1, dataOra = 200, luogo = "  "))
+        val catture = repo.catture().first()
+        assertEquals(listOf(200L, 100L), catture.map { it.dataOra })
+        assertEquals("Sugarello", catture[0].specieLibera)
+        assertNull(catture[0].luogo, "i campi vuoti diventano null")
+    }
+
+    @Test
+    fun modificaMantieneUuidEDataDiCreazione() = runTest {
+        val id = repo.salva(BozzaCattura(specieId = "spicara-maena", numero = 1, dataOra = 100))
+        orologio = 5_000
+        repo.salva(repo.leggi(id)!!.inBozza().copy(numero = 4, note = "corrette"))
+        val c = repo.leggi(id)!!
+        assertEquals(4, c.numero)
+        assertEquals("uuid-1", c.uuid)
+        assertEquals(1_000, c.creata)
+        assertEquals(5_000, c.modificata)
+        assertEquals(1, repo.catture().first().size)
+    }
+
+    @Test
+    fun conSpecieDelCatalogoIlNomeLiberoVieneIgnorato() = runTest {
+        val id = repo.salva(BozzaCattura(specieId = "spicara-maena", specieLibera = "menola", dataOra = 1))
+        assertNull(repo.leggi(id)!!.specieLibera)
+    }
+
+    @Test
+    fun bozzaNonValidaRifiutata() = runTest {
+        assertEquals(ErroreBozza.SpecieMancante, BozzaCattura(specieLibera = " ", dataOra = 1).errore())
+        assertEquals(ErroreBozza.NumeroNonValido, BozzaCattura(specieId = "x", numero = 0, dataOra = 1).errore())
+        assertFailsWith<IllegalArgumentException> { repo.salva(BozzaCattura(dataOra = 1)) }
+    }
+
+    @Test
+    fun riepilogoSommaIPesciPerSpecie() = runTest {
+        repo.salva(BozzaCattura(specieId = "spicara-maena", numero = 3, dataOra = 100))
+        repo.salva(BozzaCattura(specieId = "spicara-maena", numero = 2, dataOra = 300))
+        repo.salva(BozzaCattura(specieId = "lithognathus-mormyrus", numero = 1, dataOra = 200))
+        repo.salva(BozzaCattura(specieLibera = "Sugarello", numero = 1, dataOra = 50))
+        repo.salva(BozzaCattura(specieLibera = "sugarello ", numero = 2, dataOra = 60))
+
+        val r = repo.riepilogoPerSpecie().first()
+        val menola = r.first { it.specieId == "spicara-maena" }
+        assertEquals(2, menola.catture)
+        assertEquals(5, menola.pesci)
+        assertEquals(300, menola.ultima)
+        val sugarello = r.first { it.specieId == null }
+        assertEquals(3, sugarello.pesci, "nomi liberi uguali a meno di maiuscole e spazi vanno insieme")
+        assertEquals(3, r.size)
+        assertEquals("spicara-maena", r.first().specieId, "ordinato per numero di pesci")
+    }
+
+    @Test
+    fun importDelDocumentoAvvieneUnaVolta() = runTest {
+        assertEquals(4, repo.importaDiarioDocumento(dataOra = 42))
+        assertEquals(0, repo.importaDiarioDocumento(dataOra = 42))
+        val catture = repo.catture().first()
+        assertEquals(6, catture.sumOf { it.numero })
+        assertTrue(repo.diarioDocumentoImportato())
+    }
+
+    @Test
+    fun luoghiRecentiSenzaDoppioniDalPiuRecente() = runTest {
+        repo.salva(BozzaCattura(specieId = "x", dataOra = 1, luogo = "Diga Barcola"))
+        repo.salva(BozzaCattura(specieId = "x", dataOra = 2, luogo = "Molo Audace"))
+        repo.salva(BozzaCattura(specieId = "x", dataOra = 3, luogo = "Diga Barcola"))
+        repo.salva(BozzaCattura(specieId = "x", dataOra = 4))
+        assertEquals(listOf("Diga Barcola", "Molo Audace"), repo.luoghiRecenti().first())
+    }
+
+    @Test
+    fun eliminaCattura() = runTest {
+        val id = repo.salva(BozzaCattura(specieId = "x", dataOra = 1))
+        repo.elimina(assertNotNull(repo.leggi(id)))
+        assertTrue(repo.catture().first().isEmpty())
+    }
+
+    @Test
+    fun avvisoSottoMisura() {
+        val fragolino = Specie("pagellus-erythrinus", "Pagello fragolino", misuraMinimaCm = 15)
+        val menola = Specie("spicara-maena", "Menola")
+        assertNotNull(avvisoSottoMisura(fragolino, 13.5))
+        assertNull(avvisoSottoMisura(fragolino, 15.0))
+        assertNull(avvisoSottoMisura(fragolino, null))
+        assertNull(avvisoSottoMisura(menola, 5.0), "nessuna minima, nessun avviso")
+    }
+}

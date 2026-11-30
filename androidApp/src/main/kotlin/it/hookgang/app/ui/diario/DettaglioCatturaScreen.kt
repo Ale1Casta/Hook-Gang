@@ -1,0 +1,194 @@
+package it.hookgang.app.ui.diario
+
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Map
+import androidx.compose.material.icons.outlined.Warning
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import coil3.compose.AsyncImage
+import it.hookgang.app.ui.Formati
+import it.hookgang.app.ui.catalogo.Etichetta
+import it.hookgang.shared.diario.avvisoSottoMisura
+import java.io.File
+import java.util.Locale
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun DettaglioCatturaScreen(
+    idCattura: Long,
+    onIndietro: () -> Unit,
+    onModifica: (Long) -> Unit,
+    onApriSpecie: (String) -> Unit,
+    vm: DiarioViewModel = viewModel(factory = DiarioViewModel.Factory),
+) {
+    val flusso = remember(idCattura) { vm.cattura(idCattura) }
+    val voce by flusso.collectAsState(initial = null)
+    var confermaElimina by remember { mutableStateOf(false) }
+
+    Column(Modifier.fillMaxSize()) {
+        TopAppBar(
+            title = { Text(voce?.nome ?: "Cattura") },
+            navigationIcon = {
+                IconButton(onClick = onIndietro) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Indietro") }
+            },
+            actions = {
+                if (voce != null) {
+                    IconButton(onClick = { onModifica(idCattura) }) { Icon(Icons.Outlined.Edit, contentDescription = "Modifica") }
+                    IconButton(onClick = { confermaElimina = true }) { Icon(Icons.Outlined.Delete, contentDescription = "Elimina") }
+                }
+            },
+        )
+        val v = voce ?: return@Column
+        val c = v.cattura
+
+        Column(
+            Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(bottom = 24.dp),
+        ) {
+            c.fotoPath?.let {
+                AsyncImage(
+                    model = File(it),
+                    contentDescription = "Foto della cattura",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxWidth().aspectRatio(4f / 3f),
+                )
+            }
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(v.nome, style = MaterialTheme.typography.headlineMedium)
+                        v.specie?.scientifico?.let {
+                            Text(it, style = MaterialTheme.typography.titleMedium, fontStyle = FontStyle.Italic,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                    Text("× ${c.numero}", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (v.daSchedare) Etichetta("Da schedare", evidenza = false)
+                    if (c.rilasciati) Etichetta("Rilasciati", evidenza = false, stagione = true)
+                }
+
+                avvisoSottoMisura(v.specie, c.lunghezzaCm)?.let { avviso ->
+                    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
+                        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Outlined.Warning, null, tint = MaterialTheme.colorScheme.onErrorContainer)
+                            Spacer(Modifier.width(10.dp))
+                            Text(avviso, color = MaterialTheme.colorScheme.onErrorContainer)
+                        }
+                    }
+                }
+
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(Modifier.padding(16.dp)) {
+                        val righe = buildList {
+                            add("Data" to "${Formati.giornoLungo(c.dataOra)}, ${Formati.ora(c.dataOra)}")
+                            c.luogo?.let { add("Luogo" to it) }
+                            if (c.lat != null && c.lon != null) {
+                                add("Posizione" to "%.5f, %.5f".format(Locale.ROOT, c.lat, c.lon) +
+                                    (c.precisioneM?.let { " (±${it.toInt()} m)" } ?: ""))
+                            }
+                            c.lunghezzaCm?.let { add("Lunghezza" to "${Formati.numero(it)} cm") }
+                            c.tecnica?.let { add("Tecnica" to it) }
+                            c.esca?.let { add("Esca" to it) }
+                            c.note?.let { add("Note" to it) }
+                            add("Condivisione" to listOf(
+                                if (c.fotoCondivisa) "foto condivisa" else "foto privata",
+                                if (c.posizioneCondivisa) "posizione condivisa" else "posizione privata",
+                            ).joinToString(", "))
+                        }
+                        righe.forEachIndexed { i, (etichetta, valore) ->
+                            if (i > 0) HorizontalDivider(Modifier.padding(vertical = 10.dp))
+                            Text(etichetta, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(valore, style = MaterialTheme.typography.bodyLarge)
+                        }
+                    }
+                }
+
+                val contesto = LocalContext.current
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    if (c.lat != null && c.lon != null) {
+                        OutlinedButton(onClick = {
+                            val uri = Uri.parse("geo:${c.lat},${c.lon}?q=${c.lat},${c.lon}(${Uri.encode(v.nome)})")
+                            try {
+                                contesto.startActivity(Intent(Intent.ACTION_VIEW, uri))
+                            } catch (_: ActivityNotFoundException) {
+                            }
+                        }) {
+                            Icon(Icons.Outlined.Map, null)
+                            Spacer(Modifier.width(8.dp))
+                            Text("Apri nella mappa")
+                        }
+                    }
+                    v.specie?.let { s ->
+                        OutlinedButton(onClick = { onApriSpecie(s.id) }) { Text("Scheda specie") }
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+            }
+        }
+
+        if (confermaElimina) {
+            AlertDialog(
+                onDismissRequest = { confermaElimina = false },
+                title = { Text("Eliminare la cattura?") },
+                text = { Text("${v.nome} × ${c.numero} del ${Formati.giornoNumerico(c.dataOra)}. Anche la foto verrà cancellata. Non si può annullare.") },
+                confirmButton = {
+                    TextButton(onClick = {
+                        confermaElimina = false
+                        vm.elimina(c)
+                        onIndietro()
+                    }) { Text("Elimina") }
+                },
+                dismissButton = { TextButton(onClick = { confermaElimina = false }) { Text("Annulla") } },
+            )
+        }
+    }
+}
