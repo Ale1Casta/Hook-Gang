@@ -59,6 +59,8 @@ class FormCatturaViewModel(
     private val catalogo: CatalogoRepository,
     private val foto: FotoCatture,
     private val gps: PosizioneTelefono,
+    /** Chiamata dopo il salvataggio: scarica in background il meteo da allegare. */
+    private val dopoSalvataggio: () -> Unit = {},
 ) : ViewModel() {
 
     private val idModifica: Long = savedState.get<String>("id")?.toLongOrNull() ?: 0L
@@ -259,6 +261,7 @@ class FormCatturaViewModel(
             fotoNuove.remove(finale)
             fotoNuove.forEach(foto::elimina)
             fotoNuove.clear()
+            dopoSalvataggio()
             _ui.update { it.copy(salvataggio = false, salvataId = id) }
         }
     }
@@ -273,7 +276,10 @@ class FormCatturaViewModel(
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as HookGangApplication
-                FormCatturaViewModel(createSavedStateHandle(), app.diario, app.catalogo, app.foto, app.posizione)
+                FormCatturaViewModel(
+                    createSavedStateHandle(), app.diario, app.catalogo, app.foto, app.posizione,
+                    dopoSalvataggio = app::allegaMeteoAlleCatture,
+                )
             }
         }
     }

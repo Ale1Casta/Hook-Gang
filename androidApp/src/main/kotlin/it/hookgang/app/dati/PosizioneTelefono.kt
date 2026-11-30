@@ -50,6 +50,20 @@ class PosizioneTelefono(context: Context) {
         }
     }
 
+    /** Per il meteo basta l'ultima posizione nota, se c'è: è immediata. */
+    @SuppressLint("MissingPermission")
+    suspend fun approssimata(): Posizione? {
+        if (!haPermesso()) return null
+        val ultima = try {
+            client.lastLocation.await()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            null
+        }
+        return ultima?.inPosizione() ?: attuale()
+    }
+
     private fun Location.inPosizione() =
         Posizione(latitude, longitude, if (hasAccuracy()) accuracy else null)
 }

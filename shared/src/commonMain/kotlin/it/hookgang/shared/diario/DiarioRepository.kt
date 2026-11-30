@@ -82,13 +82,21 @@ class DiarioRepository(
         } else {
             dao.aggiorna(
                 pulita.inCattura(uuid = esistente.uuid, creata = esistente.creata, modificata = ora)
-                    .copy(meteoJson = esistente.meteoJson)
+                    // Se cambiano posizione o ora, il meteo allegato non vale più: verrà riscaricato.
+                    .copy(meteoJson = esistente.meteoJson.takeIf {
+                        esistente.lat == pulita.lat && esistente.lon == pulita.lon && esistente.dataOra == pulita.dataOra
+                    })
             )
             esistente.id
         }
     }
 
     suspend fun elimina(cattura: Cattura) = dao.elimina(cattura)
+
+    /** Catture con posizione che aspettano ancora il meteo, dalla data indicata (millisecondi). */
+    suspend fun senzaMeteo(da: Long): List<Cattura> = dao.senzaMeteo(da)
+
+    suspend fun allegaMeteo(id: Long, meteoJson: String) = dao.allegaMeteo(id, meteoJson)
 
     /** true se le catture del documento "Diario di pesca" sono già state importate. */
     suspend fun diarioDocumentoImportato(): Boolean = dao.contaConNota("%$SEGNO_IMPORT%") > 0

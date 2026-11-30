@@ -50,6 +50,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import it.hookgang.app.ui.Formati
 import it.hookgang.app.ui.catalogo.Etichetta
+import it.hookgang.app.ui.meteo.nomeVento
+import it.hookgang.shared.meteo.MeteoRepository
+import it.hookgang.shared.meteo.TipoMarea
 import it.hookgang.shared.diario.avvisoSottoMisura
 import java.io.File
 import java.util.Locale
@@ -152,6 +155,8 @@ fun DettaglioCatturaScreen(
                     }
                 }
 
+                CondizioniCattura(c.meteoJson, haPosizione = c.haPosizione, dataOra = c.dataOra)
+
                 val contesto = LocalContext.current
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     if (c.lat != null && c.lon != null) {
@@ -189,6 +194,55 @@ fun DettaglioCatturaScreen(
                 },
                 dismissButton = { TextButton(onClick = { confermaElimina = false }) { Text("Annulla") } },
             )
+        }
+    }
+}
+
+@Composable
+private fun CondizioniCattura(meteoJson: String?, haPosizione: Boolean, dataOra: Long) {
+    val m = MeteoRepository.decodifica(meteoJson)
+    if (m == null) {
+        val testo = when {
+            !haPosizione -> "Senza posizione il meteo non viene allegato."
+            System.currentTimeMillis() - dataOra > 92L * 24 * 3600 * 1000 -> "Cattura troppo vecchia per il meteo (oltre 92 giorni)."
+            else -> "Il meteo verrà allegato appena c'è connessione."
+        }
+        Text(testo, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        return
+    }
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text("Condizioni al momento", style = MaterialTheme.typography.titleSmall)
+            val it = Locale.ITALIAN
+            val righe = listOfNotNull(
+                m.ventoKn?.let { v ->
+                    "Vento" to ("%.0f nodi".format(v) + (m.direzioneVento?.let { d -> " da " + nomeVento(d) } ?: "") +
+                        (m.raffiche?.let { r -> ", raffiche %.0f".format(r) } ?: ""))
+                },
+                m.onde?.let { o -> "Onde" to ("%.1f m".format(it, o) + (m.periodoOnde?.let { p -> ", periodo %.0f s".format(p) } ?: "")) },
+                m.pressione?.let { p ->
+                    "Pressione" to ("%.0f hPa".format(p) + (m.tendenzaPressione?.let { d ->
+                        " (%s%.1f in 3 h)".format(it, if (d >= 0) "+" else "", d)
+                    } ?: ""))
+                },
+                m.tempAcqua?.let { t -> "Acqua" to "%.1f °C".format(it, t) },
+                m.tempAria?.let { t -> "Aria" to "%.0f °C".format(t) },
+                m.mareaCrescente?.let { cresc ->
+                    "Marea" to ((if (cresc) "crescente" else "calante") + (m.prossimaMarea?.let { p ->
+                        ", ${if (p.tipo == TipoMarea.ALTA) "alta" else "bassa"} alle ${Formati.ora(p.t * 1000)}"
+                    } ?: ""))
+                },
+            )
+            righe.forEach { (etichetta, valore) ->
+                Row {
+                    Text(etichetta, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.width(96.dp))
+                    Text(valore, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+            Text("Fonte: ${m.fonte}", style = MaterialTheme.typography.labelSmall)
         }
     }
 }

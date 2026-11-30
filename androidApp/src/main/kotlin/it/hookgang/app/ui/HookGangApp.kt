@@ -31,6 +31,7 @@ import it.hookgang.app.ui.diario.CattureSpecie
 import it.hookgang.app.ui.diario.DettaglioCatturaScreen
 import it.hookgang.app.ui.diario.DiarioScreen
 import it.hookgang.app.ui.diario.FormCatturaScreen
+import it.hookgang.app.ui.meteo.MeteoScreen
 import it.hookgang.app.ui.segnaposto.SegnapostoScreen
 
 /** Le quattro schede della barra in basso. Ogni scheda è un grafo con la sua pila di schermate. */
@@ -93,15 +94,7 @@ fun HookGangApp() {
             modifier = Modifier.padding(padding),
         ) {
             navigation(startDestination = Scheda.Meteo.home, route = Scheda.Meteo.grafo) {
-                composable(Scheda.Meteo.home) {
-                    SegnapostoScreen(
-                        titolo = "Meteo e mare",
-                        icona = Scheda.Meteo.icona,
-                        testo = "Vento, onde, marea, pressione e temperatura dell'acqua da Open-Meteo, " +
-                            "con il pulsante \"Apri in Windy\".",
-                        fase = "Fase 4",
-                    )
-                }
+                composable(Scheda.Meteo.home) { MeteoScreen() }
             }
 
             navigation(startDestination = Scheda.Diario.home, route = Scheda.Diario.grafo) {

@@ -99,6 +99,28 @@ class DiarioRepositoryTest {
     }
 
     @Test
+    fun meteoAllegatoESpostatoDopoUnaModifica() = runTest {
+        val id = repo.salva(BozzaCattura(specieId = "x", dataOra = 1_000, lat = 45.6, lon = 13.7))
+        repo.salva(BozzaCattura(specieId = "x", dataOra = 1_000))
+        assertEquals(listOf(id), repo.senzaMeteo(0).map { it.id }, "solo quelle con posizione")
+        repo.allegaMeteo(id, "{}")
+        assertTrue(repo.senzaMeteo(0).isEmpty())
+
+        repo.salva(repo.leggi(id)!!.inBozza().copy(note = "solo una nota"))
+        assertEquals("{}", repo.leggi(id)!!.meteoJson, "una nota non cambia il meteo")
+        repo.salva(repo.leggi(id)!!.inBozza().copy(dataOra = 9_000))
+        assertNull(repo.leggi(id)!!.meteoJson, "cambiando l'ora il meteo va riscaricato")
+    }
+
+    @Test
+    fun spotSalvatiInOrdineAlfabetico() = runTest {
+        val spot = db.spot()
+        spot.inserisci(Spot(nome = "molo Audace", lat = 45.65, lon = 13.76, creato = 1))
+        spot.inserisci(Spot(nome = "Diga Barcola", lat = 45.68, lon = 13.73, creato = 2))
+        assertEquals(listOf("Diga Barcola", "molo Audace"), spot.tutti().first().map { it.nome })
+    }
+
+    @Test
     fun eliminaCattura() = runTest {
         val id = repo.salva(BozzaCattura(specieId = "x", dataOra = 1))
         repo.elimina(assertNotNull(repo.leggi(id)))

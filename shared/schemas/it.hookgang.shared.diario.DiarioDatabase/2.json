@@ -1,0 +1,210 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 2,
+    "identityHash": "55d980899ef98e843b86a1d10b584310",
+    "entities": [
+      {
+        "tableName": "catture",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `uuid` TEXT NOT NULL, `specieId` TEXT, `specieLibera` TEXT, `numero` INTEGER NOT NULL, `dataOra` INTEGER NOT NULL, `lat` REAL, `lon` REAL, `precisione_m` REAL, `luogo` TEXT, `tecnica` TEXT, `esca` TEXT, `note` TEXT, `lunghezzaCm` REAL, `rilasciati` INTEGER NOT NULL, `fotoPath` TEXT, `fotoCondivisa` INTEGER NOT NULL, `posizioneCondivisa` INTEGER NOT NULL, `meteoJson` TEXT, `creata` INTEGER NOT NULL, `modificata` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "uuid",
+            "columnName": "uuid",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "specieId",
+            "columnName": "specieId",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "specieLibera",
+            "columnName": "specieLibera",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "numero",
+            "columnName": "numero",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dataOra",
+            "columnName": "dataOra",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lat",
+            "columnName": "lat",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "lon",
+            "columnName": "lon",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "precisioneM",
+            "columnName": "precisione_m",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "luogo",
+            "columnName": "luogo",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "tecnica",
+            "columnName": "tecnica",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "esca",
+            "columnName": "esca",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "note",
+            "columnName": "note",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "lunghezzaCm",
+            "columnName": "lunghezzaCm",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "rilasciati",
+            "columnName": "rilasciati",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fotoPath",
+            "columnName": "fotoPath",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "fotoCondivisa",
+            "columnName": "fotoCondivisa",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "posizioneCondivisa",
+            "columnName": "posizioneCondivisa",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "meteoJson",
+            "columnName": "meteoJson",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "creata",
+            "columnName": "creata",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "modificata",
+            "columnName": "modificata",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_catture_specieId",
+            "unique": false,
+            "columnNames": [
+              "specieId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_catture_specieId` ON `${TABLE_NAME}` (`specieId`)"
+          },
+          {
+            "name": "index_catture_dataOra",
+            "unique": false,
+            "columnNames": [
+              "dataOra"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_catture_dataOra` ON `${TABLE_NAME}` (`dataOra`)"
+          },
+          {
+            "name": "index_catture_uuid",
+            "unique": true,
+            "columnNames": [
+              "uuid"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_catture_uuid` ON `${TABLE_NAME}` (`uuid`)"
+          }
+        ]
+      },
+      {
+        "tableName": "spot",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `nome` TEXT NOT NULL, `lat` REAL NOT NULL, `lon` REAL NOT NULL, `creato` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nome",
+            "columnName": "nome",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lat",
+            "columnName": "lat",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lon",
+            "columnName": "lon",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "creato",
+            "columnName": "creato",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        }
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '55d980899ef98e843b86a1d10b584310')"
+    ]
+  }
+}

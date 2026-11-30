@@ -50,6 +50,13 @@ interface CatturaDao {
     @Query("SELECT COUNT(*) FROM catture WHERE note LIKE :segno")
     suspend fun contaConNota(segno: String): Int
 
+    /** Catture con posizione ma senza meteo allegato, dalla data indicata in poi. */
+    @Query("SELECT * FROM catture WHERE meteoJson IS NULL AND lat IS NOT NULL AND lon IS NOT NULL AND dataOra >= :da")
+    suspend fun senzaMeteo(da: Long): List<Cattura>
+
+    @Query("UPDATE catture SET meteoJson = :meteoJson WHERE id = :id")
+    suspend fun allegaMeteo(id: Long, meteoJson: String?)
+
     @Insert
     suspend fun inserisci(cattura: Cattura): Long
 
