@@ -27,6 +27,11 @@ export function salvaSpot(nome: string, lat: number, lon: number): Spot {
   return s
 }
 
+export function rinominaSpot(id: string, nome: string) {
+  scrivi(CHIAVE, locali().map((s) => (s.id === id ? { ...s, nome: nome.trim(), inviato: false } : s)))
+  sincronizzaSpot().catch(() => {})
+}
+
 export function eliminaSpot(id: string) {
   const s = locali().find((x) => x.id === id)
   scrivi(CHIAVE, locali().filter((x) => x.id !== id))

@@ -227,6 +227,15 @@ class GruppoRepository(
         return leggiCatture("&gruppo_id=eq.${g.id}&numero=gt.0&order=data_ora.desc&limit=$quante")
     }
 
+    /** Le catture dei compagni con la posizione condivisa, per la mappa del Catalogo (le proprie sono nel diario). */
+    suspend fun posizioniDelGruppo(): List<CatturaGruppo> {
+        val g = gruppoAttuale ?: return emptyList()
+        val io = server.sessione.value?.utenteId ?: return emptyList()
+        return leggiCatture(
+            "&gruppo_id=eq.${g.id}&profilo_id=neq.$io&posizione_condivisa=is.true&lat=not.is.null&order=data_ora.desc"
+        )
+    }
+
     /** true se questo account cura il catalogo (tabella curatori_catalogo): vede le specie da schedare. */
     suspend fun curoIlCatalogo(): Boolean =
         runCatching { leggiLista("/rest/v1/curatori_catalogo?select=profilo_id").isNotEmpty() }.getOrDefault(false)

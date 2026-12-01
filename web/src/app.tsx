@@ -2,7 +2,7 @@ import { useEffect, useState } from 'preact/hooks'
 import { caricaCatalogo } from './dati/catalogo'
 import { leggiStato, type StatoGruppo } from './dati/gruppo'
 import { messaggio, supabase } from './dati/supabase'
-import { Classifica } from './pagine/Classifica'
+import { Classifica, memoriaCatture } from './pagine/Classifica'
 import { DettaglioCattura } from './pagine/DettaglioCattura'
 import { InArrivo } from './pagine/InArrivo'
 import { Profilo } from './pagine/Profilo'
@@ -75,7 +75,9 @@ export function App() {
   else if (scheda === 'diario' && resto[0] === 'nuova') pagina = <FormCattura key="nuova" stato={stato} />
   else if (scheda === 'diario' && resto[0] === 'modifica') pagina = <FormCattura key={resto[1]} stato={stato} id={resto[1]} />
   else if (scheda === 'diario') pagina = <Diario stato={stato} />
-  else if (scheda === 'catalogo' && resto[0] === 'da-schedare') pagina = <DaSchedare stato={stato} />
+  else if (scheda === 'catalogo' && resto[0] === 'cattura') {
+    pagina = <DettaglioCattura stato={stato} id={resto[1]} diario={stato.tipo === 'nelGruppo' && memoriaCatture.get(resto[1])?.profiloId === stato.io} />
+  } else if (scheda === 'catalogo' && resto[0] === 'da-schedare') pagina = <DaSchedare stato={stato} />
   else if (scheda === 'catalogo') pagina = <Catalogo stato={stato} />
   else if (scheda === 'meteo') pagina = <Meteo />
   else pagina = <InArrivo titolo={SCHEDE.find((s) => s.percorso === scheda)?.titolo ?? 'Hook Gang'} />

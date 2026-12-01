@@ -1,5 +1,6 @@
 package it.hookgang.app.ui
 
+import it.hookgang.app.ui.catalogo.MappaCatalogoViewModel
 import it.hookgang.app.ui.catalogo.DaSchedareScreen
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
@@ -144,6 +145,20 @@ fun HookGangApp() {
                     CatalogoScreen(
                         onApriSpecie = { id -> nav.navigate(Rotte.specie("catalogo", id)) },
                         onDaSchedare = { nav.navigate("catalogo/da-schedare") },
+                        onApriMia = { id -> nav.navigate(Rotte.cattura("catalogo", id)) },
+                        onApriDelGruppo = { id -> nav.navigate("catalogo/gruppo/$id") },
+                    )
+                }
+                composable("catalogo/gruppo/{id}") { voce ->
+                    // Stesso ViewModel della mappa: la cattura è già tra le posizioni caricate.
+                    val voceCatalogo = remember(voce) { nav.getBackStackEntry(Scheda.Catalogo.home) }
+                    val vmMappa: MappaCatalogoViewModel = viewModel(viewModelStoreOwner = voceCatalogo, factory = MappaCatalogoViewModel.Factory)
+                    DettaglioCatturaGruppoScreen(
+                        c = vmMappa.remota(voce.arguments?.getString("id").orEmpty()),
+                        specieDi = vmMappa::specie,
+                        onIndietro = { nav.popBackStack() },
+                        onApriSpecie = { nav.navigate(Rotte.specie("catalogo", it)) },
+                        onApriMappa = { lat, lon, titolo -> nav.navigate(Coordinate.rotta("catalogo", lat, lon, titolo)) },
                     )
                 }
                 composable("catalogo/da-schedare") {

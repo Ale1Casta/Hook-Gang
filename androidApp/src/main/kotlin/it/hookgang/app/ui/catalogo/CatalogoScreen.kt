@@ -1,5 +1,9 @@
 package it.hookgang.app.ui.catalogo
 
+import it.hookgang.app.ui.tema.SelettorePillola
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import it.hookgang.app.ui.tema.spazioBarra
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -57,9 +61,13 @@ import java.time.LocalDate
 fun CatalogoScreen(
     onApriSpecie: (String) -> Unit,
     onDaSchedare: () -> Unit = {},
+    onApriMia: (Long) -> Unit = {},
+    onApriDelGruppo: (String) -> Unit = {},
     vm: CatalogoViewModel = viewModel(factory = CatalogoViewModel.Factory),
+    vmMappa: MappaCatalogoViewModel = viewModel(factory = MappaCatalogoViewModel.Factory),
 ) {
     val ui by vm.ui.collectAsStateWithLifecycle()
+    var sezione by rememberSaveable { mutableIntStateOf(0) }
     val focus = LocalFocusManager.current
     val inCorso = ui.aggiornamento is StatoAggiornamento.InCorso
 
@@ -67,7 +75,8 @@ fun CatalogoScreen(
         TopAppBar(
             title = { Text("Catalogo", style = MaterialTheme.typography.headlineMedium) },
             actions = {
-                if (inCorso) {
+                if (sezione == 1) Unit
+                else if (inCorso) {
                     CircularProgressIndicator(Modifier.padding(12.dp).size(24.dp), strokeWidth = 2.dp)
                 } else {
                     IconButton(onClick = vm::aggiorna) {
@@ -76,6 +85,17 @@ fun CatalogoScreen(
                 }
             },
         )
+
+        SelettorePillola(
+            voci = listOf("Specie", "Mappa"),
+            selezionata = sezione,
+            onSeleziona = { sezione = it; focus.clearFocus() },
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+        )
+        if (sezione == 1) {
+            MappaCatalogo(vmMappa, onApriMia = onApriMia, onApriDelGruppo = onApriDelGruppo)
+            return@Column
+        }
 
         OutlinedTextField(
             value = ui.ricerca,

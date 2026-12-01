@@ -5,7 +5,8 @@ import {
   versioneCatalogo, type Aggiornamento, type Specie,
 } from '../dati/catalogo'
 import type { CatturaGruppo, StatoGruppo } from '../dati/gruppo'
-import { Giro, Icona } from '../ui'
+import { Giro, Icona, Selettore } from '../ui'
+import { MappaCatalogo } from './MappaCatalogo'
 import { conFoto, curoIlCatalogo, daSchedare, nomeZip, scarica, persone, raggruppa, ultima, type Voce } from '../dati/schedare'
 import { messaggio } from '../dati/supabase'
 import { memoriaCatture } from './Classifica'
@@ -70,6 +71,8 @@ function FotoSpecie({ s, stile }: { s: Specie; stile: Record<string, string> }) 
 
 export function Catalogo({ stato: statoGruppo }: { stato: StatoGruppo }) {
   const [ricerca, setRicerca] = useState('')
+  const [sezione, setSezione] = useState<'specie' | 'mappa'>(() => (sessionStorage.getItem('catalogo-sezione') as 'mappa') ?? 'specie')
+  const scegli = (v: 'specie' | 'mappa') => { setSezione(v); sessionStorage.setItem('catalogo-sezione', v) }
   const [nDaSchedare, setNDaSchedare] = useState(0)
   const gruppo = statoGruppo.tipo === 'nelGruppo' ? statoGruppo.gruppo.id : null
   useEffect(() => {
@@ -97,9 +100,13 @@ export function Catalogo({ stato: statoGruppo }: { stato: StatoGruppo }) {
     <main class="pagina">
       <header class="testata">
         <h1>Catalogo</h1>
-        {agg.tipo === 'inCorso' ? <div class="giro" style={{ margin: '0 9px', width: '24px', height: '24px' }} />
-          : <button class="tondo" aria-label="Controlla aggiornamenti" onClick={aggiorna}><Icona nome="aggiorna" /></button>}
+        {sezione === 'specie' && (agg.tipo === 'inCorso' ? <div class="giro" style={{ margin: '0 9px', width: '24px', height: '24px' }} />
+          : <button class="tondo" aria-label="Controlla aggiornamenti" onClick={aggiorna}><Icona nome="aggiorna" /></button>)}
       </header>
+      <div style={{ marginBottom: '10px' }}>
+        <Selettore<'specie' | 'mappa'> voci={[['specie', 'Specie'], ['mappa', 'Mappa']]} scelta={sezione} onScegli={scegli} />
+      </div>
+      {sezione === 'mappa' ? <MappaCatalogo stato={statoGruppo} /> : <>
       <div class="riga vetro" style={{ borderRadius: '28px', padding: '0 6px 0 16px', height: '54px' }}>
         <span class="tenue"><Icona nome="cerca" /></span>
         <input class="cresce" style={{ border: '0', background: 'transparent', outline: 'none', fontSize: '17px', height: '50px' }}
@@ -138,6 +145,7 @@ export function Catalogo({ stato: statoGruppo }: { stato: StatoGruppo }) {
           </a>
         ))}
       </div>
+      </>}
     </main>
   )
 }
