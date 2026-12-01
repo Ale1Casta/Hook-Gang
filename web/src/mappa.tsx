@@ -1,6 +1,7 @@
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { useEffect, useRef, useState } from 'preact/hooks'
+import { useIndietro } from './ui'
 
 /** Segnaposto a goccia nel verde dell'app, come su Android. */
 export function iconaSegnaposto(colore = '#2E7D74', lato = 40) {
@@ -74,6 +75,7 @@ export function AnteprimaPunto({ lat, lon, titolo }: { lat: number; lon: number;
 
 /** Mappa a tutto schermo con il punto di una cattura (MappaPuntoScreen su Android). */
 export function MappaPunto({ lat, lon, titolo, onIndietro }: { lat: number; lon: number; titolo: string; onIndietro: () => void }) {
+  const chiudi = useIndietro(onIndietro)
   const el = useRef<HTMLDivElement>(null)
   const mappa = useRef<L.Map | undefined>(undefined)
   useEffect(() => {
@@ -88,7 +90,7 @@ export function MappaPunto({ lat, lon, titolo, onIndietro }: { lat: number; lon:
       <div ref={el} style={{ position: 'absolute', inset: '0' }} />
       <div class="sopra">
         <div class="riga" style={{ padding: '4px', borderRadius: '28px', background: 'var(--vetro-pieno)', boxShadow: 'var(--ombra)' }}>
-          <button class="tondo" style={{ border: '0', background: 'transparent' }} aria-label="Indietro" onClick={onIndietro}>
+          <button class="tondo" style={{ border: '0', background: 'transparent' }} aria-label="Indietro" onClick={chiudi}>
             <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7l7 7" /></svg>
           </button>
           <div class="cresce" style={{ minWidth: '0' }}>

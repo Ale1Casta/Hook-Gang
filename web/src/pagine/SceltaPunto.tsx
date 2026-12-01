@@ -2,7 +2,7 @@ import L from 'leaflet'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { salvaSpot, tuttiGliSpot, type Spot } from '../dati/spot'
 import { iconaSegnaposto, nuovaMappa } from '../mappa'
-import { Icona } from '../ui'
+import { Icona, useIndietro } from '../ui'
 
 interface Luogo { nome: string; dettaglio: string; lat: number; lon: number }
 
@@ -41,6 +41,7 @@ export function SceltaPunto({ iniziale, onScegli, onChiudi, suggerimento = 'Tocc
   testoConferma?: string
   testoSalva?: string
 }) {
+  const chiudi = useIndietro(onChiudi)
   const el = useRef<HTMLDivElement>(null)
   const mappa = useRef<L.Map | undefined>(undefined)
   const segno = useRef<L.Marker | undefined>(undefined)
@@ -93,7 +94,7 @@ export function SceltaPunto({ iniziale, onScegli, onChiudi, suggerimento = 'Tocc
       <div ref={el} style={{ position: 'absolute', inset: '0' }} />
       <div class="sopra colonna" style={{ gap: '8px' }}>
         <div class="riga" style={{ padding: '4px', borderRadius: '999px', background: 'var(--vetro-pieno)', boxShadow: 'var(--ombra)' }}>
-          <button class="tondo" style={{ border: '0', background: 'transparent' }} aria-label="Indietro" onClick={onChiudi}><Icona nome="indietro" /></button>
+          <button class="tondo" style={{ border: '0', background: 'transparent' }} aria-label="Indietro" onClick={chiudi}><Icona nome="indietro" /></button>
           <input class="cresce" style={{ border: '0', background: 'transparent', outline: 'none', fontSize: '17px', height: '42px' }}
             placeholder="Cerca una località o un porto" value={testo} onInput={(e) => setTesto(e.currentTarget.value)} />
           {testo && <button class="tondo" style={{ border: '0', background: 'transparent' }} aria-label="Cancella" onClick={() => setTesto('')}><Icona nome="chiudi" dimensione={20} /></button>}

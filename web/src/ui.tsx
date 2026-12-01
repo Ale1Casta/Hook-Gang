@@ -1,4 +1,5 @@
 import type { ComponentChildren } from 'preact'
+import { useEffect, useRef } from 'preact/hooks'
 
 /** Icone a tratto, disegnate qui per non scaricare librerie. */
 const PERCORSI: Record<string, string> = {
@@ -93,4 +94,34 @@ export const formato = {
   giornoLungo: (ms: number) => { const t = giornoLungo.format(ms); return t[0].toUpperCase() + t.slice(1) },
   numero: (v: number) => (Number.isInteger(v) ? String(v) : v.toLocaleString('it-IT', { maximumFractionDigits: 1 })),
   pesci: (n: number) => (n === 1 ? '1 pesce' : `${n} pesci`),
+}
+
+/**
+ * Per le schermate sopra la pagina (mappe a tutto schermo): aprendole si aggiunge un passo alla
+ * cronologia, così "Indietro" del telefono chiude solo loro e non la pagina sotto.
+ * Restituisce la funzione da usare per chiudere con la freccia della schermata.
+ */
+export function useIndietro(onIndietro: () => void): () => void {
+  const ultimo = useRef(onIndietro)
+  ultimo.current = onIndietro
+  const id = useRef(`sopra-${Math.random().toString(36).slice(2)}`)
+  const aperto = useRef(true)
+  useEffect(() => {
+    history.pushState({ sopra: id.current }, '')
+    const su = () => {
+      if (!aperto.current) return
+      aperto.current = false
+      ultimo.current()
+    }
+    addEventListener('popstate', su)
+    return () => {
+      removeEventListener('popstate', su)
+      // Chiusa in altro modo (punto scelto, salvataggio): si toglie il passo aggiunto.
+      if (aperto.current && history.state?.sopra === id.current) {
+        aperto.current = false
+        history.back()
+      }
+    }
+  }, [])
+  return () => history.back()
 }
