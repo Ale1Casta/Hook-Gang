@@ -1,3 +1,4 @@
+import { SPECIE_SCONOSCIUTA, specieDaSchedare } from './catalogo'
 import { leggiCatture, type CatturaGruppo } from './gruppo'
 import { condizioniPerCattura } from './meteo'
 import { supabase } from './supabase'
@@ -72,6 +73,15 @@ export async function mieCatture(gruppo: string): Promise<CatturaGruppo[]> {
     }
   })
   for (const x of daPortare) await supabase.from('catture').update({ luogo: x.luogo, note: x.note }).eq('id', x.id)
+  // Catture "da schedare" che il catalogo ora conosce: si collegano alla scheda (come fa l'app Android).
+  for (const c of l) {
+    if (c.specieId || c.numero === 0) continue
+    const s = specieDaSchedare(c.id, c.specieLibera)
+    if (!s) continue
+    const { error } = await supabase.from('catture')
+      .update({ specie_id: s.id, specie_libera: null, modificata: new Date().toISOString() }).eq('id', c.id)
+    if (!error) { c.specieId = s.id; c.specieLibera = null }
+  }
   return l
 }
 
@@ -129,7 +139,8 @@ async function invia(b: Bozza, id: string, utente: string, gruppo: string) {
     luogo: b.luogo.trim() || null,
     note: b.note.trim() || null,
     foto_path: fotoPath,
-    foto_condivisa: b.fotoCondivisa && fotoPath != null,
+    // "Non so la specie": la foto la vede sempre il gruppo, serve a riconoscerla.
+    foto_condivisa: (b.fotoCondivisa || (!vuota && !b.specieId && b.specieLibera === SPECIE_SCONOSCIUTA)) && fotoPath != null,
     lat: conPosizione ? b.lat : null,
     lon: conPosizione ? b.lon : null,
     posizione_condivisa: b.posizioneCondivisa && conPosizione,

@@ -1,5 +1,6 @@
 package it.hookgang.app.ui
 
+import it.hookgang.app.ui.catalogo.DaSchedareScreen
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.CompositionLocalProvider
@@ -140,7 +141,13 @@ fun HookGangApp() {
 
             navigation(startDestination = Scheda.Catalogo.home, route = Scheda.Catalogo.grafo) {
                 composable(Scheda.Catalogo.home) {
-                    CatalogoScreen(onApriSpecie = { id -> nav.navigate(Rotte.specie("catalogo", id)) })
+                    CatalogoScreen(
+                        onApriSpecie = { id -> nav.navigate(Rotte.specie("catalogo", id)) },
+                        onDaSchedare = { nav.navigate("catalogo/da-schedare") },
+                    )
+                }
+                composable("catalogo/da-schedare") {
+                    DaSchedareScreen(onIndietro = { nav.popBackStack() })
                 }
                 schermateComuni("catalogo", nav)
             }

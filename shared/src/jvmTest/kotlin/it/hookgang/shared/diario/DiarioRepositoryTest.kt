@@ -2,6 +2,8 @@ package it.hookgang.shared.diario
 
 import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import it.hookgang.shared.catalogo.Catalogo
+import it.hookgang.shared.catalogo.SPECIE_SCONOSCIUTA
 import it.hookgang.shared.catalogo.Specie
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -96,12 +98,29 @@ class DiarioRepositoryTest {
     }
 
     @Test
-    fun importDelDocumentoAvvieneUnaVolta() = runTest {
-        assertEquals(4, repo.importaDiarioDocumento(dataOra = 42))
-        assertEquals(0, repo.importaDiarioDocumento(dataOra = 42))
-        val catture = repo.catture().first()
-        assertEquals(6, catture.sumOf { it.numero })
-        assertTrue(repo.diarioDocumentoImportato())
+    fun leCattureDaSchedareSiColleganoAlCatalogoNuovo() = runTest {
+        repo.salva(BozzaCattura(specieLibera = "sarago  Maggiore", numero = 2, dataOra = 10))
+        val sconosciuta = repo.salva(BozzaCattura(specieLibera = SPECIE_SCONOSCIUTA, numero = 1, dataOra = 20, fotoPath = "/f.jpg"))
+        repo.salva(BozzaCattura(specieLibera = "Pesce strano", numero = 1, dataOra = 30))
+        assertTrue(repo.leggi(sconosciuta)!!.fotoCondivisa, "la foto di una specie sconosciuta si condivide d'ufficio")
+        val uuidSconosciuta = repo.leggi(sconosciuta)!!.uuid
+        orologio = 5_000
+
+        val catalogo = Catalogo(
+            versione = 2,
+            specie = listOf(
+                Specie("diplodus-sargus", "Sarago maggiore", alias = listOf("sarago")),
+                Specie("sparus-aurata", "Orata", catture = listOf(uuidSconosciuta)),
+            ),
+        )
+        assertEquals(2, repo.ricollega(catalogo))
+        val perData = repo.catture().first().associateBy { it.dataOra }
+        assertEquals("diplodus-sargus", perData[10]!!.specieId)
+        assertNull(perData[10]!!.specieLibera)
+        assertEquals("sparus-aurata", perData[20]!!.specieId)
+        assertEquals(5_000, perData[20]!!.modificata, "cambiata: va rimandata al server")
+        assertNull(perData[30]!!.specieId, "nome che il catalogo non conosce: resta da schedare")
+        assertEquals(0, repo.ricollega(catalogo))
     }
 
     @Test

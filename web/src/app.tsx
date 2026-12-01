@@ -10,7 +10,7 @@ import { Diario } from './pagine/Diario'
 import { FormCattura } from './pagine/FormCattura'
 import { svuotaCoda } from './dati/catture'
 import { sincronizzaSpot } from './dati/spot'
-import { Catalogo, SchedaSpecie } from './pagine/Catalogo'
+import { Catalogo, DaSchedare, SchedaSpecie } from './pagine/Catalogo'
 import { Meteo } from './pagine/Meteo'
 import { Icona } from './ui'
 
@@ -75,7 +75,8 @@ export function App() {
   else if (scheda === 'diario' && resto[0] === 'nuova') pagina = <FormCattura key="nuova" stato={stato} />
   else if (scheda === 'diario' && resto[0] === 'modifica') pagina = <FormCattura key={resto[1]} stato={stato} id={resto[1]} />
   else if (scheda === 'diario') pagina = <Diario stato={stato} />
-  else if (scheda === 'catalogo') pagina = <Catalogo />
+  else if (scheda === 'catalogo' && resto[0] === 'da-schedare') pagina = <DaSchedare stato={stato} />
+  else if (scheda === 'catalogo') pagina = <Catalogo stato={stato} />
   else if (scheda === 'meteo') pagina = <Meteo />
   else pagina = <InArrivo titolo={SCHEDE.find((s) => s.percorso === scheda)?.titolo ?? 'Hook Gang'} />
 

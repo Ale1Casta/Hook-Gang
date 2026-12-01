@@ -1,5 +1,7 @@
 package it.hookgang.app
 
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.merge
 import android.app.Application
 import it.hookgang.app.dati.ArchivioCatalogoAndroid
@@ -106,6 +108,11 @@ class HookGangApplication : Application() {
         }
         allegaMeteoAlleCatture()
         foto.pulisciScatti()
+        // Catture "da schedare" che il catalogo ora conosce: si collegano da sole alla scheda.
+        combine(catalogo.stato.map { it.catalogo }.filterNotNull(), diario.catture()) { c, _ -> c }
+            .debounce(1_000)
+            .onEach { runCatching { diario.ricollega(it) } }
+            .launchIn(scopeApp)
         avviaInvioAlGruppo()
     }
 

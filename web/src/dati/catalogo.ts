@@ -19,6 +19,23 @@ export interface Specie {
   consigli?: string[]
   esche?: string[]
   cucina?: string
+  /** Altri nomi con cui la si scrive nel diario: le catture così si collegano da sole. */
+  alias?: string[]
+  /** Identificativi delle catture "da schedare" riconosciute dalla foto come questa specie. */
+  catture?: string[]
+}
+
+/** Nome usato per "Non so la specie" (come SPECIE_SCONOSCIUTA dell'app Android). */
+export const SPECIE_SCONOSCIUTA = 'Specie sconosciuta'
+
+export const normalizzaNome = (n: string) => n.trim().toLowerCase().split(/\s+/).join(' ')
+
+/** La specie a cui collegare una cattura da schedare: riconosciuta dalla foto, o con lo stesso nome o nome alternativo. */
+export function specieDaSchedare(uuid: string, nomeLibero?: string | null): Specie | undefined {
+  const perFoto = specie.find((s) => s.catture?.includes(uuid))
+  if (perFoto || !nomeLibero?.trim() || nomeLibero === SPECIE_SCONOSCIUTA) return perFoto
+  const n = normalizzaNome(nomeLibero)
+  return specie.find((s) => normalizzaNome(s.nome) === n || (s.alias ?? []).some((a) => normalizzaNome(a) === n))
 }
 
 /** Come StatoAggiornamento dell'app Android. */

@@ -56,6 +56,7 @@ import java.time.LocalDate
 @Composable
 fun CatalogoScreen(
     onApriSpecie: (String) -> Unit,
+    onDaSchedare: () -> Unit = {},
     vm: CatalogoViewModel = viewModel(factory = CatalogoViewModel.Factory),
 ) {
     val ui by vm.ui.collectAsStateWithLifecycle()
@@ -115,6 +116,7 @@ fun CatalogoScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                     modifier = Modifier.fillMaxSize(),
                 ) {
+                    if (ui.ricerca.isEmpty()) item(key = "da-schedare") { AvvisoDaSchedare(onApri = onDaSchedare) }
                     items(ui.risultati, key = { it.id }) { specie ->
                         SchedaElenco(
                             specie = specie,

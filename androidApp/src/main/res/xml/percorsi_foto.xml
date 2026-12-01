@@ -2,4 +2,6 @@
 <paths>
     <!-- Scatti temporanei della fotocamera, poi compressi in files/foto -->
     <cache-path name="scatti" path="scatti/" />
+    <!-- Foto preparate per "Manda per il catalogo" -->
+    <cache-path name="condivisione" path="condivisione/" />
 </paths>

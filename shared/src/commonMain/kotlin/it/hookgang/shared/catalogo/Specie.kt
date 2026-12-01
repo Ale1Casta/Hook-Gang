@@ -42,6 +42,10 @@ data class Specie(
     val consigli: List<String> = emptyList(),
     val esche: List<String> = emptyList(),
     val cucina: String? = null,
+    /** Altri nomi con cui la si scrive nel diario ("sarago", "sarago maggiore"): le catture così si collegano da sole. */
+    val alias: List<String> = emptyList(),
+    /** Identificativi delle catture "da schedare" riconosciute dalla foto come questa specie. */
+    val catture: List<String> = emptyList(),
 ) {
     val tagliaComuneTesto: String?
         get() = when {

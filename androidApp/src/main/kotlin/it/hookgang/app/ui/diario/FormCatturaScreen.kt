@@ -1,6 +1,7 @@
 package it.hookgang.app.ui.diario
 
 
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import it.hookgang.app.ui.tema.ALTEZZA_BARRA
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.border
@@ -228,6 +229,7 @@ fun FormCatturaScreen(
                 else Text(
                     when {
                         ui.senzaCatture -> "Salva uscita"
+                        ui.mancaFoto -> "Aggiungi una foto per salvare"
                         ui.haSpecie -> "Salva cattura"
                         else -> "Scegli la specie per salvare"
                     }
@@ -262,7 +264,11 @@ private fun SceltaSpecie(ui: FormUi, vm: FormCatturaViewModel) {
                     Column(Modifier.weight(1f)) {
                         Text(scelta?.nome ?: libera.orEmpty(), style = MaterialTheme.typography.titleMedium)
                         Text(
-                            scelta?.scientifico ?: "Specie da schedare: la scheda arriverà nel catalogo",
+                            scelta?.scientifico ?: if (ui.sconosciuta) {
+                                "Aggiungi una foto: la vedrà il gruppo e servirà a riconoscerla per il catalogo"
+                            } else {
+                                "Specie da schedare: la scheda arriverà nel catalogo"
+                            },
                             style = MaterialTheme.typography.bodySmall,
                             fontStyle = if (scelta != null) FontStyle.Italic else FontStyle.Normal,
                         )
@@ -289,8 +295,27 @@ private fun SceltaSpecie(ui: FormUi, vm: FormCatturaViewModel) {
                 }
                 val testo = ui.ricercaSpecie.trim()
                 val esatta = ui.suggerimenti.any { it.nome.equals(testo, ignoreCase = true) }
+                if (ui.suggerimenti.isNotEmpty() || testo.isNotEmpty()) HorizontalDivider()
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .clickable(onClick = vm::nonSoLaSpecie)
+                        .padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(Icons.AutoMirrored.Outlined.HelpOutline, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    Spacer(Modifier.width(12.dp))
+                    Column {
+                        Text("Non so la specie", style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            "Con una foto: la riconosciamo e la aggiungiamo al catalogo",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
                 if (testo.isNotEmpty() && !esatta) {
-                    if (ui.suggerimenti.isNotEmpty()) HorizontalDivider()
+                    HorizontalDivider()
                     Row(
                         Modifier
                             .fillMaxWidth()
@@ -551,7 +576,7 @@ private fun Luogo(ui: FormUi, vm: FormCatturaViewModel) {
 @Composable
 private fun FotoCattura(ui: FormUi, onScatta: () -> Unit, onGalleria: () -> Unit, onRimuovi: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Titolo("Foto (facoltativa)")
+        Titolo(if (ui.sconosciuta) "Foto (obbligatoria)" else "Foto (facoltativa)")
         val percorso = ui.bozza.fotoPath
         when {
             ui.fotoInCaricamento -> Box(
@@ -707,9 +732,13 @@ private fun Condivisione(ui: FormUi, vm: FormCatturaViewModel) {
         )
         if (!ui.senzaCatture) RigaInterruttore(
             titolo = "Condividi foto",
-            descrizione = if (b.fotoPath == null) "Nessuna foto" else null,
-            attivo = b.fotoCondivisa,
-            abilitato = b.fotoPath != null,
+            descrizione = when {
+                ui.sconosciuta -> "Sempre condivisa per una specie sconosciuta"
+                b.fotoPath == null -> "Nessuna foto"
+                else -> null
+            },
+            attivo = b.fotoCondivisa || (ui.sconosciuta && b.fotoPath != null),
+            abilitato = b.fotoPath != null && !ui.sconosciuta,
             onCambia = { v -> vm.modifica { it.copy(fotoCondivisa = v) } },
         )
         RigaInterruttore(

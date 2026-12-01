@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
-import { specieDa, tutteLeSpecie, urlFoto, type Specie } from '../dati/catalogo'
+import { SPECIE_SCONOSCIUTA, specieDa, tutteLeSpecie, urlFoto, type Specie } from '../dati/catalogo'
 import { comprimiFoto, luoghiRecenti, privatiDi, salvaCattura, type Bozza } from '../dati/catture'
 import type { StatoGruppo } from '../dati/gruppo'
 import { tuttiGliSpot, type Spot } from '../dati/spot'
@@ -122,6 +122,9 @@ export function FormCattura({ stato, id }: { stato: StatoGruppo; id?: string }) 
 
   const haSpecie = !!b.specieId || !!b.specieLibera?.trim()
   const senza = b.numero === 0
+  /** "Non so la specie": serve la foto, che il gruppo vedrà per riconoscerla. */
+  const sconosciuta = !senza && !b.specieId && b.specieLibera === SPECIE_SCONOSCIUTA
+  const mancaFoto = sconosciuta && !anteprima
   /** Passa da cattura a uscita senza catture (e ritorno): senza catture non servono specie, misura né foto. */
   const senzaCatture = (si: boolean) => {
     if (si === senza) return
@@ -161,7 +164,9 @@ export function FormCattura({ stato, id }: { stato: StatoGruppo; id?: string }) 
               {specie && urlFoto(specie) && <img src={urlFoto(specie)} alt="" style={{ width: '64px', height: '46px', objectFit: 'cover', borderRadius: '8px' }} />}
               <div class="cresce">
                 <div style={{ fontWeight: 600, fontSize: '17px' }}>{specie?.nome ?? b.specieLibera}</div>
-                <div class="piccolo" style={{ fontStyle: specie ? 'italic' : 'normal' }}>{specie?.scientifico ?? 'Specie da schedare: la scheda arriverà nel catalogo'}</div>
+                <div class="piccolo" style={{ fontStyle: specie ? 'italic' : 'normal' }}>{specie?.scientifico ?? (sconosciuta
+                  ? 'Aggiungi una foto: la vedrà il gruppo e servirà a riconoscerla per il catalogo'
+                  : 'Specie da schedare: la scheda arriverà nel catalogo')}</div>
               </div>
               <button class="bottone testo" style={{ width: 'auto' }} onClick={() => cambia({ specieId: null, specieLibera: null })}>Cambia</button>
             </div>
@@ -178,6 +183,13 @@ export function FormCattura({ stato, id }: { stato: StatoGruppo; id?: string }) 
                     </div>
                   </button>
                 ))}
+                <button class="riga" style={{ display: 'flex' }} onClick={() => { cambia({ specieId: null, specieLibera: SPECIE_SCONOSCIUTA, fotoCondivisa: !!anteprima }); setRicerca('') }}>
+                  <span style={{ color: 'var(--verde)' }}><Icona nome="domanda" /></span>
+                  <div>
+                    <div>Non so la specie</div>
+                    <div class="piccolo tenue">Con una foto: la riconosciamo e la aggiungiamo al catalogo</div>
+                  </div>
+                </button>
                 {testoRicerca && !esatta && (
                   <button class="riga" style={{ display: 'flex' }} onClick={() => { cambia({ specieId: null, specieLibera: testoRicerca[0].toUpperCase() + testoRicerca.slice(1) }); setRicerca('') }}>
                     <span style={{ color: 'var(--verde)' }}><Icona nome="piu" /></span> Usa "{testoRicerca}" come specie da schedare
@@ -266,7 +278,7 @@ export function FormCattura({ stato, id }: { stato: StatoGruppo; id?: string }) 
 
         {/* Foto */}
         {!senza && <section class="colonna" style={{ gap: '8px' }}>
-          <Titolo testo="Foto (facoltativa)" />
+          <Titolo testo={sconosciuta ? "Foto (obbligatoria)" : "Foto (facoltativa)"} />
           {anteprima ? (
             <div style={{ position: 'relative' }}>
               <img src={anteprima} alt="Foto della cattura" style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', borderRadius: '12px', display: 'block' }} />
@@ -318,8 +330,8 @@ export function FormCattura({ stato, id }: { stato: StatoGruppo; id?: string }) 
             ? "Al gruppo arrivano data, tecnica ed esca: conta nei tuoi giorni di pesca, non in classifica né in bacheca. Con la posizione condivisa anche il punto e il meteo. Luogo e note restano privati."
             : "Al gruppo arrivano specie, numero, misura, data, tecnica ed esca. Con la posizione condivisa anche il punto e il meteo. Luogo e note restano sempre privati. Tutto il resto ha comunque una copia privata sul server."}</span>
           {!senza && <label class="interruttore" style={{ justifyContent: 'space-between' }}>
-            <div><div>Condividi foto</div>{!anteprima && <div class="piccolo tenue">Nessuna foto</div>}</div>
-            <input type="checkbox" disabled={!anteprima} checked={b.fotoCondivisa && !!anteprima} onChange={(e) => cambia({ fotoCondivisa: e.currentTarget.checked })} />
+            <div><div>Condividi foto</div>{sconosciuta ? <div class="piccolo tenue">Sempre condivisa per una specie sconosciuta</div> : !anteprima && <div class="piccolo tenue">Nessuna foto</div>}</div>
+            <input type="checkbox" disabled={!anteprima || sconosciuta} checked={(b.fotoCondivisa || sconosciuta) && !!anteprima} onChange={(e) => cambia({ fotoCondivisa: e.currentTarget.checked })} />
           </label>}
           <label class="interruttore" style={{ justifyContent: 'space-between' }}>
             <div><div>Condividi posizione</div>{b.lat == null && <div class="piccolo tenue">Nessuna posizione</div>}</div>
@@ -330,8 +342,8 @@ export function FormCattura({ stato, id }: { stato: StatoGruppo; id?: string }) 
 
       {/* Un solo tasto sospeso a pillola, alla stessa altezza della barra delle sezioni (come su Android). */}
       {!mappa && (
-        <button class="bottone tasto-sospeso" disabled={!(haSpecie || senza) || salvo} onClick={salva}>
-          {salvo ? 'Salvo…' : senza ? 'Salva uscita' : haSpecie ? 'Salva cattura' : 'Scegli la specie per salvare'}
+        <button class="bottone tasto-sospeso" disabled={!(haSpecie || senza) || mancaFoto || salvo} onClick={salva}>
+          {salvo ? 'Salvo…' : senza ? 'Salva uscita' : mancaFoto ? 'Aggiungi una foto per salvare' : haSpecie ? 'Salva cattura' : 'Scegli la specie per salvare'}
         </button>
       )}
 

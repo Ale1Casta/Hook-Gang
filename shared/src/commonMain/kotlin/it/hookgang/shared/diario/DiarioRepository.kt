@@ -1,5 +1,8 @@
 package it.hookgang.shared.diario
 
+import it.hookgang.shared.catalogo.specieDaSchedare
+import it.hookgang.shared.catalogo.SPECIE_SCONOSCIUTA
+import it.hookgang.shared.catalogo.Catalogo
 import it.hookgang.shared.catalogo.Specie
 import kotlinx.coroutines.flow.Flow
 import kotlin.time.Clock
@@ -81,8 +84,13 @@ class DiarioRepository(
             esca = bozza.esca.pulito(),
             note = bozza.note.pulito(),
         ).let {
-            // Un'uscita senza catture non ha specie, misura né rilasci.
-            if (it.senzaCatture) it.copy(specieId = null, specieLibera = null, lunghezzaCm = null, rilasciati = false) else it
+            when {
+                // Un'uscita senza catture non ha specie, misura né rilasci.
+                it.senzaCatture -> it.copy(specieId = null, specieLibera = null, lunghezzaCm = null, rilasciati = false)
+                // "Non so la specie": la foto la vede il gruppo, serve a riconoscerla.
+                it.specieId == null && it.specieLibera == SPECIE_SCONOSCIUTA -> it.copy(fotoCondivisa = it.fotoPath != null)
+                else -> it
+            }
         }
         val esistente = if (bozza.id != 0L) dao.leggi(bozza.id) else null
         return if (esistente == null) {
@@ -111,35 +119,18 @@ class DiarioRepository(
 
     suspend fun allegaMeteo(id: Long, meteoJson: String) = dao.allegaMeteo(id, meteoJson)
 
-    /** true se le catture del documento "Diario di pesca" sono già state importate. */
-    suspend fun diarioDocumentoImportato(): Boolean = dao.contaConNota("%$SEGNO_IMPORT%") > 0
-
     /**
-     * Importa le catture del 24/11/2026 registrate nel documento "Diario di pesca".
-     * @param dataOra il 24/11/2026 nel fuso del telefono (il documento non riporta l'ora).
+     * Collega alle schede del catalogo le catture "da schedare" che ora ci sono (per nome, nome
+     * alternativo o perché riconosciute dalla foto). Restituisce quante ne ha collegate.
      */
-    suspend fun importaDiarioDocumento(dataOra: Long): Int {
-        if (diarioDocumentoImportato()) return 0
-        val ora = adesso()
-        val catture = listOf(
-            "spicara-maena" to 3,
-            "pagellus-erythrinus" to 1,
-            "lithognathus-mormyrus" to 1,
-            "spondyliosoma-cantharus" to 1,
-        ).map { (specie, numero) ->
-            Cattura(
-                uuid = nuovoUuid(),
-                specieId = specie,
-                specieLibera = null,
-                numero = numero,
-                dataOra = dataOra,
-                note = SEGNO_IMPORT,
-                creata = ora,
-                modificata = ora,
-            )
+    suspend fun ricollega(catalogo: Catalogo): Int {
+        var n = 0
+        for (c in dao.daSchedare()) {
+            val s = catalogo.specieDaSchedare(c.uuid, c.specieLibera) ?: continue
+            dao.aggiorna(c.copy(specieId = s.id, specieLibera = null, modificata = adesso()))
+            n++
         }
-        dao.inserisciTutte(catture)
-        return catture.size
+        return n
     }
 
     private fun BozzaCattura.inCattura(uuid: String, creata: Long, modificata: Long) = Cattura(
@@ -168,6 +159,7 @@ class DiarioRepository(
     private fun String?.pulito(): String? = this?.trim()?.takeIf { it.isNotEmpty() }
 
     companion object {
+        /** Nota delle catture importate dal vecchio documento "Diario di pesca" (le versioni fino alla 0.14). */
         const val SEGNO_IMPORT = "Importata dal documento Diario di pesca"
     }
 }

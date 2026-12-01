@@ -6,6 +6,8 @@ import {
 } from '../dati/catalogo'
 import type { CatturaGruppo, StatoGruppo } from '../dati/gruppo'
 import { Giro, Icona } from '../ui'
+import { conFoto, daSchedare, manda, persone, raggruppa, ultima, type Voce } from '../dati/schedare'
+import { messaggio } from '../dati/supabase'
 import { memoriaCatture } from './Classifica'
 
 // ------------------------------------------------------------------ pezzi comuni (Componenti.kt)
@@ -66,8 +68,13 @@ function FotoSpecie({ s, stile }: { s: Specie; stile: Record<string, string> }) 
 
 // ------------------------------------------------------------------ elenco (CatalogoScreen.kt)
 
-export function Catalogo() {
+export function Catalogo({ stato: statoGruppo }: { stato: StatoGruppo }) {
   const [ricerca, setRicerca] = useState('')
+  const [nDaSchedare, setNDaSchedare] = useState(0)
+  const gruppo = statoGruppo.tipo === 'nelGruppo' ? statoGruppo.gruppo.id : null
+  useEffect(() => {
+    if (gruppo) daSchedare(gruppo).then((l) => setNDaSchedare(raggruppa(l).length)).catch(() => {})
+  }, [gruppo])
   const [agg, setAgg] = useState<Aggiornamento>({ tipo: 'maiControllato' })
   const [, setGiro] = useState(0)
   const aggiorna = async () => {
@@ -106,6 +113,16 @@ export function Catalogo() {
       {tutte.length === 0 && agg.tipo !== 'inCorso' && <p class="tenue" style={{ padding: '16px' }}>Il catalogo è vuoto. Tocca l'icona in alto per scaricarlo da GitHub.</p>}
       {tutte.length > 0 && risultati.length === 0 && <p class="tenue" style={{ padding: '16px' }}>Nessuna specie trovata per "{ricerca}".</p>}
       <div class="colonna" style={{ gap: '10px' }}>
+        {!ricerca && nDaSchedare > 0 && (
+          <a class="vetro riga" href="#/catalogo/da-schedare" style={{ padding: '14px', gap: '12px', background: 'var(--verde-tenue)', color: 'var(--su-verde-tenue)' }}>
+            <Icona nome="domanda" />
+            <div class="cresce">
+              <div style={{ fontWeight: 600 }}>{nDaSchedare === 1 ? '1 specie da schedare' : `${nDaSchedare} specie da schedare`}</div>
+              <div class="piccolo">Catture del gruppo senza scheda nel catalogo</div>
+            </div>
+            <Icona nome="avanti" dimensione={20} />
+          </a>
+        )}
         {risultati.map((s) => (
           <a key={s.id} class="vetro riga" href={`#/catalogo/specie/${s.id}`} style={{ padding: '10px', gap: '14px' }}>
             <FotoSpecie s={s} stile={{ width: '104px', height: '72px', borderRadius: '10px', flex: 'none' }} />
@@ -120,6 +137,69 @@ export function Catalogo() {
           </a>
         ))}
       </div>
+    </main>
+  )
+}
+
+// ------------------------------------------------------------------ da schedare (DaSchedareScreen.kt)
+
+export function DaSchedare({ stato }: { stato: StatoGruppo }) {
+  const [voci, setVoci] = useState<Voce[] | null>(null)
+  const [errore, setErrore] = useState<string | null>(null)
+  const [invio, setInvio] = useState<string | null>(null)
+  const [occupato, setOccupato] = useState(false)
+  const gruppo = stato.tipo === 'nelGruppo' ? stato.gruppo : null
+  useEffect(() => {
+    if (gruppo) daSchedare(gruppo.id).then((l) => setVoci(raggruppa(l))).catch((e) => setErrore(messaggio(e)))
+  }, [gruppo?.id])
+  const giorno = (ms: number) => new Date(ms).toLocaleDateString('it-IT', { day: 'numeric', month: 'short' })
+  const invia = async () => {
+    if (!voci || !gruppo) return
+    setOccupato(true)
+    const esito = await manda(voci, gruppo.nome).catch(() => 'copiato' as const)
+    setOccupato(false)
+    setInvio(esito === 'copiato' ? 'Testo copiato negli appunti: incollalo dove vuoi mandarlo.' : esito === 'condiviso' ? 'Testo copiato anche negli appunti.' : null)
+  }
+  return (
+    <main class="pagina" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 170px)' }}>
+      <header class="testata">
+        <button class="tondo" aria-label="Indietro" onClick={() => (history.length > 1 ? history.back() : (location.hash = '#/catalogo'))}><Icona nome="indietro" /></button>
+        <h1 style={{ fontSize: '22px' }}>Da schedare</h1>
+      </header>
+      <p class="tenue" style={{ margin: '0 4px 12px' }}>Specie scritte a mano o sconosciute nelle catture del gruppo. Mandale per aggiornare il catalogo: quando arrivano le schede nuove, le catture si collegano da sole.</p>
+      {!gruppo && <p class="tenue">Entra nel gruppo dalla Classifica per vedere le specie da schedare.</p>}
+      {errore && <p style={{ color: 'var(--errore)' }}>{errore}</p>}
+      {gruppo && !voci && !errore && <Giro />}
+      {voci?.length === 0 && <p class="tenue">Nessuna specie da schedare: tutte le catture hanno la loro scheda.</p>}
+      {invio && <p class="piccolo tenue">{invio}</p>}
+      <div class="colonna" style={{ gap: '10px' }}>
+        {voci?.map((v) => {
+          const pesci = v.catture.reduce((t, c) => t + c.numero, 0)
+          const foto = conFoto(v)
+          return (
+            <div key={v.catture[0].id} class="vetro colonna" style={{ padding: '14px', gap: '8px' }}>
+              <div>
+                <div style={{ fontWeight: 600, fontSize: '17px' }}>{v.nome}</div>
+                <div class="piccolo tenue">{[v.catture.length === 1 ? '1 cattura' : `${v.catture.length} catture`, pesci === 1 ? '1 pesce' : `${pesci} pesci`, persone(v).join(', '), `ultima ${giorno(ultima(v))}`].join(' · ')}</div>
+              </div>
+              {foto.length === 0 && v.sconosciuta && <span class="piccolo" style={{ color: 'var(--errore)' }}>Senza foto: non si può riconoscere.</span>}
+              {foto.length > 0 && (
+                <div class="riga" style={{ gap: '8px', overflowX: 'auto' }}>
+                  {foto.map((c) => {
+                    const lato = v.sconosciuta ? '160px' : '96px'
+                    return <img key={c.id} src={c.urlFoto} alt={v.nome} style={{ width: lato, height: lato, objectFit: 'cover', borderRadius: '12px', flex: 'none' }} />
+                  })}
+                </div>
+              )}
+            </div>
+          )
+        })}
+      </div>
+      {!!voci?.length && (
+        <button class="bottone tasto-sospeso" style={{ bottom: 'calc(env(safe-area-inset-bottom) + 96px)' }} disabled={occupato} onClick={invia}>
+          {occupato ? 'Preparo…' : 'Manda per il catalogo'}
+        </button>
+      )}
     </main>
   )
 }

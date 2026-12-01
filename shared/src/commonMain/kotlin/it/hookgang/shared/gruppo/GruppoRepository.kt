@@ -1,5 +1,6 @@
 package it.hookgang.shared.gruppo
 
+import it.hookgang.shared.catalogo.DaSchedare
 import io.ktor.client.request.header
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
@@ -224,6 +225,14 @@ class GruppoRepository(
     suspend fun bacheca(quante: Int = 30): List<CatturaGruppo> {
         val g = gruppoAttuale ?: return emptyList()
         return leggiCatture("&gruppo_id=eq.${g.id}&numero=gt.0&order=data_ora.desc&limit=$quante")
+    }
+
+    /** Le catture del gruppo con una specie non ancora in catalogo, per l'elenco "da schedare". */
+    suspend fun daSchedare(): List<DaSchedare.Cattura> {
+        val g = gruppoAttuale ?: return emptyList()
+        return leggiCatture("&gruppo_id=eq.${g.id}&specie_id=is.null&numero=gt.0&order=data_ora.desc").map {
+            DaSchedare.Cattura(it.id, it.specieLibera, it.nome, it.numero, it.dataOra, it.urlFoto)
+        }
     }
 
     /** Tutte le catture di un compagno nel gruppo, per il suo profilo. */

@@ -133,10 +133,7 @@ fun DiarioScreen(
             )
             when {
                 !ui.caricato -> Unit
-                ui.catture.isEmpty() -> DiarioVuoto(
-                    puoImportare = !ui.diarioDocumentoImportato,
-                    onImporta = vm::importaDiarioDocumento,
-                )
+                ui.catture.isEmpty() -> DiarioVuoto()
                 scheda == 0 -> ElencoCatture(ui.catture, onApriCattura)
                 else -> ElencoPerSpecie(ui, onApriSpecie)
             }
@@ -268,7 +265,7 @@ private fun ElencoPerSpecie(ui: DiarioUi, onApriSpecie: (String) -> Unit) {
 }
 
 @Composable
-private fun DiarioVuoto(puoImportare: Boolean, onImporta: () -> Unit) {
+private fun DiarioVuoto() {
     Column(
         Modifier.fillMaxSize().padding(32.dp).padding(bottom = spazioBarra()),
         verticalArrangement = Arrangement.Center,
@@ -289,25 +286,13 @@ private fun DiarioVuoto(puoImportare: Boolean, onImporta: () -> Unit) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
-        if (puoImportare) {
-            Spacer(Modifier.height(24.dp))
-            Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
-            ) {
-                Column(Modifier.padding(16.dp)) {
-                    Text(
-                        "Dal documento \"Diario di pesca\"",
-                        style = MaterialTheme.typography.titleSmall,
-                    )
-                    Text(
-                        "3 menole, 1 fragolino, 1 mormora e 1 tanuta del 24/11/2026.",
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    FilledTonalButton(onClick = onImporta) { Text("Importa queste catture") }
-                }
-            }
-        }
+        Spacer(Modifier.height(16.dp))
+        Text(
+            "Avevi già un diario? Fai l'accesso dalla Classifica: si recupera da solo, foto comprese.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 

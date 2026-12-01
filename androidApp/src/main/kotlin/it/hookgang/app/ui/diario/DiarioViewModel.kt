@@ -1,5 +1,6 @@
 package it.hookgang.app.ui.diario
 
+import it.hookgang.shared.catalogo.SPECIE_SCONOSCIUTA
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
@@ -35,6 +36,7 @@ import java.time.LocalTime
 data class VoceCattura(val cattura: Cattura, val specie: Specie?, val urlFotoSpecie: String? = null) {
     val nome: String get() = when {
         cattura.senzaCatture -> "Uscita senza catture"
+        cattura.specieLibera == SPECIE_SCONOSCIUTA && specie == null -> SPECIE_SCONOSCIUTA
         else -> specie?.nome ?: cattura.specieLibera ?: "Specie sconosciuta"
     }
     val daSchedare: Boolean get() = specie == null && !cattura.senzaCatture
@@ -48,7 +50,6 @@ data class DiarioUi(
     val caricato: Boolean = false,
     val catture: List<VoceCattura> = emptyList(),
     val riepilogo: List<VoceRiepilogo> = emptyList(),
-    val diarioDocumentoImportato: Boolean = true,
 ) {
     val totalePesci: Int get() = catture.sumOf { it.cattura.numero }
     /** Catture vere, senza le uscite a vuoto. */
@@ -63,27 +64,21 @@ class DiarioViewModel(
     private val scopeApp: CoroutineScope,
 ) : ViewModel() {
 
-    private val importato = MutableStateFlow(true)
-
     private val specieById: Flow<Map<String, Specie>> =
         catalogo.stato.map { s -> s.catalogo?.specie.orEmpty().associateBy { it.id } }
 
     val ui: StateFlow<DiarioUi> = combine(
-        diario.catture(), diario.riepilogoPerSpecie(), specieById, importato,
-    ) { catture, riepilogo, specie, imp ->
+        diario.catture(), diario.riepilogoPerSpecie(), specieById,
+    ) { catture, riepilogo, specie ->
         DiarioUi(
             caricato = true,
             catture = catture.map { voce(it, specie) },
             riepilogo = riepilogo.map { VoceRiepilogo(it, it.specieId?.let(specie::get)) },
-            diarioDocumentoImportato = imp,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DiarioUi())
 
     init {
-        viewModelScope.launch {
-            catalogo.caricaLocale()
-            importato.value = diario.diarioDocumentoImportato()
-        }
+        viewModelScope.launch { catalogo.caricaLocale() }
     }
 
     fun cattureDiSpecie(specieId: String): Flow<List<Cattura>> = diario.cattureDiSpecie(specieId)
@@ -118,16 +113,6 @@ class DiarioViewModel(
                 ?: return@withContext null
             catture.size
         }.getOrNull()
-    }
-
-    /** Importa le 4 catture del 24/11/2026 dal documento "Diario di pesca" (ora sconosciuta: 12:00). */
-    fun importaDiarioDocumento() {
-        viewModelScope.launch {
-            val data = LocalDate.of(2026, 11, 24).atTime(LocalTime.NOON)
-                .atZone(Formati.zona()).toInstant().toEpochMilli()
-            diario.importaDiarioDocumento(data)
-            importato.value = true
-        }
     }
 
     companion object {

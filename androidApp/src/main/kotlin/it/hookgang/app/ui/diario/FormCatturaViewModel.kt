@@ -1,5 +1,6 @@
 package it.hookgang.app.ui.diario
 
+import it.hookgang.shared.catalogo.SPECIE_SCONOSCIUTA
 import it.hookgang.shared.diario.senzaCatture
 import it.hookgang.shared.diario.Spot
 import it.hookgang.shared.diario.SpotDao
@@ -62,7 +63,10 @@ data class FormUi(
     val suggerimenti: List<Specie> get() = tutteSpecie.cerca(ricercaSpecie)
     val haSpecie: Boolean get() = specie != null || !bozza.specieLibera.isNullOrBlank()
     val senzaCatture: Boolean get() = bozza.senzaCatture
-    val puoSalvare: Boolean get() = caricato && !salvataggio && !fotoInCaricamento && bozza.errore() == null
+    /** "Non so la specie": serve la foto, che il gruppo vedrà per riconoscerla. */
+    val sconosciuta: Boolean get() = !senzaCatture && bozza.specieId == null && bozza.specieLibera == SPECIE_SCONOSCIUTA
+    val mancaFoto: Boolean get() = sconosciuta && bozza.fotoPath == null
+    val puoSalvare: Boolean get() = caricato && !salvataggio && !fotoInCaricamento && bozza.errore() == null && !mancaFoto
     val avvisoMisura: String? get() = avvisoSottoMisura(specie, bozza.lunghezzaCm)
     /** Cattura di qualche ora fa con la posizione del GPS: forse non si è più dove si è pescato. */
     val forseAltrove: Boolean get() = !modifica && origine == OriginePosizione.GPS &&
@@ -155,10 +159,18 @@ class FormCatturaViewModel(
         else it.copy(specie = null, ricercaSpecie = "", bozza = it.bozza.copy(specieId = null, specieLibera = nome))
     }
 
+    fun nonSoLaSpecie() = _ui.update {
+        it.copy(
+            specie = null,
+            ricercaSpecie = "",
+            bozza = it.bozza.copy(specieId = null, specieLibera = SPECIE_SCONOSCIUTA, fotoCondivisa = it.bozza.fotoPath != null),
+        )
+    }
+
     fun cambiaSpecie() = _ui.update {
         it.copy(
             specie = null,
-            ricercaSpecie = it.bozza.specieLibera.orEmpty(),
+            ricercaSpecie = it.bozza.specieLibera.orEmpty().takeUnless { n -> n == SPECIE_SCONOSCIUTA }.orEmpty(),
             bozza = it.bozza.copy(specieId = null, specieLibera = null),
         )
     }
@@ -282,7 +294,13 @@ class FormCatturaViewModel(
             }
             fotoNuove += percorso
             val precedente = _ui.value.bozza.fotoPath
-            _ui.update { it.copy(fotoInCaricamento = false, bozza = it.bozza.copy(fotoPath = percorso)) }
+            _ui.update {
+                it.copy(
+                    fotoInCaricamento = false,
+                    // Specie sconosciuta: la foto si condivide d'ufficio.
+                    bozza = it.bozza.copy(fotoPath = percorso, fotoCondivisa = it.bozza.fotoCondivisa || it.sconosciuta),
+                )
+            }
             scartaSeNuova(precedente)
         }
     }

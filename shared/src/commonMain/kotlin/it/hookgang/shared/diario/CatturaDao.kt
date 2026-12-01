@@ -51,8 +51,9 @@ interface CatturaDao {
     @Query("SELECT COUNT(*) FROM catture")
     suspend fun conta(): Int
 
-    @Query("SELECT COUNT(*) FROM catture WHERE note LIKE :segno")
-    suspend fun contaConNota(segno: String): Int
+    /** Catture con una specie non ancora in catalogo (uscite senza catture escluse). */
+    @Query("SELECT * FROM catture WHERE specieId IS NULL AND numero > 0")
+    suspend fun daSchedare(): List<Cattura>
 
     /** Catture con posizione ma senza meteo allegato, dalla data indicata in poi. */
     @Query("SELECT * FROM catture WHERE meteoJson IS NULL AND lat IS NOT NULL AND lon IS NOT NULL AND dataOra >= :da")
