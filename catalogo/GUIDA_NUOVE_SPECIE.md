@@ -41,13 +41,26 @@ Ogni "Specie sconosciuta" è una voce a sé: ognuna è un pesce diverso.
 ## 3. La foto della scheda
 
 1. **Se la voce ha una foto, si usa quella** (anche se non se ne conosce l'origine). Niente crediti.
-2. **Solo se non c'è nessuna foto**, cercarne una con licenza libera su **Wikimedia Commons**
-   (CC0, CC BY, CC BY-SA): pesce intero, visto di lato, ben riconoscibile.
+2. **Solo se non c'è nessuna foto**, cercarne una con licenza libera: pesce intero, visto di lato, ben riconoscibile.
+   Per tutte e due le fonti: User-Agent generico (per esempio `HookGangCatalogo/1.0`), anteprime scaricate in una
+   cartella nuova, guardarle e sceglierne una.
+
+   **Prima scelta: Wikimedia Commons** (licenze CC0, CC BY, CC BY-SA).
    - Ricerca: `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=NOME%20SCIENTIFICO&gsrnamespace=6&prop=imageinfo&iiprop=url|extmetadata|size&iiurlwidth=980&format=json`
-     (User-Agent generico, per esempio `HookGangCatalogo/1.0`).
-   - Scaricare le anteprime in una cartella nuova, guardarle, sceglierne una.
-   - Aggiungere una riga a `catalogo/CREDITI.md`: file, autore, licenza, link alla pagina Commons.
-   - **Non** aggiungere crediti nella scheda: nell'app non si mostrano (l'app è privata).
+   - Autore e licenza sono in `extmetadata` (`Artist`, `LicenseShortName`); la pagina della foto è `descriptionurl`.
+
+   **Seconda scelta: iNaturalist**, se su Commons non c'è una foto decente (molte foto di pescatori e subacquei,
+   con la specie verificata dalla comunità). Solo licenze CC0, CC BY, CC BY-NC.
+   - Trovare la specie: `https://api.inaturalist.org/v1/taxa?q=NOME%20SCIENTIFICO&rank=species&per_page=1` → `results[0].id`
+   - Foto con licenza libera, osservazioni verificate:
+     `https://api.inaturalist.org/v1/observations?taxon_id=ID&quality_grade=research&photo_license=cc0,cc-by,cc-by-nc&photos=true&order_by=votes&per_page=20`
+   - Per ogni osservazione: `photos[].url` (sostituire `square` con `large` per la foto grande), `photos[].license_code`,
+     `photos[].attribution` (autore e licenza già scritti), `uri` (pagina dell'osservazione).
+   - Scartare foto di pesci in mano con lo sfondo confuso o parziali, se ce ne sono di migliori.
+
+   Poi, per la foto scelta (da qualunque fonte):
+   - aggiungere una riga a `catalogo/CREDITI.md`: file, autore, licenza, link alla pagina della foto;
+   - **non** aggiungere crediti nella scheda: nell'app non si mostrano (l'app è privata).
 3. Ridimensionare a **lato lungo 980 px**, JPEG qualità ~82, e salvare in `catalogo/img/NOME.jpg`
    (nome in minuscolo con trattini, es. `orata.jpg`, `bavosa-gattorugine.jpg`):
 
@@ -118,5 +131,5 @@ voce sparisce dalle "specie da schedare".
 
 - Quale specie è ogni voce e su che cosa ci si è basati (segni nella foto, oppure il nome).
 - Per i nomi generici: quale specie si è scelta e la richiesta di una foto per confermare.
-- Se si è usata una foto da Commons (solo per le voci senza foto).
+- Se si è usata una foto da Wikimedia Commons o iNaturalist (solo per le voci senza foto).
 - La nuova versione del catalogo e che è online.
