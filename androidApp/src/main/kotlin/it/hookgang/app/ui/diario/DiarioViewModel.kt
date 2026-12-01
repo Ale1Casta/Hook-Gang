@@ -1,5 +1,11 @@
 package it.hookgang.app.ui.diario
 
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import it.hookgang.shared.diario.EsportaCsv
+import android.net.Uri
+import android.content.ContentResolver
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
@@ -92,6 +98,21 @@ class DiarioViewModel(
             diario.elimina(cattura)
             foto.elimina(cattura.fotoPath)
         }
+    }
+
+    /**
+     * Scrive tutto il diario in CSV nel file scelto (Download, Drive…).
+     * Restituisce quante catture ha scritto, o null se il file non si è potuto scrivere.
+     */
+    suspend fun esportaCsv(uri: Uri, resolver: ContentResolver): Int? = withContext(Dispatchers.IO) {
+        catalogo.caricaLocale()
+        val catture = diario.catture().first()
+        val testo = EsportaCsv.crea(catture, catalogo::specie, Formati::giornoNumerico, Formati::ora)
+        runCatching {
+            resolver.openOutputStream(uri, "wt")?.use { it.write((EsportaCsv.BOM + testo).toByteArray(Charsets.UTF_8)) }
+                ?: return@withContext null
+            catture.size
+        }.getOrNull()
     }
 
     /** Importa le 4 catture del 24/11/2026 dal documento "Diario di pesca" (ora sconosciuta: 12:00). */

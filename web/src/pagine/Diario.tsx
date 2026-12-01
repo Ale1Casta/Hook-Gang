@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks'
 import { nomeSpecie, specieDa, urlFoto } from '../dati/catalogo'
 import { inCoda, mieCatture, privatiDi, svuotaCoda } from '../dati/catture'
+import { salvaCsv } from '../dati/esporta'
 import type { CatturaGruppo, StatoGruppo } from '../dati/gruppo'
 import { messaggio } from '../dati/supabase'
 import { Avviso, Giro, Icona, Selettore, Testata, formato } from '../ui'
@@ -48,7 +49,11 @@ export function Diario({ stato }: { stato: StatoGruppo }) {
 
   return (
     <main class="pagina">
-      <Testata titolo="Diario" />
+      <Testata titolo="Diario">
+        {catture && catture.length > 0 && (
+          <button class="tondo" aria-label="Esporta in CSV" onClick={() => salvaCsv(catture)}><Icona nome="scarica" /></button>
+        )}
+      </Testata>
       <div class="colonna" style={{ gap: '8px' }}>
         <Selettore voci={[['catture', 'Catture'], ['specie', 'Per specie']]} scelta={vista} onScegli={setVista} />
         {inAttesa > 0 && <Avviso testo={`${inAttesa === 1 ? '1 cattura aspetta' : `${inAttesa} catture aspettano`} la connessione: partono appena c'è rete. Tocca per riprovare.`} onTocco={carica} />}

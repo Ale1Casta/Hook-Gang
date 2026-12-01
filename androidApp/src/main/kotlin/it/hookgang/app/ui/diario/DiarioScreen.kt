@@ -1,5 +1,14 @@
 package it.hookgang.app.ui.diario
 
+import java.time.LocalDate
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.outlined.FileDownload
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.compose.rememberLauncherForActivityResult
+import android.widget.Toast
 import it.hookgang.app.ui.tema.spazioBarra
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.foundation.shape.CircleShape
@@ -72,10 +81,35 @@ fun DiarioScreen(
 ) {
     val ui by vm.ui.collectAsStateWithLifecycle()
     var scheda by rememberSaveable { mutableIntStateOf(0) }
+    val contesto = LocalContext.current
+    val scope = rememberCoroutineScope()
+    // Esporta in CSV: si sceglie dove salvarlo (Download, Drive…), poi lo si apre con Excel o Fogli.
+    val esporta = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val n = vm.esportaCsv(uri, contesto.contentResolver)
+            Toast.makeText(
+                contesto,
+                when (n) { null -> "Non riesco a scrivere il file"; 1 -> "Esportata 1 cattura"; else -> "Esportate $n catture" },
+                Toast.LENGTH_SHORT,
+            ).show()
+        }
+    }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0),
-        topBar = { TopAppBar(title = { Text("Diario", style = MaterialTheme.typography.headlineMedium) }) },
+        topBar = {
+            TopAppBar(
+                title = { Text("Diario", style = MaterialTheme.typography.headlineMedium) },
+                actions = {
+                    if (ui.catture.isNotEmpty()) {
+                        IconButton(onClick = { esporta.launch("hook-gang-diario-${LocalDate.now()}.csv") }) {
+                            Icon(Icons.Outlined.FileDownload, contentDescription = "Esporta in CSV")
+                        }
+                    }
+                },
+            )
+        },
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = onNuovaCattura,
