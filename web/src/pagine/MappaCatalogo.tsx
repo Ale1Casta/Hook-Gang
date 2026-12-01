@@ -53,7 +53,6 @@ export function MappaCatalogo({ stato }: { stato: StatoGruppo }) {
   const el = useRef<HTMLDivElement>(null)
   const mappa = useRef<L.Map | null>(null)
   const strato = useRef<L.LayerGroup | null>(null)
-  const [altezza, setAltezza] = useState(400)
   const [punti, setPunti] = useState<PuntoMappa[]>([])
   const [spot, setSpot] = useState(tuttiGliSpot)
   const [filtri, setFiltri] = useState<FiltriMappa>(FILTRI_INIZIALI)
@@ -88,18 +87,6 @@ export function MappaCatalogo({ stato }: { stato: StatoGruppo }) {
   )
   const selezionato = luoghi.find((l) => chiave(l) === scelto)
 
-  // La finestra arriva fin sopra la barra in basso.
-  useEffect(() => {
-    const misura = () => {
-      const alto = el.current?.getBoundingClientRect().top ?? 0
-      const fondo = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sab') || '0')
-      setAltezza(Math.max(240, innerHeight - alto - 82 - 8 - fondo))
-    }
-    misura()
-    addEventListener('resize', misura)
-    return () => removeEventListener('resize', misura)
-  }, [])
-
   // Mappa centrata sulla propria posizione; senza GPS sull'Italia, poi su tutti i punti.
   useEffect(() => {
     if (!el.current) return
@@ -118,9 +105,11 @@ export function MappaCatalogo({ stato }: { stato: StatoGruppo }) {
     // Tocco lungo (o clic destro): nuovo spot lì.
     m.on('contextmenu', (e: L.LeafletMouseEvent) => setNuovo({ lat: e.latlng.lat, lon: e.latlng.lng }))
     ;(m as unknown as { _centrata: () => boolean })._centrata = () => centrata
-    return () => m.remove()
+    // La finestra cambia misura (ricarica, rotazione, barra del browser): la mappa si adegua.
+    const ro = new ResizeObserver(() => m.invalidateSize())
+    ro.observe(el.current)
+    return () => { ro.disconnect(); m.remove() }
   }, [])
-  useEffect(() => { mappa.current?.invalidateSize() }, [altezza])
 
   // Senza GPS: inquadra tutti i posti la prima volta che arrivano.
   const inquadrata = useRef(false)
@@ -172,11 +161,16 @@ export function MappaCatalogo({ stato }: { stato: StatoGruppo }) {
   const apri = (p: PuntoMappa) => { location.hash = `#/catalogo/cattura/${p.id}` }
   const cambia = (p: Partial<FiltriMappa>) => setFiltri((f) => ({ ...f, ...p }))
 
-  if (!nel) return <p class="tenue" style={{ padding: '16px' }}>Entra nel gruppo dalla Classifica per vedere la mappa.</p>
-
   return (
-    <div style={{ position: 'relative', height: `${altezza}px`, borderRadius: '24px', overflow: 'hidden', border: '1px solid var(--vetro-bordo)' }}>
+    // La finestra riempie lo spazio lasciato dalla pagina (flex), senza misure in JavaScript.
+    <div style={{ position: 'relative', flex: '1 1 auto', minHeight: '240px', borderRadius: '24px', overflow: 'hidden', border: '1px solid var(--vetro-bordo)' }}>
+      {/* Il riquadro della mappa c'è sempre, anche mentre l'accesso è in caricamento (ricaricando la pagina). */}
       <div ref={el} style={{ position: 'absolute', inset: '0' }} />
+      {!nel && stato.tipo !== 'caricamento' && (
+        <div class="piccolo" style={{ position: 'absolute', top: '10px', left: '10px', right: '10px', zIndex: 500, padding: '8px', borderRadius: '12px', background: 'var(--vetro-pieno)' }}>
+          Entra nel gruppo dalla Classifica per vedere le catture sulla mappa.
+        </div>
+      )}
       {errore && <div class="piccolo" style={{ position: 'absolute', top: '10px', left: '10px', right: '10px', zIndex: 500, padding: '8px', borderRadius: '12px', background: 'var(--vetro-pieno)', color: 'var(--errore)' }}>{errore}</div>}
 
       {selezionato ? (

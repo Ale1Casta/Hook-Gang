@@ -344,7 +344,12 @@ fun MappaCatalogo(
     }
 
     if (filtriAperti) {
-        ModalBottomSheet(onDismissRequest = { filtriAperti = false }) {
+        // Sfondo pieno: con i colori di vetro del tema la tendina sarebbe trasparente sopra la mappa.
+        ModalBottomSheet(
+            onDismissRequest = { filtriAperti = false },
+            containerColor = vetro.fondo,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ) {
             TendinaFiltri(ui.filtri, vm::cambiaFiltri)
         }
     }
@@ -446,7 +451,7 @@ private fun SchedaLuogo(
     modifier: Modifier = Modifier,
 ) {
     Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.97f)),
+        colors = CardDefaults.cardColors(containerColor = LocalVetro.current.fondo, contentColor = MaterialTheme.colorScheme.onSurface),
         modifier = modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(start = 14.dp, end = 4.dp, top = 6.dp, bottom = 8.dp)) {

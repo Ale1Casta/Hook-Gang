@@ -16,8 +16,8 @@ android {
         applicationId = "it.hookgang.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 30
-        versionName = "0.16"
+        versionCode = 31
+        versionName = "0.16.1"
         val raw = "https://raw.githubusercontent.com/$catalogoRepo/$catalogoBranch"
         buildConfigField("String", "CATALOGO_URL", "\"$raw/catalogo/\"")
         buildConfigField("String", "CONFIG_URL", "\"$raw/config/\"")
