@@ -15,6 +15,10 @@
   --errore: #ba1a1a;
   --errore-fondo: #ffdad6;
   --arancio: #b5542a;
+  --arancio-tenue: #ffdbcc;
+  --su-arancio-tenue: #3a0b00;
+  --secondario: #4a635f;
+  --su-secondario: #ffffff;
   --macchia-1: rgba(94, 196, 176, 0.45);
   --macchia-2: rgba(46, 125, 116, 0.40);
   --macchia-3: rgba(182, 230, 216, 0.50);
@@ -42,6 +46,10 @@
     --errore: #ffb4ab;
     --errore-fondo: #690005;
     --arancio: #ffb595;
+    --arancio-tenue: #7d2d0b;
+    --su-arancio-tenue: #ffdbcc;
+    --secondario: #b1ccc6;
+    --su-secondario: #1c3531;
     --macchia-1: rgba(29, 107, 96, 0.55);
     --macchia-2: rgba(15, 74, 66, 0.55);
     --macchia-3: rgba(43, 127, 114, 0.45);
@@ -210,3 +218,4 @@ a.vetro.riga, button.vetro.riga { display: flex; }
 .mappa-intera .sopra { position: absolute; left: 12px; right: 12px; top: calc(env(safe-area-inset-top) + 10px); z-index: 1000; }
 .mappa-intera .sotto { position: absolute; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 14px); z-index: 1000; }
 textarea.campo { height: auto; min-height: 84px; padding: 14px 16px; resize: vertical; }
+hr.divisore { border: 0; border-top: 1px solid var(--contorno); margin: 10px 0; }

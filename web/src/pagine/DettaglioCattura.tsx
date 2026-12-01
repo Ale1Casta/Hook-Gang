@@ -4,11 +4,13 @@ import { eliminaCattura, privatiDi } from '../dati/catture'
 import { bacheca, type CatturaGruppo, type StatoGruppo } from '../dati/gruppo'
 import { messaggio } from '../dati/supabase'
 import { AnteprimaPunto } from '../mappa'
+import { Etichetta } from './Catalogo'
 import { Avviso, Giro, Icona, formato } from '../ui'
 import { memoriaCatture } from './Classifica'
 
 /** Una cattura del gruppo, con tutto quello che l'autore ha scelto di condividere. */
-export function DettaglioCattura({ stato, id }: { stato: StatoGruppo; id?: string }) {
+/** [diario]: aperta dal proprio diario, con il layout di DettaglioCatturaScreen; altrimenti come DettaglioCatturaGruppoScreen. */
+export function DettaglioCattura({ stato, id, diario = false }: { stato: StatoGruppo; id?: string; diario?: boolean }) {
   const [c, setC] = useState<CatturaGruppo | undefined>(id ? memoriaCatture.get(id) : undefined)
   const [errore, setErrore] = useState<string | null>(null)
 
@@ -56,41 +58,63 @@ export function DettaglioCattura({ stato, id }: { stato: StatoGruppo; id?: strin
       {c && (
         <div class="colonna">
           <div class="vetro" style={{ overflow: 'hidden' }}>
-            {c.urlFoto && <img class="foto-cattura" src={c.urlFoto} alt={nome} />}
+            {c.urlFoto && <img class="foto-cattura" src={c.urlFoto} alt="Foto della cattura" />}
             <div class="scheda colonna" style={{ gap: '6px' }}>
               <div class="riga">
                 <div class="cresce">
-                  <div style={{ fontSize: '26px', fontWeight: 650 }}>{nome}</div>
-                  {specie?.scientifico && <div class="tenue" style={{ fontStyle: 'italic' }}>{specie.scientifico}</div>}
+                  <div style={{ fontSize: '28px', fontWeight: 650 }}>{nome}</div>
+                  {specie?.scientifico && <div class="tenue" style={{ fontStyle: 'italic', fontSize: '17px' }}>{specie.scientifico}</div>}
                 </div>
-                <div style={{ fontSize: '26px', fontWeight: 650, color: 'var(--verde)' }}>× {c.numero}</div>
+                <div style={{ fontSize: '28px', fontWeight: 650, color: 'var(--verde)' }}>× {c.numero}</div>
               </div>
-              {c.rilasciati > 0 && (
-                <div class="piccolo" style={{ color: 'var(--verde)' }}>
-                  {c.rilasciati >= c.numero ? 'Rilasciati' : `${c.rilasciati} rilasciati`}
+              {(!specie || c.rilasciati > 0) && (
+                <div class="riga" style={{ gap: '6px' }}>
+                  {diario && !specie && <Etichetta testo="Da schedare" />}
+                  {c.rilasciati > 0 && <Etichetta testo={!diario && c.rilasciati < c.numero ? `${c.rilasciati} rilasciati` : 'Rilasciati'} stagione />}
                 </div>
               )}
             </div>
           </div>
 
-          <div class="vetro scheda colonna" style={{ gap: '10px' }}>
-            <Voce etichetta="Pescatore" valore={c.nome} />
-            <Voce etichetta="Data" valore={`${formato.giornoLungo(c.dataOra)}, ${formato.ora(c.dataOra)}`} />
-            {c.lunghezzaCm != null && <Voce etichetta="Lunghezza" valore={`${formato.numero(c.lunghezzaCm)} cm`} />}
-            {c.tecnica && <Voce etichetta="Tecnica" valore={c.tecnica} />}
-            {c.esca && <Voce etichetta="Esca" valore={c.esca} />}
-            {privati.luogo && <Voce etichetta="Luogo (solo tuo)" valore={privati.luogo} />}
-            {privati.note && <Voce etichetta="Note (solo tue)" valore={privati.note} />}
+          {specie?.misuraMinimaCm && c.lunghezzaCm && c.lunghezzaCm < specie.misuraMinimaCm && (
+            <Avviso testo={`Sotto misura: per ${specie.nome.toLowerCase()} la minima è ${specie.misuraMinimaCm} cm. Va liberato subito.`} />
+          )}
+
+          <div class="vetro scheda">
+            {(diario ? [
+              ['Data', `${formato.giornoLungo(c.dataOra)}, ${formato.ora(c.dataOra)}`],
+              privati.luogo ? ['Luogo', privati.luogo] : null,
+              c.lat != null && c.lon != null ? ['Posizione', `${c.lat.toFixed(5)}, ${c.lon.toFixed(5)}`] : null,
+              c.lunghezzaCm != null ? ['Lunghezza', `${formato.numero(c.lunghezzaCm)} cm`] : null,
+              c.tecnica ? ['Tecnica', c.tecnica] : null,
+              c.esca ? ['Esca', c.esca] : null,
+              privati.note ? ['Note', privati.note] : null,
+              ['Condivisione', `${c.urlFoto ? 'foto condivisa' : 'foto privata'}, ${c.lat != null ? 'posizione condivisa' : 'posizione privata'}`],
+            ] : [
+              ['Pescatore', c.nome],
+              ['Data', `${formato.giornoLungo(c.dataOra)}, ${formato.ora(c.dataOra)}`],
+              c.lunghezzaCm != null ? ['Lunghezza', `${formato.numero(c.lunghezzaCm)} cm`] : null,
+              c.tecnica ? ['Tecnica', c.tecnica] : null,
+              c.esca ? ['Esca', c.esca] : null,
+            ]).filter((x): x is string[] => !!x).map(([e, v], i) => (
+              <div key={e}>
+                {i > 0 && <hr class="divisore" />}
+                <Voce etichetta={e} valore={v} />
+              </div>
+            ))}
           </div>
 
           {c.lat != null && c.lon != null ? (
             <>
-              <AnteprimaPunto lat={c.lat} lon={c.lon} titolo={`${nome} · ${c.nome}`} />
-              {c.meteo && <Condizioni m={c.meteo} />}
+              <AnteprimaPunto lat={c.lat} lon={c.lon} titolo={diario ? privati.luogo ?? nome : `${nome} · ${c.nome}`} />
+              {c.meteo ? <Condizioni m={c.meteo} /> : diario && <p class="piccolo tenue">Il meteo verrà allegato appena c'è connessione.</p>}
             </>
+          ) : diario ? (
+            <p class="piccolo tenue">Senza posizione il meteo non viene allegato.</p>
           ) : (
             <p class="piccolo tenue riga"><Icona nome="posto" dimensione={18} /> {c.nome} non ha condiviso la posizione di questa cattura.</p>
           )}
+          {specie && <a class="chip" style={{ alignSelf: 'flex-start', textDecoration: 'none', color: 'inherit' }} href={`#/${diario ? 'diario' : 'classifica'}/specie/${specie.id}`}>Scheda specie</a>}
         </div>
       )}
       {conferma && c && (
@@ -111,7 +135,7 @@ function Voce({ etichetta, valore }: { etichetta: string; valore: string }) {
   return (
     <div>
       <div class="piccolo tenue">{etichetta}</div>
-      <div>{valore}</div>
+      <div style={{ fontSize: '17px' }}>{valore}</div>
     </div>
   )
 }

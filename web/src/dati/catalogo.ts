@@ -9,45 +9,98 @@ export interface Specie {
   riconoscimento?: string[]
   confusione?: string[]
   tagliaComuneCm?: number[]
-  tagliaMaxCm?: number
+  tagliaMaxCm?: number | null
   misuraMinimaCm?: number | null
   habitat?: string
   periodo?: string
   mesiMigliori?: number[]
+  riproduzione?: string
   tecniche?: string[]
   consigli?: string[]
   esche?: string[]
   cucina?: string
 }
 
-const CHIAVE = 'catalogo'
-let specie: Specie[] = leggiCache()
+/** Come StatoAggiornamento dell'app Android. */
+export type Aggiornamento =
+  | { tipo: 'maiControllato' }
+  | { tipo: 'inCorso' }
+  | { tipo: 'aggiornato' }
+  | { tipo: 'giaAggiornato' }
+  | { tipo: 'errore'; messaggio: string }
 
-function leggiCache(): Specie[] {
+const CHIAVE = 'catalogo'
+let specie: Specie[] = []
+let versione: number | null = null
+let origine: 'nessuna' | 'cache' = 'nessuna'
+leggiCache()
+
+function leggiCache() {
   try {
-    return JSON.parse(localStorage.getItem(CHIAVE) ?? 'null')?.specie ?? []
-  } catch {
-    return []
-  }
+    const j = JSON.parse(localStorage.getItem(CHIAVE) ?? 'null')
+    if (j) { specie = j.specie ?? []; versione = j.versione ?? null; origine = 'cache' }
+  } catch { /* copia rovinata: si riscarica */ }
 }
 
-/** Scarica il catalogo da GitHub (lo stesso dell'app Android) e lo tiene per l'uso senza rete. */
-export async function caricaCatalogo(): Promise<Specie[]> {
+/**
+ * Scarica il catalogo da GitHub (lo stesso dell'app Android) se la versione è cambiata,
+ * e lo tiene per l'uso senza rete.
+ */
+export async function caricaCatalogo(): Promise<Aggiornamento> {
   try {
+    const v = await fetch(CATALOGO_URL + 'versione.json', { cache: 'no-cache' })
+    if (!v.ok) throw new Error(`HTTP ${v.status}`)
+    const remota = (await v.json()).versione
+    if (remota === versione && specie.length) return { tipo: 'giaAggiornato' }
     const r = await fetch(CATALOGO_URL + 'specie.json', { cache: 'no-cache' })
-    if (r.ok) {
-      const testo = await r.text()
-      specie = JSON.parse(testo).specie ?? []
-      localStorage.setItem(CHIAVE, testo)
-    }
+    if (!r.ok) throw new Error(`HTTP ${r.status}`)
+    const testo = await r.text()
+    const j = JSON.parse(testo)
+    specie = j.specie ?? []
+    versione = j.versione ?? remota
+    origine = 'cache'
+    localStorage.setItem(CHIAVE, testo)
+    return { tipo: 'aggiornato' }
   } catch {
-    // Senza rete resta la copia salvata.
+    return { tipo: 'errore', messaggio: 'Nessuna connessione' }
   }
-  return specie
 }
 
 export const tutteLeSpecie = () => specie
+export const versioneCatalogo = () => versione
+export const origineCatalogo = () => origine
 export const specieDa = (id?: string | null) => (id ? specie.find((s) => s.id === id) : undefined)
 export const urlFoto = (s?: Specie) => (s?.foto ? CATALOGO_URL + s.foto : undefined)
 export const nomeSpecie = (id?: string | null, libera?: string | null) =>
   specieDa(id)?.nome ?? libera ?? 'Specie da schedare'
+
+export const misuraMinimaTesto = (s: Specie) => (s.misuraMinimaCm != null ? `${s.misuraMinimaCm} cm` : 'Nessuna')
+export function tagliaComuneTesto(s: Specie): string | null {
+  const t = s.tagliaComuneCm ?? []
+  if (t.length >= 2) return `${t[0]}–${t[1]} cm` + (s.tagliaMaxCm ? ` (max ~${s.tagliaMaxCm} cm)` : '')
+  if (t.length === 1) return `${t[0]} cm`
+  return null
+}
+
+/** Ignora maiuscole e accenti, come la ricerca dell'app Android. */
+export const normalizza = (s: string) =>
+  s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/['’\-(),.]/g, ' ').replace(/\s+/g, ' ').trim()
+
+/**
+ * Filtra per nome comune, scientifico, tecnica o esca; più parole devono comparire tutte.
+ * Prima i risultati che corrispondono nel nome (stessa regola di RicercaSpecie.kt).
+ */
+export function cercaSpecie(lista: Specie[], testo: string): Specie[] {
+  const parole = normalizza(testo).split(' ').filter(Boolean)
+  const perNome = (a: Specie, b: Specie) => normalizza(a.nome).localeCompare(normalizza(b.nome))
+  if (parole.length === 0) return [...lista].sort(perNome)
+  return lista
+    .flatMap((s) => {
+      const nome = normalizza(`${s.nome} ${s.scientifico ?? ''}`)
+      const tutto = `${nome} ${normalizza([...(s.tecniche ?? []), ...(s.esche ?? []), ...(s.confusione ?? [])].join(' '))}`
+      if (!parole.every((p) => tutto.includes(p))) return []
+      return [{ punteggio: parole.every((p) => nome.includes(p)) ? 0 : 1, s }]
+    })
+    .sort((a, b) => a.punteggio - b.punteggio || perNome(a.s, b.s))
+    .map((x) => x.s)
+}

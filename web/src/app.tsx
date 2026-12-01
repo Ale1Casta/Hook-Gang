@@ -9,6 +9,7 @@ import { Profilo } from './pagine/Profilo'
 import { Diario } from './pagine/Diario'
 import { FormCattura } from './pagine/FormCattura'
 import { svuotaCoda } from './dati/catture'
+import { Catalogo, SchedaSpecie } from './pagine/Catalogo'
 import { Icona } from './ui'
 
 const SCHEDE = [
@@ -64,10 +65,12 @@ export function App() {
   if (scheda === 'classifica' && resto[0] === 'cattura') pagina = <DettaglioCattura stato={stato} id={resto[1]} />
   else if (scheda === 'classifica' && resto[0] === 'profilo') pagina = <Profilo stato={stato} id={resto[1]} aggiorna={aggiorna} />
   else if (scheda === 'classifica') pagina = <Classifica stato={stato} aggiorna={aggiorna} />
-  else if (scheda === 'diario' && resto[0] === 'cattura') pagina = <DettaglioCattura stato={stato} id={resto[1]} />
+  else if (scheda === 'diario' && resto[0] === 'cattura') pagina = <DettaglioCattura stato={stato} id={resto[1]} diario />
   else if (scheda === 'diario' && resto[0] === 'nuova') pagina = <FormCattura key="nuova" stato={stato} />
   else if (scheda === 'diario' && resto[0] === 'modifica') pagina = <FormCattura key={resto[1]} stato={stato} id={resto[1]} />
   else if (scheda === 'diario') pagina = <Diario stato={stato} />
+  else if (resto[0] === 'specie') pagina = <SchedaSpecie key={resto[1]} id={resto[1]} stato={stato} />
+  else if (scheda === 'catalogo') pagina = <Catalogo />
   else pagina = <InArrivo titolo={SCHEDE.find((s) => s.percorso === scheda)?.titolo ?? 'Hook Gang'} />
 
   return (

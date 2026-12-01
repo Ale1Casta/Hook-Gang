@@ -28,6 +28,8 @@ const PERCORSI: Record<string, string> = {
   chiudi: 'M6 6l12 12M18 6L6 18',
   segnalibro: 'M7 3.5h10a1 1 0 0 1 1 1V21l-6-4l-6 4V4.5a1 1 0 0 1 1-1z',
   giu: 'M7 10l5 5l5-5',
+  aggiorna: 'M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5',
+  nuvolaOk: 'M7 18h10a4 4 0 0 0 .6-8A6 6 0 0 0 6 9.5A4.3 4.3 0 0 0 7 18zM9.5 13.5l2 2l3.5-3.5',
   calendario: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
   orologio: 'M12 3a9 9 0 1 1 0 18a9 9 0 0 1 0-18zM12 7v5l3 2',
   galleria: 'M4 5h16v14H4zM4 16l5-5l4 4l3-3l4 4M15.5 8.5v.01',

@@ -1,0 +1,230 @@
+import { useEffect, useState } from 'preact/hooks'
+import { mieCatture, privatiDi } from '../dati/catture'
+import {
+  caricaCatalogo, cercaSpecie, misuraMinimaTesto, origineCatalogo, specieDa, tagliaComuneTesto, tutteLeSpecie, urlFoto,
+  versioneCatalogo, type Aggiornamento, type Specie,
+} from '../dati/catalogo'
+import type { CatturaGruppo, StatoGruppo } from '../dati/gruppo'
+import { Giro, Icona } from '../ui'
+import { memoriaCatture } from './Classifica'
+
+// ------------------------------------------------------------------ pezzi comuni (Componenti.kt)
+
+/** Piccola etichetta colorata (misura minima, "in stagione"…). */
+export function Etichetta({ testo, evidenza, stagione }: { testo: string; evidenza?: boolean; stagione?: boolean }) {
+  const [sfondo, colore] = evidenza ? ['var(--arancio-tenue)', 'var(--su-arancio-tenue)']
+    : stagione ? ['var(--verde-tenue)', 'var(--su-verde-tenue)'] : ['var(--vetro-pieno)', 'var(--testo-2)']
+  return <span style={{ fontSize: '11px', fontWeight: 500, padding: '3px 8px', borderRadius: '6px', background: sfondo, color: colore }}>{testo}</span>
+}
+
+function Pillole({ voci }: { voci: string[] }) {
+  return (
+    <div class="riga" style={{ gap: '8px', flexWrap: 'wrap' }}>
+      {voci.map((v) => <span key={v} style={{ padding: '6px 12px', borderRadius: '999px', background: 'var(--verde-tenue)', color: 'var(--su-verde-tenue)', fontSize: '14px', fontWeight: 500 }}>{v}</span>)}
+    </div>
+  )
+}
+
+const INIZIALI_MESI = ['G', 'F', 'M', 'A', 'M', 'G', 'L', 'A', 'S', 'O', 'N', 'D']
+
+/** Striscia dei 12 mesi: pieni quelli migliori, bordato il mese in corso. */
+function StrisciaMesi({ migliori }: { migliori: number[] }) {
+  const corrente = new Date().getMonth() + 1
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: '4px' }}>
+      {INIZIALI_MESI.map((m, i) => {
+        const buono = migliori.includes(i + 1)
+        const ora = corrente === i + 1
+        return (
+          <div key={i} style={{
+            aspectRatio: '1', borderRadius: '6px', display: 'grid', placeItems: 'center', fontSize: '12px',
+            background: buono ? 'var(--secondario)' : 'var(--vetro-pieno)', color: buono ? 'var(--su-secondario)' : 'var(--testo-2)',
+            boxShadow: ora ? 'inset 0 0 0 2px var(--arancio)' : undefined, fontWeight: ora ? 700 : 400,
+          }}>{m}</div>
+        )
+      })}
+    </div>
+  )
+}
+
+function ElencoPuntato({ voci }: { voci: string[] }) {
+  return (
+    <div class="colonna" style={{ gap: '6px' }}>
+      {voci.map((v) => <div key={v} class="riga" style={{ alignItems: 'flex-start', gap: '8px' }}><span style={{ color: 'var(--verde)' }}>•</span><span>{v}</span></div>)}
+    </div>
+  )
+}
+
+function FotoSpecie({ s, stile }: { s: Specie; stile: Record<string, string> }) {
+  const u = urlFoto(s)
+  return (
+    <div style={{ ...stile, background: 'var(--vetro-pieno)', display: 'grid', placeItems: 'center', overflow: 'hidden', color: 'var(--testo-2)' }}>
+      {u ? <img src={u} alt={s.nome} style={{ width: '100%', height: '100%', objectFit: stile.objectFit ?? 'cover' }} /> : <Icona nome="amo" />}
+    </div>
+  )
+}
+
+// ------------------------------------------------------------------ elenco (CatalogoScreen.kt)
+
+export function Catalogo() {
+  const [ricerca, setRicerca] = useState('')
+  const [agg, setAgg] = useState<Aggiornamento>({ tipo: 'maiControllato' })
+  const [, setGiro] = useState(0)
+  const aggiorna = async () => {
+    setAgg({ tipo: 'inCorso' })
+    setAgg(await caricaCatalogo())
+    setGiro((n) => n + 1)
+  }
+  useEffect(() => { aggiorna() }, [])
+
+  const tutte = tutteLeSpecie()
+  const risultati = cercaSpecie(tutte, ricerca)
+  const versione = versioneCatalogo()
+  const stato = agg.tipo === 'aggiornato' ? 'aggiornato ora da GitHub' : agg.tipo === 'giaAggiornato' ? 'aggiornato'
+    : agg.tipo === 'errore' ? `offline · ${agg.messaggio.toLowerCase()}` : agg.tipo === 'inCorso' ? 'controllo aggiornamenti…'
+    : origineCatalogo() === 'cache' ? 'copia salvata' : ''
+  const mese = new Date().getMonth() + 1
+
+  return (
+    <main class="pagina">
+      <header class="testata">
+        <h1>Catalogo</h1>
+        {agg.tipo === 'inCorso' ? <div class="giro" style={{ margin: '0 9px', width: '24px', height: '24px' }} />
+          : <button class="tondo" aria-label="Controlla aggiornamenti" onClick={aggiorna}><Icona nome="aggiorna" /></button>}
+      </header>
+      <div class="riga vetro" style={{ borderRadius: '28px', padding: '0 6px 0 16px', height: '54px' }}>
+        <span class="tenue"><Icona nome="cerca" /></span>
+        <input class="cresce" style={{ border: '0', background: 'transparent', outline: 'none', fontSize: '17px', height: '50px' }}
+          placeholder="Cerca per nome, tecnica o esca" value={ricerca} onInput={(e) => setRicerca(e.currentTarget.value)} />
+        {ricerca && <button class="tondo" style={{ border: '0', background: 'transparent' }} aria-label="Cancella ricerca" onClick={() => setRicerca('')}><Icona nome="chiudi" dimensione={20} /></button>}
+      </div>
+      <div class="riga piccolo tenue taglia" style={{ padding: '8px 4px', gap: '6px' }}>
+        <Icona nome={agg.tipo === 'errore' || agg.tipo === 'maiControllato' ? 'nuvola' : 'nuvolaOk'} dimensione={16} />
+        <span class="taglia">{[versione ? `Versione ${versione}` : 'Nessun catalogo', `${tutte.length} specie`, stato].filter(Boolean).join(' · ')}</span>
+      </div>
+      {tutte.length === 0 && agg.tipo === 'inCorso' && <Giro />}
+      {tutte.length === 0 && agg.tipo !== 'inCorso' && <p class="tenue" style={{ padding: '16px' }}>Il catalogo è vuoto. Tocca l'icona in alto per scaricarlo da GitHub.</p>}
+      {tutte.length > 0 && risultati.length === 0 && <p class="tenue" style={{ padding: '16px' }}>Nessuna specie trovata per "{ricerca}".</p>}
+      <div class="colonna" style={{ gap: '10px' }}>
+        {risultati.map((s) => (
+          <a key={s.id} class="vetro riga" href={`#/catalogo/specie/${s.id}`} style={{ padding: '10px', gap: '14px' }}>
+            <FotoSpecie s={s} stile={{ width: '104px', height: '72px', borderRadius: '10px', flex: 'none' }} />
+            <div class="cresce">
+              <div class="taglia" style={{ fontWeight: 600, fontSize: '17px' }}>{s.nome}</div>
+              <div class="tenue taglia" style={{ fontStyle: 'italic' }}>{s.scientifico}</div>
+              <div class="riga" style={{ gap: '6px', marginTop: '6px' }}>
+                <Etichetta testo={s.misuraMinimaCm != null ? `Min ${s.misuraMinimaCm} cm` : 'Nessuna minima'} evidenza={s.misuraMinimaCm != null} />
+                {s.mesiMigliori?.includes(mese) && <Etichetta testo="In stagione" stagione />}
+              </div>
+            </div>
+          </a>
+        ))}
+      </div>
+    </main>
+  )
+}
+
+// ------------------------------------------------------------------ scheda (SchedaSpecieScreen.kt)
+
+export function SchedaSpecie({ id, stato }: { id?: string; stato: StatoGruppo }) {
+  const s = specieDa(id)
+  return (
+    <main class="pagina" style={{ paddingTop: '0' }}>
+      <header class="testata" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 12px)' }}>
+        <button class="tondo" aria-label="Indietro" onClick={() => (history.length > 1 ? history.back() : (location.hash = '#/catalogo'))}><Icona nome="indietro" /></button>
+        <h1 style={{ fontSize: '22px' }} class="taglia">{s?.nome ?? 'Specie'}</h1>
+      </header>
+      {!s ? <p class="tenue centro" style={{ padding: '32px' }}>Questa specie non è nel catalogo.</p> : (
+        <div class="colonna" style={{ gap: '16px' }}>
+          <FotoSpecie s={s} stile={{ width: '100%', aspectRatio: '16 / 10', borderRadius: '24px', objectFit: 'contain' }} />
+          <div>
+            <div style={{ fontSize: '28px', fontWeight: 650, letterSpacing: '-0.5px' }}>{s.nome}</div>
+            {s.scientifico && <div class="tenue" style={{ fontSize: '17px', fontStyle: 'italic' }}>{s.scientifico}</div>}
+            {s.descrizione && <p style={{ margin: '8px 0 0', fontSize: '17px' }}>{s.descrizione}</p>}
+          </div>
+
+          <div class="vetro scheda">
+            <div class="riga" style={{ alignItems: 'flex-start' }}>
+              <Dato etichetta="Misura minima" valore={misuraMinimaTesto(s)} evidenza={s.misuraMinimaCm != null} />
+              <Dato etichetta="Taglia comune" valore={tagliaComuneTesto(s) ?? '—'} />
+            </div>
+            {s.habitat && <><hr class="divisore" /><Dato etichetta="Habitat" valore={s.habitat} /></>}
+            {s.riproduzione && <><hr class="divisore" /><Dato etichetta="Riproduzione" valore={s.riproduzione} /></>}
+          </div>
+
+          {(s.mesiMigliori?.length || s.periodo) && (
+            <Sezione titolo="Periodo migliore">
+              {!!s.mesiMigliori?.length && <StrisciaMesi migliori={s.mesiMigliori} />}
+              {s.periodo && <span>{s.periodo}</span>}
+            </Sezione>
+          )}
+          {!!s.riconoscimento?.length && <Sezione titolo="Come riconoscerla"><ElencoPuntato voci={s.riconoscimento} /></Sezione>}
+          {!!s.confusione?.length && <Sezione titolo="Da non confondere con"><ElencoPuntato voci={s.confusione} /></Sezione>}
+          {(!!s.tecniche?.length || !!s.consigli?.length) && (
+            <Sezione titolo="Tecniche di pesca">
+              {!!s.tecniche?.length && <Pillole voci={s.tecniche} />}
+              {!!s.consigli?.length && <ElencoPuntato voci={s.consigli} />}
+            </Sezione>
+          )}
+          {!!s.esche?.length && <Sezione titolo="Esche"><Pillole voci={s.esche} /></Sezione>}
+          {s.cucina && <Sezione titolo="In cucina"><span>{s.cucina}</span></Sezione>}
+          <CattureSpecie specieId={s.id} stato={stato} />
+        </div>
+      )}
+    </main>
+  )
+}
+
+function Sezione({ titolo, children }: { titolo: string; children: preact.ComponentChildren }) {
+  return (
+    <section class="colonna" style={{ gap: '10px' }}>
+      <div style={{ fontSize: '17px', fontWeight: 600, color: 'var(--verde)' }}>{titolo}</div>
+      {children}
+    </section>
+  )
+}
+
+function Dato({ etichetta, valore, evidenza }: { etichetta: string; valore: string; evidenza?: boolean }) {
+  return (
+    <div class="cresce">
+      <div class="piccolo tenue">{etichetta}</div>
+      <div style={{ marginTop: '2px', fontSize: '17px', color: evidenza ? 'var(--arancio)' : undefined }}>{valore}</div>
+    </div>
+  )
+}
+
+/** Tabella "Le tue catture" della scheda specie: data, numero, luogo, note (CattureSpecie.kt). */
+function CattureSpecie({ specieId, stato }: { specieId: string; stato: StatoGruppo }) {
+  const [catture, setCatture] = useState<CatturaGruppo[] | null>(null)
+  useEffect(() => {
+    if (stato.tipo !== 'nelGruppo') { setCatture([]); return }
+    mieCatture(stato.gruppo.id)
+      .then((l) => { l.forEach((c) => memoriaCatture.set(c.id, c)); setCatture(l.filter((c) => c.specieId === specieId)) })
+      .catch(() => setCatture([]))
+  }, [specieId, stato.tipo])
+  const colonne = { gridTemplateColumns: '1.1fr 0.45fr 1.1fr 1fr', display: 'grid', gap: '6px', padding: '10px 12px' }
+  return (
+    <Sezione titolo="Le tue catture">
+      {catture === null ? <Giro /> : catture.length === 0 ? (
+        <span class="tenue">Nessuna cattura nel diario per questa specie.</span>
+      ) : (
+        <div class="vetro" style={{ padding: '0', overflow: 'hidden' }}>
+          <div style={{ ...colonne, fontWeight: 600, fontSize: '14px' }}><span>Data</span><span>N.</span><span>Luogo</span><span>Note</span></div>
+          {catture.map((c) => {
+            const p = privatiDi(c.id)
+            return (
+              <a key={c.id} href={`#/diario/cattura/${c.id}`} style={{ ...colonne, borderTop: '1px solid var(--contorno)', color: 'inherit', textDecoration: 'none', fontSize: '14px' }}>
+                <span>{new Date(c.dataOra).toLocaleDateString('it-IT')}</span><span>{c.numero}</span>
+                <span class="taglia">{p.luogo ?? '—'}</span><span class="taglia">{p.note ?? ''}</span>
+              </a>
+            )
+          })}
+          <div style={{ ...colonne, borderTop: '1px solid var(--contorno)', fontWeight: 600, fontSize: '14px' }}>
+            <span>Totale</span><span>{catture.reduce((t, c) => t + c.numero, 0)}</span><span /><span />
+          </div>
+        </div>
+      )}
+    </Sezione>
+  )
+}
+
