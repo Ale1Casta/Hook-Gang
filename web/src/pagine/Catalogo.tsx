@@ -6,7 +6,7 @@ import {
 } from '../dati/catalogo'
 import type { CatturaGruppo, StatoGruppo } from '../dati/gruppo'
 import { Giro, Icona } from '../ui'
-import { conFoto, curoIlCatalogo, daSchedare, manda, persone, raggruppa, ultima, type Voce } from '../dati/schedare'
+import { conFoto, curoIlCatalogo, daSchedare, nomeZip, scarica, persone, raggruppa, ultima, type Voce } from '../dati/schedare'
 import { messaggio } from '../dati/supabase'
 import { memoriaCatture } from './Classifica'
 
@@ -162,9 +162,14 @@ export function DaSchedare({ stato }: { stato: StatoGruppo }) {
   const invia = async () => {
     if (!voci || !gruppo) return
     setOccupato(true)
-    const esito = await manda(voci, gruppo.nome).catch(() => 'copiato' as const)
-    setOccupato(false)
-    setInvio(esito === 'copiato' ? 'Testo copiato negli appunti: incollalo dove vuoi mandarlo.' : esito === 'condiviso' ? 'Testo copiato anche negli appunti.' : null)
+    try {
+      const n = await scarica(voci, gruppo.nome)
+      setInvio(`Scaricato ${nomeZip()}: l'elenco e ${n === 1 ? '1 foto' : `${n} foto`}.`)
+    } catch (e) {
+      setInvio(`Non riesco a preparare il file: ${messaggio(e)}`)
+    } finally {
+      setOccupato(false)
+    }
   }
   return (
     <main class="pagina" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 170px)' }}>
@@ -172,7 +177,7 @@ export function DaSchedare({ stato }: { stato: StatoGruppo }) {
         <button class="tondo" aria-label="Indietro" onClick={() => (history.length > 1 ? history.back() : (location.hash = '#/catalogo'))}><Icona nome="indietro" /></button>
         <h1 style={{ fontSize: '22px' }}>Da schedare</h1>
       </header>
-      <p class="tenue" style={{ margin: '0 4px 12px' }}>Specie scritte a mano o sconosciute nelle catture del gruppo. Mandale per aggiornare il catalogo: quando arrivano le schede nuove, le catture si collegano da sole.</p>
+      <p class="tenue" style={{ margin: '0 4px 12px' }}>Specie scritte a mano o sconosciute nelle catture del gruppo. Scaricale (elenco e foto in un file ZIP) per aggiornare il catalogo: quando arrivano le schede nuove, le catture si collegano da sole.</p>
       {!gruppo && <p class="tenue">Entra nel gruppo dalla Classifica per vedere le specie da schedare.</p>}
       {errore && <p style={{ color: 'var(--errore)' }}>{errore}</p>}
       {curatore === false && <p class="tenue">L'elenco delle specie da schedare lo vede solo chi cura il catalogo.</p>}
@@ -204,7 +209,7 @@ export function DaSchedare({ stato }: { stato: StatoGruppo }) {
       </div>
       {!!voci?.length && (
         <button class="bottone tasto-sospeso" style={{ bottom: 'calc(env(safe-area-inset-bottom) + 96px)' }} disabled={occupato} onClick={invia}>
-          {occupato ? 'Preparo…' : 'Manda per il catalogo'}
+          {occupato ? 'Preparo…' : 'Scarica per il catalogo'}
         </button>
       )}
     </main>

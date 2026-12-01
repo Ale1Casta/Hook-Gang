@@ -59,30 +59,99 @@ export function testo(voci: Voce[], gruppo: string, nomeFoto: (c: CatturaGruppo)
   return righe.join('\n') + '\n'
 }
 
+/** Nome del file scaricato: hook-gang-da-schedare-AAAA-MM-GG.zip */
+export const nomeZip = () => `hook-gang-da-schedare-${new Date().toISOString().slice(0, 10)}.zip`
+
 /**
- * Manda il testo con le foto: sul telefono dal pannello di condivisione; altrimenti copia il testo
- * negli appunti. Restituisce come è andata, per dirlo a chi l'ha toccato.
+ * Scarica un unico file ZIP con l'elenco (specie-da-schedare.txt) e le foto numerate come nel testo.
+ * Restituisce quante foto ci sono dentro.
  */
-export async function manda(voci: Voce[], gruppo: string): Promise<'condiviso' | 'copiato' | 'annullato'> {
+export async function scarica(voci: Voce[], gruppo: string): Promise<number> {
   const nomi = new Map<string, string>()
-  const file: File[] = []
+  const file: { nome: string; dati: Uint8Array }[] = []
   for (const [i, v] of voci.entries()) {
     for (const [j, c] of conFoto(v).entries()) {
       try {
-        const blob = await (await fetch(c.urlFoto!)).blob()
+        const dati = new Uint8Array(await (await fetch(c.urlFoto!)).arrayBuffer())
         const nome = `${i + 1}-${j + 1}.jpg`
-        file.push(new File([blob], nome, { type: 'image/jpeg' }))
+        file.push({ nome, dati })
         nomi.set(c.id, nome)
       } catch { /* foto non scaricabile: il testo la segna come assente */ }
     }
   }
   const t = testo(voci, gruppo, (c) => nomi.get(c.id))
-  await navigator.clipboard?.writeText(t).catch(() => {})
-  // L'elenco va anche come file (il primo): alcune app ignorano il testo quando ci sono foto.
-  file.unshift(new File([t], 'specie-da-schedare.txt', { type: 'text/plain' }))
-  const dati: ShareData = file.length && navigator.canShare?.({ files: file }) ? { text: t, files: file } : { text: t }
-  if (navigator.share) {
-    try { await navigator.share(dati); return 'condiviso' } catch (e) { if ((e as Error).name === 'AbortError') return 'annullato' }
+  file.unshift({ nome: 'specie-da-schedare.txt', dati: new TextEncoder().encode(t) })
+  const url = URL.createObjectURL(zip(file))
+  const a = document.createElement('a')
+  a.href = url
+  a.download = nomeZip()
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 10_000)
+  return file.length - 1
+}
+
+// ------------------------------------------------------------------ ZIP senza compressione (le foto lo sono già)
+
+const TABELLA_CRC = Array.from({ length: 256 }, (_, n) => {
+  let c = n
+  for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1
+  return c >>> 0
+})
+function crc32(b: Uint8Array): number {
+  let c = 0xffffffff
+  for (let i = 0; i < b.length; i++) c = TABELLA_CRC[(c ^ b[i]) & 0xff] ^ (c >>> 8)
+  return (c ^ 0xffffffff) >>> 0
+}
+
+export function zip(file: { nome: string; dati: Uint8Array }[]): Blob {
+  const parti: BlobPart[] = []
+  const centrale: Uint8Array[] = []
+  const daUnire = (): BlobPart[] => centrale.map((r) => r as BlobPart)
+  const ora = new Date()
+  const orario = (ora.getHours() << 11) | (ora.getMinutes() << 5) | (ora.getSeconds() >> 1)
+  const giorno = ((ora.getFullYear() - 1980) << 9) | ((ora.getMonth() + 1) << 5) | ora.getDate()
+  let posizione = 0
+  for (const f of file) {
+    const nome = new TextEncoder().encode(f.nome)
+    const crc = crc32(f.dati)
+    const locale = new DataView(new ArrayBuffer(30))
+    locale.setUint32(0, 0x04034b50, true)
+    locale.setUint16(4, 20, true)
+    locale.setUint16(6, 0x0800, true) // nomi in UTF-8
+    locale.setUint16(8, 0, true) // nessuna compressione
+    locale.setUint16(10, orario, true)
+    locale.setUint16(12, giorno, true)
+    locale.setUint32(14, crc, true)
+    locale.setUint32(18, f.dati.length, true)
+    locale.setUint32(22, f.dati.length, true)
+    locale.setUint16(26, nome.length, true)
+    parti.push(locale.buffer, nome as BlobPart, f.dati as BlobPart)
+    const voce = new DataView(new ArrayBuffer(46))
+    voce.setUint32(0, 0x02014b50, true)
+    voce.setUint16(4, 20, true)
+    voce.setUint16(6, 20, true)
+    voce.setUint16(8, 0x0800, true)
+    voce.setUint16(12, orario, true)
+    voce.setUint16(14, giorno, true)
+    voce.setUint32(16, crc, true)
+    voce.setUint32(20, f.dati.length, true)
+    voce.setUint32(24, f.dati.length, true)
+    voce.setUint16(28, nome.length, true)
+    voce.setUint32(42, posizione, true)
+    const riga = new Uint8Array(46 + nome.length)
+    riga.set(new Uint8Array(voce.buffer))
+    riga.set(nome, 46)
+    centrale.push(riga)
+    posizione += 30 + nome.length + f.dati.length
   }
-  return 'copiato'
+  const dimensione = centrale.reduce((t, r) => t + r.length, 0)
+  const fine = new DataView(new ArrayBuffer(22))
+  fine.setUint32(0, 0x06054b50, true)
+  fine.setUint16(8, file.length, true)
+  fine.setUint16(10, file.length, true)
+  fine.setUint32(12, dimensione, true)
+  fine.setUint32(16, posizione, true)
+  return new Blob([...parti, ...daUnire(), fine.buffer], { type: "application/zip" })
 }

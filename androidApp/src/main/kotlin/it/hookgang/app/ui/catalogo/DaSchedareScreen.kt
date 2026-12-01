@@ -1,10 +1,11 @@
 package it.hookgang.app.ui.catalogo
 
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
-import android.content.Intent
+import android.content.ContentResolver
 import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -49,7 +50,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.core.content.FileProvider
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -74,7 +74,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
 import java.net.URL
 
 data class DaSchedareUi(
@@ -117,23 +116,22 @@ class DaSchedareViewModel(private val gruppo: GruppoRepository) : ViewModel() {
     }
 
     /**
-     * Prepara il messaggio da mandare: il testo con nomi, persone e identificativi delle catture,
-     * più le foto scaricate in una cartella temporanea dell'app.
+     * Scrive nel file scelto (Download, Drive…) un unico ZIP con l'elenco (specie-da-schedare.txt:
+     * nomi, persone, identificativi delle catture) e le foto numerate come nel testo.
+     * Restituisce quante foto ci sono dentro, o null se il file non si è potuto scrivere.
      */
-    suspend fun preparaInvio(contesto: Context): Intent = withContext(Dispatchers.IO) {
+    suspend fun salvaZip(uri: Uri, resolver: ContentResolver): Int? = withContext(Dispatchers.IO) {
         _ui.update { it.copy(invioInCorso = true) }
         try {
             val voci = _ui.value.voci
-            val cartella = File(contesto.cacheDir, "condivisione").apply { deleteRecursively(); mkdirs() }
+            val foto = mutableListOf<Pair<String, ByteArray>>()
             val nomi = mutableMapOf<String, String>()
-            val foto = ArrayList<Uri>()
             voci.forEachIndexed { i, v ->
                 v.conFoto.forEachIndexed { j, c ->
                     runCatching {
-                        val file = File(cartella, "${i + 1}-${j + 1}.jpg")
-                        file.writeBytes(URL(c.urlFoto).readBytes())
-                        foto += FileProvider.getUriForFile(contesto, "${contesto.packageName}.foto", file)
-                        nomi[c.uuid] = file.name
+                        val nome = "${i + 1}-${j + 1}.jpg"
+                        foto += nome to URL(c.urlFoto).readBytes()
+                        nomi[c.uuid] = nome
                     }
                 }
             }
@@ -141,25 +139,20 @@ class DaSchedareViewModel(private val gruppo: GruppoRepository) : ViewModel() {
             val testo = DaSchedare.testo(
                 voci, nomeGruppo, Formati.giornoNumerico(System.currentTimeMillis()), Formati::giornoNumerico,
             ) { nomi[it.uuid] }
-            // Alcune app ignorano il testo quando ci sono foto: l'elenco va anche come file allegato
-            // (il primo) e negli appunti, così non si perde la voce di una specie senza foto.
-            withContext(Dispatchers.Main) {
-                (contesto.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
-                    .setPrimaryClip(ClipData.newPlainText("Specie da schedare", testo))
-            }
-            val elenco = File(cartella, "specie-da-schedare.txt").apply { writeText(testo) }
-            val allegati = ArrayList<Uri>().apply {
-                add(FileProvider.getUriForFile(contesto, "${contesto.packageName}.foto", elenco))
-                addAll(foto)
-            }
-            val invio = Intent(Intent.ACTION_SEND_MULTIPLE)
-                .setType(if (foto.isEmpty()) "text/plain" else "*/*")
-                .putParcelableArrayListExtra(Intent.EXTRA_STREAM, allegati)
-                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            Intent.createChooser(
-                invio.putExtra(Intent.EXTRA_TEXT, testo).putExtra(Intent.EXTRA_SUBJECT, "Hook Gang · specie da schedare"),
-                "Manda per il catalogo",
-            )
+            runCatching {
+                val uscita = resolver.openOutputStream(uri, "wt") ?: return@withContext null
+                ZipOutputStream(uscita).use { zip ->
+                    zip.putNextEntry(ZipEntry("specie-da-schedare.txt"))
+                    zip.write(testo.toByteArray(Charsets.UTF_8))
+                    zip.closeEntry()
+                    foto.forEach { (nome, byte) ->
+                        zip.putNextEntry(ZipEntry(nome))
+                        zip.write(byte)
+                        zip.closeEntry()
+                    }
+                }
+                foto.size
+            }.getOrNull()
         } finally {
             _ui.update { it.copy(invioInCorso = false) }
         }
@@ -204,6 +197,18 @@ fun DaSchedareScreen(onIndietro: () -> Unit, vm: DaSchedareViewModel = viewModel
     val ui by vm.ui.collectAsStateWithLifecycle()
     val contesto = LocalContext.current
     val scope = rememberCoroutineScope()
+    // Si sceglie dove salvare lo ZIP (Download, Drive…).
+    val salva = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val n = vm.salvaZip(uri, contesto.contentResolver)
+            Toast.makeText(
+                contesto,
+                if (n == null) "Non riesco a scrivere il file" else "Salvato: l'elenco e ${if (n == 1) "1 foto" else "$n foto"}",
+                Toast.LENGTH_SHORT,
+            ).show()
+        }
+    }
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
@@ -220,7 +225,7 @@ fun DaSchedareScreen(onIndietro: () -> Unit, vm: DaSchedareViewModel = viewModel
             ) {
                 item {
                     Text(
-                        "Specie scritte a mano o sconosciute nelle catture del gruppo. Mandale per aggiornare il catalogo: " +
+                        "Specie scritte a mano o sconosciute nelle catture del gruppo. Scaricale (elenco e foto in un file ZIP) per aggiornare il catalogo: " +
                             "quando arrivano le schede nuove, le catture si collegano da sole.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -241,13 +246,7 @@ fun DaSchedareScreen(onIndietro: () -> Unit, vm: DaSchedareViewModel = viewModel
 
         if (ui.voci.isNotEmpty()) {
             Button(
-                onClick = {
-                    scope.launch {
-                        val intent = vm.preparaInvio(contesto)
-                        Toast.makeText(contesto, "Testo copiato anche negli appunti", Toast.LENGTH_SHORT).show()
-                        contesto.startActivity(intent)
-                    }
-                },
+                onClick = { salva.launch("hook-gang-da-schedare-${java.time.LocalDate.now()}.zip") },
                 enabled = !ui.invioInCorso,
                 shape = CircleShape,
                 elevation = ButtonDefaults.buttonElevation(defaultElevation = 6.dp, pressedElevation = 2.dp),
@@ -258,7 +257,7 @@ fun DaSchedareScreen(onIndietro: () -> Unit, vm: DaSchedareViewModel = viewModel
                     .height(56.dp),
             ) {
                 if (ui.invioInCorso) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-                else Text("Manda per il catalogo")
+                else Text("Scarica per il catalogo")
             }
         }
     }
