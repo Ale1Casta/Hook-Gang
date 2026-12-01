@@ -7,7 +7,7 @@
 -- La privacy verso il gruppo resta quella di prima, garantita dal server:
 --   - la tabella "catture" si legge solo per le proprie righe;
 --   - le catture del gruppo si leggono dalla vista "catture_visibili", che agli altri
---     mostra coordinate, meteo, tecnica ed esca solo con "Condividi posizione",
+--     mostra sempre tecnica ed esca, coordinate e meteo solo con "Condividi posizione",
 --     la foto solo con "Condividi foto", e luogo, note e precisione mai;
 --   - gli spot li vede solo chi li ha salvati;
 --   - le foto non condivise le scarica solo il proprietario.
@@ -67,8 +67,8 @@ select
     case when c.profilo_id = auth.uid() or c.posizione_condivisa then c.lat end as lat,
     case when c.profilo_id = auth.uid() or c.posizione_condivisa then c.lon end as lon,
     case when c.profilo_id = auth.uid() or c.posizione_condivisa then c.meteo end as meteo,
-    case when c.profilo_id = auth.uid() or c.posizione_condivisa then c.tecnica end as tecnica,
-    case when c.profilo_id = auth.uid() or c.posizione_condivisa then c.esca end as esca,
+    c.tecnica,
+    c.esca,
     case when c.profilo_id = auth.uid() or c.foto_condivisa then c.foto_path end as foto_path,
     case when c.profilo_id = auth.uid() then c.luogo end as luogo,
     case when c.profilo_id = auth.uid() then c.note end as note,

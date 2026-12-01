@@ -1,5 +1,6 @@
 package it.hookgang.app.ui.gruppo
 
+import kotlinx.coroutines.flow.drop
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
@@ -71,6 +72,12 @@ class GruppoViewModel(
         viewModelScope.launch {
             gruppo.stato.map { (it as? StatoGruppo.NelGruppo)?.gruppo?.id }.distinctUntilChanged().collect { id ->
                 if (id != null) aggiornaClassifica() else _classifica.value = ClassificaUi()
+            }
+        }
+        // Una cattura salvata, modificata o cancellata è arrivata al server: classifica e bacheca si ricaricano.
+        viewModelScope.launch {
+            gruppo.invii.drop(1).collect {
+                if (gruppo.stato.value is StatoGruppo.NelGruppo) aggiornaClassifica()
             }
         }
     }

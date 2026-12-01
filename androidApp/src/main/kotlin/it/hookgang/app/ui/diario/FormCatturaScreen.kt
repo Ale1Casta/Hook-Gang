@@ -696,11 +696,11 @@ private fun Condivisione(ui: FormUi, vm: FormCatturaViewModel) {
         Titolo("Condivisione con il gruppo")
         Text(
             if (ui.senzaCatture) {
-                "Al gruppo arriva solo la data: conta nei tuoi giorni di pesca, non in classifica né in bacheca. " +
-                    "Con la posizione condivisa anche il punto, il meteo, la tecnica e l'esca. Luogo e note restano privati."
+                "Al gruppo arrivano data, tecnica ed esca: conta nei tuoi giorni di pesca, non in classifica né in bacheca. " +
+                    "Con la posizione condivisa anche il punto e il meteo. Luogo e note restano privati."
             } else {
-                "Al gruppo arrivano solo specie, numero, misura e data. Con la posizione condivisa anche " +
-                    "il punto, il meteo, la tecnica e l'esca. Luogo e note restano sempre privati. Tutto il resto ha comunque una copia privata sul server."
+                "Al gruppo arrivano specie, numero, misura, data, tecnica ed esca. Con la posizione condivisa anche " +
+                    "il punto e il meteo. Luogo e note restano sempre privati. Tutto il resto ha comunque una copia privata sul server."
             },
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

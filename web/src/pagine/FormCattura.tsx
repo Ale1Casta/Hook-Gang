@@ -315,8 +315,8 @@ export function FormCattura({ stato, id }: { stato: StatoGruppo; id?: string }) 
         <section class="colonna" style={{ gap: '4px' }}>
           <Titolo testo="Condivisione con il gruppo" />
           <span class="piccolo tenue">{senza
-            ? "Al gruppo arriva solo la data: conta nei tuoi giorni di pesca, non in classifica né in bacheca. Con la posizione condivisa anche il punto, il meteo, la tecnica e l'esca. Luogo e note restano privati."
-            : "Al gruppo arrivano solo specie, numero, misura e data. Con la posizione condivisa anche il punto, il meteo, la tecnica e l'esca. Luogo e note restano sempre privati. Tutto il resto ha comunque una copia privata sul server."}</span>
+            ? "Al gruppo arrivano data, tecnica ed esca: conta nei tuoi giorni di pesca, non in classifica né in bacheca. Con la posizione condivisa anche il punto e il meteo. Luogo e note restano privati."
+            : "Al gruppo arrivano specie, numero, misura, data, tecnica ed esca. Con la posizione condivisa anche il punto e il meteo. Luogo e note restano sempre privati. Tutto il resto ha comunque una copia privata sul server."}</span>
           {!senza && <label class="interruttore" style={{ justifyContent: 'space-between' }}>
             <div><div>Condividi foto</div>{!anteprima && <div class="piccolo tenue">Nessuna foto</div>}</div>
             <input type="checkbox" disabled={!anteprima} checked={b.fotoCondivisa && !!anteprima} onChange={(e) => cambia({ fotoCondivisa: e.currentTarget.checked })} />

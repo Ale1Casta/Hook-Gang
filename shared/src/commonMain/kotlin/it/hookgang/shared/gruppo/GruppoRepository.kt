@@ -109,7 +109,7 @@ sealed interface StatoGruppo {
  *
  * Sul server finisce tutto il diario (anche luogo, note, coordinate e foto non condivise) e gli spot,
  * così si recupera cambiando telefono. Gli altri del gruppo leggono le catture dalla vista
- * "catture_visibili", che mostra coordinate, meteo, tecnica ed esca solo con "Condividi posizione",
+ * "catture_visibili", che mostra sempre tecnica ed esca, coordinate e meteo solo con "Condividi posizione",
  * la foto solo con "Condividi foto", e mai luogo e note.
  */
 @OptIn(ExperimentalTime::class)
@@ -132,6 +132,10 @@ class GruppoRepository(
     val stato: StateFlow<StatoGruppo> = _stato.asStateFlow()
 
     private val invio = Mutex()
+
+    private val _invii = MutableStateFlow(0)
+    /** Cresce ogni volta che il server riceve catture nuove, cambiate o cancellate: classifica e bacheca si ricaricano. */
+    val invii: StateFlow<Int> = _invii.asStateFlow()
 
     private val gruppoAttuale get() = (stato.value as? StatoGruppo.NelGruppo)?.gruppo
 
@@ -230,7 +234,7 @@ class GruppoRepository(
 
     /**
      * Catture del gruppo dalla vista "catture_visibili". Anche le proprie si mostrano come le vedono
-     * gli altri: coordinate, meteo, tecnica ed esca solo se condivise, la foto solo se condivisa.
+     * gli altri: coordinate e meteo solo se condivisi, la foto solo se condivisa (tecnica ed esca sempre).
      */
     private suspend fun leggiCatture(filtro: String): List<CatturaGruppo> {
         val righe = leggiLista(
@@ -260,8 +264,8 @@ class GruppoRepository(
                 urlFoto = if (o.vero("foto_condivisa")) o.testo("foto_path")?.let { link[it] } else null,
                 lat = if (posizione) o.testo("lat")?.toDoubleOrNull() else null,
                 lon = if (posizione) o.testo("lon")?.toDoubleOrNull() else null,
-                tecnica = if (posizione) o.testo("tecnica") else null,
-                esca = if (posizione) o.testo("esca") else null,
+                tecnica = o.testo("tecnica"),
+                esca = o.testo("esca"),
                 meteoJson = if (posizione) (o["meteo"] as? JsonObject)?.toString() else null,
                 urlAvatar = profilo?.testo("avatar_path")?.let(avatar::get),
             )
@@ -348,6 +352,7 @@ class GruppoRepository(
             if (spot != null) server.controlla(server.chiama(HttpMethod.Delete, "/rest/v1/spot?id=in.($elenco)") {})
             runCatching { eliminaFoto(tolte.map { percorsoFoto(gruppo, io, it) }) }
             eliminazioni.togli(tolte)
+            _invii.value++
         }
 
         scaricaCatture(io)
@@ -372,6 +377,7 @@ class GruppoRepository(
         server.controlla(r)
         if (fotoDaTogliere.isNotEmpty()) runCatching { eliminaFoto(fotoDaTogliere) }
         daMandare.forEach { catture.segnaInviata(it.id, it.modificata) }
+        _invii.value++
         daMandare.size
     }
 
