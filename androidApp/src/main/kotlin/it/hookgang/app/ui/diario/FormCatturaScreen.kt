@@ -63,6 +63,7 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -672,6 +673,16 @@ private fun CampoConProposte(etichetta: String, valore: String, proposte: List<S
                     selected = valore.equals(p, ignoreCase = true),
                     onClick = { onCambia(if (valore.equals(p, ignoreCase = true)) "" else p) },
                     label = { Text(p) },
+                    // Scelto: verde pieno, ben visibile anche sul vetro.
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = MaterialTheme.colorScheme.primary,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                    ),
+                    border = FilterChipDefaults.filterChipBorder(
+                        enabled = true,
+                        selected = valore.equals(p, ignoreCase = true),
+                        selectedBorderColor = MaterialTheme.colorScheme.primary,
+                    ),
                 )
             }
         }

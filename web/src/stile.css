@@ -219,7 +219,7 @@ a.vetro.riga, button.vetro.riga { display: flex; }
 .interruttore input:disabled { opacity: .4; }
 
 .chip { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--contorno); background: var(--vetro); cursor: pointer; font-size: 15px; }
-.chip.scelto { background: var(--verde-tenue); color: var(--su-verde-tenue); border-color: transparent; }
+.chip.scelto { background: var(--verde); color: var(--su-verde); border-color: transparent; font-weight: 600; }
 .chip svg { width: 18px; height: 18px; }
 .contatore { display: flex; align-items: center; gap: 16px; }
 .contatore button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--contorno); background: var(--vetro); font-size: 22px; cursor: pointer; }
