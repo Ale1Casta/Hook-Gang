@@ -73,6 +73,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -423,8 +424,10 @@ private fun Riepilogo(p: PrevisioneMeteo, o: OraMeteo, adesso: Boolean) {
                         listOfNotNull(
                             o.direzioneVento?.let { nomeVento(it) },
                             o.raffiche?.let { "raffiche %.0f".format(it) },
-                        ).joinToString(" · "),
+                        ).joinToString(" · ").ifEmpty { "—" },
                         style = MaterialTheme.typography.bodyMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
@@ -443,11 +446,15 @@ private fun Riepilogo(p: PrevisioneMeteo, o: OraMeteo, adesso: Boolean) {
                 )
                 Valore("Aria", o.tempAria?.let { "%.0f °C".format(it) }, Modifier.weight(1f))
             }
-            p.statoMarea(o.t)?.let { m ->
+            // Con il mare la riga della marea c'è sempre (anche senza dato): la scheda non cambia altezza
+            // mentre si scorre sui grafici, e la pagina sotto non salta su e giù.
+            if (p.haMare) {
                 Valore(
                     "Marea",
-                    "${if (m.crescente) "Crescente" else "Calante"}: ${if (m.prossima.tipo == TipoMarea.ALTA) "alta" else "bassa"} " +
-                        "alle ${Formati.ora(m.prossima.t * 1000)}",
+                    p.statoMarea(o.t)?.let { m ->
+                        "${if (m.crescente) "Crescente" else "Calante"}: ${if (m.prossima.tipo == TipoMarea.ALTA) "alta" else "bassa"} " +
+                            "alle ${Formati.ora(m.prossima.t * 1000)}"
+                    },
                 )
             }
         }
@@ -458,7 +465,7 @@ private fun Riepilogo(p: PrevisioneMeteo, o: OraMeteo, adesso: Boolean) {
 private fun Valore(etichetta: String, valore: String?, modifier: Modifier = Modifier) {
     Column(modifier) {
         Text(etichetta, style = MaterialTheme.typography.labelMedium)
-        Text(valore ?: "—", style = MaterialTheme.typography.titleMedium)
+        Text(valore ?: "—", style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

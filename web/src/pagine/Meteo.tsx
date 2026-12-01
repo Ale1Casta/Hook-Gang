@@ -198,7 +198,7 @@ function MappaLuogo({ luogo, coord, spot, problema, onScegli, onMappaGrande, onS
         <div style={{ position: 'absolute', bottom: '10px', left: '10px', zIndex: 1000 }}>
           <PulsanteMappa icona="cerca" descrizione="Cerca e apri la mappa grande" onClick={onMappaGrande} />
         </div>
-        <div class="colonna" style={{ position: 'absolute', bottom: '10px', right: '10px', zIndex: 1000, gap: '8px' }}>
+        <div class="colonna" style={{ position: 'absolute', bottom: '10px', right: '10px', zIndex: 1000, gap: '8px', alignItems: 'center' }}>
           {coord && luogo.tipo !== 'attuale' && (
             <PulsanteMappa icona="posto" descrizione="Torna al luogo scelto" onClick={() => mappa.current?.flyTo([coord.lat, coord.lon], 12, { duration: 0.6 })} />
           )}
@@ -234,6 +234,7 @@ function PulsanteMappa({ icona, descrizione, onClick }: { icona: string; descriz
   return (
     <button aria-label={descrizione} onClick={onClick} style={{
       width: '42px', height: '42px', borderRadius: '50%', border: '0', display: 'grid', placeItems: 'center', cursor: 'pointer',
+      padding: '0', margin: '0', boxSizing: 'border-box', flex: 'none', appearance: 'none', WebkitAppearance: 'none',
       background: 'var(--vetro-pieno)', color: 'var(--verde)', boxShadow: '0 2px 6px rgba(0,0,0,.25)',
     }}><Icona nome={icona} dimensione={22} /></button>
   )

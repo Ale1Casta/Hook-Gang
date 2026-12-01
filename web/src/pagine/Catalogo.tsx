@@ -97,11 +97,7 @@ export function Catalogo({ stato: statoGruppo }: { stato: StatoGruppo }) {
   const mese = new Date().getMonth() + 1
 
   return (
-    // Con la mappa la pagina è alta quanto lo schermo e non scorre: la mappa prende lo spazio fino alla barra.
-    <main class="pagina" style={sezione === 'mappa' ? {
-      height: '100dvh', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', overflow: 'hidden',
-      paddingBottom: 'calc(env(safe-area-inset-bottom) + 86px)',
-    } : undefined}>
+    <main class="pagina">
       <header class="testata">
         <h1>Catalogo</h1>
         {sezione === 'specie' && (agg.tipo === 'inCorso' ? <div class="giro" style={{ margin: '0 9px', width: '24px', height: '24px' }} />

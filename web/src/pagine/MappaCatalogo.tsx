@@ -51,6 +51,8 @@ function iconaSpot(n: number) {
  */
 export function MappaCatalogo({ stato }: { stato: StatoGruppo }) {
   const el = useRef<HTMLDivElement>(null)
+  const posto = useRef<HTMLDivElement>(null)
+  const [riquadro, setRiquadro] = useState({ top: 200, left: 16, width: 343 })
   const mappa = useRef<L.Map | null>(null)
   const strato = useRef<L.LayerGroup | null>(null)
   const [punti, setPunti] = useState<PuntoMappa[]>([])
@@ -80,6 +82,28 @@ export function MappaCatalogo({ stato }: { stato: StatoGruppo }) {
     }).catch((e) => setErrore(messaggio(e)))
     sincronizzaSpot().then(() => setSpot(tuttiGliSpot())).catch(() => {})
   }, [nel?.gruppo.id])
+
+  // Dove sta la finestra: subito sotto il selettore, larga quanto la pagina. Si rimisura se lo schermo cambia.
+  useEffect(() => {
+    const misura = () => {
+      const r = posto.current?.getBoundingClientRect()
+      if (r) setRiquadro({ top: Math.round(r.top + scrollY), left: Math.round(r.left), width: Math.round(r.width) })
+    }
+    misura()
+    const ro = new ResizeObserver(misura)
+    ro.observe(document.documentElement)
+    addEventListener('resize', misura)
+    // Sulla mappa il dito la sposta: niente "tira giù per ricaricare" né rimbalzi della pagina.
+    const prima = document.documentElement.style.overscrollBehavior
+    document.documentElement.style.overscrollBehavior = 'none'
+    document.body.style.overscrollBehavior = 'none'
+    return () => {
+      ro.disconnect()
+      removeEventListener('resize', misura)
+      document.documentElement.style.overscrollBehavior = prima
+      document.body.style.overscrollBehavior = ''
+    }
+  }, [])
 
   const luoghi = useMemo(
     () => raggruppa(filtra(punti, filtri), filtri.spot ? spot : []),
@@ -162,8 +186,16 @@ export function MappaCatalogo({ stato }: { stato: StatoGruppo }) {
   const cambia = (p: Partial<FiltriMappa>) => setFiltri((f) => ({ ...f, ...p }))
 
   return (
-    // La finestra riempie lo spazio lasciato dalla pagina (flex), senza misure in JavaScript.
-    <div style={{ position: 'relative', flex: '1 1 auto', minHeight: '240px', borderRadius: '24px', overflow: 'hidden', border: '1px solid var(--vetro-bordo)' }}>
+    <>
+    {/* Segnaposto nella pagina: dice dove comincia la finestra e quanto è larga. */}
+    <div ref={posto} style={{ height: '1px' }} />
+    {/* La finestra è fissata allo schermo come la barra in basso, e finisce 10 px sopra di lei:
+        così resta della misura giusta anche dopo aver ricaricato la pagina (Chrome su Android). */}
+    <div style={{
+      position: 'fixed', top: `${riquadro.top}px`, left: `${riquadro.left}px`, width: `${riquadro.width}px`,
+      bottom: 'calc(env(safe-area-inset-bottom) + 86px)',
+      borderRadius: '24px', overflow: 'hidden', border: '1px solid var(--vetro-bordo)', boxSizing: 'border-box', zIndex: 5,
+    }}>
       {/* Il riquadro della mappa c'è sempre, anche mentre l'accesso è in caricamento (ricaricando la pagina). */}
       <div ref={el} style={{ position: 'absolute', inset: '0' }} />
       {!nel && stato.tipo !== 'caricamento' && (
@@ -189,6 +221,8 @@ export function MappaCatalogo({ stato }: { stato: StatoGruppo }) {
         </button>
       )}
 
+    </div>
+    {/* Tendina e dialoghi fuori dal riquadro fisso: così coprono anche la barra in basso. */}
       {tendina && (
         <Tendina onChiudi={() => setTendina(false)}>
             <b style={{ fontSize: '18px', marginBottom: '6px' }}>Cosa mostrare</b>
@@ -214,7 +248,7 @@ export function MappaCatalogo({ stato }: { stato: StatoGruppo }) {
             setSpot(tuttiGliSpot()); setNuovo(null); setRinomina(null)
           }} />
       )}
-    </div>
+    </>
   )
 }
 
