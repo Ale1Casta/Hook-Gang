@@ -110,7 +110,9 @@ export function FormCattura({ stato, id }: { stato: StatoGruppo; id?: string }) 
     setErrore(null)
     try {
       await salvaCattura(b, stato.gruppo.id)
-      location.hash = '#/diario'
+      // Come su Android: la nuova cattura torna al diario, la modifica torna al dettaglio.
+      if (history.length > 1) history.back()
+      else location.hash = id ? `#/diario/cattura/${id}` : '#/diario'
     } catch (e) {
       setErrore(messaggio(e))
     } finally {

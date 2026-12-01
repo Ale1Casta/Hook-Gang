@@ -42,7 +42,7 @@ export function DettaglioCattura({ stato, id, diario = false }: { stato: StatoGr
   return (
     <main class="pagina">
       <header class="testata">
-        <button class="tondo" aria-label="Indietro" onClick={() => history.length > 1 ? history.back() : (location.hash = '#/classifica')}>
+        <button class="tondo" aria-label="Indietro" onClick={() => history.length > 1 ? history.back() : (location.hash = diario ? '#/diario' : '#/classifica')}>
           <Icona nome="indietro" />
         </button>
         <h1 style={{ fontSize: '22px' }} class="taglia">{nome}</h1>
@@ -121,7 +121,7 @@ export function DettaglioCattura({ stato, id, diario = false }: { stato: StatoGr
         <div class="dialogo-fondo" onClick={() => setConferma(false)}>
           <div class="dialogo colonna" onClick={(e) => e.stopPropagation()}>
             <b style={{ fontSize: '18px' }}>Eliminare la cattura?</b>
-            <span class="tenue">{nome} × {c.numero} del {formato.giorno(c.dataOra)}. Sparisce anche dal gruppo, con la foto. Non si può annullare.</span>
+            <span class="tenue">{nome} × {c.numero} del {new Date(c.dataOra).toLocaleDateString('it-IT')}. Anche la foto verrà cancellata. Non si può annullare.</span>
             <button class="bottone" style={{ background: 'var(--errore)', color: 'var(--fondo)' }} onClick={elimina}><Icona nome="cestino" /> Elimina</button>
             <button class="bottone testo" onClick={() => setConferma(false)}>Annulla</button>
           </div>

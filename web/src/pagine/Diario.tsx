@@ -135,7 +135,8 @@ function PerSpecie({ catture }: { catture: CatturaGruppo[] }) {
       {[...gruppi.values()].sort((a, b) => b.pesci - a.pesci || b.ultima - a.ultima).map((g) => {
         const specie = specieDa(g.c.specieId)
         return (
-          <div key={g.c.id} class="riga" style={{ padding: '12px 2px', borderBottom: '1px solid var(--contorno)' }}>
+          <a key={g.c.id} class="riga" href={specie ? `#/diario/specie/${specie.id}` : undefined}
+            style={{ padding: '12px 2px', borderBottom: '1px solid var(--contorno)', color: 'inherit', textDecoration: 'none' }}>
             <div class="cresce">
               <div class="riga" style={{ gap: '8px' }}>
                 <span style={{ fontWeight: 600, fontSize: '17px' }}>{nomeSpecie(g.c.specieId, g.c.specieLibera)}</span>
@@ -144,7 +145,8 @@ function PerSpecie({ catture }: { catture: CatturaGruppo[] }) {
               <div class="piccolo tenue">{g.catture} uscite · ultima {giornoBreve.format(g.ultima)}</div>
             </div>
             <span style={{ fontSize: '24px', fontWeight: 600, color: 'var(--verde)' }}>{g.pesci}</span>
-          </div>
+            <span style={{ color: specie ? 'var(--testo-2)' : 'transparent' }}><Icona nome="avanti" dimensione={20} /></span>
+          </a>
         )
       })}
     </div>

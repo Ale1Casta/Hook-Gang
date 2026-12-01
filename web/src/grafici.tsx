@@ -47,22 +47,48 @@ export function useCanvas(altezza: number, disegna: (g: CanvasRenderingContext2D
   return ref
 }
 
-/** Tocca o trascina in orizzontale per scegliere un indice; lo scorrimento verticale resta della pagina. */
-function gesti(n: number, onSeleziona: (i: number) => void, indice: (x: number, w: number) => number) {
-  let premuto = false
-  const da = (e: PointerEvent) => {
-    const c = e.currentTarget as HTMLCanvasElement
-    const r = c.getBoundingClientRect()
-    if (n > 0) onSeleziona(indice(e.clientX - r.left, r.width))
+/**
+ * Tocca o trascina in orizzontale per scegliere un indice; lo scorrimento verticale resta della pagina.
+ * Lo stato del dito sta in un ref: le ridisegnate durante il trascinamento non lo interrompono
+ * (prima ogni nuova ora selezionata ricreava i gestori e il trascinamento si fermava a scatti).
+ * Il dito resta agganciato al grafico anche fuori dal bordo; si aggiorna una volta per fotogramma.
+ */
+function useGesti(n: number, onSeleziona: (i: number) => void, indice: (x: number, w: number) => number) {
+  const ultimi = useRef({ n, onSeleziona, indice })
+  ultimi.current = { n, onSeleziona, indice }
+  const stato = useRef({ premuto: false, ultimo: -1, fotogramma: 0, x: 0, rett: null as DOMRect | null })
+  const gestori = useRef<Record<string, unknown> | null>(null)
+  if (!gestori.current) {
+    const st = stato.current
+    const applica = () => {
+      st.fotogramma = 0
+      const { n: tot, onSeleziona: sel, indice: idx } = ultimi.current
+      if (!st.rett || tot === 0) return
+      const i = idx(st.x - st.rett.left, st.rett.width)
+      if (i !== st.ultimo) { st.ultimo = i; sel(i) }
+    }
+    const muovi = (e: PointerEvent) => {
+      st.x = e.clientX
+      if (!st.fotogramma) st.fotogramma = requestAnimationFrame(applica)
+    }
+    const fine = () => { st.premuto = false; st.rett = null }
+    gestori.current = {
+      onPointerDown: (e: PointerEvent) => {
+        const c = e.currentTarget as HTMLCanvasElement
+        st.premuto = true
+        st.ultimo = -1
+        st.rett = c.getBoundingClientRect()
+        c.setPointerCapture?.(e.pointerId)
+        muovi(e)
+      },
+      onPointerMove: (e: PointerEvent) => { if (st.premuto) muovi(e) },
+      onPointerUp: fine,
+      onPointerCancel: fine,
+      onLostPointerCapture: fine,
+      style: { width: '100%', display: 'block', touchAction: 'pan-y', userSelect: 'none', WebkitUserSelect: 'none' },
+    }
   }
-  return {
-    onPointerDown: (e: PointerEvent) => { premuto = true; da(e) },
-    onPointerMove: (e: PointerEvent) => { if (premuto) da(e) },
-    onPointerUp: () => { premuto = false },
-    onPointerCancel: () => { premuto = false },
-    onPointerLeave: () => { premuto = false },
-    style: { width: '100%', display: 'block', touchAction: 'pan-y' },
-  }
+  return gestori.current
 }
 
 const oraDi = (tSec: number) => new Date(tSec * 1000).getHours()
@@ -192,15 +218,20 @@ export function GraficoOrario({ titolo, ore, valore, formato, coloreVar, selezio
     if (vs != null) { g.beginPath(); g.fillStyle = col; g.arc(x(sel), y(vs), 4.5, 0, Math.PI * 2); g.fill() }
   }, [ore, sel, coloreVar])
 
-  if (tutti.length === 0) return null
-  const v = valori[sel]
-  const v2 = valori2?.[sel]
   const sxPx = () => {
     const c = ref.current?.getContext('2d')
     if (!c || !formatoAsse) return 0
     c.font = piccolo
     return Math.max(0, ...valoriAsse.map((x) => c.measureText(formatoAsse(x)).width)) + 6
   }
+  const gestiOrario = useGesti(ore.length, onSeleziona, (px, w) => {
+    const s = sxPx()
+    const f = ((px - s) / (w - s)) * (ore.length - 1)
+    return Math.min(Math.max(Math.round(f), 0), ore.length - 1)
+  })
+  if (tutti.length === 0) return null
+  const v = valori[sel]
+  const v2 = valori2?.[sel]
   return (
     <div>
       <div class="riga" style={{ paddingBottom: '4px' }}>
@@ -209,11 +240,7 @@ export function GraficoOrario({ titolo, ore, valore, formato, coloreVar, selezio
           {v != null ? formato(v) : '—'}{v2 != null && etichettaSecondario ? `  ·  ${etichettaSecondario} ${formato(v2)}` : ''}
         </span>
       </div>
-      <canvas ref={ref} height={170} {...gesti(ore.length, onSeleziona, (px, w) => {
-        const s = sxPx()
-        const f = ((px - s) / (w - s)) * (ore.length - 1)
-        return Math.min(Math.max(Math.round(f), 0), ore.length - 1)
-      })} aria-label={`Grafico ${titolo}`} />
+      <canvas ref={ref} height={170} {...gestiOrario} aria-label={`Grafico ${titolo}`} />
     </div>
   )
 }
@@ -256,7 +283,8 @@ export function GraficoIndice({ voci, selezionata, onSeleziona }: { voci: VoceIn
       }
     })
   }, [voci, selezionata])
+  const g = useGesti(voci.length, onSeleziona, (px, w) => Math.min(Math.max(Math.floor((px / w) * voci.length), 0), voci.length - 1))
   if (voci.length === 0) return null
-  return <canvas ref={ref} height={180} {...gesti(voci.length, onSeleziona, (px, w) => Math.min(Math.max(Math.floor((px / w) * voci.length), 0), voci.length - 1))}
+  return <canvas ref={ref} height={180} {...g}
     aria-label="Indice di attività ora per ora" />
 }
