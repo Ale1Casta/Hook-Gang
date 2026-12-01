@@ -1,63 +1,165 @@
 # Hook Gang
 
-App Android di pesca (Kotlin + Jetpack Compose) con la logica in un modulo Kotlin Multiplatform `shared`.
-Il piano completo è in "App di pesca – piano di sviluppo".
+L'app di pesca del nostro gruppo: diario delle catture, meteo e maree con un indice di attività,
+catalogo delle specie con la mappa dei posti di pesca, e classifica tra amici.
 
-## Struttura
+Esiste in due versioni con le stesse funzioni e gli stessi dati:
+
+| Versione | Per chi | Dove |
+|---|---|---|
+| **App Android** | telefoni Android | [**Scarica l'APK**](https://github.com/Ale1Casta/Hook-Gang/raw/main/download/HookGang.apk) (`download/HookGang.apk`) |
+| **Web app** | iPhone, iPad, computer (e anche Android) | **https://ale1casta.github.io/Hook-Gang/** (codice in `web/`) |
+
+---
+
+## Come si usa
+
+### App Android
+
+1. Scarica [`HookGang.apk`](https://github.com/Ale1Casta/Hook-Gang/raw/main/download/HookGang.apk) sul telefono
+   (dal link qui sopra, oppure dal file che ti hanno mandato su WhatsApp o Drive).
+2. Aprilo. La prima volta Android chiede di permettere l'installazione "da origini sconosciute" per l'app da cui
+   lo stai aprendo (browser, WhatsApp, File): consenti e torna indietro.
+3. Tocca **Installa**, poi apri Hook Gang.
+
+**Aggiornamenti:** quando esce una versione nuova si scarica di nuovo lo stesso file e si installa **sopra**
+quella vecchia, senza disinstallare: i dati restano.
+
+### Web app (iPhone, iPad, computer)
+
+1. Apri **https://ale1casta.github.io/Hook-Gang/** in **Safari** (su Android in Chrome).
+2. Tocca **Condividi → Aggiungi alla schermata Home**: diventa un'icona che si apre a schermo intero, come un'app.
+3. Aprila dalla schermata Home.
+
+**Aggiornamenti:** automatici. Se non vedi una novità, chiudi la web app e riaprila.
+
+### Entrare nel gruppo (entrambe le versioni)
+
+1. Vai nella sezione **Classifica** e scrivi la tua email: arriva un **codice** (se non lo trovi guarda nello spam).
+2. Inserisci il codice e scegli il tuo nome (o soprannome).
+3. Inserisci il **codice di invito del gruppo**: chi è già dentro lo trova in Classifica (tocca il codice per copiarlo).
+
+Con lo stesso account puoi usare app e web app insieme: catture, foto e spot sono gli stessi. Se cambi telefono o
+reinstalli l'app, rifai l'accesso e il diario torna da solo, foto comprese.
+
+---
+
+## Cosa fa
+
+**Meteo** — previsione ora per ora di vento, raffiche, onde, pressione, temperatura dell'aria e dell'acqua e marea,
+con sole e luna. Ogni ora ha un **indice di attività** (0–100) che stima quanto è probabile che i pesci mangino,
+e la giornata mostra i momenti migliori. Il luogo è la posizione attuale, uno spot salvato o un punto scelto sulla mappa.
+
+**Diario** — ogni cattura ha specie, numero, data e ora, posizione (GPS, spot o mappa), luogo, foto, misura,
+tecnica, esca, note e il meteo di quel momento allegato in automatico. Si possono registrare anche le **uscite
+senza catture**. Se la specie non è nel catalogo si scrive a mano, oppure si sceglie **"Non so la specie"** con una
+foto. Vista per giorno o per specie, ed **esportazione in CSV** per Excel o Fogli Google.
+
+**Catalogo** — due sezioni:
+- **Specie**: le schede dei pesci (riconoscimento, specie simili, misura minima di legge, periodo, tecniche, esche,
+  cucina), con le proprie catture di ognuna.
+- **Mappa**: i posti di pesca del gruppo. Verde: posizioni condivise con catture; grigio: senza catture;
+  azzurro: le proprie catture con posizione privata; arancio: i propri spot. Le catture vicine a uno spot finiscono
+  nel suo segnaposto. Il bottone in basso a destra filtra per tipo, "solo le mie" e periodo; tenendo premuto sulla
+  mappa si salva uno spot.
+
+**Classifica** — classifica del gruppo per mese, anno e sempre, bacheca delle ultime catture e profilo di ognuno
+con statistiche e calendario delle uscite.
+
+### Privacy
+
+- Sul server c'è tutto il diario, come copia di sicurezza, ma **gli altri vedono solo quello che condividi**:
+  specie, numero, misura, data, tecnica ed esca sempre; posizione e meteo solo con **"Condividi posizione"**;
+  la foto solo con **"Condividi foto"**. **Luogo e note restano sempre privati**, e gli spot li vedi solo tu.
+- Il server lo garantisce da solo (regole del database), non solo l'app.
+- L'amministratore del progetto Supabase, dal pannello di controllo, può tecnicamente vedere tutti i dati.
+
+---
+
+## Per chi sviluppa
+
+### Struttura
 
 ```
-catalogo/            catalogo delle specie, pubblicato su GitHub
-  specie.json        le schede (oggi: menola, fragolino, mormora, tanuta)
-  versione.json      solo il numero di versione: l'app lo legge per sapere se riscaricare specie.json
-  img/               le foto
+androidApp/          app Android (Kotlin, Jetpack Compose): schermate, foto, GPS, mappa OpenStreetMap
+shared/              logica comune (Kotlin Multiplatform): catalogo, diario (Room), meteo Open-Meteo, maree,
+                     sole e luna, indice di attività, gruppo e copia di sicurezza (Supabase), mappa del catalogo
+web/                 web app (Preact + Vite + Leaflet), stesse schermate dell'app Android, pubblicata su GitHub Pages
+catalogo/            catalogo delle specie, letto da app e web app direttamente da GitHub
+  specie.json        le schede
+  versione.json      solo il numero di versione: si riscarica specie.json solo se cambia
+  img/               le foto delle specie
+  CREDITI.md         autori e licenze delle foto prese da fuori
 config/
-  indice.json        pesi dell'indice di attività (mangianza), scaricati dall'app all'avvio
-shared/              logica comune (KMP): catalogo, diario (Room), meteo Open-Meteo, maree,
-                     sole e luna, indice di attività
-androidApp/          app Android: schermate Compose, foto, GPS, mappa OpenStreetMap
+  indice.json        pesi dell'indice di attività, scaricati all'avvio
+supabase/            script SQL del database e configurazione delle email (CONFIGURAZIONE.md)
+download/            HookGang.apk, l'ultima versione dell'app Android firmata
+firma/               chiave di firma dell'APK (esclusa da Git)
 ```
 
-## Come funziona il catalogo
+### Server (Supabase)
 
-1. All'avvio l'app mostra subito la copia locale: quella scaricata l'ultima volta oppure, al primo avvio,
-   quella inclusa nell'APK (la cartella `catalogo/` viene copiata negli asset in fase di build).
-2. Poi scarica `catalogo/versione.json` da GitHub. Solo se il numero è più alto della copia locale
-   scarica `specie.json` e lo salva in cache. Senza rete resta tutto com'è.
-3. Le foto si caricano da GitHub e restano nella cache delle immagini; se non c'è rete si usa la copia nell'APK.
+Il database, l'accesso con codice via email, le foto e le regole di privacy sono su Supabase (piano gratuito).
+Per un progetto nuovo:
 
-Il repository GitHub è impostato in `gradle.properties` (`catalogo.repo` e `catalogo.branch`).
-Finché il repository non esiste o è privato, la riga di stato nel Catalogo dice "offline" e l'app usa la copia inclusa.
-**Il repository deve essere pubblico**, perché l'app legge i file da `raw.githubusercontent.com` senza login.
+1. Supabase → SQL Editor → esegui `supabase/schema.sql` (crea tutto: tabelle, regole, vista delle catture del gruppo,
+   classifica, spot, archivi delle foto).
+2. Esegui `supabase/curatore_catalogo.sql`, mettendo nell'ultima istruzione l'email di chi cura il catalogo.
+3. Configura le email del codice seguendo `supabase/CONFIGURAZIONE.md`.
 
-## Aggiungere o modificare una specie
+Gli altri script (`uscite_vuote.sql`, `backup_privato.sql`, `tecnica_esca_pubbliche.sql`, …) aggiornano un database
+già esistente e sono già compresi in `schema.sql`. L'azione `.github/workflows/supabase-sveglia.yml` tiene sveglio il
+progetto gratuito, che altrimenti va in pausa dopo una settimana senza uso.
 
-1. Modifica `catalogo/specie.json` (ed eventualmente aggiungi la foto in `catalogo/img/`).
-2. Aumenta `versione` **sia** in `specie.json` **sia** in `versione.json`.
-3. Controlla il file: `./gradlew :shared:jvmTest` (verifica JSON, id duplicati, foto mancanti, versioni coerenti).
-4. Commit e push: alla prossima apertura l'app di tutti scarica il catalogo nuovo.
+### Catalogo delle specie
 
-## Regolare l'indice di attività
+App e web app leggono `catalogo/` da `raw.githubusercontent.com`: **il repository deve restare pubblico**.
+All'avvio mostrano la copia salvata (o quella inclusa nell'APK) e scaricano `specie.json` solo se `versione.json`
+è cambiato.
 
-L'indice (0–100, ora per ora) somma una base, i periodi solunari (luna al transito e al sorgere/tramonto,
-pesati con la fase), alba e tramonto e il cambio di marea; toglie punti con pressione in forte calo,
-mare mosso e vento forte. Tutti i numeri sono in `config/indice.json`:
+Le specie nuove arrivano dalle catture: nel Catalogo, chi cura il catalogo vede **"N specie da schedare"** (nomi
+scritti a mano e "Non so la specie" di tutto il gruppo) e con **"Scarica per il catalogo"** ottiene uno ZIP con
+l'elenco e le foto. Per aggiornare:
 
-1. Cambia i valori (le durate sono in minuti, le soglie in hPa, metri e nodi).
-2. Aumenta `versione`.
-3. Controlla con `./gradlew :shared:jvmTest` (segnala nomi sbagliati e valori assurdi).
-4. Commit e push: l'app scarica i pesi nuovi alla prossima apertura.
+1. Aggiungi le schede in `catalogo/specie.json`, con la foto in `catalogo/img/` (quella della cattura; se manca, una
+   foto con licenza libera citata in `catalogo/CREDITI.md`).
+2. In ogni scheda nuova metti `alias` (altri nomi con cui la si scrive) e `catture` (gli identificativi delle catture
+   riconosciute dalla foto): app e web app collegano da sole quelle catture alla scheda.
+3. Aumenta `versione` **sia** in `specie.json` **sia** in `versione.json`.
+4. Controlla con `./gradlew :shared:jvmTest` (JSON valido, id unici, foto presenti, versioni coerenti).
+5. Commit e push: alla prossima apertura tutti vedono il catalogo nuovo.
 
-## Compilare e installare
+### Indice di attività
 
-Aprire la cartella in Android Studio e premere Run, oppure da terminale:
+L'indice (0–100, ora per ora) somma una base, i periodi solunari (luna al transito e al sorgere/tramonto, pesati
+con la fase), alba e tramonto e il cambio di marea; toglie punti con pressione in forte calo, mare mosso e vento
+forte. Tutti i numeri sono in `config/indice.json`: cambia i valori, aumenta `versione`, controlla con
+`./gradlew :shared:jvmTest`, commit e push.
+
+### Compilare
+
+App Android (serve il JDK di Android Studio):
 
 ```
-./gradlew :androidApp:assembleDebug
+./gradlew :shared:jvmTest              # test della logica comune
+./gradlew :androidApp:assembleRelease  # APK firmato: androidApp/build/outputs/apk/release/
 ```
 
-L'APK è in `androidApp/build/outputs/apk/debug/androidApp-debug.apk`.
+Per pubblicare una versione nuova: aumenta `versionCode` e `versionName` in `androidApp/build.gradle.kts`,
+compila la release e copiala in `download/HookGang.apk`, poi commit e push.
 
-## Firma dell'APK
+Web app:
+
+```
+cd web
+npm ci
+npm run dev      # anteprima su http://localhost:5173/Hook-Gang/ (con ?prova un utente finto)
+npm run build
+```
+
+Ogni push che tocca `web/` la pubblica da solo su GitHub Pages (`.github/workflows/pwa.yml`).
+
+### Firma dell'APK
 
 Gli APK di release si firmano con la chiave in `firma/` (`hookgang.jks` e `firma.properties`, con la password).
 La cartella è esclusa da Git: **tienine una copia di sicurezza fuori dal PC**. Con un'altra chiave gli aggiornamenti
