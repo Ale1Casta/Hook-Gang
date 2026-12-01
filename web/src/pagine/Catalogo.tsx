@@ -6,7 +6,7 @@ import {
 } from '../dati/catalogo'
 import type { CatturaGruppo, StatoGruppo } from '../dati/gruppo'
 import { Giro, Icona } from '../ui'
-import { conFoto, daSchedare, manda, persone, raggruppa, ultima, type Voce } from '../dati/schedare'
+import { conFoto, curoIlCatalogo, daSchedare, manda, persone, raggruppa, ultima, type Voce } from '../dati/schedare'
 import { messaggio } from '../dati/supabase'
 import { memoriaCatture } from './Classifica'
 
@@ -73,7 +73,8 @@ export function Catalogo({ stato: statoGruppo }: { stato: StatoGruppo }) {
   const [nDaSchedare, setNDaSchedare] = useState(0)
   const gruppo = statoGruppo.tipo === 'nelGruppo' ? statoGruppo.gruppo.id : null
   useEffect(() => {
-    if (gruppo) daSchedare(gruppo).then((l) => setNDaSchedare(raggruppa(l).length)).catch(() => {})
+    if (!gruppo) return
+    curoIlCatalogo().then((si) => { if (si) return daSchedare(gruppo).then((l) => setNDaSchedare(raggruppa(l).length)) }).catch(() => {})
   }, [gruppo])
   const [agg, setAgg] = useState<Aggiornamento>({ tipo: 'maiControllato' })
   const [, setGiro] = useState(0)
@@ -148,9 +149,14 @@ export function DaSchedare({ stato }: { stato: StatoGruppo }) {
   const [errore, setErrore] = useState<string | null>(null)
   const [invio, setInvio] = useState<string | null>(null)
   const [occupato, setOccupato] = useState(false)
+  const [curatore, setCuratore] = useState<boolean | null>(null)
   const gruppo = stato.tipo === 'nelGruppo' ? stato.gruppo : null
   useEffect(() => {
-    if (gruppo) daSchedare(gruppo.id).then((l) => setVoci(raggruppa(l))).catch((e) => setErrore(messaggio(e)))
+    if (!gruppo) return
+    curoIlCatalogo().then((si) => {
+      setCuratore(si)
+      if (si) return daSchedare(gruppo.id).then((l) => setVoci(raggruppa(l)))
+    }).catch((e) => setErrore(messaggio(e)))
   }, [gruppo?.id])
   const giorno = (ms: number) => new Date(ms).toLocaleDateString('it-IT', { day: 'numeric', month: 'short' })
   const invia = async () => {
@@ -169,7 +175,8 @@ export function DaSchedare({ stato }: { stato: StatoGruppo }) {
       <p class="tenue" style={{ margin: '0 4px 12px' }}>Specie scritte a mano o sconosciute nelle catture del gruppo. Mandale per aggiornare il catalogo: quando arrivano le schede nuove, le catture si collegano da sole.</p>
       {!gruppo && <p class="tenue">Entra nel gruppo dalla Classifica per vedere le specie da schedare.</p>}
       {errore && <p style={{ color: 'var(--errore)' }}>{errore}</p>}
-      {gruppo && !voci && !errore && <Giro />}
+      {curatore === false && <p class="tenue">L'elenco delle specie da schedare lo vede solo chi cura il catalogo.</p>}
+      {gruppo && curatore !== false && !voci && !errore && <Giro />}
       {voci?.length === 0 && <p class="tenue">Nessuna specie da schedare: tutte le catture hanno la loro scheda.</p>}
       {invio && <p class="piccolo tenue">{invio}</p>}
       <div class="colonna" style={{ gap: '10px' }}>

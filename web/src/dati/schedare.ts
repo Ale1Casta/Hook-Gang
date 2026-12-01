@@ -1,8 +1,15 @@
 import { SPECIE_SCONOSCIUTA, normalizzaNome } from './catalogo'
 import { leggiCatture, type CatturaGruppo } from './gruppo'
+import { supabase } from './supabase'
 
 /** Come DaSchedare.kt: le catture del gruppo con una specie non ancora in catalogo, raggruppate per nome. */
 export interface Voce { nome: string; sconosciuta: boolean; catture: CatturaGruppo[] }
+
+/** true se questo account cura il catalogo (tabella curatori_catalogo): vede le specie da schedare. */
+export async function curoIlCatalogo(): Promise<boolean> {
+  const { data, error } = await supabase.from('curatori_catalogo').select('profilo_id')
+  return !error && (data?.length ?? 0) > 0
+}
 
 export const daSchedare = (gruppo: string) =>
   leggiCatture((q) => q.eq('gruppo_id', gruppo).is('specie_id', null).gt('numero', 0).order('data_ora', { ascending: false }))
@@ -71,6 +78,8 @@ export async function manda(voci: Voce[], gruppo: string): Promise<'condiviso' |
   }
   const t = testo(voci, gruppo, (c) => nomi.get(c.id))
   await navigator.clipboard?.writeText(t).catch(() => {})
+  // L'elenco va anche come file (il primo): alcune app ignorano il testo quando ci sono foto.
+  file.unshift(new File([t], 'specie-da-schedare.txt', { type: 'text/plain' }))
   const dati: ShareData = file.length && navigator.canShare?.({ files: file }) ? { text: t, files: file } : { text: t }
   if (navigator.share) {
     try { await navigator.share(dati); return 'condiviso' } catch (e) { if ((e as Error).name === 'AbortError') return 'annullato' }

@@ -227,6 +227,10 @@ class GruppoRepository(
         return leggiCatture("&gruppo_id=eq.${g.id}&numero=gt.0&order=data_ora.desc&limit=$quante")
     }
 
+    /** true se questo account cura il catalogo (tabella curatori_catalogo): vede le specie da schedare. */
+    suspend fun curoIlCatalogo(): Boolean =
+        runCatching { leggiLista("/rest/v1/curatori_catalogo?select=profilo_id").isNotEmpty() }.getOrDefault(false)
+
     /** Le catture del gruppo con una specie non ancora in catalogo, per l'elenco "da schedare". */
     suspend fun daSchedare(): List<DaSchedare.Cattura> {
         val g = gruppoAttuale ?: return emptyList()

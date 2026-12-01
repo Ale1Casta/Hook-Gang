@@ -80,6 +80,8 @@ import java.net.URL
 data class DaSchedareUi(
     val caricamento: Boolean = true,
     val nelGruppo: Boolean = false,
+    /** Solo chi cura il catalogo vede l'elenco e lo manda. */
+    val curatore: Boolean = false,
     val errore: String? = null,
     val voci: List<DaSchedare.Voce> = emptyList(),
     val invioInCorso: Boolean = false,
@@ -103,6 +105,8 @@ class DaSchedareViewModel(private val gruppo: GruppoRepository) : ViewModel() {
             val nel = gruppo.stato.value is StatoGruppo.NelGruppo
             _ui.update { it.copy(nelGruppo = nel, errore = null, caricamento = it.voci.isEmpty() && nel) }
             if (!nel) return@launch _ui.update { it.copy(caricamento = false, voci = emptyList()) }
+            if (!gruppo.curoIlCatalogo()) return@launch _ui.update { it.copy(caricamento = false, curatore = false, voci = emptyList()) }
+            _ui.update { it.copy(curatore = true) }
             try {
                 val voci = DaSchedare.raggruppa(gruppo.daSchedare())
                 _ui.update { it.copy(caricamento = false, voci = voci) }
@@ -137,18 +141,21 @@ class DaSchedareViewModel(private val gruppo: GruppoRepository) : ViewModel() {
             val testo = DaSchedare.testo(
                 voci, nomeGruppo, Formati.giornoNumerico(System.currentTimeMillis()), Formati::giornoNumerico,
             ) { nomi[it.uuid] }
-            // Alcune app ignorano il testo quando ci sono più foto: lo si copia anche negli appunti.
+            // Alcune app ignorano il testo quando ci sono foto: l'elenco va anche come file allegato
+            // (il primo) e negli appunti, così non si perde la voce di una specie senza foto.
             withContext(Dispatchers.Main) {
                 (contesto.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
                     .setPrimaryClip(ClipData.newPlainText("Specie da schedare", testo))
             }
-            val invio = if (foto.isEmpty()) {
-                Intent(Intent.ACTION_SEND).setType("text/plain")
-            } else {
-                Intent(Intent.ACTION_SEND_MULTIPLE).setType("image/jpeg")
-                    .putParcelableArrayListExtra(Intent.EXTRA_STREAM, foto)
-                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            val elenco = File(cartella, "specie-da-schedare.txt").apply { writeText(testo) }
+            val allegati = ArrayList<Uri>().apply {
+                add(FileProvider.getUriForFile(contesto, "${contesto.packageName}.foto", elenco))
+                addAll(foto)
             }
+            val invio = Intent(Intent.ACTION_SEND_MULTIPLE)
+                .setType(if (foto.isEmpty()) "text/plain" else "*/*")
+                .putParcelableArrayListExtra(Intent.EXTRA_STREAM, allegati)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             Intent.createChooser(
                 invio.putExtra(Intent.EXTRA_TEXT, testo).putExtra(Intent.EXTRA_SUBJECT, "Hook Gang · specie da schedare"),
                 "Manda per il catalogo",
@@ -224,6 +231,7 @@ fun DaSchedareScreen(onIndietro: () -> Unit, vm: DaSchedareViewModel = viewModel
                         Box(Modifier.fillMaxWidth().padding(32.dp), Alignment.Center) { CircularProgressIndicator() }
                     }
                     !ui.nelGruppo -> item { Text("Entra nel gruppo dalla Classifica per vedere le specie da schedare.") }
+                    !ui.curatore -> item { Text("L'elenco delle specie da schedare lo vede solo chi cura il catalogo.") }
                     ui.errore != null -> item { Text("${ui.errore}", color = MaterialTheme.colorScheme.error) }
                     ui.voci.isEmpty() -> item { Text("Nessuna specie da schedare: tutte le catture hanno la loro scheda.") }
                     else -> items(ui.voci, key = { it.catture.first().uuid }) { VoceDaSchedare(it) }
