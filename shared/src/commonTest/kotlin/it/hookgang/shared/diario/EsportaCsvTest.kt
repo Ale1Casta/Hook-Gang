@@ -44,6 +44,19 @@ class EsportaCsvTest {
     }
 
     @Test
+    fun uscitaSenzaCatture() {
+        val r = csv(cattura(1, 1000, specieId = null).copy(numero = 0, rilasciati = false)).trimEnd().split("\r\n")[1]
+        assertTrue(r.startsWith("d1000;o1000;Nessuna cattura;;;0;;"))
+    }
+
+    @Test
+    fun bozzaSenzaCattureValidaSenzaSpecie() {
+        assertEquals(null, BozzaCattura(dataOra = 1, numero = 0).errore())
+        assertEquals(ErroreBozza.SpecieMancante, BozzaCattura(dataOra = 1, numero = 1).errore())
+        assertEquals(ErroreBozza.NumeroNonValido, BozzaCattura(dataOra = 1, numero = -1).errore())
+    }
+
+    @Test
     fun numeriSenzaZeriInutili() {
         assertEquals("3", EsportaCsv.numero(3.0, 1))
         assertEquals("14,5", EsportaCsv.numero(14.5, 1))

@@ -71,8 +71,9 @@ export const versioneCatalogo = () => versione
 export const origineCatalogo = () => origine
 export const specieDa = (id?: string | null) => (id ? specie.find((s) => s.id === id) : undefined)
 export const urlFoto = (s?: Specie) => (s?.foto ? CATALOGO_URL + s.foto : undefined)
-export const nomeSpecie = (id?: string | null, libera?: string | null) =>
-  specieDa(id)?.nome ?? libera ?? 'Specie da schedare'
+/** Nome della specie; con numero 0 è un'uscita senza catture. */
+export const nomeSpecie = (id?: string | null, libera?: string | null, numero?: number) =>
+  numero === 0 ? 'Uscita senza catture' : specieDa(id)?.nome ?? libera ?? 'Specie da schedare'
 
 export const misuraMinimaTesto = (s: Specie) => (s.misuraMinimaCm != null ? `${s.misuraMinimaCm} cm` : 'Nessuna')
 export function tagliaComuneTesto(s: Specie): string | null {

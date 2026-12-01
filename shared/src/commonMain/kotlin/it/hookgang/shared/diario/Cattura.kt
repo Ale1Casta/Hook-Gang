@@ -25,6 +25,7 @@ data class Cattura(
     val specieId: String?,
     /** Nome scritto a mano quando la specie non è ancora nel catalogo. */
     val specieLibera: String?,
+    /** Pesci presi; 0 per un'uscita senza catture (senza specie). */
     val numero: Int,
     /** Millisecondi dal 1/1/1970 (UTC). */
     val dataOra: Long,
@@ -50,6 +51,9 @@ data class Cattura(
     val inviata: Long? = null,
 ) {
     val haPosizione: Boolean get() = lat != null && lon != null
+
+    /** Uscita registrata senza aver preso niente: serve all'indice per sapere anche quando non abboccano. */
+    val senzaCatture: Boolean get() = numero == 0
 }
 
 /** Totali per specie, per la vista "Per specie" del diario. */

@@ -29,6 +29,7 @@ interface CatturaDao {
                SUM(numero) AS pesci,
                MAX(dataOra) AS ultima
         FROM catture
+        WHERE numero > 0
         GROUP BY specieId, CASE WHEN specieId IS NULL THEN lower(trim(specieLibera)) END
         ORDER BY pesci DESC, ultima DESC
         """

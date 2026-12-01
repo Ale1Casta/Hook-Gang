@@ -37,7 +37,8 @@ export function DettaglioCattura({ stato, id, diario = false }: { stato: StatoGr
     }
   }
   const specie = specieDa(c?.specieId)
-  const nome = c ? nomeSpecie(c.specieId, c.specieLibera) : 'Cattura'
+  const nome = c ? nomeSpecie(c.specieId, c.specieLibera, c.numero) : 'Cattura'
+  const vuota = c?.numero === 0
 
   return (
     <main class="pagina">
@@ -65,11 +66,11 @@ export function DettaglioCattura({ stato, id, diario = false }: { stato: StatoGr
                   <div style={{ fontSize: '28px', fontWeight: 650 }}>{nome}</div>
                   {specie?.scientifico && <div class="tenue" style={{ fontStyle: 'italic', fontSize: '17px' }}>{specie.scientifico}</div>}
                 </div>
-                <div style={{ fontSize: '28px', fontWeight: 650, color: 'var(--verde)' }}>× {c.numero}</div>
+                {!vuota && <div style={{ fontSize: '28px', fontWeight: 650, color: 'var(--verde)' }}>× {c.numero}</div>}
               </div>
-              {(!specie || c.rilasciati > 0) && (
+              {((!specie && !vuota) || c.rilasciati > 0) && (
                 <div class="riga" style={{ gap: '6px' }}>
-                  {diario && !specie && <Etichetta testo="Da schedare" />}
+                  {diario && !specie && !vuota && <Etichetta testo="Da schedare" />}
                   {c.rilasciati > 0 && <Etichetta testo={!diario && c.rilasciati < c.numero ? `${c.rilasciati} rilasciati` : 'Rilasciati'} stagione />}
                 </div>
               )}
@@ -120,8 +121,10 @@ export function DettaglioCattura({ stato, id, diario = false }: { stato: StatoGr
       {conferma && c && (
         <div class="dialogo-fondo" onClick={() => setConferma(false)}>
           <div class="dialogo colonna" onClick={(e) => e.stopPropagation()}>
-            <b style={{ fontSize: '18px' }}>Eliminare la cattura?</b>
-            <span class="tenue">{nome} × {c.numero} del {new Date(c.dataOra).toLocaleDateString('it-IT')}. Anche la foto verrà cancellata. Non si può annullare.</span>
+            <b style={{ fontSize: '18px' }}>{vuota ? "Eliminare l'uscita?" : 'Eliminare la cattura?'}</b>
+            <span class="tenue">{vuota
+              ? `Uscita senza catture del ${new Date(c.dataOra).toLocaleDateString('it-IT')}. Non si può annullare.`
+              : `${nome} × ${c.numero} del ${new Date(c.dataOra).toLocaleDateString('it-IT')}. Anche la foto verrà cancellata. Non si può annullare.`}</span>
             <button class="bottone" style={{ background: 'var(--errore)', color: 'var(--fondo)' }} onClick={elimina}><Icona nome="cestino" /> Elimina</button>
             <button class="bottone testo" onClick={() => setConferma(false)}>Annulla</button>
           </div>

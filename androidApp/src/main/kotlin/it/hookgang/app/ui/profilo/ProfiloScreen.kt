@@ -1,5 +1,6 @@
 package it.hookgang.app.ui.profilo
 
+import androidx.compose.material.icons.outlined.DoNotDisturbOn
 import it.hookgang.app.ui.tema.spazioBarra
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -221,7 +222,7 @@ private fun Riassunto(s: Statistiche, vm: ProfiloViewModel) {
 }
 
 private fun nomeSpecie(v: VoceProfilo, vm: ProfiloViewModel) =
-    vm.specie(v.specieId)?.nome ?: v.specieLibera ?: "Specie da schedare"
+    if (v.senzaCatture) "Uscita senza catture" else vm.specie(v.specieId)?.nome ?: v.specieLibera ?: "Specie da schedare"
 
 @Composable
 private fun Numero(valore: Int, etichetta: String, modifier: Modifier) {
@@ -239,7 +240,10 @@ private fun Dettaglio(etichetta: String, valore: String) {
     }
 }
 
-/** Calendario del mese: i giorni con catture hanno un cerchio, più pieno se i pesci sono di più. */
+/**
+ * Calendario del mese: i giorni con catture hanno un cerchio, più pieno se i pesci sono di più;
+ * quelli usciti senza catture solo il bordo.
+ */
 @Composable
 private fun Calendario(
     mese: java.time.YearMonth,
@@ -295,22 +299,29 @@ private fun Calendario(
                             if (indice in 0 until mese.lengthOfMonth()) {
                                 val giorno = primo.plusDays(indice.toLong())
                                 val n = pesci[giorno] ?: 0
+                                val uscita = giorno in pesci
                                 val selezionato = giorno == scelto
                                 val intensita = if (n > 0) 0.35f + 0.65f * (n.toFloat() / massimo) else 0f
                                 Box(
                                     Modifier.fillMaxSize().clip(CircleShape)
                                         .background(if (n > 0) colori.primary.copy(alpha = intensita) else colori.surfaceContainerLow)
-                                        .let { if (selezionato) it.border(2.dp, colori.tertiary, CircleShape) else it }
-                                        .let { if (n > 0) it.clickable { onGiorno(giorno) } else it },
+                                        .let {
+                                            when {
+                                                selezionato -> it.border(2.dp, colori.tertiary, CircleShape)
+                                                uscita && n == 0 -> it.border(1.5.dp, colori.primary.copy(alpha = 0.6f), CircleShape)
+                                                else -> it
+                                            }
+                                        }
+                                        .let { if (uscita) it.clickable { onGiorno(giorno) } else it },
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     Text(
                                         "${giorno.dayOfMonth}",
                                         style = MaterialTheme.typography.bodyMedium,
-                                        fontWeight = if (giorno == oggi || n > 0) FontWeight.Bold else FontWeight.Normal,
+                                        fontWeight = if (giorno == oggi || uscita) FontWeight.Bold else FontWeight.Normal,
                                         color = when {
                                             n > 0 && intensita > 0.6f -> colori.onPrimary
-                                            n > 0 -> colori.onSurface
+                                            uscita -> colori.onSurface
                                             giorno == oggi -> colori.primary
                                             else -> colori.onSurfaceVariant
                                         },
@@ -337,7 +348,11 @@ private fun RigaCattura(v: VoceProfilo, vm: ProfiloViewModel, onApri: () -> Unit
                 if (v.urlFoto != null) {
                     AsyncImage(model = v.urlFoto, contentDescription = nome, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 } else {
-                    Icon(Icons.Outlined.Phishing, null, tint = MaterialTheme.colorScheme.outline)
+                    Icon(
+                        if (v.senzaCatture) Icons.Outlined.DoNotDisturbOn else Icons.Outlined.Phishing,
+                        null,
+                        tint = MaterialTheme.colorScheme.outline,
+                    )
                 }
             }
             Spacer(Modifier.width(12.dp))

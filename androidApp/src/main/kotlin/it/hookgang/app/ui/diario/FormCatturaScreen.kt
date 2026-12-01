@@ -1,5 +1,6 @@
 package it.hookgang.app.ui.diario
 
+import it.hookgang.app.ui.tema.SelettorePillola
 import androidx.compose.material.icons.outlined.Bookmark
 import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material.icons.outlined.Map
@@ -133,7 +134,16 @@ fun FormCatturaScreen(
 
     Column(Modifier.fillMaxSize()) {
         TopAppBar(
-            title = { Text(if (ui.modifica) "Modifica cattura" else "Nuova cattura") },
+            title = {
+                Text(
+                    when {
+                        ui.senzaCatture && ui.modifica -> "Modifica uscita"
+                        ui.senzaCatture -> "Uscita senza catture"
+                        ui.modifica -> "Modifica cattura"
+                        else -> "Nuova cattura"
+                    }
+                )
+            },
             navigationIcon = {
                 IconButton(onClick = onChiudi) { Icon(Icons.Outlined.Close, contentDescription = "Chiudi senza salvare") }
             },
@@ -152,8 +162,24 @@ fun FormCatturaScreen(
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             Spacer(Modifier.height(0.dp))
-            SceltaSpecie(ui, vm)
-            Numero(ui.bozza.numero, vm::numero)
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                SelettorePillola(
+                    voci = listOf("Cattura", "Senza catture"),
+                    selezionata = if (ui.senzaCatture) 1 else 0,
+                    onSeleziona = { vm.senzaCatture(it == 1) },
+                )
+                if (ui.senzaCatture) {
+                    Text(
+                        "Sei uscito ma non hai preso niente: registrarlo aiuta l'indice a capire anche quando non abboccano.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            if (!ui.senzaCatture) {
+                SceltaSpecie(ui, vm)
+                Numero(ui.bozza.numero, vm::numero)
+            }
             DataOra(ui.bozza.dataOra, vm::impostaData, vm::impostaOra)
             PosizioneCattura(
                 ui,
@@ -164,12 +190,14 @@ fun FormCatturaScreen(
                 onMappa = onScegliSullaMappa,
             )
             Luogo(ui, vm)
-            FotoCattura(
-                ui = ui,
-                onScatta = { fotocamera.launch(vm.nuovoScatto()) },
-                onGalleria = { galleria.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-                onRimuovi = vm::rimuoviFoto,
-            )
+            if (!ui.senzaCatture) {
+                FotoCattura(
+                    ui = ui,
+                    onScatta = { fotocamera.launch(vm.nuovoScatto()) },
+                    onGalleria = { galleria.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                    onRimuovi = vm::rimuoviFoto,
+                )
+            }
             Dettagli(ui, vm)
             Condivisione(ui, vm)
             Spacer(Modifier.height(8.dp))
@@ -186,7 +214,13 @@ fun FormCatturaScreen(
                     .height(52.dp),
             ) {
                 if (ui.salvataggio) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-                else Text(if (ui.haSpecie) "Salva cattura" else "Scegli la specie per salvare")
+                else Text(
+                    when {
+                        ui.senzaCatture -> "Salva uscita"
+                        ui.haSpecie -> "Salva cattura"
+                        else -> "Scegli la specie per salvare"
+                    }
+                )
             }
         }
     }
@@ -559,7 +593,7 @@ private fun Dettagli(ui: FormUi, vm: FormCatturaViewModel) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Titolo("Dettagli (facoltativi)")
 
-        OutlinedTextField(
+        if (!ui.senzaCatture) OutlinedTextField(
             value = ui.lunghezzaTesto,
             onValueChange = vm::lunghezza,
             label = { Text("Lunghezza del pesce più piccolo (cm)") },
@@ -591,7 +625,7 @@ private fun Dettagli(ui: FormUi, vm: FormCatturaViewModel) {
             onCambia = { t -> vm.modifica { it.copy(esca = t) } },
         )
 
-        RigaInterruttore(
+        if (!ui.senzaCatture) RigaInterruttore(
             titolo = "Rilasciati",
             descrizione = "Contano comunque in classifica",
             attivo = b.rilasciati,
@@ -639,12 +673,17 @@ private fun Condivisione(ui: FormUi, vm: FormCatturaViewModel) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Titolo("Condivisione con il gruppo")
         Text(
-            "Al gruppo arrivano solo specie, numero, misura e data. Con la posizione condivisa anche " +
-                "il punto, il meteo, la tecnica e l'esca. Luogo e note restano sempre sul telefono.",
+            if (ui.senzaCatture) {
+                "Al gruppo arriva solo la data: conta nei tuoi giorni di pesca, non in classifica né in bacheca. " +
+                    "Con la posizione condivisa anche il punto, il meteo, la tecnica e l'esca. Luogo e note restano sul telefono."
+            } else {
+                "Al gruppo arrivano solo specie, numero, misura e data. Con la posizione condivisa anche " +
+                    "il punto, il meteo, la tecnica e l'esca. Luogo e note restano sempre sul telefono."
+            },
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        RigaInterruttore(
+        if (!ui.senzaCatture) RigaInterruttore(
             titolo = "Condividi foto",
             descrizione = if (b.fotoPath == null) "Nessuna foto" else null,
             attivo = b.fotoCondivisa,

@@ -36,7 +36,7 @@ export function creaCsv(catture: CatturaGruppo[]): string {
     const m = (c.meteo ?? {}) as Record<string, any>
     righe.push([
       data(c.dataOra), ora(c.dataOra),
-      s?.nome ?? c.specieLibera ?? c.specieId ?? '', s?.scientifico ?? '', s ? '' : 'sì',
+      c.numero === 0 ? 'Nessuna cattura' : s?.nome ?? c.specieLibera ?? c.specieId ?? '', s?.scientifico ?? '', s || c.numero === 0 ? '' : 'sì',
       String(c.numero), c.rilasciati > 0 ? 'sì' : '', numero(c.lunghezzaCm, 1),
       p.luogo ?? '', numero(c.lat, 6), numero(c.lon, 6), c.tecnica ?? '', c.esca ?? '', p.note ?? '',
       c.urlFoto ? 'condivisa' : '', c.lat != null ? 'sì' : '',
@@ -53,13 +53,14 @@ export function creaCsv(catture: CatturaGruppo[]): string {
 }
 
 /**
- * Salva il CSV (UTF-8 con BOM, per gli accenti in Excel). Sul telefono apre il pannello di condivisione,
- * da cui si salva in File o lo si manda; altrimenti lo scarica.
+ * Salva il CSV (UTF-8 con BOM, per gli accenti in Excel). Su iPhone apre il pannello di condivisione,
+ * da cui si salva in File o lo si manda; su Android e da computer lo scarica.
  */
 export async function salvaCsv(catture: CatturaGruppo[]): Promise<void> {
   const nome = `hook-gang-diario-${new Date().toISOString().slice(0, 10)}.csv`
   const file = new File(['﻿' + creaCsv(catture)], nome, { type: 'text/csv' })
-  if (navigator.canShare?.({ files: [file] })) {
+  // Su iPhone il pannello di condivisione è l'unico modo per salvare in File; su Android si scarica in Download.
+  if (!/Android/i.test(navigator.userAgent) && navigator.canShare?.({ files: [file] })) {
     try { await navigator.share({ files: [file], title: nome }); return } catch (e) { if ((e as Error).name === 'AbortError') return }
   }
   const url = URL.createObjectURL(file)

@@ -78,6 +78,9 @@ data class CatturaGruppo(
 ) {
     /** Foto o posizione condivise: le altre contano nelle statistiche ma non si mostrano nel calendario. */
     val condivisa: Boolean get() = urlFoto != null || lat != null
+
+    /** Uscita senza catture: conta nei giorni di pesca, non nella classifica né nella bacheca. */
+    val senzaCatture: Boolean get() = numero == 0
 }
 
 /** A che punto è l'utente: accesso, nome, gruppo. */
@@ -206,7 +209,7 @@ class GruppoRepository(
     /** Le ultime catture del gruppo, con i link alle foto condivise (validi un'ora). */
     suspend fun bacheca(quante: Int = 30): List<CatturaGruppo> {
         val g = gruppoAttuale ?: return emptyList()
-        return leggiCatture("&gruppo_id=eq.${g.id}&order=data_ora.desc&limit=$quante")
+        return leggiCatture("&gruppo_id=eq.${g.id}&numero=gt.0&order=data_ora.desc&limit=$quante")
     }
 
     /** Tutte le catture di un compagno nel gruppo, per il suo profilo. */
@@ -379,9 +382,9 @@ class GruppoRepository(
                 put("profilo_id", utente)
                 put("gruppo_id", gruppo)
                 put("specie_id", c.specieId)
-                put("specie_libera", if (c.specieId == null) c.specieLibera ?: "?" else null)
-                put("numero", c.numero.coerceIn(1, 999))
-                put("rilasciati", if (c.rilasciati) c.numero.coerceIn(1, 999) else 0)
+                put("specie_libera", if (c.specieId == null && !c.senzaCatture) c.specieLibera ?: "?" else null)
+                put("numero", c.numero.coerceIn(0, 999))
+                put("rilasciati", if (c.rilasciati && !c.senzaCatture) c.numero.coerceIn(1, 999) else 0)
                 put("lunghezza_cm", c.lunghezzaCm)
                 put("data_ora", Instant.fromEpochMilliseconds(c.dataOra).toString())
                 put("tecnica", if (posizione) c.tecnica else null)

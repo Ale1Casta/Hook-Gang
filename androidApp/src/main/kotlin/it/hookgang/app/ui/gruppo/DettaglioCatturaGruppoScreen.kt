@@ -51,7 +51,7 @@ fun DettaglioCatturaGruppoScreen(
     onApriMappa: (lat: Double, lon: Double, titolo: String) -> Unit,
 ) {
     val specie = specieDi(c?.specieId)
-    val nome = specie?.nome ?: c?.specieLibera ?: "Cattura"
+    val nome = if (c?.senzaCatture == true) "Uscita senza catture" else specie?.nome ?: c?.specieLibera ?: "Cattura"
 
     Column(Modifier.fillMaxSize()) {
         TopAppBar(
@@ -85,7 +85,9 @@ fun DettaglioCatturaGruppoScreen(
                             )
                         }
                     }
-                    Text("× ${c.numero}", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
+                    if (!c.senzaCatture) {
+                        Text("× ${c.numero}", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
+                    }
                 }
                 if (c.rilasciati > 0) Etichetta(
                     if (c.rilasciati >= c.numero) "Rilasciati" else "${c.rilasciati} rilasciati",

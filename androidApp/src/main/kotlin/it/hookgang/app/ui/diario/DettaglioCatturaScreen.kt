@@ -108,7 +108,9 @@ fun DettaglioCatturaScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
-                    Text("× ${c.numero}", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
+                    if (!c.senzaCatture) {
+                        Text("× ${c.numero}", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
+                    }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     if (v.daSchedare) Etichetta("Da schedare", evidenza = false)
@@ -141,8 +143,8 @@ fun DettaglioCatturaScreen(
                             c.tecnica?.let { add("Tecnica" to it) }
                             c.esca?.let { add("Esca" to it) }
                             c.note?.let { add("Note" to it) }
-                            add("Condivisione" to listOf(
-                                if (c.fotoCondivisa) "foto condivisa" else "foto privata",
+                            add("Condivisione" to listOfNotNull(
+                                if (c.senzaCatture) null else if (c.fotoCondivisa) "foto condivisa" else "foto privata",
                                 if (c.posizioneCondivisa) "posizione condivisa" else "posizione privata",
                             ).joinToString(", "))
                         }
@@ -170,8 +172,13 @@ fun DettaglioCatturaScreen(
         if (confermaElimina) {
             AlertDialog(
                 onDismissRequest = { confermaElimina = false },
-                title = { Text("Eliminare la cattura?") },
-                text = { Text("${v.nome} × ${c.numero} del ${Formati.giornoNumerico(c.dataOra)}. Anche la foto verrà cancellata. Non si può annullare.") },
+                title = { Text(if (c.senzaCatture) "Eliminare l'uscita?" else "Eliminare la cattura?") },
+                text = {
+                    Text(
+                        if (c.senzaCatture) "Uscita senza catture del ${Formati.giornoNumerico(c.dataOra)}. Non si può annullare."
+                        else "${v.nome} × ${c.numero} del ${Formati.giornoNumerico(c.dataOra)}. Anche la foto verrà cancellata. Non si può annullare."
+                    )
+                },
                 confirmButton = {
                     TextButton(onClick = {
                         confermaElimina = false

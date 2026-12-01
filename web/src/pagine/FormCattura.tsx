@@ -4,7 +4,7 @@ import { comprimiFoto, luoghiRecenti, privatiDi, salvaCattura, type Bozza } from
 import type { StatoGruppo } from '../dati/gruppo'
 import { tuttiGliSpot, type Spot } from '../dati/spot'
 import { messaggio } from '../dati/supabase'
-import { Avviso, Icona, formato } from '../ui'
+import { Avviso, Icona, Selettore, formato } from '../ui'
 import { memoriaCatture } from './Classifica'
 import { SceltaPunto, type Scelta } from './SceltaPunto'
 
@@ -121,6 +121,15 @@ export function FormCattura({ stato, id }: { stato: StatoGruppo; id?: string }) 
   }
 
   const haSpecie = !!b.specieId || !!b.specieLibera?.trim()
+  const senza = b.numero === 0
+  /** Passa da cattura a uscita senza catture (e ritorno): senza catture non servono specie, misura né foto. */
+  const senzaCatture = (si: boolean) => {
+    if (si === senza) return
+    if (!si) return cambia({ numero: 1 })
+    setAnteprima(undefined)
+    setRicerca('')
+    cambia({ numero: 0, specieId: null, specieLibera: null, lunghezzaCm: null, rilasciati: false, foto: null, urlFotoAttuale: undefined, fotoCondivisa: false })
+  }
   const forseAltrove = !id && origine === 'gps' && Date.now() - b.dataOra > 3 * 3600_000
   const testoRicerca = ricerca.trim()
   const esatta = suggerimenti.some((s) => s.nome.toLowerCase() === testoRicerca.toLowerCase())
@@ -133,15 +142,20 @@ export function FormCattura({ stato, id }: { stato: StatoGruppo; id?: string }) 
     <main class="pagina" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 40px)' }}>
       <header class="testata">
         <button class="tondo" aria-label="Chiudi senza salvare" onClick={() => history.back()}><Icona nome="chiudi" /></button>
-        <h1 style={{ fontSize: '22px' }}>{id ? 'Modifica cattura' : 'Nuova cattura'}</h1>
-        <button class="bottone testo" style={{ width: 'auto', fontSize: '17px' }} disabled={!haSpecie || salvo} onClick={salva}>{salvo ? 'Salvo…' : 'Salva'}</button>
+        <h1 style={{ fontSize: '22px' }}>{senza ? (id ? 'Modifica uscita' : 'Uscita senza catture') : id ? 'Modifica cattura' : 'Nuova cattura'}</h1>
+        <button class="bottone testo" style={{ width: 'auto', fontSize: '17px' }} disabled={!(haSpecie || senza) || salvo} onClick={salva}>{salvo ? 'Salvo…' : 'Salva'}</button>
       </header>
 
       <div class="colonna" style={{ gap: '22px' }}>
         {errore && <Avviso testo={errore} />}
 
+        <section class="colonna" style={{ gap: '6px' }}>
+          <Selettore voci={[['cattura', 'Cattura'], ['senza', 'Senza catture']]} scelta={senza ? 'senza' : 'cattura'} onScegli={(v) => senzaCatture(v === 'senza')} />
+          {senza && <span class="piccolo tenue">Sei uscito ma non hai preso niente: registrarlo aiuta l'indice a capire anche quando non abboccano.</span>}
+        </section>
+
         {/* Specie */}
-        <section class="colonna" style={{ gap: '8px' }}>
+        {!senza && <section class="colonna" style={{ gap: '8px' }}>
           <Titolo testo="Specie" />
           {haSpecie ? (
             <div class="vetro riga" style={{ padding: '10px', background: 'var(--verde-tenue)', color: 'var(--su-verde-tenue)' }}>
@@ -173,10 +187,10 @@ export function FormCattura({ stato, id }: { stato: StatoGruppo; id?: string }) 
               </div>
             </>
           )}
-        </section>
+        </section>}
 
         {/* Numero */}
-        <section class="riga">
+        {!senza && <section class="riga">
           <div class="cresce">
             <Titolo testo="Numero" />
             <div class="piccolo tenue">Quanti pesci di questa specie</div>
@@ -186,7 +200,7 @@ export function FormCattura({ stato, id }: { stato: StatoGruppo; id?: string }) 
             <span style={{ minWidth: '56px' }}>{b.numero}</span>
             <button aria-label="Uno in più" onClick={() => cambia({ numero: Math.min(999, b.numero + 1) })}>+</button>
           </div>
-        </section>
+        </section>}
 
         {/* Quando */}
         <section class="colonna" style={{ gap: '8px' }}>
@@ -252,7 +266,7 @@ export function FormCattura({ stato, id }: { stato: StatoGruppo; id?: string }) 
         </section>
 
         {/* Foto */}
-        <section class="colonna" style={{ gap: '8px' }}>
+        {!senza && <section class="colonna" style={{ gap: '8px' }}>
           <Titolo testo="Foto (facoltativa)" />
           {anteprima ? (
             <div style={{ position: 'relative' }}>
@@ -269,29 +283,29 @@ export function FormCattura({ stato, id }: { stato: StatoGruppo; id?: string }) 
             </div>
           )}
           {erroreFoto && <span class="piccolo" style={{ color: 'var(--errore)' }}>Non riesco a leggere questa immagine.</span>}
-        </section>
+        </section>}
 
         {/* Dettagli */}
         <section class="colonna" style={{ gap: '12px' }}>
           <Titolo testo="Dettagli (facoltativi)" />
-          <label>
+          {!senza && <label>
             <span class="etichetta">Lunghezza del pesce più piccolo (cm)</span>
             <input class="campo" type="number" inputMode="decimal" min="0" step="0.5" value={b.lunghezzaCm ?? ''}
               onInput={(e) => { const v = parseFloat(e.currentTarget.value.replace(',', '.')); cambia({ lunghezzaCm: isNaN(v) || v <= 0 ? null : v }) }} />
             {specie?.misuraMinimaCm && <span class="piccolo tenue" style={{ margin: '4px 4px 0', display: 'block' }}>Misura minima: {specie.misuraMinimaCm} cm</span>}
-          </label>
+          </label>}
           {specie?.misuraMinimaCm && b.lunghezzaCm && b.lunghezzaCm < specie.misuraMinimaCm && (
             <Avviso testo={`Sotto misura: per ${specie.nome.toLowerCase()} la minima è ${specie.misuraMinimaCm} cm. Va liberato subito.`} />
           )}
           <CampoConProposte etichetta="Tecnica" valore={b.tecnica} proposte={specie?.tecniche ?? TECNICHE_COMUNI} onCambia={(t) => cambia({ tecnica: t })} />
           <CampoConProposte etichetta="Esca" valore={b.esca} proposte={specie?.esche ?? ESCHE_COMUNI} onCambia={(t) => cambia({ esca: t })} />
-          <label class="interruttore" style={{ justifyContent: 'space-between' }}>
+          {!senza && <label class="interruttore" style={{ justifyContent: 'space-between' }}>
             <div>
               <div>Rilasciati</div>
               <div class="piccolo tenue">Contano comunque in classifica</div>
             </div>
             <input type="checkbox" checked={b.rilasciati} onChange={(e) => cambia({ rilasciati: e.currentTarget.checked })} />
-          </label>
+          </label>}
           <label>
             <span class="etichetta">Note</span>
             <textarea class="campo" value={b.note} onInput={(e) => cambia({ note: e.currentTarget.value })} />
@@ -301,11 +315,13 @@ export function FormCattura({ stato, id }: { stato: StatoGruppo; id?: string }) 
         {/* Condivisione */}
         <section class="colonna" style={{ gap: '4px' }}>
           <Titolo testo="Condivisione con il gruppo" />
-          <span class="piccolo tenue">Al gruppo arrivano solo specie, numero, misura e data. Con la posizione condivisa anche il punto, il meteo, la tecnica e l'esca. Luogo e note restano sempre sul telefono.</span>
-          <label class="interruttore" style={{ justifyContent: 'space-between' }}>
+          <span class="piccolo tenue">{senza
+            ? "Al gruppo arriva solo la data: conta nei tuoi giorni di pesca, non in classifica né in bacheca. Con la posizione condivisa anche il punto, il meteo, la tecnica e l'esca. Luogo e note restano sul telefono."
+            : "Al gruppo arrivano solo specie, numero, misura e data. Con la posizione condivisa anche il punto, il meteo, la tecnica e l'esca. Luogo e note restano sempre sul telefono."}</span>
+          {!senza && <label class="interruttore" style={{ justifyContent: 'space-between' }}>
             <div><div>Condividi foto</div>{!anteprima && <div class="piccolo tenue">Nessuna foto</div>}</div>
             <input type="checkbox" disabled={!anteprima} checked={b.fotoCondivisa && !!anteprima} onChange={(e) => cambia({ fotoCondivisa: e.currentTarget.checked })} />
-          </label>
+          </label>}
           <label class="interruttore" style={{ justifyContent: 'space-between' }}>
             <div><div>Condividi posizione</div>{b.lat == null && <div class="piccolo tenue">Nessuna posizione</div>}</div>
             <input type="checkbox" disabled={b.lat == null} checked={b.posizioneCondivisa && b.lat != null} onChange={(e) => cambia({ posizioneCondivisa: e.currentTarget.checked })} />

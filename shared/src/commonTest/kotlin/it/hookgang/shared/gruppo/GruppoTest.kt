@@ -44,6 +44,16 @@ class GruppoTest {
     }
 
     @Test
+    fun uscitaSenzaCattureArrivaConNumeroZeroESenzaSpecie() {
+        val vuota = cattura.copy(specieId = null, numero = 0, rilasciati = true, posizioneCondivisa = true)
+        val r = GruppoRepository.rigaServer(vuota, "u", "g", fotoPath = null)
+        assertEquals(0, r["numero"]!!.jsonPrimitive.content.toInt())
+        assertEquals(0, r["rilasciati"]!!.jsonPrimitive.content.toInt())
+        assertEquals(JsonNull, r["specie_id"]); assertEquals(JsonNull, r["specie_libera"])
+        assertEquals("""{"vento":3}""", r["meteo"].toString())
+    }
+
+    @Test
     fun conPosizioneCondivisaArrivanoCoordinateEMeteo() {
         val r = GruppoRepository.rigaServer(cattura.copy(posizioneCondivisa = true), "u", "g", fotoPath = "g/u/x.jpg")
         assertEquals(45.68, r["lat"]!!.jsonPrimitive.content.toDouble())

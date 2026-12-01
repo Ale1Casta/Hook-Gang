@@ -33,8 +33,11 @@ import java.time.LocalTime
 
 /** Cattura con il nome della specie già risolto dal catalogo. */
 data class VoceCattura(val cattura: Cattura, val specie: Specie?, val urlFotoSpecie: String? = null) {
-    val nome: String get() = specie?.nome ?: cattura.specieLibera ?: "Specie sconosciuta"
-    val daSchedare: Boolean get() = specie == null
+    val nome: String get() = when {
+        cattura.senzaCatture -> "Uscita senza catture"
+        else -> specie?.nome ?: cattura.specieLibera ?: "Specie sconosciuta"
+    }
+    val daSchedare: Boolean get() = specie == null && !cattura.senzaCatture
 }
 
 data class VoceRiepilogo(val riepilogo: RiepilogoSpecie, val specie: Specie?) {
@@ -48,6 +51,8 @@ data class DiarioUi(
     val diarioDocumentoImportato: Boolean = true,
 ) {
     val totalePesci: Int get() = catture.sumOf { it.cattura.numero }
+    /** Catture vere, senza le uscite a vuoto. */
+    val numeroCatture: Int get() = catture.count { !it.cattura.senzaCatture }
 }
 
 class DiarioViewModel(

@@ -42,9 +42,9 @@ object EsportaCsv {
             righe += listOf(
                 data(c.dataOra),
                 ora(c.dataOra),
-                s?.nome ?: c.specieLibera ?: c.specieId.orEmpty(),
+                if (c.senzaCatture) "Nessuna cattura" else s?.nome ?: c.specieLibera ?: c.specieId.orEmpty(),
                 s?.scientifico.orEmpty(),
-                if (s == null) "sì" else "",
+                if (s == null && !c.senzaCatture) "sì" else "",
                 c.numero.toString(),
                 if (c.rilasciati) "sì" else "",
                 numero(c.lunghezzaCm, 1),

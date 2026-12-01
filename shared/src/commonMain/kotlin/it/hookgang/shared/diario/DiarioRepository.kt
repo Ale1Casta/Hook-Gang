@@ -41,9 +41,13 @@ fun avvisoSottoMisura(specie: Specie?, lunghezzaCm: Double?): String? {
     return "Sotto misura: per ${specie.nome.lowercase()} la minima è $minima cm. Va liberato subito."
 }
 
+/** Uscita senza catture: numero 0 e nessuna specie. */
+val BozzaCattura.senzaCatture: Boolean get() = numero == 0
+
 fun BozzaCattura.errore(): ErroreBozza? = when {
+    numero < 0 -> ErroreBozza.NumeroNonValido
+    senzaCatture -> null
     specieId == null && specieLibera.isNullOrBlank() -> ErroreBozza.SpecieMancante
-    numero < 1 -> ErroreBozza.NumeroNonValido
     else -> null
 }
 
@@ -76,7 +80,10 @@ class DiarioRepository(
             tecnica = bozza.tecnica.pulito(),
             esca = bozza.esca.pulito(),
             note = bozza.note.pulito(),
-        )
+        ).let {
+            // Un'uscita senza catture non ha specie, misura né rilasci.
+            if (it.senzaCatture) it.copy(specieId = null, specieLibera = null, lunghezzaCm = null, rilasciati = false) else it
+        }
         val esistente = if (bozza.id != 0L) dao.leggi(bozza.id) else null
         return if (esistente == null) {
             dao.inserisci(pulita.inCattura(uuid = nuovoUuid(), creata = ora, modificata = ora))

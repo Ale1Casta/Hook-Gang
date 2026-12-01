@@ -127,10 +127,12 @@ export function Profilo({ stato, id, aggiorna }: { stato: StatoGruppo; id?: stri
   )
 }
 
-function Riassunto({ catture }: { catture: CatturaGruppo[] }) {
+function Riassunto({ catture: tutte }: { catture: CatturaGruppo[] }) {
+  // Le uscite senza catture contano solo nei giorni di pesca.
+  const giorni = new Set(tutte.map((c) => chiaveGiorno(c.dataOra))).size
+  const catture = tutte.filter((c) => c.numero > 0)
   const pesci = catture.reduce((s, c) => s + c.numero, 0)
   const rilasciati = catture.reduce((s, c) => s + c.rilasciati, 0)
-  const giorni = new Set(catture.map((c) => chiaveGiorno(c.dataOra))).size
   const perSpecie = new Map<string, { c: CatturaGruppo; n: number }>()
   catture.forEach((c) => {
     const k = c.specieId ?? (c.specieLibera ?? '?').trim().toLowerCase()
@@ -162,7 +164,10 @@ function Riassunto({ catture }: { catture: CatturaGruppo[] }) {
 const GIORNI = ['L', 'M', 'M', 'G', 'V', 'S', 'D']
 const nomeMese = new Intl.DateTimeFormat('it-IT', { month: 'long', year: 'numeric' })
 
-/** Calendario del mese: i giorni con catture hanno un cerchio, più pieno se i pesci sono di più. */
+/**
+ * Calendario del mese: i giorni con catture hanno un cerchio, più pieno se i pesci sono di più;
+ * quelli usciti senza catture solo il bordo.
+ */
 function Calendario({ mese, perGiorno, scelto, onMese, onGiorno }: {
   mese: Date; perGiorno: Map<string, number>; scelto: string | null; onMese: (d: Date) => void; onGiorno: (g: string) => void
 }) {
@@ -191,14 +196,16 @@ function Calendario({ mese, perGiorno, scelto, onMese, onGiorno }: {
         {Array.from({ length: vuoti }, (_, i) => <div key={'v' + i} />)}
         {giorniMese.map((g, i) => {
           const n = perGiorno.get(g) ?? 0
+          const uscita = perGiorno.has(g)
           const forza = n > 0 ? 0.35 + (0.65 * n) / massimo : 0
           return (
-            <button key={g} disabled={n === 0} onClick={() => onGiorno(g)}
+            <button key={g} disabled={!uscita} onClick={() => onGiorno(g)}
               style={{
-                aspectRatio: '1', borderRadius: '50%', border: g === scelto ? '2px solid var(--arancio)' : '0', padding: '0',
+                aspectRatio: '1', borderRadius: '50%', padding: '0',
+                border: g === scelto ? '2px solid var(--arancio)' : uscita && n === 0 ? '1.5px solid color-mix(in srgb, var(--verde) 60%, transparent)' : '0',
                 background: n > 0 ? `color-mix(in srgb, var(--verde) ${Math.round(forza * 100)}%, transparent)` : 'transparent',
-                color: n > 0 && forza > 0.6 ? 'var(--su-verde)' : g === oggi ? 'var(--verde)' : n > 0 ? 'var(--testo)' : 'var(--testo-2)',
-                fontWeight: n > 0 || g === oggi ? 700 : 400, cursor: n > 0 ? 'pointer' : 'default',
+                color: n > 0 && forza > 0.6 ? 'var(--su-verde)' : g === oggi ? 'var(--verde)' : uscita ? 'var(--testo)' : 'var(--testo-2)',
+                fontWeight: uscita || g === oggi ? 700 : 400, cursor: uscita ? 'pointer' : 'default',
               }}>
               {i + 1}
             </button>
@@ -210,11 +217,11 @@ function Calendario({ mese, perGiorno, scelto, onMese, onGiorno }: {
 }
 
 function RigaCattura({ c }: { c: CatturaGruppo }) {
-  const nome = nomeSpecie(c.specieId, c.specieLibera)
+  const nome = nomeSpecie(c.specieId, c.specieLibera, c.numero)
   return (
     <a class="vetro riga" href={`#/classifica/cattura/${c.id}`} style={{ padding: '10px' }}>
       <div style={{ width: '56px', height: '56px', borderRadius: '14px', overflow: 'hidden', background: 'var(--vetro-pieno)', display: 'grid', placeItems: 'center', flex: 'none', color: 'var(--testo-2)' }}>
-        {c.urlFoto ? <img src={c.urlFoto} alt={nome} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <Icona nome="pesce" />}
+        {c.urlFoto ? <img src={c.urlFoto} alt={nome} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <Icona nome={c.numero === 0 ? 'vuoto' : 'pesce'} />}
       </div>
       <div class="cresce">
         <div style={{ fontWeight: 600 }}>{c.numero > 1 ? `${c.numero} × ` : ''}{nome}</div>

@@ -40,6 +40,7 @@ data class VoceProfilo(
 ) {
     val giorno: LocalDate get() = Formati.data(dataOra)
     val chiaveSpecie: String get() = specieId ?: specieLibera?.trim()?.lowercase() ?: "?"
+    val senzaCatture: Boolean get() = numero == 0
 }
 
 data class Statistiche(
@@ -56,11 +57,13 @@ data class Statistiche(
     companion object {
         fun di(voci: List<VoceProfilo>): Statistiche {
             if (voci.isEmpty()) return Statistiche()
-            val record = voci.filter { (it.lunghezzaCm ?: 0.0) > 0 }.maxByOrNull { it.lunghezzaCm!! }
-            val perSpecie = voci.groupBy { it.chiaveSpecie }
+            // Le uscite senza catture contano solo nei giorni di pesca.
+            val catture = voci.filter { !it.senzaCatture }
+            val record = catture.filter { (it.lunghezzaCm ?: 0.0) > 0 }.maxByOrNull { it.lunghezzaCm!! }
+            val perSpecie = catture.groupBy { it.chiaveSpecie }
             val preferita = perSpecie.maxByOrNull { (_, l) -> l.sumOf { it.numero } }
             return Statistiche(
-                catture = voci.size,
+                catture = catture.size,
                 pesci = voci.sumOf { it.numero },
                 rilasciati = voci.sumOf { it.rilasciati },
                 giorni = voci.map { it.giorno }.distinct().size,
@@ -81,7 +84,7 @@ data class ProfiloUi(
     val giornoScelto: LocalDate? = null,
     val avatarInCaricamento: Boolean = false,
 ) {
-    /** Pesci per giorno del calendario (solo catture visibili). */
+    /** Pesci per giorno del calendario (solo catture visibili); 0 nei giorni usciti senza catture. */
     val pesciPerGiorno: Map<LocalDate, Int> get() =
         voci.filter { it.visibile }.groupBy { it.giorno }.mapValues { (_, l) -> l.sumOf { it.numero } }
 

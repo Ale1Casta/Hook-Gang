@@ -103,30 +103,33 @@ const Etichetta = ({ testo }: { testo: string }) => (
 
 function Riga({ c }: { c: CatturaGruppo }) {
   const specie = specieDa(c.specieId)
-  const nome = nomeSpecie(c.specieId, c.specieLibera)
+  const nome = nomeSpecie(c.specieId, c.specieLibera, c.numero)
+  const vuota = c.numero === 0
   const luogo = privatiDi(c.id).luogo
   const miniatura = c.urlFoto ?? urlFoto(specie)
   return (
     <a class="vetro riga" href={`#/diario/cattura/${c.id}`} style={{ padding: '10px' }}>
       <div style={{ width: '72px', height: '56px', borderRadius: '8px', overflow: 'hidden', background: 'var(--vetro-pieno)', display: 'grid', placeItems: 'center', flex: 'none', color: 'var(--testo-2)' }}>
-        {miniatura ? <img src={miniatura} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <Icona nome="pesce" />}
+        {miniatura ? <img src={miniatura} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <Icona nome={vuota ? 'vuoto' : 'pesce'} />}
       </div>
       <div class="cresce">
         <div class="taglia" style={{ fontWeight: 600, fontSize: '17px' }}>{nome}</div>
         <div class="piccolo tenue taglia">{[formato.ora(c.dataOra), luogo, c.esca].filter(Boolean).join(' · ')}</div>
-        {(!specie || c.rilasciati > 0) && (
+        {((!specie && !vuota) || c.rilasciati > 0) && (
           <div class="riga" style={{ gap: '6px', marginTop: '4px' }}>
-            {!specie && <Etichetta testo="Da schedare" />}
+            {!specie && !vuota && <Etichetta testo="Da schedare" />}
             {c.rilasciati > 0 && <Etichetta testo="Rilasciati" />}
           </div>
         )}
       </div>
-      <span style={{ fontSize: '20px', fontWeight: 600, color: 'var(--verde)', paddingLeft: '8px' }}>× {c.numero}</span>
+      {!vuota && <span style={{ fontSize: '20px', fontWeight: 600, color: 'var(--verde)', paddingLeft: '8px' }}>× {c.numero}</span>}
     </a>
   )
 }
 
-function PerSpecie({ catture }: { catture: CatturaGruppo[] }) {
+function PerSpecie({ catture: tutte }: { catture: CatturaGruppo[] }) {
+  // Le uscite senza catture non hanno specie.
+  const catture = tutte.filter((c) => c.numero > 0)
   const gruppi = new Map<string, { c: CatturaGruppo; catture: number; pesci: number; ultima: number }>()
   catture.forEach((c) => {
     const k = c.specieId ?? (c.specieLibera ?? '?').trim().toLowerCase()

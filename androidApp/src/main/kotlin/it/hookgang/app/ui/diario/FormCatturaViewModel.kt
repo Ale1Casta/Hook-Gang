@@ -1,5 +1,6 @@
 package it.hookgang.app.ui.diario
 
+import it.hookgang.shared.diario.senzaCatture
 import it.hookgang.shared.diario.Spot
 import it.hookgang.shared.diario.SpotDao
 
@@ -60,6 +61,7 @@ data class FormUi(
 ) {
     val suggerimenti: List<Specie> get() = tutteSpecie.cerca(ricercaSpecie)
     val haSpecie: Boolean get() = specie != null || !bozza.specieLibera.isNullOrBlank()
+    val senzaCatture: Boolean get() = bozza.senzaCatture
     val puoSalvare: Boolean get() = caricato && !salvataggio && !fotoInCaricamento && bozza.errore() == null
     val avvisoMisura: String? get() = avvisoSottoMisura(specie, bozza.lunghezzaCm)
     /** Cattura di qualche ora fa con la posizione del GPS: forse non si è più dove si è pescato. */
@@ -159,6 +161,21 @@ class FormCatturaViewModel(
             ricercaSpecie = it.bozza.specieLibera.orEmpty(),
             bozza = it.bozza.copy(specieId = null, specieLibera = null),
         )
+    }
+
+    /** Passa da cattura a uscita senza catture (e ritorno). Senza catture non servono specie, misura né foto. */
+    fun senzaCatture(si: Boolean) {
+        if (si == _ui.value.senzaCatture) return
+        if (si) rimuoviFoto()
+        _ui.update {
+            if (si) it.copy(
+                specie = null,
+                ricercaSpecie = "",
+                lunghezzaTesto = "",
+                bozza = it.bozza.copy(numero = 0, specieId = null, specieLibera = null, lunghezzaCm = null, rilasciati = false),
+            )
+            else it.copy(bozza = it.bozza.copy(numero = 1))
+        }
     }
 
     // --- Numero, data, ora ---

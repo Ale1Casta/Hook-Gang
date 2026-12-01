@@ -57,8 +57,23 @@ class DiarioRepositoryTest {
     @Test
     fun bozzaNonValidaRifiutata() = runTest {
         assertEquals(ErroreBozza.SpecieMancante, BozzaCattura(specieLibera = " ", dataOra = 1).errore())
-        assertEquals(ErroreBozza.NumeroNonValido, BozzaCattura(specieId = "x", numero = 0, dataOra = 1).errore())
+        assertEquals(ErroreBozza.NumeroNonValido, BozzaCattura(specieId = "x", numero = -1, dataOra = 1).errore())
         assertFailsWith<IllegalArgumentException> { repo.salva(BozzaCattura(dataOra = 1)) }
+    }
+
+    @Test
+    fun uscitaSenzaCattureSiSalvaSenzaSpecieENonEntraNelRiepilogo() = runTest {
+        repo.salva(BozzaCattura(specieId = "spicara-maena", numero = 2, dataOra = 100))
+        val id = repo.salva(
+            BozzaCattura(specieId = "x", numero = 0, lunghezzaCm = 12.0, rilasciati = true, luogo = "Diga", dataOra = 200)
+        )
+        val vuota = repo.leggi(id)!!
+        assertTrue(vuota.senzaCatture)
+        assertEquals(null, vuota.specieId)
+        assertEquals(null, vuota.lunghezzaCm)
+        assertEquals(false, vuota.rilasciati)
+        assertEquals("Diga", vuota.luogo)
+        assertEquals(listOf(2), repo.riepilogoPerSpecie().first().map { it.pesci })
     }
 
     @Test

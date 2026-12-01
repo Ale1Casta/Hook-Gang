@@ -118,7 +118,7 @@ export async function classifica(gruppo: string, periodo: Periodo): Promise<Post
 export const posizione = (posti: Posto[], p: Posto) => 1 + posti.filter((x) => x.totale > p.totale).length
 
 export const bacheca = (gruppo: string, quante = 30) =>
-  leggiCatture((q) => q.eq('gruppo_id', gruppo).order('data_ora', { ascending: false }).limit(quante))
+  leggiCatture((q) => q.eq('gruppo_id', gruppo).gt('numero', 0).order('data_ora', { ascending: false }).limit(quante))
 
 export const catturePersona = (gruppo: string, profilo: string) =>
   leggiCatture((q) => q.eq('gruppo_id', gruppo).eq('profilo_id', profilo).order('data_ora', { ascending: false }))

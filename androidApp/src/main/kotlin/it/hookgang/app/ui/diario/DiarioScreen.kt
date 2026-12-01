@@ -1,5 +1,6 @@
 package it.hookgang.app.ui.diario
 
+import androidx.compose.material.icons.outlined.DoNotDisturbOn
 import java.time.LocalDate
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
@@ -202,7 +203,7 @@ private fun RigaCattura(voce: VoceCattura, onClick: () -> Unit) {
                     }
                 }
             }
-            Text(
+            if (!c.senzaCatture) Text(
                 "× ${c.numero}",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.SemiBold,
@@ -221,7 +222,7 @@ private fun ElencoPerSpecie(ui: DiarioUi, onApriSpecie: (String) -> Unit) {
     ) {
         item {
             Text(
-                "${Formati.pesci(ui.totalePesci)} in ${ui.catture.size} catture, ${ui.riepilogo.size} specie",
+                "${Formati.pesci(ui.totalePesci)} in ${ui.numeroCatture} catture, ${ui.riepilogo.size} specie",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 8.dp),
@@ -322,7 +323,11 @@ fun MiniaturaCattura(voce: VoceCattura, modifier: Modifier) {
         )
         voce.specie != null -> FotoSpecie(voce.specie, urlRete = voce.urlFotoSpecie, modifier = modifier)
         else -> Box(modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh), contentAlignment = Alignment.Center) {
-            Icon(Icons.Outlined.Phishing, contentDescription = null, tint = MaterialTheme.colorScheme.outline)
+            Icon(
+                if (voce.cattura.senzaCatture) Icons.Outlined.DoNotDisturbOn else Icons.Outlined.Phishing,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.outline,
+            )
         }
     }
 }

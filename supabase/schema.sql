@@ -41,7 +41,7 @@ create table if not exists public.catture (
     gruppo_id           uuid references public.gruppi (id) on delete set null,
     specie_id           text,          -- id della specie in catalogo/specie.json
     specie_libera       text,          -- "specie da schedare", scritta a mano
-    numero              integer not null check (numero between 1 and 999),
+    numero              integer not null,  -- 0 = uscita senza catture (senza specie)
     rilasciati          integer not null default 0 check (rilasciati >= 0),
     lunghezza_cm        real,
     data_ora            timestamptz not null,
@@ -55,11 +55,30 @@ create table if not exists public.catture (
     meteo               jsonb,
     creata              timestamptz not null default now(),
     modificata          timestamptz not null default now(),
-    check (specie_id is not null or specie_libera is not null),
     -- La privacy è garantita anche dal server: senza consenso questi campi restano vuoti.
     check (posizione_condivisa or (lat is null and lon is null and meteo is null)),
     check (foto_condivisa or foto_path is null)
 );
+
+-- Numero da 0 (uscita senza catture) a 999; la specie serve solo se si è preso qualcosa.
+-- I vecchi controlli (numero da 1, specie sempre) si tolgono così anche sui database già creati.
+do $$
+declare r record;
+begin
+    for r in
+        select conname from pg_constraint
+        where conrelid = 'public.catture'::regclass and contype = 'c'
+          and (pg_get_constraintdef(oid) like '%numero >= 1%'
+               or pg_get_constraintdef(oid) like '%specie_libera IS NOT NULL%')
+    loop
+        execute format('alter table public.catture drop constraint %I', r.conname);
+    end loop;
+end $$;
+alter table public.catture drop constraint if exists catture_numero_valido;
+alter table public.catture add constraint catture_numero_valido check (numero between 0 and 999);
+alter table public.catture drop constraint if exists catture_specie_o_uscita_vuota;
+alter table public.catture add constraint catture_specie_o_uscita_vuota
+    check (numero = 0 or specie_id is not null or specie_libera is not null);
 
 create index if not exists catture_gruppo_data on public.catture (gruppo_id, data_ora desc);
 create index if not exists catture_profilo on public.catture (profilo_id);
@@ -207,6 +226,7 @@ create policy catture_eliminazione on public.catture for delete to authenticated
 
 -- ---------------------------------------------------------------------------------------------
 -- Classifica: somma del numero di pesci (rilasciati compresi) per persona e periodo.
+-- Le uscite senza catture (numero 0) non contano come catture.
 -- security_invoker: la vista rispetta le regole sopra, quindi ognuno vede solo il suo gruppo.
 -- I periodi seguono l'ora italiana.
 -- ---------------------------------------------------------------------------------------------
@@ -230,8 +250,8 @@ select
     m.avatar_path,
     per.periodo,
     coalesce(sum(c.numero), 0)::integer as totale,
-    count(c.id)::integer as uscite,
-    max(c.data_ora) as ultima_cattura
+    (count(c.id) filter (where c.numero > 0))::integer as uscite,
+    max(c.data_ora) filter (where c.numero > 0) as ultima_cattura
 from membri m
 cross join periodi per
 left join public.catture c

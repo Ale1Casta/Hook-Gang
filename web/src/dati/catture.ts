@@ -89,16 +89,18 @@ async function invia(b: Bozza, id: string, utente: string, gruppo: string) {
   }
   // Meteo del punto e dell'ora della cattura, come su Android (solo con la posizione condivisa).
   const meteo = posizione ? await condizioniPerCattura(b.lat!, b.lon!, b.dataOra).catch(() => null) : null
-  const numero = Math.min(999, Math.max(1, Math.round(b.numero)))
+  // 0 = uscita senza catture: niente specie, misura né rilasci.
+  const numero = Math.min(999, Math.max(0, Math.round(b.numero)))
+  const vuota = numero === 0
   const { error } = await supabase.from('catture').upsert({
     id,
     profilo_id: utente,
     gruppo_id: gruppo,
-    specie_id: b.specieId,
-    specie_libera: b.specieId ? null : (b.specieLibera?.trim() || '?'),
+    specie_id: vuota ? null : b.specieId,
+    specie_libera: vuota || b.specieId ? null : (b.specieLibera?.trim() || '?'),
     numero,
-    rilasciati: b.rilasciati ? numero : 0,
-    lunghezza_cm: b.lunghezzaCm,
+    rilasciati: b.rilasciati && !vuota ? numero : 0,
+    lunghezza_cm: vuota ? null : b.lunghezzaCm,
     data_ora: new Date(b.dataOra).toISOString(),
     tecnica: posizione ? b.tecnica.trim() || null : null,
     esca: posizione ? b.esca.trim() || null : null,
