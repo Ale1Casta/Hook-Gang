@@ -24,6 +24,8 @@ data class Specie(
     val scientifico: String = "",
     /** Percorso relativo alla cartella catalogo/, per esempio "img/menola.jpg". */
     val foto: String? = null,
+    /** Autore e licenza della foto, se non è nostra (per esempio "Diego Delso · CC BY-SA 4.0 · Wikimedia Commons"). */
+    val fotoCrediti: String? = null,
     val descrizione: String? = null,
     val riconoscimento: List<String> = emptyList(),
     val confusione: List<String> = emptyList(),

@@ -1,5 +1,5 @@
 {
-  "versione": 2,
+  "versione": 3,
   "specie": [
     {
       "id": "spicara-maena",
@@ -129,6 +129,7 @@
       "nome": "Orata",
       "scientifico": "Sparus aurata",
       "foto": "img/orata.jpg",
+      "fotoCrediti": "jujurenoult · CC BY 4.0 · Wikimedia Commons",
       "descrizione": "Lo sparide più ambito da riva: forte, sospettosa e buonissima. In autunno lascia lagune e foci per riprodursi al largo ed è il momento migliore per insidiarla.",
       "riconoscimento": [
         "Fascia dorata tra gli occhi, sulla fronte: è il segno distintivo (sbiadisce dopo la morte)",
@@ -164,6 +165,8 @@
       "id": "parablennius-gattorugine",
       "nome": "Bavosa gattorugine",
       "scientifico": "Parablennius gattorugine",
+      "foto": "img/bavosa-gattorugine.jpg",
+      "fotoCrediti": "Diego Delso · CC BY-SA 4.0 · Wikimedia Commons",
       "descrizione": "La bavosa più grande del Mediterraneo: vive nelle fessure di scogli e moli e abbocca spesso pescando sotto riva.",
       "riconoscimento": [
         "Corpo allungato senza scaglie, coperto di muco (da qui il nome)",

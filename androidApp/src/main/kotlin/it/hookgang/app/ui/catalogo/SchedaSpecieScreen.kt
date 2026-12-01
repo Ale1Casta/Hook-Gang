@@ -87,6 +87,14 @@ private fun ContenutoScheda(specie: Specie, urlFoto: String?, sezioneFinale: @Co
                 .aspectRatio(16f / 10f)
                 .background(MaterialTheme.colorScheme.surfaceContainerHigh),
         )
+        specie.fotoCrediti?.let {
+            Text(
+                "Foto: $it",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+            )
+        }
 
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Column(Modifier.padding(top = 16.dp)) {
