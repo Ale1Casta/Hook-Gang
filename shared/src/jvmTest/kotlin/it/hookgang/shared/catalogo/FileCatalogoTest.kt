@@ -23,6 +23,16 @@ class FileCatalogoTest {
         for (s in catalogo.specie) {
             assertTrue(s.mesiMigliori.all { it in 1..12 }, "${s.id}: mese non valido")
             s.foto?.let { assertTrue(File(cartella, it).isFile, "${s.id}: manca la foto $it") }
+            assertTrue(s.nome.isNotBlank() && s.scientifico.isNotBlank(), "${s.id}: nome o nome scientifico vuoto")
+            assertTrue(s.catture.all { Regex("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}").matches(it) }, "${s.id}: uuid di cattura non valido")
         }
+
+        // Un nome (o alias) e una cattura possono portare a una sola scheda, altrimenti il collegamento è ambiguo.
+        val nomi = catalogo.specie.flatMap { s -> (listOf(s.nome) + s.alias).map { normalizzaNome(it) to s.id }.distinct() }
+        val nomiDoppi = nomi.groupBy({ it.first }, { it.second }).filterValues { it.distinct().size > 1 }
+        assertTrue(nomiDoppi.isEmpty(), "nomi o alias in più schede: $nomiDoppi")
+        val cattureDoppie = catalogo.specie.flatMap { s -> s.catture.map { it to s.id } }.groupBy({ it.first }, { it.second })
+            .filterValues { it.size > 1 }
+        assertTrue(cattureDoppie.isEmpty(), "catture in più schede: $cattureDoppie")
     }
 }

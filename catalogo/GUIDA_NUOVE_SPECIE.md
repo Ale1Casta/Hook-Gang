@@ -1,0 +1,122 @@
+# Guida: inserire nuove specie nel catalogo
+
+Procedura da seguire ogni volta che arriva lo ZIP **"Scarica per il catalogo"**
+(`hook-gang-da-schedare-AAAA-MM-GG.zip`), scaricato dalla sezione Catalogo → "N specie da schedare"
+da chi cura il catalogo. Serve a chi aggiorna il catalogo (Claude incluso) per lavorare sempre allo stesso modo.
+
+---
+
+## 1. Aprire lo ZIP
+
+Estrarre in una cartella nuova e vuota, **fuori dal repository** (per esempio nella cartella temporanea):
+
+```
+python -I -c "import zipfile,sys; z=zipfile.ZipFile(sys.argv[1]); z.extractall(sys.argv[2]); print(open(sys.argv[2]+'/specie-da-schedare.txt',encoding='utf-8').read())" ZIP CARTELLA
+```
+
+Dentro ci sono:
+- `specie-da-schedare.txt`: una voce per specie, con
+  - il **nome scritto a mano** (fra virgolette) oppure **"Specie sconosciuta (da riconoscere dalla foto)"**;
+  - quante catture, quanti pesci, chi, ultima data;
+  - `catture:` gli **identificativi (uuid)** delle catture → servono al punto 4;
+  - `foto:` i nomi dei file allegati (`1-1.jpg`, `2-1.jpg`…) oppure `nessuna`.
+- le foto numerate: `N-M.jpg` = voce N, foto M.
+
+Le voci con lo stesso nome (anche scritto con maiuscole o spazi diversi) sono già unite in una sola.
+Ogni "Specie sconosciuta" è una voce a sé: ognuna è un pesce diverso.
+
+## 2. Riconoscere la specie
+
+- **Con foto**: riconoscerla dalla foto (forma del corpo, macchie, bande, pinne, bocca). Indicare all'utente
+  i segni su cui ci si è basati.
+- **Solo nome**: usare il nome. Se il nome è **generico** (es. "bavosa", "sarago", "cefalo", "ghiozzo") scegliere la
+  specie **più comune per chi pesca da riva in Alto Adriatico / golfo di Trieste**, e dirlo all'utente chiedendo
+  conferma o una foto ("bavosa" → *Parablennius gattorugine*).
+- **Dubbi** (foto poco chiara, due specie possibili): non inventare. Dire quali sono le candidate e chiedere
+  un'altra foto o un dettaglio prima di scrivere la scheda.
+- **Specie già nel catalogo** con un nome diverso (es. "fragolino" scritto a mano quando la scheda è "Pagello
+  fragolino"): non creare una scheda nuova, aggiungere il nome agli `alias` della scheda esistente e gli uuid alle sue
+  `catture`.
+
+## 3. La foto della scheda
+
+1. **Se la voce ha una foto, si usa quella** (anche se non se ne conosce l'origine). Niente crediti.
+2. **Solo se non c'è nessuna foto**, cercarne una con licenza libera su **Wikimedia Commons**
+   (CC0, CC BY, CC BY-SA): pesce intero, visto di lato, ben riconoscibile.
+   - Ricerca: `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=NOME%20SCIENTIFICO&gsrnamespace=6&prop=imageinfo&iiprop=url|extmetadata|size&iiurlwidth=980&format=json`
+     (User-Agent generico, per esempio `HookGangCatalogo/1.0`).
+   - Scaricare le anteprime in una cartella nuova, guardarle, sceglierne una.
+   - Aggiungere una riga a `catalogo/CREDITI.md`: file, autore, licenza, link alla pagina Commons.
+   - **Non** aggiungere crediti nella scheda: nell'app non si mostrano (l'app è privata).
+3. Ridimensionare a **lato lungo 980 px**, JPEG qualità ~82, e salvare in `catalogo/img/NOME.jpg`
+   (nome in minuscolo con trattini, es. `orata.jpg`, `bavosa-gattorugine.jpg`):
+
+```
+python -c "from PIL import Image; im=Image.open('SORGENTE').convert('RGB'); im.thumbnail((980,980)); im.save('catalogo/img/NOME.jpg', quality=82, optimize=True)"
+```
+
+## 4. La scheda in `catalogo/specie.json`
+
+Aggiungere la scheda **in fondo** all'elenco `specie`, con l'**ordine dei campi** qui sotto e lo stesso stile delle
+altre (liste brevi su una riga, liste di frasi una per riga, indentazione di 2 spazi, UTF-8, accenti veri).
+
+| Campo | Cosa contiene | Esempio |
+|---|---|---|
+| `id` | nome scientifico in minuscolo con il trattino | `"sparus-aurata"` |
+| `nome` | nome italiano comune, con la maiuscola | `"Orata"` |
+| `scientifico` | nome scientifico (genere maiuscolo) | `"Sparus aurata"` |
+| `foto` | percorso relativo a `catalogo/` (se c'è) | `"img/orata.jpg"` |
+| `descrizione` | 1–2 frasi: che pesce è, perché interessa a chi pesca | |
+| `riconoscimento` | 3–4 segni per riconoscerla, il più distintivo per primo | |
+| `confusione` | specie simili: `"Nome: come si distingue"` | |
+| `tagliaComuneCm` | `[min, max]` della taglia che si prende di solito | `[25, 40]` |
+| `tagliaMaxCm` | taglia massima indicativa | `70` |
+| `misuraMinimaCm` | **misura minima di legge** in cm, `null` se non c'è | `20` |
+| `habitat` | fondali, profondità, dove cercarla | |
+| `periodo` | a parole, il periodo migliore | `"Ottobre–marzo"` |
+| `mesiMigliori` | numeri dei mesi migliori, 1 = gennaio | `[9, 10, 11, 12]` |
+| `riproduzione` | quando e come (in breve) | |
+| `tecniche` | 2–3 tecniche, con i nomi già usati nel catalogo | `["Surfcasting", "Bolentino"]` |
+| `consigli` | 3–4 consigli pratici: ami, terminali, esche, orari, posti | |
+| `esche` | 3–5 esche, nomi brevi con la maiuscola | `["Coreano", "Cozza"]` |
+| `cucina` | 1 frase: come si cucina, o se di solito si rilascia | |
+| `alias` | **altri nomi** con cui la si scrive nel diario (minuscolo, anche dialettali) | `["orada", "oratella"]` |
+| `catture` | **gli uuid** delle catture di questa specie presi dal testo dello ZIP | `["addf1b86-…"]` |
+
+Regole:
+- **Tono**: italiano semplice e pratico, frasi brevi, niente gergo da biologi; come le schede esistenti.
+- **Misura minima**: solo valori sicuri (Reg. UE 1967/2006 allegato III e norme italiane sulla pesca sportiva).
+  Se non c'è una misura di legge, `null` (l'app mostra "Nessuna"). Nel dubbio dirlo all'utente.
+- **Tecniche** già usate (riusarle se vanno bene): Bolentino, Bolentino leggero, Bolognese, Inglese, Surfcasting,
+  Beach ledgering, Pesca a fondo, Spinning, Light rockfishing, Canna fissa.
+- **`alias` + `catture` sono obbligatori**: è così che app e web app collegano da sole le catture "da schedare" alla
+  scheda nuova (per uuid o per nome), senza che nessuno debba modificarle a mano.
+  - In `alias` mettere il nome scritto a mano nello ZIP (se diverso da `nome`) e le varianti comuni.
+  - Un alias non deve comparire in due schede diverse.
+
+## 5. Versione, controllo, pubblicazione
+
+1. Aumentare di 1 `versione` **sia** in `catalogo/specie.json` **sia** in `catalogo/versione.json`
+   (le app scaricano il catalogo solo se il numero cresce).
+2. Controllare:
+
+```
+./gradlew :shared:jvmTest
+```
+
+   Verifica JSON valido (anche campi scritti male), id unici, foto presenti, mesi validi, versioni uguali,
+   alias e uuid non ripetuti tra schede.
+3. Guardare il diff: devono cambiare solo la versione e le schede nuove (più eventuali alias/catture aggiunti).
+4. Commit e push, con un messaggio come `Catalogo vN: orata e bavosa gattorugine`.
+5. Verificare che sia online (la cache di GitHub può metterci qualche minuto):
+   `https://raw.githubusercontent.com/Ale1Casta/Hook-Gang/main/catalogo/versione.json`.
+
+Non serve un APK nuovo: app e web app scaricano il catalogo da sole alla prossima apertura, collegano le catture e la
+voce sparisce dalle "specie da schedare".
+
+## 6. Cosa dire all'utente
+
+- Quale specie è ogni voce e su che cosa ci si è basati (segni nella foto, oppure il nome).
+- Per i nomi generici: quale specie si è scelta e la richiesta di una foto per confermare.
+- Se si è usata una foto da Commons (solo per le voci senza foto).
+- La nuova versione del catalogo e che è online.

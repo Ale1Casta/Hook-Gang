@@ -119,7 +119,8 @@ All'avvio mostrano la copia salvata (o quella inclusa nell'APK) e scaricano `spe
 
 Le specie nuove arrivano dalle catture: nel Catalogo, chi cura il catalogo vede **"N specie da schedare"** (nomi
 scritti a mano e "Non so la specie" di tutto il gruppo) e con **"Scarica per il catalogo"** ottiene uno ZIP con
-l'elenco e le foto. Per aggiornare:
+l'elenco e le foto. La procedura completa (riconoscimento, foto, campi, stile) è in
+[`catalogo/GUIDA_NUOVE_SPECIE.md`](catalogo/GUIDA_NUOVE_SPECIE.md); in breve:
 
 1. Aggiungi le schede in `catalogo/specie.json`, con la foto in `catalogo/img/` (quella della cattura; se manca, una
    foto con licenza libera citata in `catalogo/CREDITI.md`).
