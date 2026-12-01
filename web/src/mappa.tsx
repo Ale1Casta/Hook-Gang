@@ -29,6 +29,7 @@ export function nuovaMappa(el: HTMLElement, interattiva = true) {
     maxZoom: 19,
     attribution: '© OpenStreetMap',
   }).addTo(mappa)
+  mappa.attributionControl.setPrefix(false)
   return mappa
 }
 

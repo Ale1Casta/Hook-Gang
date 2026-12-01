@@ -1,4 +1,5 @@
 import { leggiCatture, type CatturaGruppo } from './gruppo'
+import { condizioniPerCattura } from './meteo'
 import { supabase } from './supabase'
 
 /**
@@ -86,6 +87,8 @@ async function invia(b: Bozza, id: string, utente: string, gruppo: string) {
     // Foto tolta o non più condivisa: via anche dal server.
     await supabase.storage.from('foto').remove([percorso])
   }
+  // Meteo del punto e dell'ora della cattura, come su Android (solo con la posizione condivisa).
+  const meteo = posizione ? await condizioniPerCattura(b.lat!, b.lon!, b.dataOra).catch(() => null) : null
   const numero = Math.min(999, Math.max(1, Math.round(b.numero)))
   const { error } = await supabase.from('catture').upsert({
     id,
@@ -104,7 +107,7 @@ async function invia(b: Bozza, id: string, utente: string, gruppo: string) {
     lat: posizione ? b.lat : null,
     lon: posizione ? b.lon : null,
     posizione_condivisa: posizione,
-    meteo: null,
+    meteo,
   })
   if (error) throw error
 }

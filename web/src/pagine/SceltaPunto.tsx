@@ -33,10 +33,13 @@ const coordinate = (lat: number, lon: number) =>
  * Mappa a tutto schermo per dire dove si è pescato (come la mappa grande dell'app Android):
  * ricerca per nome, tocco sulla mappa, spot salvati, posizione attuale; il punto si può salvare come spot.
  */
-export function SceltaPunto({ iniziale, onScegli, onChiudi }: {
+export function SceltaPunto({ iniziale, onScegli, onChiudi, suggerimento = 'Tocca la mappa dove hai pescato', testoConferma = 'Usa questo punto', testoSalva = 'Salva e usa' }: {
   iniziale?: Scelta
   onScegli: (p: Scelta) => void
   onChiudi: () => void
+  suggerimento?: string
+  testoConferma?: string
+  testoSalva?: string
 }) {
   const el = useRef<HTMLDivElement>(null)
   const mappa = useRef<L.Map | undefined>(undefined)
@@ -119,27 +122,27 @@ export function SceltaPunto({ iniziale, onScegli, onChiudi }: {
             </div>
             <div class="cresce">
               <div class="taglia" style={{ fontWeight: 600, fontSize: '17px' }}>{punto ? (punto.nome ?? 'Punto sulla mappa') : 'Nessun punto scelto'}</div>
-              <div class="piccolo tenue">{punto ? coordinate(punto.lat, punto.lon) + (punto.spot ? ' · spot salvato' : '') : 'Cerca una località o tocca la mappa'}</div>
+              <div class="piccolo tenue">{punto ? coordinate(punto.lat, punto.lon) + (punto.spot ? ' · spot salvato' : '') : suggerimento}</div>
             </div>
           </div>
           <div class="riga" style={{ gap: '10px' }}>
             <button class="bottone tonale" disabled={!punto || !!punto.spot} onClick={() => setDialogo(true)}>
               <Icona nome="segnalibro" /> {punto?.spot ? 'Spot salvato' : 'Salva spot'}
             </button>
-            <button class="bottone" disabled={!punto} onClick={() => punto && onScegli(punto)}>Usa questo punto</button>
+            <button class="bottone" disabled={!punto} onClick={() => punto && onScegli(punto)}>{testoConferma}</button>
           </div>
         </div>
       </div>
 
       {dialogo && punto && (
-        <DialogoSpot iniziale={punto.attuale ? '' : punto.nome ?? ''} onChiudi={() => setDialogo(false)}
+        <DialogoSpot testo={testoSalva} iniziale={punto.attuale ? '' : punto.nome ?? ''} onChiudi={() => setDialogo(false)}
           onSalva={(nome) => { const s = salvaSpot(nome, punto.lat, punto.lon); setDialogo(false); onScegli({ ...punto, nome: s.nome, spot: s }) }} />
       )}
     </div>
   )
 }
 
-function DialogoSpot({ iniziale, onChiudi, onSalva }: { iniziale: string; onChiudi: () => void; onSalva: (nome: string) => void }) {
+function DialogoSpot({ testo, iniziale, onChiudi, onSalva }: { testo: string; iniziale: string; onChiudi: () => void; onSalva: (nome: string) => void }) {
   const [nome, setNome] = useState(iniziale)
   const campo = useRef<HTMLInputElement>(null)
   useEffect(() => { campo.current?.focus() }, [])
@@ -148,7 +151,7 @@ function DialogoSpot({ iniziale, onChiudi, onSalva }: { iniziale: string; onChiu
       <form class="dialogo colonna" onClick={(e) => e.stopPropagation()} onSubmit={(e) => { e.preventDefault(); if (nome.trim()) onSalva(nome) }}>
         <b style={{ fontSize: '18px' }}>Nuovo spot</b>
         <input ref={campo} class="campo" placeholder="Es. Diga Barcola" value={nome} onInput={(e) => setNome(e.currentTarget.value)} />
-        <button class="bottone" disabled={!nome.trim()}>Salva e usa</button>
+        <button class="bottone" disabled={!nome.trim()}>{testo}</button>
         <button type="button" class="bottone testo" onClick={onChiudi}>Annulla</button>
       </form>
     </div>

@@ -10,6 +10,7 @@ import { Diario } from './pagine/Diario'
 import { FormCattura } from './pagine/FormCattura'
 import { svuotaCoda } from './dati/catture'
 import { Catalogo, SchedaSpecie } from './pagine/Catalogo'
+import { Meteo } from './pagine/Meteo'
 import { Icona } from './ui'
 
 const SCHEDE = [
@@ -71,6 +72,7 @@ export function App() {
   else if (scheda === 'diario') pagina = <Diario stato={stato} />
   else if (resto[0] === 'specie') pagina = <SchedaSpecie key={resto[1]} id={resto[1]} stato={stato} />
   else if (scheda === 'catalogo') pagina = <Catalogo />
+  else if (scheda === 'meteo') pagina = <Meteo />
   else pagina = <InArrivo titolo={SCHEDE.find((s) => s.percorso === scheda)?.titolo ?? 'Hook Gang'} />
 
   return (

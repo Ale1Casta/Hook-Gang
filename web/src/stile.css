@@ -10,6 +10,7 @@
   --contorno: #c3d2ce;
   --vetro: rgba(255, 255, 255, 0.55);
   --vetro-pieno: #e6efec;
+  --vetro-alto: #dce8e4;
   --vetro-bordo: rgba(255, 255, 255, 0.75);
   --barra: rgba(255, 255, 255, 0.72);
   --errore: #ba1a1a;
@@ -19,6 +20,8 @@
   --su-arancio-tenue: #3a0b00;
   --secondario: #4a635f;
   --su-secondario: #ffffff;
+  --secondario-tenue: #d3e8e3;
+  --su-secondario-tenue: #0b1f1c;
   --macchia-1: rgba(94, 196, 176, 0.45);
   --macchia-2: rgba(46, 125, 116, 0.40);
   --macchia-3: rgba(182, 230, 216, 0.50);
@@ -41,6 +44,7 @@
     --contorno: #34413e;
     --vetro: rgba(255, 255, 255, 0.07);
     --vetro-pieno: #1c2725;
+    --vetro-alto: #24302d;
     --vetro-bordo: rgba(255, 255, 255, 0.12);
     --barra: rgba(30, 42, 39, 0.62);
     --errore: #ffb4ab;
@@ -50,6 +54,8 @@
     --su-arancio-tenue: #ffdbcc;
     --secondario: #b1ccc6;
     --su-secondario: #1c3531;
+    --secondario-tenue: #2a3f3b;
+    --su-secondario-tenue: #cde8e2;
     --macchia-1: rgba(29, 107, 96, 0.55);
     --macchia-2: rgba(15, 74, 66, 0.55);
     --macchia-3: rgba(43, 127, 114, 0.45);
