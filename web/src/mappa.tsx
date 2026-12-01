@@ -14,10 +14,11 @@ export function iconaSegnaposto(colore = '#2E7D74', lato = 40) {
   })
 }
 
-export function nuovaMappa(el: HTMLElement, interattiva = true) {
+/** [attribuzione]: angolo della scritta © OpenStreetMap, lontano dai bottoni della mappa. */
+export function nuovaMappa(el: HTMLElement, interattiva = true, attribuzione: L.ControlPosition = 'bottomright') {
   const mappa = L.map(el, {
     zoomControl: false,
-    attributionControl: true,
+    attributionControl: false,
     dragging: interattiva,
     touchZoom: interattiva,
     scrollWheelZoom: interattiva,
@@ -29,7 +30,7 @@ export function nuovaMappa(el: HTMLElement, interattiva = true) {
     maxZoom: 19,
     attribution: '© OpenStreetMap',
   }).addTo(mappa)
-  mappa.attributionControl.setPrefix(false)
+  L.control.attribution({ position: attribuzione, prefix: false }).addTo(mappa)
   return mappa
 }
 
@@ -45,7 +46,7 @@ export function AnteprimaPunto({ lat, lon, titolo }: { lat: number; lon: number;
   const [aperta, setAperta] = useState(false)
   useEffect(() => {
     if (!el.current) return
-    const mappa = nuovaMappa(el.current, false)
+    const mappa = nuovaMappa(el.current, false, 'bottomleft')
     mappa.setView([lat, lon], 14)
     L.marker([lat, lon], { icon: iconaSegnaposto(), interactive: false }).addTo(mappa)
     return () => mappa.remove()
@@ -76,7 +77,7 @@ export function MappaPunto({ lat, lon, titolo, onIndietro }: { lat: number; lon:
   const el = useRef<HTMLDivElement>(null)
   const mappa = useRef<L.Map | undefined>(undefined)
   useEffect(() => {
-    const m = nuovaMappa(el.current!, true)
+    const m = nuovaMappa(el.current!, true, 'bottomleft')
     m.setView([lat, lon], 15)
     L.marker([lat, lon], { icon: iconaSegnaposto() }).addTo(m)
     mappa.current = m

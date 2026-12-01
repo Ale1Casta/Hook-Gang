@@ -154,7 +154,7 @@ function MappaLuogo({ luogo, coord, spot, problema, onScegli, onMappaGrande, onS
   scegliRef.current = onScegli
 
   useEffect(() => {
-    const m = nuovaMappa(el.current!, true)
+    const m = nuovaMappa(el.current!, true, 'topright')
     m.setView([42, 12.5], 5.5)
     strato.current = L.layerGroup().addTo(m)
     // Tieni premuto sulla mappa: meteo di quel punto.
