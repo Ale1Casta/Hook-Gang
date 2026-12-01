@@ -32,10 +32,13 @@ const CHIAVE_PRIVATI = 'catture-private'
 type Privati = Record<string, { luogo?: string; note?: string }>
 const leggiPrivati = (): Privati => { try { return JSON.parse(localStorage.getItem(CHIAVE_PRIVATI) ?? '{}') } catch { return {} } }
 export const privatiDi = (id: string) => leggiPrivati()[id] ?? {}
+/** Nomi dei posti usati di recente, per proporli nel modulo (gli ultimi salvati per primi). */
+export const luoghiRecenti = (quanti = 6) =>
+  [...new Set(Object.values(leggiPrivati()).reverse().map((v) => v.luogo).filter((l): l is string => !!l))].slice(0, quanti)
 function salvaPrivati(id: string, v: { luogo?: string; note?: string } | null) {
   const tutti = leggiPrivati()
+  delete tutti[id]
   if (v && (v.luogo || v.note)) tutti[id] = v
-  else delete tutti[id]
   localStorage.setItem(CHIAVE_PRIVATI, JSON.stringify(tutti))
 }
 

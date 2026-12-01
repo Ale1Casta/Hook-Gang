@@ -26,6 +26,11 @@ const PERCORSI: Record<string, string> = {
   mirino: 'M12 8a4 4 0 1 1 0 8a4 4 0 0 1 0-8zM12 2v3M12 19v3M2 12h3M19 12h3',
   mappa: 'M3 6l6-2l6 2l6-2v14l-6 2l-6-2l-6 2zM9 4v14M15 6v14',
   chiudi: 'M6 6l12 12M18 6L6 18',
+  segnalibro: 'M7 3.5h10a1 1 0 0 1 1 1V21l-6-4l-6 4V4.5a1 1 0 0 1 1-1z',
+  giu: 'M7 10l5 5l5-5',
+  calendario: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
+  orologio: 'M12 3a9 9 0 1 1 0 18a9 9 0 0 1 0-18zM12 7v5l3 2',
+  galleria: 'M4 5h16v14H4zM4 16l5-5l4 4l3-3l4 4M15.5 8.5v.01',
 }
 
 export function Icona({ nome, dimensione = 24 }: { nome: keyof typeof PERCORSI | string; dimensione?: number }) {

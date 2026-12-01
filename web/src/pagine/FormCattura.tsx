@@ -1,17 +1,25 @@
-import { useEffect, useMemo, useState } from 'preact/hooks'
-import { specieDa, tutteLeSpecie, type Specie } from '../dati/catalogo'
-import { comprimiFoto, privatiDi, salvaCattura, type Bozza } from '../dati/catture'
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
+import { specieDa, tutteLeSpecie, urlFoto, type Specie } from '../dati/catalogo'
+import { comprimiFoto, luoghiRecenti, privatiDi, salvaCattura, type Bozza } from '../dati/catture'
 import type { StatoGruppo } from '../dati/gruppo'
+import { tuttiGliSpot, type Spot } from '../dati/spot'
 import { messaggio } from '../dati/supabase'
-import { Avviso, Icona } from '../ui'
+import { Avviso, Icona, formato } from '../ui'
 import { memoriaCatture } from './Classifica'
-import { SceltaPunto } from './SceltaPunto'
+import { SceltaPunto, type Scelta } from './SceltaPunto'
 
-/** "2026-11-30T20:15" per il campo data e ora, nel fuso del telefono. */
-const perCampo = (ms: number) => {
+const TECNICHE_COMUNI = ['Bolentino', 'Bolognese', 'Surfcasting', 'Spinning', 'Light rockfishing']
+const ESCHE_COMUNI = ['Coreano', 'Gamberetto', 'Calamaro', 'Sarda', 'Artificiale']
+
+type Origine = 'gps' | 'spot' | 'mappa' | null
+
+const perData = (ms: number) => {
   const d = new Date(ms)
-  d.setMinutes(d.getMinutes() - d.getTimezoneOffset())
-  return d.toISOString().slice(0, 16)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+const perOra = (ms: number) => {
+  const d = new Date(ms)
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
 }
 
 function bozzaDa(id?: string): Bozza {
@@ -31,22 +39,33 @@ function bozzaDa(id?: string): Bozza {
   }
 }
 
-/** Nuova cattura o modifica: stessi campi e stessa privacy dell'app Android. */
+const Titolo = ({ testo }: { testo: string }) => <div style={{ color: 'var(--verde)', fontWeight: 600, fontSize: '15px' }}>{testo}</div>
+
+/** Nuova cattura o modifica: stessi campi, stesso ordine e stessa privacy del modulo dell'app Android. */
 export function FormCattura({ stato, id }: { stato: StatoGruppo; id?: string }) {
   const [b, setB] = useState<Bozza>(() => bozzaDa(id))
   const [ricerca, setRicerca] = useState('')
   const [anteprima, setAnteprima] = useState<string | undefined>(b.urlFotoAttuale)
   const [mappa, setMappa] = useState(false)
+  const [menuSpot, setMenuSpot] = useState(false)
   const [gps, setGps] = useState<'fermo' | 'cerca' | 'errore'>('fermo')
+  const [origine, setOrigine] = useState<Origine>(null)
+  const [nomePosizione, setNomePosizione] = useState<string | undefined>()
+  const [erroreFoto, setErroreFoto] = useState(false)
   const [errore, setErrore] = useState<string | null>(null)
   const [salvo, setSalvo] = useState(false)
+  const data = useRef<HTMLInputElement>(null)
+  const ora = useRef<HTMLInputElement>(null)
   const cambia = (p: Partial<Bozza>) => setB((x) => ({ ...x, ...p }))
+  const spot = useMemo(tuttiGliSpot, [mappa])
+  const recenti = useMemo(luoghiRecenti, [])
 
   const specie = specieDa(b.specieId)
   const suggerimenti = useMemo(() => {
     const t = ricerca.trim().toLowerCase()
-    if (!t) return []
-    return tutteLeSpecie().filter((s) => s.nome.toLowerCase().includes(t) || s.scientifico?.toLowerCase().includes(t)).slice(0, 6)
+    const tutte = tutteLeSpecie()
+    if (!t) return tutte.slice(0, 6)
+    return tutte.filter((s) => s.nome.toLowerCase().includes(t) || s.scientifico?.toLowerCase().includes(t)).slice(0, 6)
   }, [ricerca])
 
   // Nuova cattura: posizione subito dal GPS, come su Android.
@@ -56,20 +75,32 @@ export function FormCattura({ stato, id }: { stato: StatoGruppo; id?: string }) 
     if (!navigator.geolocation) { setGps('errore'); return }
     setGps('cerca')
     navigator.geolocation.getCurrentPosition(
-      (p) => { cambia({ lat: p.coords.latitude, lon: p.coords.longitude }); setGps('fermo') },
+      (p) => { cambia({ lat: p.coords.latitude, lon: p.coords.longitude }); setOrigine('gps'); setNomePosizione(undefined); setGps('fermo') },
       () => setGps('errore'),
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 },
     )
   }
 
+  /** Spot o punto scelto sulla mappa: il campo Luogo prende il nome del posto se era vuoto (o aveva il nome di prima). */
+  function usaPunto(lat: number, lon: number, nome: string | undefined, daSpot: boolean) {
+    setGps('fermo')
+    setB((x) => ({
+      ...x, lat, lon,
+      luogo: nome && (!x.luogo.trim() || x.luogo === nomePosizione) ? nome : x.luogo,
+    }))
+    setOrigine(daSpot ? 'spot' : 'mappa')
+    setNomePosizione(nome)
+  }
+
   async function scegliFoto(f?: File) {
     if (!f) return
+    setErroreFoto(false)
     try {
       const blob = await comprimiFoto(f)
-      cambia({ foto: blob, fotoCondivisa: true })
+      cambia({ foto: blob })
       setAnteprima(URL.createObjectURL(blob))
     } catch {
-      setErrore("Non riesco a leggere l'immagine")
+      setErroreFoto(true)
     }
   }
 
@@ -88,7 +119,9 @@ export function FormCattura({ stato, id }: { stato: StatoGruppo; id?: string }) 
   }
 
   const haSpecie = !!b.specieId || !!b.specieLibera?.trim()
-  const vecchia = !id && Date.now() - b.dataOra > 3 * 3600_000 && b.lat != null
+  const forseAltrove = !id && origine === 'gps' && Date.now() - b.dataOra > 3 * 3600_000
+  const testoRicerca = ricerca.trim()
+  const esatta = suggerimenti.some((s) => s.nome.toLowerCase() === testoRicerca.toLowerCase())
 
   if (stato.tipo !== 'nelGruppo') {
     return <main class="pagina"><Avviso testo="Per registrare una cattura entra prima nel gruppo dalla scheda Classifica." /></main>
@@ -99,141 +132,212 @@ export function FormCattura({ stato, id }: { stato: StatoGruppo; id?: string }) 
       <header class="testata">
         <button class="tondo" aria-label="Chiudi senza salvare" onClick={() => history.back()}><Icona nome="chiudi" /></button>
         <h1 style={{ fontSize: '22px' }}>{id ? 'Modifica cattura' : 'Nuova cattura'}</h1>
+        <button class="bottone testo" style={{ width: 'auto', fontSize: '17px' }} disabled={!haSpecie || salvo} onClick={salva}>{salvo ? 'Salvo…' : 'Salva'}</button>
       </header>
 
-      <div class="colonna" style={{ gap: '18px' }}>
+      <div class="colonna" style={{ gap: '22px' }}>
+        {errore && <Avviso testo={errore} />}
+
         {/* Specie */}
         <section class="colonna" style={{ gap: '8px' }}>
-          <span class="etichetta">Specie</span>
+          <Titolo testo="Specie" />
           {haSpecie ? (
-            <div class="vetro riga" style={{ padding: '12px 14px' }}>
+            <div class="vetro riga" style={{ padding: '10px', background: 'var(--verde-tenue)', color: 'var(--su-verde-tenue)' }}>
+              {specie && urlFoto(specie) && <img src={urlFoto(specie)} alt="" style={{ width: '64px', height: '46px', objectFit: 'cover', borderRadius: '8px' }} />}
               <div class="cresce">
-                <div style={{ fontWeight: 600 }}>{specie?.nome ?? b.specieLibera}</div>
-                <div class="piccolo tenue">{specie?.scientifico ?? 'Specie da schedare'}</div>
+                <div style={{ fontWeight: 600, fontSize: '17px' }}>{specie?.nome ?? b.specieLibera}</div>
+                <div class="piccolo" style={{ fontStyle: specie ? 'italic' : 'normal' }}>{specie?.scientifico ?? 'Specie da schedare: la scheda arriverà nel catalogo'}</div>
               </div>
-              <button class="chip" onClick={() => cambia({ specieId: null, specieLibera: null })}>Cambia</button>
+              <button class="bottone testo" style={{ width: 'auto' }} onClick={() => cambia({ specieId: null, specieLibera: null })}>Cambia</button>
             </div>
           ) : (
             <>
-              <input class="campo" placeholder="Cerca: menola, fragolino…" value={ricerca} onInput={(e) => setRicerca(e.currentTarget.value)} />
-              {(suggerimenti.length > 0 || ricerca.trim()) && (
-                <div class="suggerimenti">
-                  {suggerimenti.map((s: Specie) => (
-                    <button key={s.id} onClick={() => { cambia({ specieId: s.id, specieLibera: null }); setRicerca('') }}>
+              <input class="campo" placeholder="Cerca nel catalogo o scrivi il nome" value={ricerca} onInput={(e) => setRicerca(e.currentTarget.value)} />
+              <div class="suggerimenti">
+                {suggerimenti.map((s: Specie) => (
+                  <button key={s.id} class="riga" style={{ display: 'flex' }} onClick={() => { cambia({ specieId: s.id, specieLibera: null }); setRicerca('') }}>
+                    {urlFoto(s) && <img src={urlFoto(s)} alt="" style={{ width: '56px', height: '40px', objectFit: 'cover', borderRadius: '6px' }} />}
+                    <div>
                       <div style={{ fontWeight: 600 }}>{s.nome}</div>
                       <div class="piccolo tenue" style={{ fontStyle: 'italic' }}>{s.scientifico}</div>
-                    </button>
-                  ))}
-                  {ricerca.trim() && (
-                    <button onClick={() => { cambia({ specieId: null, specieLibera: ricerca.trim()[0].toUpperCase() + ricerca.trim().slice(1) }); setRicerca('') }}>
-                      Usa «{ricerca.trim()}» come specie da schedare
-                    </button>
-                  )}
-                </div>
-              )}
+                    </div>
+                  </button>
+                ))}
+                {testoRicerca && !esatta && (
+                  <button class="riga" style={{ display: 'flex' }} onClick={() => { cambia({ specieId: null, specieLibera: testoRicerca[0].toUpperCase() + testoRicerca.slice(1) }); setRicerca('') }}>
+                    <span style={{ color: 'var(--verde)' }}><Icona nome="piu" /></span> Usa "{testoRicerca}" come specie da schedare
+                  </button>
+                )}
+              </div>
             </>
           )}
         </section>
 
-        {/* Numero e rilascio */}
-        <section class="riga" style={{ justifyContent: 'space-between' }}>
-          <div>
-            <span class="etichetta">Numero</span>
-            <div class="contatore">
-              <button aria-label="Uno in meno" onClick={() => cambia({ numero: Math.max(1, b.numero - 1) })}>−</button>
-              <span>{b.numero}</span>
-              <button aria-label="Uno in più" onClick={() => cambia({ numero: Math.min(999, b.numero + 1) })}>+</button>
-            </div>
+        {/* Numero */}
+        <section class="riga">
+          <div class="cresce">
+            <Titolo testo="Numero" />
+            <div class="piccolo tenue">Quanti pesci di questa specie</div>
           </div>
-          <label class="interruttore">
-            <input type="checkbox" checked={b.rilasciati} onChange={(e) => cambia({ rilasciati: e.currentTarget.checked })} />
-            Rilasciati
-          </label>
+          <div class="contatore" style={{ gap: '4px' }}>
+            <button aria-label="Uno in meno" disabled={b.numero <= 1} onClick={() => cambia({ numero: Math.max(1, b.numero - 1) })}>−</button>
+            <span style={{ minWidth: '56px' }}>{b.numero}</span>
+            <button aria-label="Uno in più" onClick={() => cambia({ numero: Math.min(999, b.numero + 1) })}>+</button>
+          </div>
         </section>
 
-        <section class="riga" style={{ gap: '10px' }}>
-          <label class="cresce">
-            <span class="etichetta">Data e ora</span>
-            <input class="campo" type="datetime-local" value={perCampo(b.dataOra)} max={perCampo(Date.now())}
-              onInput={(e) => { const v = Date.parse(e.currentTarget.value); if (!isNaN(v)) cambia({ dataOra: v }) }} />
-          </label>
-          <label style={{ width: '120px' }}>
-            <span class="etichetta">Misura (cm)</span>
-            <input class="campo" type="number" inputMode="decimal" min="0" step="0.5" value={b.lunghezzaCm ?? ''}
-              onInput={(e) => { const v = parseFloat(e.currentTarget.value.replace(',', '.')); cambia({ lunghezzaCm: isNaN(v) || v <= 0 ? null : v }) }} />
-          </label>
+        {/* Quando */}
+        <section class="colonna" style={{ gap: '8px' }}>
+          <Titolo testo="Quando" />
+          <div class="riga" style={{ gap: '8px' }}>
+            <button class="chip" onClick={() => data.current?.showPicker?.() ?? data.current?.click()}><Icona nome="calendario" /> {formato.giorno(b.dataOra)} {new Date(b.dataOra).getFullYear()}</button>
+            <button class="chip" onClick={() => ora.current?.showPicker?.() ?? ora.current?.click()}><Icona nome="orologio" /> {formato.ora(b.dataOra)}</button>
+            <input ref={data} type="date" value={perData(b.dataOra)} max={perData(Date.now())} style={{ position: 'absolute', opacity: 0, pointerEvents: 'none', width: '1px' }}
+              onInput={(e) => { const v = Date.parse(`${e.currentTarget.value}T${perOra(b.dataOra)}`); if (!isNaN(v)) cambia({ dataOra: v }) }} />
+            <input ref={ora} type="time" value={perOra(b.dataOra)} style={{ position: 'absolute', opacity: 0, pointerEvents: 'none', width: '1px' }}
+              onInput={(e) => { const v = Date.parse(`${perData(b.dataOra)}T${e.currentTarget.value}`); if (!isNaN(v)) cambia({ dataOra: v }) }} />
+          </div>
         </section>
-        {specie?.misuraMinimaCm && b.lunghezzaCm && b.lunghezzaCm < specie.misuraMinimaCm && (
-          <Avviso testo={`Sotto misura: per ${specie.nome.toLowerCase()} la minima è ${specie.misuraMinimaCm} cm. Va liberato subito.`} />
-        )}
 
         {/* Posizione */}
         <section class="colonna" style={{ gap: '8px' }}>
-          <span class="etichetta">Posizione</span>
-          <div class="vetro riga" style={{ padding: '12px 14px' }}>
-            <span style={{ color: b.lat != null ? 'var(--verde)' : 'var(--testo-2)' }}><Icona nome="posto" /></span>
+          <Titolo testo="Posizione" />
+          <div class="vetro riga" style={{ padding: '10px 6px 10px 14px' }}>
+            {gps === 'cerca' ? <div class="giro" style={{ margin: '0', width: '20px', height: '20px' }} />
+              : <span style={{ color: b.lat == null ? 'var(--testo-2)' : origine === 'spot' ? 'var(--arancio)' : 'var(--verde)' }}>
+                  <Icona nome={b.lat == null ? 'posto' : origine === 'spot' ? 'segnalibro' : origine === 'mappa' ? 'posto' : 'mirino'} />
+                </span>}
             <div class="cresce">
-              {gps === 'cerca' ? 'Rilevo la posizione…'
-                : b.lat != null ? `${b.lat.toFixed(5)}, ${b.lon!.toFixed(5)}`
-                : gps === 'errore' ? 'Posizione non disponibile' : 'Nessuna posizione'}
+              <div class="taglia">
+                {gps === 'cerca' ? 'Rilevo la posizione…'
+                  : b.lat != null ? (origine === 'gps' ? 'Qui (GPS)' : origine === 'spot' ? nomePosizione ?? 'Spot salvato' : origine === 'mappa' ? nomePosizione ?? 'Punto sulla mappa' : 'Posizione salvata')
+                  : gps === 'errore' ? 'GPS: posizione non disponibile' : 'Nessuna posizione'}
+              </div>
+              {b.lat != null && gps !== 'cerca' && <div class="piccolo tenue">{b.lat.toFixed(5)}, {b.lon!.toFixed(5)}</div>}
             </div>
-            {b.lat != null && <button class="tondo" style={{ border: '0', background: 'transparent' }} aria-label="Togli posizione" onClick={() => cambia({ lat: null, lon: null, posizioneCondivisa: false })}><Icona nome="chiudi" dimensione={20} /></button>}
+            {b.lat != null && gps !== 'cerca' && <button class="tondo" style={{ border: '0', background: 'transparent' }} aria-label="Togli posizione" onClick={() => { cambia({ lat: null, lon: null, posizioneCondivisa: false }); setOrigine(null) }}><Icona nome="chiudi" dimensione={20} /></button>}
+            {gps === 'cerca' && <button class="bottone testo" style={{ width: 'auto' }} onClick={() => setGps('fermo')}>Salta</button>}
           </div>
-          {vecchia && <span class="piccolo" style={{ color: 'var(--arancio)' }}>La cattura è di qualche ora fa: se non sei più dove hai pescato, scegli il punto sulla mappa.</span>}
-          <div class="riga" style={{ gap: '8px' }}>
+          {forseAltrove && <span class="piccolo" style={{ color: 'var(--arancio)' }}>La cattura è di qualche ora fa: se non sei più dove hai pescato, scegli lo spot o il punto sulla mappa.</span>}
+          <div class="riga" style={{ gap: '8px', position: 'relative' }}>
             <button class="chip" onClick={rileva}><Icona nome="mirino" /> Qui</button>
+            <button class="chip" onClick={() => setMenuSpot((v) => !v)}><Icona nome="segnalibro" /> Spot <Icona nome="giu" /></button>
             <button class="chip" onClick={() => setMappa(true)}><Icona nome="mappa" /> Mappa</button>
+            {menuSpot && (
+              <div class="suggerimenti" style={{ position: 'absolute', top: '44px', left: '0', right: '0', zIndex: 5, boxShadow: 'var(--ombra)' }}>
+                {spot.length === 0 && <button onClick={() => { setMenuSpot(false); setMappa(true) }}>Nessuno spot salvato: scegli il punto sulla mappa e salvalo</button>}
+                {spot.map((s: Spot) => (
+                  <button key={s.id} class="riga" style={{ display: 'flex' }} onClick={() => { setMenuSpot(false); usaPunto(s.lat, s.lon, s.nome, true) }}>
+                    <span style={{ color: 'var(--arancio)' }}><Icona nome="segnalibro" /></span> {s.nome}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </section>
 
-        <label>
-          <span class="etichetta">Luogo (resta sul telefono)</span>
-          <input class="campo" placeholder="Diga Barcola" value={b.luogo} onInput={(e) => cambia({ luogo: e.currentTarget.value })} />
-        </label>
-        <section class="riga" style={{ gap: '10px' }}>
-          <label class="cresce"><span class="etichetta">Tecnica</span>
-            <input class="campo" placeholder="Bolognese" value={b.tecnica} onInput={(e) => cambia({ tecnica: e.currentTarget.value })} /></label>
-          <label class="cresce"><span class="etichetta">Esca</span>
-            <input class="campo" placeholder="Coreano" value={b.esca} onInput={(e) => cambia({ esca: e.currentTarget.value })} /></label>
+        {/* Luogo */}
+        <section class="colonna" style={{ gap: '8px' }}>
+          <label>
+            <span class="etichetta">Luogo (facoltativo)</span>
+            <input class="campo" placeholder="Es. Diga Barcola" autoCapitalize="words" value={b.luogo} onInput={(e) => cambia({ luogo: e.currentTarget.value })} />
+          </label>
+          {recenti.filter((l) => l !== b.luogo).length > 0 && (
+            <div class="riga" style={{ gap: '8px', flexWrap: 'wrap' }}>
+              {recenti.filter((l) => l !== b.luogo).map((l) => <button key={l} class="chip" onClick={() => cambia({ luogo: l })}>{l}</button>)}
+            </div>
+          )}
         </section>
-        <label>
-          <span class="etichetta">Note (restano sul telefono)</span>
-          <textarea class="campo" value={b.note} onInput={(e) => cambia({ note: e.currentTarget.value })} />
-        </label>
 
         {/* Foto */}
         <section class="colonna" style={{ gap: '8px' }}>
-          <span class="etichetta">Foto</span>
-          {anteprima && <img src={anteprima} alt="Foto della cattura" style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', borderRadius: '20px' }} />}
-          <div class="riga" style={{ gap: '8px' }}>
-            <label class="chip"><Icona nome="fotocamera" /> {anteprima ? 'Cambia foto' : 'Aggiungi foto'}
-              <input type="file" accept="image/*" hidden onChange={(e) => scegliFoto(e.currentTarget.files?.[0])} /></label>
-            {anteprima && <button class="chip" onClick={() => { setAnteprima(undefined); cambia({ foto: null, urlFotoAttuale: undefined, fotoCondivisa: false }) }}><Icona nome="cestino" /> Togli</button>}
-          </div>
+          <Titolo testo="Foto (facoltativa)" />
+          {anteprima ? (
+            <div style={{ position: 'relative' }}>
+              <img src={anteprima} alt="Foto della cattura" style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', borderRadius: '12px', display: 'block' }} />
+              <button class="tondo" aria-label="Togli la foto" style={{ position: 'absolute', top: '8px', right: '8px', background: 'var(--verde-tenue)', color: 'var(--su-verde-tenue)', border: '0' }}
+                onClick={() => { setAnteprima(undefined); cambia({ foto: null, urlFotoAttuale: undefined, fotoCondivisa: false }) }}><Icona nome="cestino" /></button>
+            </div>
+          ) : (
+            <div class="riga" style={{ gap: '12px' }}>
+              <label class="chip cresce" style={{ justifyContent: 'center', height: '44px' }}><Icona nome="fotocamera" /> Scatta
+                <input type="file" accept="image/*" capture="environment" hidden onChange={(e) => scegliFoto(e.currentTarget.files?.[0])} /></label>
+              <label class="chip cresce" style={{ justifyContent: 'center', height: '44px' }}><Icona nome="galleria" /> Galleria
+                <input type="file" accept="image/*" hidden onChange={(e) => scegliFoto(e.currentTarget.files?.[0])} /></label>
+            </div>
+          )}
+          {erroreFoto && <span class="piccolo" style={{ color: 'var(--errore)' }}>Non riesco a leggere questa immagine.</span>}
         </section>
 
-        {/* Privacy */}
-        <section class="vetro scheda colonna" style={{ gap: '4px' }}>
-          <b>Condivisione con il gruppo</b>
-          <span class="piccolo tenue">Al gruppo arrivano solo specie, numero, misura e data. Con la posizione condivisa anche il punto, la tecnica e l'esca. Luogo e note restano sul telefono.</span>
-          <label class="interruttore">
+        {/* Dettagli */}
+        <section class="colonna" style={{ gap: '12px' }}>
+          <Titolo testo="Dettagli (facoltativi)" />
+          <label>
+            <span class="etichetta">Lunghezza del pesce più piccolo (cm)</span>
+            <input class="campo" type="number" inputMode="decimal" min="0" step="0.5" value={b.lunghezzaCm ?? ''}
+              onInput={(e) => { const v = parseFloat(e.currentTarget.value.replace(',', '.')); cambia({ lunghezzaCm: isNaN(v) || v <= 0 ? null : v }) }} />
+            {specie?.misuraMinimaCm && <span class="piccolo tenue" style={{ margin: '4px 4px 0', display: 'block' }}>Misura minima: {specie.misuraMinimaCm} cm</span>}
+          </label>
+          {specie?.misuraMinimaCm && b.lunghezzaCm && b.lunghezzaCm < specie.misuraMinimaCm && (
+            <Avviso testo={`Sotto misura: per ${specie.nome.toLowerCase()} la minima è ${specie.misuraMinimaCm} cm. Va liberato subito.`} />
+          )}
+          <CampoConProposte etichetta="Tecnica" valore={b.tecnica} proposte={specie?.tecniche ?? TECNICHE_COMUNI} onCambia={(t) => cambia({ tecnica: t })} />
+          <CampoConProposte etichetta="Esca" valore={b.esca} proposte={specie?.esche ?? ESCHE_COMUNI} onCambia={(t) => cambia({ esca: t })} />
+          <label class="interruttore" style={{ justifyContent: 'space-between' }}>
+            <div>
+              <div>Rilasciati</div>
+              <div class="piccolo tenue">Contano comunque in classifica</div>
+            </div>
+            <input type="checkbox" checked={b.rilasciati} onChange={(e) => cambia({ rilasciati: e.currentTarget.checked })} />
+          </label>
+          <label>
+            <span class="etichetta">Note</span>
+            <textarea class="campo" value={b.note} onInput={(e) => cambia({ note: e.currentTarget.value })} />
+          </label>
+        </section>
+
+        {/* Condivisione */}
+        <section class="colonna" style={{ gap: '4px' }}>
+          <Titolo testo="Condivisione con il gruppo" />
+          <span class="piccolo tenue">Al gruppo arrivano solo specie, numero, misura e data. Con la posizione condivisa anche il punto, il meteo, la tecnica e l'esca. Luogo e note restano sempre sul telefono.</span>
+          <label class="interruttore" style={{ justifyContent: 'space-between' }}>
+            <div><div>Condividi foto</div>{!anteprima && <div class="piccolo tenue">Nessuna foto</div>}</div>
             <input type="checkbox" disabled={!anteprima} checked={b.fotoCondivisa && !!anteprima} onChange={(e) => cambia({ fotoCondivisa: e.currentTarget.checked })} />
-            Condividi foto {!anteprima && <span class="piccolo tenue">(nessuna foto)</span>}
           </label>
-          <label class="interruttore">
+          <label class="interruttore" style={{ justifyContent: 'space-between' }}>
+            <div><div>Condividi posizione</div>{b.lat == null && <div class="piccolo tenue">Nessuna posizione</div>}</div>
             <input type="checkbox" disabled={b.lat == null} checked={b.posizioneCondivisa && b.lat != null} onChange={(e) => cambia({ posizioneCondivisa: e.currentTarget.checked })} />
-            Condividi posizione {b.lat == null && <span class="piccolo tenue">(nessuna posizione)</span>}
           </label>
         </section>
-
-        {errore && <Avviso testo={errore} />}
-        <button class="bottone" disabled={!haSpecie || salvo} onClick={salva}>{salvo ? 'Salvo…' : 'Salva'}</button>
       </div>
 
       {mappa && (
-        <SceltaPunto iniziale={b.lat != null ? { lat: b.lat, lon: b.lon! } : undefined} onChiudi={() => setMappa(false)}
-          onScegli={(p) => { cambia({ lat: p.lat, lon: p.lon, luogo: b.luogo || p.nome || '' }); setGps('fermo'); setMappa(false) }} />
+        <SceltaPunto
+          iniziale={b.lat != null ? { lat: b.lat, lon: b.lon!, nome: nomePosizione, attuale: origine === 'gps' } : undefined}
+          onChiudi={() => setMappa(false)}
+          onScegli={(p: Scelta) => {
+            setMappa(false)
+            if (p.attuale) rileva()
+            else usaPunto(p.lat, p.lon, p.nome, !!p.spot)
+          }} />
       )}
     </main>
+  )
+}
+
+function CampoConProposte({ etichetta, valore, proposte, onCambia }: { etichetta: string; valore: string; proposte: string[]; onCambia: (v: string) => void }) {
+  return (
+    <div class="colonna" style={{ gap: '6px' }}>
+      <label>
+        <span class="etichetta">{etichetta}</span>
+        <input class="campo" value={valore} onInput={(e) => onCambia(e.currentTarget.value)} />
+      </label>
+      <div class="riga" style={{ gap: '8px', flexWrap: 'wrap' }}>
+        {proposte.map((p) => {
+          const scelta = valore.toLowerCase() === p.toLowerCase()
+          return <button key={p} class={`chip ${scelta ? 'scelto' : ''}`} onClick={() => onCambia(scelta ? '' : p)}>{p}</button>
+        })}
+      </div>
+    </div>
   )
 }
