@@ -66,6 +66,8 @@
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; min-height: 100%; }
+/* Niente zoom della pagina (pizzico e doppio tocco): ci si muove solo scorrendo. Le mappe hanno il loro zoom. */
+html { touch-action: pan-x pan-y; }
 body {
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
   background: var(--fondo);
