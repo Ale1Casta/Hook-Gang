@@ -1,5 +1,5 @@
 {
-  "versione": 3,
+  "versione": 4,
   "specie": [
     {
       "id": "spicara-maena",
@@ -129,7 +129,6 @@
       "nome": "Orata",
       "scientifico": "Sparus aurata",
       "foto": "img/orata.jpg",
-      "fotoCrediti": "jujurenoult · CC BY 4.0 · Wikimedia Commons",
       "descrizione": "Lo sparide più ambito da riva: forte, sospettosa e buonissima. In autunno lascia lagune e foci per riprodursi al largo ed è il momento migliore per insidiarla.",
       "riconoscimento": [
         "Fascia dorata tra gli occhi, sulla fronte: è il segno distintivo (sbiadisce dopo la morte)",
