@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -8,6 +10,11 @@ val catalogoBranch = providers.gradleProperty("catalogo.branch").get()
 val supabaseUrl = providers.gradleProperty("supabase.url").get()
 val supabaseKey = providers.gradleProperty("supabase.key").get()
 
+// Chiave di firma vera: firma/firma.properties + firma/hookgang.jks, fuori dal repository.
+// Senza quei file (per esempio su un altro computer) la release si firma con la chiave di debug.
+val fileFirma = rootProject.file("firma/firma.properties")
+val firma = Properties().apply { if (fileFirma.isFile) fileFirma.inputStream().use { load(it) } }
+
 android {
     namespace = "it.hookgang.app"
     compileSdk = 36
@@ -16,8 +23,8 @@ android {
         applicationId = "it.hookgang.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 32
-        versionName = "0.16.2"
+        versionCode = 33
+        versionName = "0.17"
         val raw = "https://raw.githubusercontent.com/$catalogoRepo/$catalogoBranch"
         buildConfigField("String", "CATALOGO_URL", "\"$raw/catalogo/\"")
         buildConfigField("String", "CONFIG_URL", "\"$raw/config/\"")
@@ -25,14 +32,24 @@ android {
         buildConfigField("String", "SUPABASE_KEY", "\"$supabaseKey\"")
     }
 
+    signingConfigs {
+        if (fileFirma.isFile) {
+            create("release") {
+                storeFile = rootProject.file("firma/" + firma.getProperty("storeFile"))
+                storePassword = firma.getProperty("storePassword")
+                keyAlias = firma.getProperty("keyAlias")
+                keyPassword = firma.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
             // APK piccolo da passare agli amici: R8 toglie il codice e le icone non usate.
-            // Per ora firmato con la chiave di debug; una chiave vera servirà prima di distribuirla.
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
 

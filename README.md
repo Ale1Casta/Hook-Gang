@@ -56,3 +56,10 @@ Aprire la cartella in Android Studio e premere Run, oppure da terminale:
 ```
 
 L'APK è in `androidApp/build/outputs/apk/debug/androidApp-debug.apk`.
+
+## Firma dell'APK
+
+Gli APK di release si firmano con la chiave in `firma/` (`hookgang.jks` e `firma.properties`, con la password).
+La cartella è esclusa da Git: **tienine una copia di sicurezza fuori dal PC**. Con un'altra chiave gli aggiornamenti
+non si installano sopra la versione esistente (bisogna disinstallare l'app; il diario poi si recupera dal server).
+Se la cartella manca, la compilazione usa la chiave di debug del computer.

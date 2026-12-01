@@ -11,3 +11,6 @@ captures/
 *.docx
 ~$*
 apk/
+
+# Chiave di firma dell'APK: mai nel repository (copia di sicurezza a parte)
+firma/
