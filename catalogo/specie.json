@@ -1,5 +1,5 @@
 {
-  "versione": 4,
+  "versione": 5,
   "specie": [
     {
       "id": "spicara-maena",
@@ -165,7 +165,6 @@
       "nome": "Bavosa gattorugine",
       "scientifico": "Parablennius gattorugine",
       "foto": "img/bavosa-gattorugine.jpg",
-      "fotoCrediti": "Diego Delso · CC BY-SA 4.0 · Wikimedia Commons",
       "descrizione": "La bavosa più grande del Mediterraneo: vive nelle fessure di scogli e moli e abbocca spesso pescando sotto riva.",
       "riconoscimento": [
         "Corpo allungato senza scaglie, coperto di muco (da qui il nome)",

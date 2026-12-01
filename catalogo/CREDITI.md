@@ -1,7 +1,7 @@
 # Crediti delle foto del catalogo
 
-Le foto inviate con le catture da schedare sono del gruppo. Quelle prese da fuori (solo quando la cattura non ha foto) si usano secondo la loro licenza; il nome dell'autore compare anche
-sotto la foto nella scheda della specie (campo `fotoCrediti` di `specie.json`).
+Le foto inviate con le catture da schedare sono del gruppo. Quelle prese da fuori (solo quando la cattura
+non ha foto) si usano secondo la loro licenza, che chiede di citare l'autore: lo si fa qui.
 
 | Foto | Autore | Licenza | Fonte |
 |---|---|---|---|

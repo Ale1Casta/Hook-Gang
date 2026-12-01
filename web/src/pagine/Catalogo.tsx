@@ -228,10 +228,7 @@ export function SchedaSpecie({ id, stato }: { id?: string; stato: StatoGruppo })
       </header>
       {!s ? <p class="tenue centro" style={{ padding: '32px' }}>Questa specie non è nel catalogo.</p> : (
         <div class="colonna" style={{ gap: '16px' }}>
-          <div>
-            <FotoSpecie s={s} stile={{ width: '100%', aspectRatio: '16 / 10', borderRadius: '24px', objectFit: 'contain' }} />
-            {s.fotoCrediti && <div class="piccolo tenue" style={{ fontSize: '11px', margin: '4px 8px 0' }}>Foto: {s.fotoCrediti}</div>}
-          </div>
+          <FotoSpecie s={s} stile={{ width: '100%', aspectRatio: '16 / 10', borderRadius: '24px', objectFit: 'contain' }} />
           <div>
             <div style={{ fontSize: '28px', fontWeight: 650, letterSpacing: '-0.5px' }}>{s.nome}</div>
             {s.scientifico && <div class="tenue" style={{ fontSize: '17px', fontStyle: 'italic' }}>{s.scientifico}</div>}

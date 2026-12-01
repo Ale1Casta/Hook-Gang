@@ -5,8 +5,6 @@ export interface Specie {
   nome: string
   scientifico?: string
   foto?: string
-  /** Autore e licenza della foto, se non è nostra. */
-  fotoCrediti?: string
   descrizione?: string
   riconoscimento?: string[]
   confusione?: string[]
