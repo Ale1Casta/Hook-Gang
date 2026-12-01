@@ -1,5 +1,6 @@
 # Pubblica la web app per iPhone (cartella web/) su GitHub Pages: https://ale1casta.github.io/Hook-Gang/
 # Serve una volta sola: Settings → Pages → Source: "GitHub Actions".
+# Se fallisce solo il passo "deploy-pages" (errore temporaneo di GitHub): Actions → Web app per iPhone → Run workflow.
 name: Web app per iPhone
 
 on:
