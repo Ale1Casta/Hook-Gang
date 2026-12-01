@@ -1,5 +1,5 @@
 {
-  "versione": 1,
+  "versione": 2,
   "specie": [
     {
       "id": "spicara-maena",
@@ -123,6 +123,75 @@
       ],
       "esche": ["Gamberetto", "Cozza", "Coreano", "Calamaro a strisce"],
       "cucina": "Al forno o alla griglia; meglio pulita e squamata appena possibile."
+    },
+    {
+      "id": "sparus-aurata",
+      "nome": "Orata",
+      "scientifico": "Sparus aurata",
+      "foto": "img/orata.jpg",
+      "descrizione": "Lo sparide più ambito da riva: forte, sospettosa e buonissima. In autunno lascia lagune e foci per riprodursi al largo ed è il momento migliore per insidiarla.",
+      "riconoscimento": [
+        "Fascia dorata tra gli occhi, sulla fronte: è il segno distintivo (sbiadisce dopo la morte)",
+        "Macchia scura all'inizio della linea laterale, sul bordo dell'opercolo, con una zona rosata sotto",
+        "Corpo alto e compatto, argento-grigio con sottili linee longitudinali scure",
+        "Pinna caudale grigia con il bordo scuro; denti robusti a macina che rompono gusci di cozze e granchi"
+      ],
+      "confusione": [
+        "Sarago: ha una fascia o macchia nera sul peduncolo della coda",
+        "Tanuta: più scura e senza fascia dorata sulla fronte",
+        "Pagello: rosato e con il muso più appuntito"
+      ],
+      "tagliaComuneCm": [25, 40],
+      "tagliaMaxCm": 70,
+      "misuraMinimaCm": 20,
+      "habitat": "Fondali sabbiosi e misti, praterie di posidonia, moli e scogliere con cozze; entra in lagune e foci. Da 1 a 30 m",
+      "periodo": "Autunno il periodo d'oro (settembre–dicembre), buona anche la primavera",
+      "mesiMigliori": [4, 5, 9, 10, 11, 12],
+      "riproduzione": "Nasce maschio e diventa femmina dopo i 2–3 anni; si riproduce al largo tra ottobre e dicembre",
+      "tecniche": ["Surfcasting", "Pesca a fondo", "Bolentino"],
+      "consigli": [
+        "Ami robusti n. 1–4 e terminale 0,25–0,30 mm: i denti schiacciano esche e ami sottili",
+        "Lasciala mangiare: la toccata è a scatti, si ferra quando la canna si piega decisa",
+        "Alba e tramonto, meglio con il mare in scaduta dopo una mareggiata",
+        "Da molo e scogliera cercala vicino ai filari e ai piloni coperti di cozze"
+      ],
+      "esche": ["Granchio", "Cozza", "Cannolicchio", "Bibi", "Coreano"],
+      "cucina": "Al forno, al sale o alla griglia: carne bianca e soda, tra le migliori del Mediterraneo.",
+      "alias": ["orada", "oratella"],
+      "catture": ["addf1b86-46ae-4eb5-9bf6-20e2ca8acad7"]
+    },
+    {
+      "id": "parablennius-gattorugine",
+      "nome": "Bavosa gattorugine",
+      "scientifico": "Parablennius gattorugine",
+      "descrizione": "La bavosa più grande del Mediterraneo: vive nelle fessure di scogli e moli e abbocca spesso pescando sotto riva.",
+      "riconoscimento": [
+        "Corpo allungato senza scaglie, coperto di muco (da qui il nome)",
+        "Due tentacoli ramificati sopra gli occhi",
+        "Una sola pinna dorsale lunga, dalla testa alla coda",
+        "Colore bruno-ruggine con 7–8 fasce verticali scure sui fianchi"
+      ],
+      "confusione": [
+        "Bavosa pavone (Salaria pavo): verde-azzurra con linee blu, i maschi hanno una cresta sul capo",
+        "Bavosa cornuta (Parablennius tentacularis): più piccola, con un solo tentacolo lungo e non ramificato"
+      ],
+      "tagliaComuneCm": [10, 20],
+      "tagliaMaxCm": 30,
+      "misuraMinimaCm": null,
+      "habitat": "Scogliere, frangiflutti e moli, nelle tane e nelle fessure, da 1 a 30 m",
+      "periodo": "Tutto l'anno, più attiva con l'acqua calda",
+      "mesiMigliori": [5, 6, 7, 8, 9, 10],
+      "riproduzione": "Primavera: la femmina depone le uova in una fessura e il maschio le sorveglia",
+      "tecniche": ["Light rockfishing", "Bolognese", "Canna fissa"],
+      "consigli": [
+        "Pesca sotto la punta della canna, tra i massi e lungo le pareti dei moli",
+        "Ami n. 10–14 robusti; ferra subito, altrimenti si rintana e incastra la lenza",
+        "Spesso si rilascia: maneggiala con le mani bagnate per non toglierle il muco"
+      ],
+      "esche": ["Coreano", "Cozza", "Gamberetto", "Artificiale"],
+      "cucina": "Commestibile ma poco pregiata e con molte lische: di solito si rilascia, o finisce in zuppa.",
+      "alias": ["bavosa", "gattorugine", "bavosa ruggine"],
+      "catture": ["fc30f070-e06c-48a2-8c0d-c6e5bcd1b09a"]
     }
   ]
 }
