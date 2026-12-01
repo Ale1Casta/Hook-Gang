@@ -1,5 +1,9 @@
 package it.hookgang.app.ui.diario
 
+
+import it.hookgang.app.ui.tema.ALTEZZA_BARRA
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.border
 import it.hookgang.app.ui.tema.SelettorePillola
 import androidx.compose.material.icons.outlined.Bookmark
 import androidx.compose.material.icons.outlined.Place
@@ -49,6 +53,7 @@ import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Button
 import it.hookgang.app.ui.tema.Card
 import androidx.compose.material3.CardDefaults
@@ -132,6 +137,7 @@ fun FormCatturaScreen(
     }
     LaunchedEffect(ui.salvataId) { ui.salvataId?.let(onSalvata) }
 
+    Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize()) {
         TopAppBar(
             title = {
@@ -146,9 +152,6 @@ fun FormCatturaScreen(
             },
             navigationIcon = {
                 IconButton(onClick = onChiudi) { Icon(Icons.Outlined.Close, contentDescription = "Chiudi senza salvare") }
-            },
-            actions = {
-                TextButton(onClick = vm::salva, enabled = ui.puoSalvare) { Text("Salva") }
             },
         )
         if (!ui.caricato) return@Column
@@ -200,19 +203,26 @@ fun FormCatturaScreen(
             }
             Dettagli(ui, vm)
             Condivisione(ui, vm)
-            Spacer(Modifier.height(8.dp))
+            // Spazio per il tasto sospeso, così l'ultimo interruttore non ci resta sotto.
+            Spacer(Modifier.navigationBarsPadding().height(ALTEZZA_BARRA + 8.dp))
         }
+    }
 
-        Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh) {
-            Button(
-                onClick = vm::salva,
-                enabled = ui.puoSalvare,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .navigationBarsPadding()
-                    .padding(16.dp)
-                    .height(52.dp),
-            ) {
+    if (ui.caricato) {
+        // Un solo tasto sospeso a pillola, alla stessa altezza della barra delle sezioni.
+        Button(
+            onClick = vm::salva,
+            enabled = ui.puoSalvare,
+            shape = CircleShape,
+            elevation = ButtonDefaults.buttonElevation(defaultElevation = 6.dp, pressedElevation = 2.dp),
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 12.dp)
+                .height(56.dp),
+        ) {
+            run {
                 if (ui.salvataggio) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                 else Text(
                     when {
@@ -223,6 +233,7 @@ fun FormCatturaScreen(
                 )
             }
         }
+    }
     }
 }
 

@@ -139,11 +139,10 @@ export function FormCattura({ stato, id }: { stato: StatoGruppo; id?: string }) 
   }
 
   return (
-    <main class="pagina" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 40px)' }}>
+    <main class="pagina" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 100px)' }}>
       <header class="testata">
         <button class="tondo" aria-label="Chiudi senza salvare" onClick={() => history.back()}><Icona nome="chiudi" /></button>
         <h1 style={{ fontSize: '22px' }}>{senza ? (id ? 'Modifica uscita' : 'Uscita senza catture') : id ? 'Modifica cattura' : 'Nuova cattura'}</h1>
-        <button class="bottone testo" style={{ width: 'auto', fontSize: '17px' }} disabled={!(haSpecie || senza) || salvo} onClick={salva}>{salvo ? 'Salvo…' : 'Salva'}</button>
       </header>
 
       <div class="colonna" style={{ gap: '22px' }}>
@@ -328,6 +327,13 @@ export function FormCattura({ stato, id }: { stato: StatoGruppo; id?: string }) 
           </label>
         </section>
       </div>
+
+      {/* Un solo tasto sospeso a pillola, alla stessa altezza della barra delle sezioni (come su Android). */}
+      {!mappa && (
+        <button class="bottone tasto-sospeso" disabled={!(haSpecie || senza) || salvo} onClick={salva}>
+          {salvo ? 'Salvo…' : senza ? 'Salva uscita' : haSpecie ? 'Salva cattura' : 'Scegli la specie per salvare'}
+        </button>
+      )}
 
       {mappa && (
         <SceltaPunto
