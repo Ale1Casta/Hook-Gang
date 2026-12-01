@@ -12,6 +12,9 @@ interface CatturaDao {
     @Query("SELECT * FROM catture ORDER BY dataOra DESC, id DESC")
     fun tutte(): Flow<List<Cattura>>
 
+    @Query("SELECT * FROM catture")
+    suspend fun elenco(): List<Cattura>
+
     @Query("SELECT * FROM catture WHERE id = :id")
     fun osserva(id: Long): Flow<Cattura?>
 

@@ -34,8 +34,8 @@ function bozzaDa(id?: string): Bozza {
   return {
     id: c.id, specieId: c.specieId, specieLibera: c.specieLibera, numero: c.numero, rilasciati: c.rilasciati > 0,
     lunghezzaCm: c.lunghezzaCm, dataOra: c.dataOra, tecnica: c.tecnica ?? '', esca: c.esca ?? '',
-    luogo: p.luogo ?? '', note: p.note ?? '', lat: c.lat, lon: c.lon, posizioneCondivisa: c.lat != null,
-    foto: null, urlFotoAttuale: c.urlFoto, fotoCondivisa: !!c.urlFoto,
+    luogo: c.luogo ?? p.luogo ?? '', note: c.note ?? p.note ?? '', lat: c.lat, lon: c.lon, posizioneCondivisa: c.posizioneCondivisa,
+    foto: null, urlFotoAttuale: c.urlFoto, fotoPathAttuale: c.fotoPath, meteoAttuale: c.meteo, fotoCondivisa: c.fotoCondivisa,
   }
 }
 
@@ -315,8 +315,8 @@ export function FormCattura({ stato, id }: { stato: StatoGruppo; id?: string }) 
         <section class="colonna" style={{ gap: '4px' }}>
           <Titolo testo="Condivisione con il gruppo" />
           <span class="piccolo tenue">{senza
-            ? "Al gruppo arriva solo la data: conta nei tuoi giorni di pesca, non in classifica né in bacheca. Con la posizione condivisa anche il punto, il meteo, la tecnica e l'esca. Luogo e note restano sul telefono."
-            : "Al gruppo arrivano solo specie, numero, misura e data. Con la posizione condivisa anche il punto, il meteo, la tecnica e l'esca. Luogo e note restano sempre sul telefono."}</span>
+            ? "Al gruppo arriva solo la data: conta nei tuoi giorni di pesca, non in classifica né in bacheca. Con la posizione condivisa anche il punto, il meteo, la tecnica e l'esca. Luogo e note restano privati."
+            : "Al gruppo arrivano solo specie, numero, misura e data. Con la posizione condivisa anche il punto, il meteo, la tecnica e l'esca. Luogo e note restano sempre privati. Tutto il resto ha comunque una copia privata sul server."}</span>
           {!senza && <label class="interruttore" style={{ justifyContent: 'space-between' }}>
             <div><div>Condividi foto</div>{!anteprima && <div class="piccolo tenue">Nessuna foto</div>}</div>
             <input type="checkbox" disabled={!anteprima} checked={b.fotoCondivisa && !!anteprima} onChange={(e) => cambia({ fotoCondivisa: e.currentTarget.checked })} />

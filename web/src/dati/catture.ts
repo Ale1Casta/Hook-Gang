@@ -3,9 +3,9 @@ import { condizioniPerCattura } from './meteo'
 import { supabase } from './supabase'
 
 /**
- * Le catture registrate dalla web app. Vanno direttamente al server del gruppo, con la stessa
- * privacy dell'app Android: posizione, meteo, tecnica ed esca solo con "Condividi posizione",
- * la foto solo con "Condividi foto". Luogo e note restano solo su questo telefono.
+ * Le catture registrate dalla web app. Sul server va tutta la cattura, come dall'app Android
+ * (copia di sicurezza); il gruppo vede posizione, meteo, tecnica ed esca solo con "Condividi
+ * posizione", la foto solo con "Condividi foto", e mai luogo e note (vista catture_visibili).
  */
 export interface Bozza {
   id?: string
@@ -25,10 +25,14 @@ export interface Bozza {
   /** Foto nuova da caricare (già compressa), oppure quella che c'era. */
   foto: Blob | null
   urlFotoAttuale?: string
+  /** Percorso sul server della foto che c'era. */
+  fotoPathAttuale?: string | null
+  /** Meteo già allegato: si tiene se non si riesce a riscaricarlo. */
+  meteoAttuale?: Record<string, unknown> | null
   fotoCondivisa: boolean
 }
 
-/** Luogo e note: solo sul telefono, per id della cattura. */
+/** Luogo e note anche su questo telefono, per id della cattura (per i luoghi recenti e senza rete). */
 const CHIAVE_PRIVATI = 'catture-private'
 type Privati = Record<string, { luogo?: string; note?: string }>
 const leggiPrivati = (): Privati => { try { return JSON.parse(localStorage.getItem(CHIAVE_PRIVATI) ?? '{}') } catch { return {} } }
@@ -50,10 +54,25 @@ async function io() {
   return u.id
 }
 
-/** Tutte le proprie catture arrivate al gruppo (anche quelle mandate dall'app Android). */
+/** Tutte le proprie catture, complete (anche quelle mandate dall'app Android). */
 export async function mieCatture(gruppo: string): Promise<CatturaGruppo[]> {
   const utente = await io()
-  return leggiCatture((q) => q.eq('gruppo_id', gruppo).eq('profilo_id', utente).order('data_ora', { ascending: false }))
+  const l = await leggiCatture((q) => q.eq('gruppo_id', gruppo).eq('profilo_id', utente).order('data_ora', { ascending: false }))
+  const locali = leggiPrivati()
+  const daPortare: { id: string; luogo: string | null; note: string | null }[] = []
+  l.forEach((c) => {
+    const p = locali[c.id]
+    if (c.luogo == null && c.note == null && p && (p.luogo || p.note)) {
+      // Luogo e note salvati qui prima della copia di sicurezza: si portano sul server.
+      c.luogo = p.luogo ?? null
+      c.note = p.note ?? null
+      daPortare.push({ id: c.id, luogo: c.luogo, note: c.note })
+    } else {
+      salvaPrivati(c.id, { luogo: c.luogo ?? undefined, note: c.note ?? undefined })
+    }
+  })
+  for (const x of daPortare) await supabase.from('catture').update({ luogo: x.luogo, note: x.note }).eq('id', x.id)
+  return l
 }
 
 /** Salva (nuova o modificata) e restituisce l'id. Senza rete resta in coda e parte alla prossima apertura. */
@@ -75,20 +94,23 @@ export async function salvaCattura(b: Bozza, gruppo: string): Promise<string> {
 
 async function invia(b: Bozza, id: string, utente: string, gruppo: string) {
   const percorso = `${gruppo}/${utente}/${id}.jpg`
-  const posizione = b.posizioneCondivisa && b.lat != null && b.lon != null
+  const conPosizione = b.lat != null && b.lon != null
+  // La foto va sempre sul server (copia di sicurezza); "Condividi foto" decide se la vede il gruppo.
   let fotoPath: string | null = null
-  if (b.fotoCondivisa && b.foto) {
+  if (b.foto) {
     const { error } = await supabase.storage.from('foto').upload(percorso, b.foto, { upsert: true, contentType: 'image/jpeg' })
     if (error) throw error
     fotoPath = percorso
-  } else if (b.fotoCondivisa && b.urlFotoAttuale) {
-    fotoPath = percorso
+  } else if (b.urlFotoAttuale) {
+    fotoPath = b.fotoPathAttuale ?? percorso
   } else if (b.id) {
-    // Foto tolta o non più condivisa: via anche dal server.
-    await supabase.storage.from('foto').remove([percorso])
+    // Foto tolta: via anche dal server.
+    await supabase.storage.from('foto').remove([b.fotoPathAttuale ?? percorso])
   }
-  // Meteo del punto e dell'ora della cattura, come su Android (solo con la posizione condivisa).
-  const meteo = posizione ? await condizioniPerCattura(b.lat!, b.lon!, b.dataOra).catch(() => null) : null
+  // Meteo del punto e dell'ora della cattura, come su Android.
+  const meteo = conPosizione
+    ? (await condizioniPerCattura(b.lat!, b.lon!, b.dataOra).catch(() => null)) ?? b.meteoAttuale ?? null
+    : null
   // 0 = uscita senza catture: niente specie, misura né rilasci.
   const numero = Math.min(999, Math.max(0, Math.round(b.numero)))
   const vuota = numero === 0
@@ -102,14 +124,17 @@ async function invia(b: Bozza, id: string, utente: string, gruppo: string) {
     rilasciati: b.rilasciati && !vuota ? numero : 0,
     lunghezza_cm: vuota ? null : b.lunghezzaCm,
     data_ora: new Date(b.dataOra).toISOString(),
-    tecnica: posizione ? b.tecnica.trim() || null : null,
-    esca: posizione ? b.esca.trim() || null : null,
+    tecnica: b.tecnica.trim() || null,
+    esca: b.esca.trim() || null,
+    luogo: b.luogo.trim() || null,
+    note: b.note.trim() || null,
     foto_path: fotoPath,
-    foto_condivisa: fotoPath != null,
-    lat: posizione ? b.lat : null,
-    lon: posizione ? b.lon : null,
-    posizione_condivisa: posizione,
+    foto_condivisa: b.fotoCondivisa && fotoPath != null,
+    lat: conPosizione ? b.lat : null,
+    lon: conPosizione ? b.lon : null,
+    posizione_condivisa: b.posizioneCondivisa && conPosizione,
     meteo,
+    modificata: new Date().toISOString(),
   })
   if (error) throw error
 }

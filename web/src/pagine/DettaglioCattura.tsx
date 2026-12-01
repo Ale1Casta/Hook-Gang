@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks'
 import { nomeSpecie, specieDa } from '../dati/catalogo'
-import { eliminaCattura, privatiDi } from '../dati/catture'
+import { eliminaCattura, mieCatture, privatiDi } from '../dati/catture'
 import { bacheca, type CatturaGruppo, type StatoGruppo } from '../dati/gruppo'
 import { messaggio } from '../dati/supabase'
 import { AnteprimaPunto } from '../mappa'
@@ -17,7 +17,7 @@ export function DettaglioCattura({ stato, id, diario = false }: { stato: StatoGr
   useEffect(() => {
     // Aperta da un link o dopo aver ricaricato la pagina: rilegge le ultime catture.
     if (c || !id || stato.tipo !== 'nelGruppo') return
-    bacheca(stato.gruppo.id, 100)
+    ;(diario ? mieCatture(stato.gruppo.id) : bacheca(stato.gruppo.id, 100))
       .then((l) => { l.forEach((x) => memoriaCatture.set(x.id, x)); setC(memoriaCatture.get(id)) })
       .catch((e) => setErrore(messaggio(e)))
   }, [id, stato.tipo])
@@ -90,7 +90,7 @@ export function DettaglioCattura({ stato, id, diario = false }: { stato: StatoGr
               c.tecnica ? ['Tecnica', c.tecnica] : null,
               c.esca ? ['Esca', c.esca] : null,
               privati.note ? ['Note', privati.note] : null,
-              ['Condivisione', `${c.urlFoto ? 'foto condivisa' : 'foto privata'}, ${c.lat != null ? 'posizione condivisa' : 'posizione privata'}`],
+              ['Condivisione', `${c.fotoCondivisa ? 'foto condivisa' : 'foto privata'}, ${c.posizioneCondivisa ? 'posizione condivisa' : 'posizione privata'}`],
             ] : [
               ['Pescatore', c.nome],
               ['Data', `${formato.giornoLungo(c.dataOra)}, ${formato.ora(c.dataOra)}`],

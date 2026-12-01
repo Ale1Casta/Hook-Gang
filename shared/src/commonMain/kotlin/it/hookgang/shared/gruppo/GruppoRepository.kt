@@ -8,6 +8,10 @@ import io.ktor.http.contentType
 import it.hookgang.shared.diario.Cattura
 import it.hookgang.shared.diario.CatturaDao
 import it.hookgang.shared.diario.EliminazioneDao
+import it.hookgang.shared.diario.Spot
+import it.hookgang.shared.diario.SpotDao
+import io.ktor.client.statement.readRawBytes
+import io.ktor.http.isSuccess
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -101,11 +105,12 @@ sealed interface StatoGruppo {
 }
 
 /**
- * Il gruppo di amici: profilo, gruppo con codice di invito, invio delle catture e classifica.
+ * Il gruppo di amici: profilo, gruppo con codice di invito, copia di sicurezza del diario e classifica.
  *
- * Cosa arriva al server di ogni cattura: specie, numero, rilasciati, misura e data.
- * Con "Condividi posizione" anche coordinate, meteo, tecnica ed esca; con "Condividi foto" la foto.
- * Luogo e note non lasciano mai il telefono.
+ * Sul server finisce tutto il diario (anche luogo, note, coordinate e foto non condivise) e gli spot,
+ * così si recupera cambiando telefono. Gli altri del gruppo leggono le catture dalla vista
+ * "catture_visibili", che mostra coordinate, meteo, tecnica ed esca solo con "Condividi posizione",
+ * la foto solo con "Condividi foto", e mai luogo e note.
  */
 @OptIn(ExperimentalTime::class)
 class GruppoRepository(
@@ -114,6 +119,11 @@ class GruppoRepository(
     private val eliminazioni: EliminazioneDao,
     /** I byte della foto compressa salvata sul telefono, o null se il file non c'è più. */
     private val leggiFoto: suspend (String) -> ByteArray?,
+    private val spot: SpotDao? = null,
+    /** Salva sul telefono una foto scaricata dal server e restituisce il percorso del file. */
+    private val salvaFoto: suspend (ByteArray) -> String? = { null },
+    /** Cancella dal telefono una foto che non serve più. */
+    private val eliminaFotoLocale: (String) -> Unit = {},
 ) {
     private val json get() = server.json
     private val _stato = MutableStateFlow<StatoGruppo>(
@@ -218,32 +228,42 @@ class GruppoRepository(
         return leggiCatture("&gruppo_id=eq.${g.id}&profilo_id=eq.$profiloId&order=data_ora.desc")
     }
 
+    /**
+     * Catture del gruppo dalla vista "catture_visibili". Anche le proprie si mostrano come le vedono
+     * gli altri: coordinate, meteo, tecnica ed esca solo se condivise, la foto solo se condivisa.
+     */
     private suspend fun leggiCatture(filtro: String): List<CatturaGruppo> {
         val righe = leggiLista(
-            "/rest/v1/catture?select=id,profilo_id,specie_id,specie_libera,numero,rilasciati,lunghezza_cm," +
-                "data_ora,foto_path,lat,lon,tecnica,esca,meteo,profili(nome,avatar_path)$filtro"
+            "/rest/v1/catture_visibili?select=id,profilo_id,specie_id,specie_libera,numero,rilasciati,lunghezza_cm," +
+                "data_ora,foto_path,foto_condivisa,lat,lon,posizione_condivisa,tecnica,esca,meteo$filtro"
         ).map { it as JsonObject }
-        val percorsi = righe.mapNotNull { it.testo("foto_path") }
+        val idProfili = righe.mapNotNull { it.testo("profilo_id") }.distinct()
+        val profili = if (idProfili.isEmpty()) emptyMap() else leggiLista(
+            "/rest/v1/profili?select=id,nome,avatar_path&id=in.(${idProfili.joinToString(",")})"
+        ).map { it as JsonObject }.associateBy { it.testo("id") }
+        val percorsi = righe.filter { it.vero("foto_condivisa") }.mapNotNull { it.testo("foto_path") }
         val link = if (percorsi.isEmpty()) emptyMap() else linkFoto(percorsi)
-        val avatar = linkAvatarSicuri(righe.mapNotNull { (it["profili"] as? JsonObject)?.testo("avatar_path") }.distinct())
+        val avatar = linkAvatarSicuri(profili.values.mapNotNull { it.testo("avatar_path") }.distinct())
         return righe.map { o ->
+            val profilo = profili[o.testo("profilo_id")]
+            val posizione = o.vero("posizione_condivisa")
             CatturaGruppo(
                 id = o.testo("id").orEmpty(),
                 profiloId = o.testo("profilo_id").orEmpty(),
-                nome = (o["profili"] as? JsonObject)?.testo("nome") ?: "?",
+                nome = profilo?.testo("nome") ?: "?",
                 specieId = o.testo("specie_id"),
                 specieLibera = o.testo("specie_libera"),
                 numero = o.testo("numero")?.toIntOrNull() ?: 1,
                 rilasciati = o.testo("rilasciati")?.toIntOrNull() ?: 0,
                 lunghezzaCm = o.testo("lunghezza_cm")?.toDoubleOrNull(),
-                dataOra = o.testo("data_ora")?.let { runCatching { Instant.parse(it).toEpochMilliseconds() }.getOrNull() } ?: 0L,
-                urlFoto = o.testo("foto_path")?.let { link[it] },
-                lat = o.testo("lat")?.toDoubleOrNull(),
-                lon = o.testo("lon")?.toDoubleOrNull(),
-                tecnica = o.testo("tecnica"),
-                esca = o.testo("esca"),
-                meteoJson = (o["meteo"] as? JsonObject)?.toString(),
-                urlAvatar = (o["profili"] as? JsonObject)?.testo("avatar_path")?.let(avatar::get),
+                dataOra = o.istante("data_ora") ?: 0L,
+                urlFoto = if (o.vero("foto_condivisa")) o.testo("foto_path")?.let { link[it] } else null,
+                lat = if (posizione) o.testo("lat")?.toDoubleOrNull() else null,
+                lon = if (posizione) o.testo("lon")?.toDoubleOrNull() else null,
+                tecnica = if (posizione) o.testo("tecnica") else null,
+                esca = if (posizione) o.testo("esca") else null,
+                meteoJson = if (posizione) (o["meteo"] as? JsonObject)?.toString() else null,
+                urlAvatar = profilo?.testo("avatar_path")?.let(avatar::get),
             )
         }
     }
@@ -305,33 +325,44 @@ class GruppoRepository(
         }.toMap()
     }
 
-    // ------------------------------------------------------------------ invio delle catture
+    // ------------------------------------------------------------------ copia di sicurezza
 
     /**
-     * Manda al gruppo le catture nuove o cambiate e cancella quelle tolte dal diario.
+     * Allinea il diario del telefono con il server, nei due sensi:
+     * 1. cancella sul server quello che si è cancellato qui;
+     * 2. scarica le catture e gli spot nuovi o cambiati altrove (per esempio dalla web app) e toglie
+     *    quelli cancellati altrove; dopo una reinstallazione rimette così tutto il diario, foto comprese;
+     * 3. manda quello che è nuovo o cambiato qui, foto comprese.
+     * Se una cattura è cambiata sia qui che altrove, vince quella del telefono.
      * Restituisce quante catture ha mandato; 0 se non si è in un gruppo.
      */
     suspend fun sincronizza(): Int = invio.withLock {
         val sessione = server.sessione.value ?: return@withLock 0
         val gruppo = gruppoAttuale ?: return@withLock 0
+        val io = sessione.utenteId
 
         val tolte = eliminazioni.tutte().map { it.uuid }
         if (tolte.isNotEmpty()) {
-            server.controlla(server.chiama(HttpMethod.Delete, "/rest/v1/catture?id=in.(${tolte.joinToString(",")})") {})
-            eliminaFoto(tolte.map { percorsoFoto(gruppo, sessione.utenteId, it) })
+            val elenco = tolte.joinToString(",")
+            server.controlla(server.chiama(HttpMethod.Delete, "/rest/v1/catture?id=in.($elenco)") {})
+            if (spot != null) server.controlla(server.chiama(HttpMethod.Delete, "/rest/v1/spot?id=in.($elenco)") {})
+            runCatching { eliminaFoto(tolte.map { percorsoFoto(gruppo, io, it) }) }
             eliminazioni.togli(tolte)
         }
+
+        scaricaCatture(io)
+        if (spot != null) sincronizzaSpot(io, spot)
 
         val daMandare = catture.daInviare()
         if (daMandare.isEmpty()) return@withLock 0
 
         val fotoDaTogliere = mutableListOf<String>()
         val righe = daMandare.map { c ->
-            val percorso = percorsoFoto(gruppo, sessione.utenteId, c.uuid)
-            val conFoto = c.fotoCondivisa && c.fotoPath != null && caricaFoto(percorso, c.fotoPath)
-            // Foto non più condivisa (o tolta): via anche dal server, se c'era.
+            val percorso = percorsoFoto(gruppo, io, c.uuid)
+            val conFoto = c.fotoPath != null && caricaFoto(percorso, c.fotoPath)
+            // Foto tolta dalla cattura: via anche dal server, se c'era.
             if (!conFoto && c.inviata != null) fotoDaTogliere += percorso
-            rigaServer(c, sessione.utenteId, gruppo.id, if (conFoto) percorso else null)
+            rigaServer(c, io, gruppo.id, if (conFoto) percorso else null)
         }
         val r = server.chiama(HttpMethod.Post, "/rest/v1/catture?on_conflict=id") {
             header("Prefer", "resolution=merge-duplicates,return=minimal")
@@ -343,6 +374,90 @@ class GruppoRepository(
         daMandare.forEach { catture.segnaInviata(it.id, it.modificata) }
         daMandare.size
     }
+
+    /** Porta sul telefono le proprie catture nuove o cambiate altrove e toglie quelle cancellate altrove. */
+    private suspend fun scaricaCatture(io: String) {
+        val righe = leggiLista("/rest/v1/catture_visibili?select=*&profilo_id=eq.$io").map { it as JsonObject }
+        val locali = catture.elenco().associateBy { it.uuid }
+        val sulServer = mutableSetOf<String>()
+        for (o in righe) {
+            val uuid = o.testo("id") ?: continue
+            sulServer += uuid
+            val modificata = o.istante("modificata") ?: continue
+            val locale = locali[uuid]
+            // Cambiata qui e non ancora mandata, oppure già uguale: resta com'è.
+            if (locale != null && (locale.inviata != locale.modificata || locale.modificata >= modificata)) continue
+            var foto = locale?.fotoPath
+            val percorso = o.testo("foto_path")
+            if (percorso == null) {
+                foto?.let(eliminaFotoLocale)
+                foto = null
+            } else {
+                scaricaFoto(percorso)?.let { nuova ->
+                    foto?.let(eliminaFotoLocale)
+                    foto = nuova
+                }
+            }
+            val c = catturaDaServer(o, id = locale?.id ?: 0, fotoPath = foto) ?: continue
+            if (locale == null) catture.inserisci(c) else catture.aggiorna(c)
+        }
+        // Cancellate altrove: erano già sul server e qui non sono cambiate.
+        // Con il server vuoto non si cancella niente (meglio un dubbio in più che un diario perso).
+        if (righe.isEmpty()) return
+        locali.values
+            .filter { it.uuid !in sulServer && it.inviata != null && it.inviata == it.modificata }
+            .forEach { c ->
+                catture.elimina(c)
+                c.fotoPath?.let(eliminaFotoLocale)
+            }
+    }
+
+    /** Spot: stesso giro delle catture (cancellati altrove, scaricati, mandati). */
+    private suspend fun sincronizzaSpot(io: String, dao: SpotDao) {
+        val righe = leggiLista("/rest/v1/spot?select=*&profilo_id=eq.$io").map { it as JsonObject }
+        val locali = dao.elenco().associateBy { it.uuid }
+        val sulServer = mutableSetOf<String>()
+        for (o in righe) {
+            val uuid = o.testo("id") ?: continue
+            sulServer += uuid
+            val modificato = o.istante("modificato") ?: continue
+            val locale = locali[uuid]
+            if (locale != null && (locale.inviato != locale.modificato || locale.modificato >= modificato)) continue
+            val s = Spot(
+                id = locale?.id ?: 0,
+                uuid = uuid,
+                nome = o.testo("nome") ?: continue,
+                lat = o.testo("lat")?.toDoubleOrNull() ?: continue,
+                lon = o.testo("lon")?.toDoubleOrNull() ?: continue,
+                creato = o.istante("creato") ?: modificato,
+                modificato = modificato,
+                inviato = modificato,
+            )
+            if (locale == null) dao.inserisci(s) else dao.aggiorna(s)
+        }
+        if (righe.isNotEmpty()) {
+            locali.values
+                .filter { it.uuid !in sulServer && it.inviato != null && it.inviato == it.modificato }
+                .forEach { dao.elimina(it) }
+        }
+
+        val daMandare = dao.daInviare()
+        if (daMandare.isEmpty()) return
+        val r = server.chiama(HttpMethod.Post, "/rest/v1/spot?on_conflict=id") {
+            header("Prefer", "resolution=merge-duplicates,return=minimal")
+            contentType(ContentType.Application.Json)
+            setBody(JsonArray(daMandare.map { rigaSpot(it, io) }).toString())
+        }
+        server.controlla(r)
+        daMandare.forEach { dao.segnaInviato(it.id, it.modificato) }
+    }
+
+    /** Scarica una propria foto dal server e la salva sul telefono; null se non ci riesce. */
+    private suspend fun scaricaFoto(percorso: String): String? = runCatching {
+        val r = server.chiama(HttpMethod.Get, "/storage/v1/object/authenticated/$BUCKET/$percorso") {}
+        if (!r.status.isSuccess()) return@runCatching null
+        salvaFoto(r.readRawBytes())
+    }.getOrNull()
 
     private suspend fun caricaFoto(percorso: String, locale: String): Boolean {
         val byte = leggiFoto(locale) ?: return false
@@ -373,30 +488,80 @@ class GruppoRepository(
 
         fun percorsoFoto(gruppo: Gruppo, utente: String, cattura: String) = "${gruppo.id}/$utente/$cattura.jpg"
 
-        /** La riga della tabella catture sul server: solo quello che si è scelto di condividere. */
-        fun rigaServer(c: Cattura, utente: String, gruppo: String, fotoPath: String?): JsonObject {
-            val posizione = c.posizioneCondivisa && c.lat != null && c.lon != null
-            fun JsonElement?.oNull() = this ?: JsonNull
-            return buildJsonObject {
-                put("id", c.uuid)
-                put("profilo_id", utente)
-                put("gruppo_id", gruppo)
-                put("specie_id", c.specieId)
-                put("specie_libera", if (c.specieId == null && !c.senzaCatture) c.specieLibera ?: "?" else null)
-                put("numero", c.numero.coerceIn(0, 999))
-                put("rilasciati", if (c.rilasciati && !c.senzaCatture) c.numero.coerceIn(1, 999) else 0)
-                put("lunghezza_cm", c.lunghezzaCm)
-                put("data_ora", Instant.fromEpochMilliseconds(c.dataOra).toString())
-                put("tecnica", if (posizione) c.tecnica else null)
-                put("esca", if (posizione) c.esca else null)
-                put("foto_path", fotoPath)
-                put("foto_condivisa", fotoPath != null)
-                put("lat", if (posizione) c.lat else null)
-                put("lon", if (posizione) c.lon else null)
-                put("posizione_condivisa", posizione)
-                put("meteo", (if (posizione) c.meteoJson?.let { runCatching { kotlinx.serialization.json.Json.parseToJsonElement(it) }.getOrNull() } else null).oNull())
-            }
+        /**
+         * La riga della tabella catture sul server: tutta la cattura, anche quello che non si condivide.
+         * Cosa vede il gruppo lo decidono "posizione_condivisa" e "foto_condivisa" (vista catture_visibili).
+         */
+        fun rigaServer(c: Cattura, utente: String, gruppo: String, fotoPath: String?): JsonObject = buildJsonObject {
+            put("id", c.uuid)
+            put("profilo_id", utente)
+            put("gruppo_id", gruppo)
+            put("specie_id", c.specieId)
+            put("specie_libera", if (c.specieId == null && !c.senzaCatture) c.specieLibera ?: "?" else null)
+            put("numero", c.numero.coerceIn(0, 999))
+            put("rilasciati", if (c.rilasciati && !c.senzaCatture) c.numero.coerceIn(1, 999) else 0)
+            put("lunghezza_cm", c.lunghezzaCm)
+            put("data_ora", iso(c.dataOra))
+            put("tecnica", c.tecnica)
+            put("esca", c.esca)
+            put("luogo", c.luogo)
+            put("note", c.note)
+            put("foto_path", fotoPath)
+            put("foto_condivisa", c.fotoCondivisa && fotoPath != null)
+            put("lat", c.lat)
+            put("lon", c.lon)
+            put("precisione_m", c.precisioneM)
+            put("posizione_condivisa", c.posizioneCondivisa && c.haPosizione)
+            put("meteo", c.meteoJson?.let { runCatching { kotlinx.serialization.json.Json.parseToJsonElement(it) }.getOrNull() } ?: JsonNull)
+            put("creata", iso(c.creata))
+            put("modificata", iso(c.modificata))
         }
+
+        fun rigaSpot(s: Spot, utente: String): JsonObject = buildJsonObject {
+            put("id", s.uuid)
+            put("profilo_id", utente)
+            put("nome", s.nome)
+            put("lat", s.lat)
+            put("lon", s.lon)
+            put("creato", iso(s.creato))
+            put("modificato", iso(s.modificato))
+        }
+
+        /** La cattura del diario a partire dalla riga del server (le proprie, complete). */
+        fun catturaDaServer(o: JsonObject, id: Long, fotoPath: String?): Cattura? {
+            val modificata = o.istante("modificata") ?: return null
+            return Cattura(
+                id = id,
+                uuid = o.testo("id") ?: return null,
+                specieId = o.testo("specie_id"),
+                specieLibera = o.testo("specie_libera")?.takeUnless { o.testo("specie_id") != null },
+                numero = o.testo("numero")?.toIntOrNull() ?: return null,
+                dataOra = o.istante("data_ora") ?: return null,
+                lat = o.testo("lat")?.toDoubleOrNull(),
+                lon = o.testo("lon")?.toDoubleOrNull(),
+                precisioneM = o.testo("precisione_m")?.toFloatOrNull(),
+                luogo = o.testo("luogo"),
+                tecnica = o.testo("tecnica"),
+                esca = o.testo("esca"),
+                note = o.testo("note"),
+                lunghezzaCm = o.testo("lunghezza_cm")?.toDoubleOrNull(),
+                rilasciati = (o.testo("rilasciati")?.toIntOrNull() ?: 0) > 0,
+                fotoPath = fotoPath,
+                fotoCondivisa = fotoPath != null && o.vero("foto_condivisa"),
+                posizioneCondivisa = o.vero("posizione_condivisa"),
+                meteoJson = (o["meteo"] as? JsonObject)?.toString(),
+                creata = o.istante("creata") ?: modificata,
+                modificata = modificata,
+                inviata = modificata,
+            )
+        }
+
+        private fun iso(ms: Long) = Instant.fromEpochMilliseconds(ms).toString()
+
+        fun JsonObject.vero(chiave: String): Boolean = testo(chiave) == "true"
+
+        fun JsonObject.istante(chiave: String): Long? =
+            testo(chiave)?.let { runCatching { Instant.parse(it).toEpochMilliseconds() }.getOrNull() }
 
         fun JsonObject.testo(chiave: String): String? =
             (get(chiave) as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { it !is JsonNull }?.content

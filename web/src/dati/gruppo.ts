@@ -22,7 +22,10 @@ export interface Posto {
   urlAvatar?: string
 }
 
-/** Una cattura del gruppo: solo quello che l'autore ha scelto di condividere. */
+/**
+ * Una cattura dalla vista "catture_visibili": le proprie complete, quelle degli altri
+ * solo con quello che l'autore ha scelto di condividere.
+ */
 export interface CatturaGruppo {
   id: string
   profiloId: string
@@ -40,10 +43,17 @@ export interface CatturaGruppo {
   esca: string | null
   meteo: Record<string, unknown> | null
   urlAvatar?: string
+  /** Percorso della foto sul server (per le proprie anche se non condivisa). */
+  fotoPath: string | null
+  fotoCondivisa: boolean
+  posizioneCondivisa: boolean
+  /** Solo nelle proprie. */
+  luogo: string | null
+  note: string | null
 }
 
 /** Foto e posizione condivise: le altre contano nelle statistiche ma non si mostrano nel calendario. */
-export const condivisa = (c: CatturaGruppo) => !!c.urlFoto || c.lat != null
+export const condivisa = (c: CatturaGruppo) => (c.fotoCondivisa && !!c.urlFoto) || (c.posizioneCondivisa && c.lat != null)
 
 /** Legge profilo e gruppo dell'utente. */
 export async function leggiStato(): Promise<StatoGruppo> {
@@ -127,17 +137,24 @@ export type Query = ReturnType<ReturnType<typeof supabase.from>['select']>
 
 export async function leggiCatture(filtro: (q: Query) => Query): Promise<CatturaGruppo[]> {
   const q = supabase
-    .from('catture')
-    .select('id,profilo_id,specie_id,specie_libera,numero,rilasciati,lunghezza_cm,data_ora,foto_path,lat,lon,tecnica,esca,meteo,profili(nome,avatar_path)')
+    .from('catture_visibili')
+    .select('id,profilo_id,specie_id,specie_libera,numero,rilasciati,lunghezza_cm,data_ora,foto_path,foto_condivisa,lat,lon,posizione_condivisa,tecnica,esca,meteo,luogo,note')
   const { data, error } = await filtro(q as Query)
   if (error) throw error
   const righe = (data ?? []) as unknown as Array<Record<string, any>>
+  const ids = [...new Set(righe.map((r) => r.profilo_id as string))]
+  const profili = new Map<string, { nome: string; avatar_path: string | null }>()
+  if (ids.length) {
+    const p = await supabase.from('profili').select('id,nome,avatar_path').in('id', ids)
+    if (p.error) throw p.error
+    p.data.forEach((x) => profili.set(x.id, x))
+  }
   const foto = await linkFoto('foto', righe.map((r) => r.foto_path).filter(Boolean))
-  const avatar = await linkAvatar([...new Set(righe.map((r) => r.profili?.avatar_path).filter(Boolean) as string[])])
+  const avatar = await linkAvatar([...new Set([...profili.values()].map((p) => p.avatar_path).filter(Boolean) as string[])])
   return righe.map((r) => ({
     id: r.id,
     profiloId: r.profilo_id,
-    nome: r.profili?.nome ?? '?',
+    nome: profili.get(r.profilo_id)?.nome ?? '?',
     specieId: r.specie_id,
     specieLibera: r.specie_libera,
     numero: r.numero,
@@ -150,7 +167,12 @@ export async function leggiCatture(filtro: (q: Query) => Query): Promise<Cattura
     tecnica: r.tecnica,
     esca: r.esca,
     meteo: r.meteo,
-    urlAvatar: r.profili?.avatar_path ? avatar[r.profili.avatar_path] : undefined,
+    urlAvatar: profili.get(r.profilo_id)?.avatar_path ? avatar[profili.get(r.profilo_id)!.avatar_path!] : undefined,
+    fotoPath: r.foto_path,
+    fotoCondivisa: !!r.foto_condivisa,
+    posizioneCondivisa: !!r.posizione_condivisa,
+    luogo: r.luogo ?? null,
+    note: r.note ?? null,
   }))
 }
 

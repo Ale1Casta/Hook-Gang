@@ -1,5 +1,6 @@
 package it.hookgang.app.ui.meteo
 
+import it.hookgang.shared.diario.eliminaOvunque
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.lifecycle.ViewModel
@@ -178,7 +179,7 @@ class MeteoViewModel(
 
     fun eliminaSpot(spot: Spot) {
         viewModelScope.launch {
-            spotDao.elimina(spot)
+            spotDao.eliminaOvunque(spot)
             val l = _ui.value.luogo
             if (l is LuogoScelto.DiSpot && l.spot.id == spot.id) scegli(LuogoScelto.Attuale)
         }

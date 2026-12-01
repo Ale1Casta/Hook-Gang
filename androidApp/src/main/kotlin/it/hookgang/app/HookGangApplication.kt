@@ -1,5 +1,6 @@
 package it.hookgang.app
 
+import kotlinx.coroutines.flow.merge
 import android.app.Application
 import it.hookgang.app.dati.ArchivioCatalogoAndroid
 import it.hookgang.app.dati.ArchivioMeteoAndroid
@@ -89,6 +90,9 @@ class HookGangApplication : Application() {
             leggiFoto = { percorso ->
                 withContext(Dispatchers.IO) { File(percorso).takeIf { it.isFile }?.readBytes() }
             },
+            spot = db.spot(),
+            salvaFoto = foto::salva,
+            eliminaFotoLocale = foto::elimina,
         )
 
         // All'avvio: catalogo aggiornato da GitHub e meteo per le catture rimaste senza.
@@ -118,8 +122,7 @@ class HookGangApplication : Application() {
             .distinctUntilChanged()
             .onEach { if (it != null) inviaAlGruppo() }
             .launchIn(scopeApp)
-        diario.catture()
-            .drop(1)
+        merge(diario.catture().drop(1), spot.tutti().drop(1))
             .debounce(3_000)
             .onEach { inviaAlGruppo() }
             .launchIn(scopeApp)

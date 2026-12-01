@@ -32,15 +32,27 @@ class GruppoTest {
     )
 
     @Test
-    fun senzaPosizioneCondivisaArrivanoSoloSpecieNumeroMisuraEData() {
-        val r = GruppoRepository.rigaServer(cattura, "u", "g", fotoPath = null)
+    fun senzaCondivisioneArrivaTuttoMaSegnatoComePrivato() {
+        // Copia di sicurezza: sul server va tutto; cosa vede il gruppo lo decidono i due interruttori.
+        val r = GruppoRepository.rigaServer(cattura, "u", "g", fotoPath = "g/u/x.jpg")
         assertEquals("spicara-maena", r["specie_id"]!!.jsonPrimitive.content)
         assertEquals(3, r["rilasciati"]!!.jsonPrimitive.content.toInt())
-        listOf("lat", "lon", "meteo", "tecnica", "esca", "foto_path").forEach { assertEquals(JsonNull, r[it], it) }
+        assertEquals(45.68, r["lat"]!!.jsonPrimitive.content.toDouble())
+        assertEquals("Diga Barcola", r["luogo"]!!.jsonPrimitive.content)
+        assertEquals("segreto", r["note"]!!.jsonPrimitive.content)
+        assertEquals("g/u/x.jpg", r["foto_path"]!!.jsonPrimitive.content)
         assertEquals("false", r["posizione_condivisa"]!!.jsonPrimitive.content)
-        // Luogo e note non esistono proprio sul server.
-        assertNull(r["luogo"]); assertNull(r["note"])
+        assertEquals("false", r["foto_condivisa"]!!.jsonPrimitive.content)
         assertEquals("2025-11-30T10:53:20Z", r["data_ora"]!!.jsonPrimitive.content)
+        assertEquals("1970-01-01T00:00:00.002Z", r["modificata"]!!.jsonPrimitive.content)
+    }
+
+    @Test
+    fun laCatturaTornaUgualeDalServer() {
+        val c = cattura.copy(id = 7, fotoCondivisa = true, posizioneCondivisa = true, precisioneM = 8f)
+        val riga = GruppoRepository.rigaServer(c, "u", "g", fotoPath = "g/u/x.jpg")
+        val tornata = GruppoRepository.catturaDaServer(riga, id = 7, fotoPath = "/foto/a.jpg")!!
+        assertEquals(c.copy(inviata = c.modificata), tornata)
     }
 
     @Test
@@ -58,7 +70,7 @@ class GruppoTest {
         val r = GruppoRepository.rigaServer(cattura.copy(posizioneCondivisa = true), "u", "g", fotoPath = "g/u/x.jpg")
         assertEquals(45.68, r["lat"]!!.jsonPrimitive.content.toDouble())
         assertEquals("""{"vento":3}""", r["meteo"].toString())
-        assertEquals("true", r["foto_condivisa"]!!.jsonPrimitive.content)
+        assertEquals("false", r["foto_condivisa"]!!.jsonPrimitive.content) // foto caricata ma non condivisa
     }
 
     @Test

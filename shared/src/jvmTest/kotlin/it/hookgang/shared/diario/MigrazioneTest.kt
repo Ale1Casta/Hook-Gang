@@ -65,4 +65,36 @@ class MigrazioneTest {
             nuovo.close()
         }
     }
+
+    @Test
+    fun da3a4SpotConIdentificativoECattureDaRimandare() = runTest {
+        val file = File.createTempFile("diario-v3", ".db").apply { delete(); deleteOnExit() }
+        BundledSQLiteDriver().open(file.absolutePath).use { db ->
+            sqlVersione(3).forEach { db.execSQL(it) }
+            db.execSQL("INSERT INTO spot (nome, lat, lon, creato) VALUES ('Diga', 45.6, 13.7, 500)")
+            db.execSQL("INSERT INTO spot (nome, lat, lon, creato) VALUES ('Molo', 45.7, 13.8, 600)")
+            db.execSQL(
+                """INSERT INTO catture (uuid, specieId, specieLibera, numero, dataOra, rilasciati,
+                   fotoCondivisa, posizioneCondivisa, creata, modificata, inviata)
+                   VALUES ('u1', 'spicara-maena', NULL, 3, 100, 0, 0, 0, 1, 2, 2)"""
+            )
+        }
+        val nuovo = Room.databaseBuilder<DiarioDatabase>(name = file.absolutePath)
+            .setDriver(BundledSQLiteDriver())
+            .setQueryCoroutineContext(Dispatchers.IO)
+            .build()
+        try {
+            val spot = nuovo.spot().elenco().sortedBy { it.nome }
+            assertEquals(listOf("Diga", "Molo"), spot.map { it.nome })
+            val formato = Regex("[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-a[0-9a-f]{3}-[0-9a-f]{12}")
+            assertTrue(spot.all { formato.matches(it.uuid) }, spot.toString())
+            assertTrue(spot[0].uuid != spot[1].uuid)
+            assertEquals(listOf(500L, 600L), spot.map { it.modificato })
+            assertTrue(spot.all { it.inviato == null })
+            // Le catture vanno rimandate, questa volta con i dati privati.
+            assertEquals(listOf("u1"), nuovo.catture().daInviare().map { it.uuid })
+        } finally {
+            nuovo.close()
+        }
+    }
 }

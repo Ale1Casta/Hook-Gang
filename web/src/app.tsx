@@ -9,6 +9,7 @@ import { Profilo } from './pagine/Profilo'
 import { Diario } from './pagine/Diario'
 import { FormCattura } from './pagine/FormCattura'
 import { svuotaCoda } from './dati/catture'
+import { sincronizzaSpot } from './dati/spot'
 import { Catalogo, SchedaSpecie } from './pagine/Catalogo'
 import { Meteo } from './pagine/Meteo'
 import { Icona } from './ui'
@@ -44,7 +45,9 @@ export function App() {
       return
     }
     try {
-      setStato(await leggiStato())
+      const s = await leggiStato()
+      setStato(s)
+      if (s.tipo === 'nelGruppo') sincronizzaSpot().catch(() => {})
     } catch (e) {
       setStato({ tipo: 'errore', messaggio: messaggio(e) })
     }

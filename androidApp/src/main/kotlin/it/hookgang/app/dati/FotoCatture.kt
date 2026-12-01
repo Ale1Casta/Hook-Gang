@@ -86,6 +86,15 @@ class FotoCatture(context: Context) {
         }.getOrNull()
     }
 
+    /** Salva una foto scaricata dal server (già compressa) e restituisce il percorso del file. */
+    suspend fun salva(jpeg: ByteArray): String? = withContext(Dispatchers.IO) {
+        runCatching {
+            val destinazione = File(cartella, "${UUID.randomUUID()}.jpg")
+            destinazione.writeBytes(jpeg)
+            destinazione.absolutePath
+        }.getOrNull()
+    }
+
     fun elimina(percorso: String?) {
         if (percorso == null) return
         val file = File(percorso)
