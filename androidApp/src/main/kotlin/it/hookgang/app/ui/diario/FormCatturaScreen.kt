@@ -639,15 +639,17 @@ private fun Dettagli(ui: FormUi, vm: FormCatturaViewModel) {
             modifier = Modifier.fillMaxWidth(),
             supportingText = ui.specie?.misuraMinimaCm?.let { { Text("Misura minima: $it cm") } },
         )
-        ui.avvisoMisura?.let { avviso ->
-            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
-                Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Outlined.Warning, null, tint = MaterialTheme.colorScheme.onErrorContainer)
-                    Spacer(Modifier.width(10.dp))
-                    Text(avviso, color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodyMedium)
-                }
-            }
-        }
+        ui.avvisoMisura?.let { AvvisoForm(it) }
+        if (!ui.senzaCatture) OutlinedTextField(
+            value = ui.pesoTesto,
+            onValueChange = vm::peso,
+            label = { Text(if (b.numero > 1) "Peso totale (kg)" else "Peso (kg)") },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            modifier = Modifier.fillMaxWidth(),
+            supportingText = ui.stimaPeso?.let { { Text(it) } },
+        )
+        ui.avvisoLimite?.let { AvvisoForm(it) }
 
         CampoConProposte(
             etichetta = "Tecnica",
@@ -724,7 +726,7 @@ private fun Condivisione(ui: FormUi, vm: FormCatturaViewModel) {
                 "Al gruppo arrivano data, tecnica ed esca: conta nei tuoi giorni di pesca, non in classifica né in bacheca. " +
                     "Con la posizione condivisa anche il punto e il meteo. Luogo e note restano privati."
             } else {
-                "Al gruppo arrivano specie, numero, misura, data, tecnica ed esca. Con la posizione condivisa anche " +
+                "Al gruppo arrivano specie, numero, misura, peso, data, tecnica ed esca. Con la posizione condivisa anche " +
                     "il punto e il meteo. Luogo e note restano sempre privati. Tutto il resto ha comunque una copia privata sul server."
             },
             style = MaterialTheme.typography.bodySmall,
@@ -778,3 +780,14 @@ private fun RigaInterruttore(
 
 private val TECNICHE_COMUNI = listOf("Bolentino", "Bolognese", "Surfcasting", "Spinning", "Light rockfishing")
 private val ESCHE_COMUNI = listOf("Coreano", "Gamberetto", "Calamaro", "Sarda", "Artificiale")
+
+@Composable
+private fun AvvisoForm(testo: String) {
+    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
+        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Outlined.Warning, null, tint = MaterialTheme.colorScheme.onErrorContainer)
+            Spacer(Modifier.width(10.dp))
+            Text(testo, color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+}

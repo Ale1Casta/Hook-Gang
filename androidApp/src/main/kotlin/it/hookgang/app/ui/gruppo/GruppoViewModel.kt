@@ -9,6 +9,8 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import it.hookgang.app.HookGangApplication
 import it.hookgang.shared.catalogo.CatalogoRepository
 import it.hookgang.shared.catalogo.Specie
+import it.hookgang.shared.diario.Peso
+import it.hookgang.app.ui.Formati
 import it.hookgang.shared.gruppo.CatturaGruppo
 import it.hookgang.shared.gruppo.ErroreServer
 import it.hookgang.shared.gruppo.GruppoRepository
@@ -36,6 +38,8 @@ data class ClassificaUi(
     val periodo: Periodo = Periodo.Mese,
     val posti: Map<Periodo, List<PostoClassifica>> = emptyMap(),
     val bacheca: List<CatturaGruppo> = emptyList(),
+    /** Catture di un pesce solo con peso o misura, per il record del pesce più grande. */
+    val pesate: List<CatturaGruppo> = emptyList(),
     val caricamento: Boolean = false,
     val caricata: Boolean = false,
     val errore: String? = null,
@@ -110,6 +114,18 @@ class GruppoViewModel(
 
     fun esci() = esegui { gruppo.esci() }
 
+    /** Il pesce più grande del periodo (peso vero o stimato dalla misura). */
+    fun record(ui: ClassificaUi): Peso.Record? {
+        val zona = Formati.zona()
+        val oggi = java.time.LocalDate.now(zona)
+        val inizio = when (ui.periodo) {
+            Periodo.Mese -> oggi.withDayOfMonth(1)
+            Periodo.Anno -> oggi.withDayOfYear(1)
+            Periodo.Sempre -> null
+        }?.atStartOfDay(zona)?.toInstant()?.toEpochMilli()
+        return Peso.piuGrande(ui.pesate, catalogo::specie, inizio)
+    }
+
     fun scegliPeriodo(p: Periodo) = _classifica.update { it.copy(periodo = p) }
 
     /** Rilegge classifica (tutti e tre i periodi) e bacheca; prima manda le catture in attesa. */
@@ -121,10 +137,12 @@ class GruppoViewModel(
                 runCatching { gruppo.sincronizza() }
                 val posti = Periodo.entries.map { p -> p to async { gruppo.classifica(p) } }
                 val bacheca = async { gruppo.bacheca() }
+                val pesate = async { runCatching { gruppo.catturePesate() }.getOrDefault(emptyList()) }
                 _classifica.update {
                     it.copy(
                         posti = posti.associate { (p, d) -> p to d.await() },
                         bacheca = bacheca.await(),
+                        pesate = pesate.await(),
                         caricamento = false,
                         caricata = true,
                     )

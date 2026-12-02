@@ -35,6 +35,8 @@ export interface CatturaGruppo {
   numero: number
   rilasciati: number
   lunghezzaCm: number | null
+  /** Peso in kg (di tutti i pesci della cattura), se scritto. */
+  pesoKg: number | null
   dataOra: number
   urlFoto?: string
   lat: number | null
@@ -130,6 +132,10 @@ export const posizione = (posti: Posto[], p: Posto) => 1 + posti.filter((x) => x
 export const bacheca = (gruppo: string, quante = 30) =>
   leggiCatture((q) => q.eq('gruppo_id', gruppo).gt('numero', 0).order('data_ora', { ascending: false }).limit(quante))
 
+/** Catture di un pesce solo con peso o misura, per il record del pesce più grande. */
+export const catturePesate = (gruppo: string) =>
+  leggiCatture((q) => q.eq('gruppo_id', gruppo).eq('numero', 1).or('peso_kg.not.is.null,lunghezza_cm.not.is.null').order('data_ora'))
+
 export const catturePersona = (gruppo: string, profilo: string) =>
   leggiCatture((q) => q.eq('gruppo_id', gruppo).eq('profilo_id', profilo).order('data_ora', { ascending: false }))
 
@@ -138,7 +144,7 @@ export type Query = ReturnType<ReturnType<typeof supabase.from>['select']>
 export async function leggiCatture(filtro: (q: Query) => Query): Promise<CatturaGruppo[]> {
   const q = supabase
     .from('catture_visibili')
-    .select('id,profilo_id,specie_id,specie_libera,numero,rilasciati,lunghezza_cm,data_ora,foto_path,foto_condivisa,lat,lon,posizione_condivisa,tecnica,esca,meteo,luogo,note')
+    .select('id,profilo_id,specie_id,specie_libera,numero,rilasciati,lunghezza_cm,peso_kg,data_ora,foto_path,foto_condivisa,lat,lon,posizione_condivisa,tecnica,esca,meteo,luogo,note')
   const { data, error } = await filtro(q as Query)
   if (error) throw error
   const righe = (data ?? []) as unknown as Array<Record<string, any>>
@@ -160,6 +166,7 @@ export async function leggiCatture(filtro: (q: Query) => Query): Promise<Cattura
     numero: r.numero,
     rilasciati: r.rilasciati,
     lunghezzaCm: r.lunghezza_cm,
+    pesoKg: r.peso_kg ?? null,
     dataOra: Date.parse(r.data_ora),
     urlFoto: r.foto_path ? foto[r.foto_path] : undefined,
     lat: r.lat,

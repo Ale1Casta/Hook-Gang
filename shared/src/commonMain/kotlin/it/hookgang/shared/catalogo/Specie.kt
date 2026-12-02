@@ -9,6 +9,10 @@ data class Catalogo(
     val specie: List<Specie> = emptyList(),
 )
 
+/** Coefficienti della relazione lunghezza-peso: peso (g) = a × L(cm)^b. */
+@Serializable
+data class PesoLunghezza(val a: Double, val b: Double)
+
 /** Contenuto di catalogo/versione.json: serve a sapere se scaricare il catalogo senza scaricarlo tutto. */
 @Serializable
 data class VersioneCatalogo(val versione: Int)
@@ -30,6 +34,11 @@ data class Specie(
     /** Taglia comune [min, max] in cm. */
     val tagliaComuneCm: List<Int> = emptyList(),
     val tagliaMaxCm: Int? = null,
+    /**
+     * Relazione lunghezza-peso di FishBase: peso (g) = a × lunghezza totale (cm) ^ b.
+     * Serve a stimare il peso dalla misura e il peso tipico della specie.
+     */
+    val pesoLunghezza: PesoLunghezza? = null,
     /** null = nessuna misura minima di legge. */
     val misuraMinimaCm: Int? = null,
     val habitat: String? = null,

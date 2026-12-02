@@ -6,6 +6,7 @@ import { messaggio } from '../dati/supabase'
 import { AnteprimaPunto } from '../mappa'
 import { Etichetta } from './Catalogo'
 import { Avviso, Giro, Icona, formato } from '../ui'
+import { pesoScritto } from '../dati/peso'
 import { memoriaCatture } from './Classifica'
 
 /** Una cattura del gruppo, con tutto quello che l'autore ha scelto di condividere. */
@@ -87,6 +88,7 @@ export function DettaglioCattura({ stato, id, diario = false }: { stato: StatoGr
               privati.luogo ? ['Luogo', privati.luogo] : null,
               c.lat != null && c.lon != null ? ['Posizione', `${c.lat.toFixed(5)}, ${c.lon.toFixed(5)}`] : null,
               c.lunghezzaCm != null ? ['Lunghezza', `${formato.numero(c.lunghezzaCm)} cm`] : null,
+              c.pesoKg != null ? [c.numero > 1 ? 'Peso totale' : 'Peso', pesoScritto(c.pesoKg)] : null,
               c.tecnica ? ['Tecnica', c.tecnica] : null,
               c.esca ? ['Esca', c.esca] : null,
               privati.note ? ['Note', privati.note] : null,
@@ -95,6 +97,7 @@ export function DettaglioCattura({ stato, id, diario = false }: { stato: StatoGr
               ['Pescatore', c.nome],
               ['Data', `${formato.giornoLungo(c.dataOra)}, ${formato.ora(c.dataOra)}`],
               c.lunghezzaCm != null ? ['Lunghezza', `${formato.numero(c.lunghezzaCm)} cm`] : null,
+              c.pesoKg != null ? [c.numero > 1 ? 'Peso totale' : 'Peso', pesoScritto(c.pesoKg)] : null,
               c.tecnica ? ['Tecnica', c.tecnica] : null,
               c.esca ? ['Esca', c.esca] : null,
             ]).filter((x): x is string[] => !!x).map(([e, v], i) => (

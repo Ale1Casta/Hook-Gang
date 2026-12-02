@@ -30,5 +30,9 @@ object Formati {
     fun numero(valore: Double): String =
         if (valore % 1.0 == 0.0) valore.toLong().toString() else String.format(italiano, "%.1f", valore)
 
+    /** Peso scritto dall'utente, fino a due decimali: "1,25". */
+    fun peso(kg: Double): String =
+        String.format(italiano, "%.2f", kg).trimEnd('0').trimEnd(',', '.')
+
     fun pesci(n: Int) = if (n == 1) "1 pesce" else "$n pesci"
 }

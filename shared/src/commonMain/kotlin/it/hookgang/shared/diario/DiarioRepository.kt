@@ -25,6 +25,7 @@ data class BozzaCattura(
     val esca: String? = null,
     val note: String? = null,
     val lunghezzaCm: Double? = null,
+    val pesoKg: Double? = null,
     val rilasciati: Boolean = false,
     val fotoPath: String? = null,
     val fotoCondivisa: Boolean = false,
@@ -86,7 +87,7 @@ class DiarioRepository(
         ).let {
             when {
                 // Un'uscita senza catture non ha specie, misura né rilasci.
-                it.senzaCatture -> it.copy(specieId = null, specieLibera = null, lunghezzaCm = null, rilasciati = false)
+                it.senzaCatture -> it.copy(specieId = null, specieLibera = null, lunghezzaCm = null, pesoKg = null, rilasciati = false)
                 // "Non so la specie": la foto la vede il gruppo, serve a riconoscerla.
                 it.specieId == null && it.specieLibera == SPECIE_SCONOSCIUTA -> it.copy(fotoCondivisa = it.fotoPath != null)
                 else -> it
@@ -148,6 +149,7 @@ class DiarioRepository(
         esca = esca,
         note = note,
         lunghezzaCm = lunghezzaCm,
+        pesoKg = pesoKg,
         rilasciati = rilasciati,
         fotoPath = fotoPath,
         fotoCondivisa = fotoCondivisa,
@@ -179,6 +181,7 @@ fun Cattura.inBozza() = BozzaCattura(
     esca = esca,
     note = note,
     lunghezzaCm = lunghezzaCm,
+    pesoKg = pesoKg,
     rilasciati = rilasciati,
     fotoPath = fotoPath,
     fotoCondivisa = fotoCondivisa,

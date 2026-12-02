@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'preact/hooks'
-import { nomeSpecie } from '../dati/catalogo'
+import { nomeSpecie, specieDa } from '../dati/catalogo'
 import {
-  bacheca, classifica, creaGruppo, entraNelGruppo, esci, inviaCodice, posizione, salvaNome, verificaCodice,
+  bacheca, catturePesate, classifica, creaGruppo, entraNelGruppo, esci, inviaCodice, posizione, salvaNome, verificaCodice,
   type CatturaGruppo, type Gruppo, type Periodo, type Posto, type StatoGruppo,
 } from '../dati/gruppo'
 import { messaggio } from '../dati/supabase'
+import { piuGrande, pesoScritto, testoPeso, type Record as RecordPeso } from '../dati/peso'
 import { Avatar, Avviso, Giro, Icona, Selettore, Testata, formato } from '../ui'
 
 /** Catture già caricate, per aprire il dettaglio senza riscaricarle. */
@@ -150,6 +151,7 @@ function Vista({ stato }: { stato: Extract<StatoGruppo, { tipo: 'nelGruppo' }> }
   const [periodo, setPeriodo] = useState<Periodo>('mese')
   const [posti, setPosti] = useState<Partial<Record<Periodo, Posto[]>>>({})
   const [ultime, setUltime] = useState<CatturaGruppo[] | null>(null)
+  const [pesate, setPesate] = useState<CatturaGruppo[]>([])
   const [errore, setErrore] = useState<string | null>(null)
   const [invito, setInvito] = useState(false)
   const [menu, setMenu] = useState(false)
@@ -164,6 +166,7 @@ function Vista({ stato }: { stato: Extract<StatoGruppo, { tipo: 'nelGruppo' }> }
       setPosti({ mese: m, anno: a, sempre: s })
       b.forEach((c) => memoriaCatture.set(c.id, c))
       setUltime(b)
+      catturePesate(stato.gruppo.id).then((l) => { l.forEach((c) => memoriaCatture.set(c.id, c)); setPesate(l) }).catch(() => {})
     } catch (e) {
       setErrore(messaggio(e))
     }
@@ -171,6 +174,10 @@ function Vista({ stato }: { stato: Extract<StatoGruppo, { tipo: 'nelGruppo' }> }
   useEffect(() => { carica() }, [stato.gruppo.id])
 
   const lista = posti[periodo] ?? []
+  const oggi = new Date()
+  const record = piuGrande(pesate, specieDa,
+    periodo === 'mese' ? new Date(oggi.getFullYear(), oggi.getMonth(), 1).getTime()
+      : periodo === 'anno' ? new Date(oggi.getFullYear(), 0, 1).getTime() : null)
   return (
     <main class="pagina">
       <Testata titolo={stato.gruppo.nome} sotto={stato.nome}>
@@ -194,6 +201,7 @@ function Vista({ stato }: { stato: Extract<StatoGruppo, { tipo: 'nelGruppo' }> }
                 <button class="bottone" onClick={() => setInvito(true)}><Icona nome="condividi" /> Invita</button>
               </div>
             )}
+            {record && <CartaRecord r={record} />}
             <div class="titoletto">Ultime catture</div>
             {ultime.length === 0 && <p class="tenue">Ancora niente. Le catture arrivano qui da sole.</p>}
             {ultime.map((c) => <CartaCattura key={c.id} c={c} />)}
@@ -251,11 +259,31 @@ function RigaClassifica({ pos, p, io }: { pos: number; p: Posto; io: boolean }) 
   )
 }
 
+/** Il pesce più grande del periodo: peso vero, o stimato dalla misura con la scheda della specie. */
+function CartaRecord({ r }: { r: RecordPeso }) {
+  const c = r.cattura
+  return (
+    <a class="vetro riga" href={`#/classifica/cattura/${c.id}`}
+      style={{ padding: '14px', marginTop: '12px', background: 'var(--verde-tenue)', color: 'var(--su-verde-tenue)' }}>
+      <Icona nome="coppa" dimensione={28} />
+      <div class="cresce">
+        <div class="piccolo" style={{ fontWeight: 600 }}>Pesce più grande</div>
+        <div style={{ fontWeight: 600, fontSize: '17px' }}>{c.nome} · {nomeSpecie(c.specieId, c.specieLibera)}</div>
+        <div class="piccolo">
+          {r.stimato ? `circa ${testoPeso(r.kg)} (stima da ${formato.numero(c.lunghezzaCm ?? 0)} cm)` : pesoScritto(r.kg)} · {formato.giorno(c.dataOra)}
+        </div>
+      </div>
+      <Icona nome="avanti" dimensione={20} />
+    </a>
+  )
+}
+
 function CartaCattura({ c }: { c: CatturaGruppo }) {
   const specie = nomeSpecie(c.specieId, c.specieLibera)
   const dettagli = [
     `${formato.giorno(c.dataOra)} ${formato.ora(c.dataOra)}`,
     c.lunghezzaCm ? `${formato.numero(c.lunghezzaCm)} cm` : null,
+    c.pesoKg != null ? pesoScritto(c.pesoKg) : null,
     c.rilasciati <= 0 ? null : c.rilasciati >= c.numero ? (c.numero > 1 ? 'rilasciati' : 'rilasciato') : `${c.rilasciati} rilasciati`,
   ].filter(Boolean).join(' · ')
   return (

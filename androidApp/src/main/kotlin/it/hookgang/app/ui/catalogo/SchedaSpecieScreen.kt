@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import it.hookgang.shared.catalogo.Specie
+import it.hookgang.shared.diario.pesoTipicoTesto
 import java.time.LocalDate
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -109,6 +110,10 @@ private fun ContenutoScheda(specie: Specie, urlFoto: String?, sezioneFinale: @Co
                 Row(Modifier.fillMaxWidth()) {
                     Dato("Misura minima", specie.misuraMinimaTesto, Modifier.weight(1f), evidenza = specie.misuraMinimaCm != null)
                     Dato("Taglia comune", specie.tagliaComuneTesto ?: "—", Modifier.weight(1f))
+                }
+                specie.pesoTipicoTesto?.let {
+                    HorizontalDivider(Modifier.padding(vertical = 10.dp))
+                    Dato("Peso tipico", it)
                 }
                 specie.habitat?.let {
                     HorizontalDivider(Modifier.padding(vertical = 10.dp))

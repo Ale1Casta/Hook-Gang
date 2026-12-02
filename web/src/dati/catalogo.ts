@@ -10,6 +10,8 @@ export interface Specie {
   confusione?: string[]
   tagliaComuneCm?: number[]
   tagliaMaxCm?: number | null
+  /** Relazione lunghezza-peso di FishBase: peso (g) = a × lunghezza (cm) ^ b. */
+  pesoLunghezza?: { a: number; b: number } | null
   misuraMinimaCm?: number | null
   habitat?: string
   periodo?: string

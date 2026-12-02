@@ -70,6 +70,8 @@ data class CatturaGruppo(
     val numero: Int,
     val rilasciati: Int,
     val lunghezzaCm: Double?,
+    /** Peso in kg (di tutti i pesci della cattura), se inserito. */
+    val pesoKg: Double? = null,
     /** Millisecondi dal 1/1/1970. */
     val dataOra: Long,
     /** Link temporaneo alla foto, se condivisa. */
@@ -282,6 +284,12 @@ class GruppoRepository(
         return leggiCatture("&gruppo_id=eq.${g.id}&specie_id=eq.$specieId&profilo_id=neq.$io&numero=gt.0&order=data_ora.desc")
     }
 
+    /** Le catture del gruppo di un pesce solo con peso o misura: servono al record "pesce più grande". */
+    suspend fun catturePesate(): List<CatturaGruppo> {
+        val g = gruppoAttuale ?: return emptyList()
+        return leggiCatture("&gruppo_id=eq.${g.id}&numero=eq.1&or=(peso_kg.not.is.null,lunghezza_cm.not.is.null)&order=data_ora.asc")
+    }
+
     /** Tutte le catture di un compagno nel gruppo, per il suo profilo. */
     suspend fun catturePersona(profiloId: String): List<CatturaGruppo> {
         val g = gruppoAttuale ?: return emptyList()
@@ -294,7 +302,7 @@ class GruppoRepository(
      */
     private suspend fun leggiCatture(filtro: String): List<CatturaGruppo> {
         val righe = leggiLista(
-            "/rest/v1/catture_visibili?select=id,profilo_id,specie_id,specie_libera,numero,rilasciati,lunghezza_cm," +
+            "/rest/v1/catture_visibili?select=id,profilo_id,specie_id,specie_libera,numero,rilasciati,lunghezza_cm,peso_kg," +
                 "data_ora,foto_path,foto_condivisa,lat,lon,posizione_condivisa,tecnica,esca,meteo$filtro"
         ).map { it as JsonObject }
         val idProfili = righe.mapNotNull { it.testo("profilo_id") }.distinct()
@@ -316,6 +324,7 @@ class GruppoRepository(
                 numero = o.testo("numero")?.toIntOrNull() ?: 1,
                 rilasciati = o.testo("rilasciati")?.toIntOrNull() ?: 0,
                 lunghezzaCm = o.testo("lunghezza_cm")?.toDoubleOrNull(),
+                pesoKg = o.testo("peso_kg")?.toDoubleOrNull(),
                 dataOra = o.istante("data_ora") ?: 0L,
                 urlFoto = if (o.vero("foto_condivisa")) o.testo("foto_path")?.let { link[it] } else null,
                 lat = if (posizione) o.testo("lat")?.toDoubleOrNull() else null,
@@ -563,6 +572,7 @@ class GruppoRepository(
             put("numero", c.numero.coerceIn(0, 999))
             put("rilasciati", if (c.rilasciati && !c.senzaCatture) c.numero.coerceIn(1, 999) else 0)
             put("lunghezza_cm", c.lunghezzaCm)
+            put("peso_kg", c.pesoKg)
             put("data_ora", iso(c.dataOra))
             put("tecnica", c.tecnica)
             put("esca", c.esca)
@@ -607,6 +617,7 @@ class GruppoRepository(
                 esca = o.testo("esca"),
                 note = o.testo("note"),
                 lunghezzaCm = o.testo("lunghezza_cm")?.toDoubleOrNull(),
+                pesoKg = o.testo("peso_kg")?.toDoubleOrNull(),
                 rilasciati = (o.testo("rilasciati")?.toIntOrNull() ?: 0) > 0,
                 fotoPath = fotoPath,
                 fotoCondivisa = fotoPath != null && o.vero("foto_condivisa"),

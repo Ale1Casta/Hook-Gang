@@ -17,7 +17,7 @@ object EsportaCsv {
     const val BOM = "﻿"
 
     val COLONNE = listOf(
-        "Data", "Ora", "Specie", "Nome scientifico", "Da schedare", "Numero", "Rilasciati", "Lunghezza (cm)",
+        "Data", "Ora", "Specie", "Nome scientifico", "Da schedare", "Numero", "Rilasciati", "Lunghezza (cm)", "Peso (kg)",
         "Luogo", "Latitudine", "Longitudine", "Tecnica", "Esca", "Note", "Foto", "Posizione condivisa",
         "Vento (nodi)", "Raffiche (nodi)", "Direzione vento (°)", "Onde (m)", "Periodo onde (s)",
         "Pressione (hPa)", "Pressione in 3 ore (hPa)", "Acqua (°C)", "Aria (°C)", "Marea", "Prossima marea",
@@ -48,6 +48,7 @@ object EsportaCsv {
                 c.numero.toString(),
                 if (c.rilasciati) "sì" else "",
                 numero(c.lunghezzaCm, 1),
+                numero(c.pesoKg, 2),
                 c.luogo.orEmpty(),
                 numero(c.lat, 6),
                 numero(c.lon, 6),

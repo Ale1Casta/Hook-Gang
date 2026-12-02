@@ -103,6 +103,7 @@ fun DettaglioCatturaGruppoScreen(
                             add("Pescatore" to c.nome)
                             add("Data" to "${Formati.giornoLungo(c.dataOra)}, ${Formati.ora(c.dataOra)}")
                             c.lunghezzaCm?.let { add("Lunghezza" to "${Formati.numero(it)} cm") }
+                            c.pesoKg?.let { add((if (c.numero > 1) "Peso totale" else "Peso") to "${Formati.peso(it)} kg") }
                             c.tecnica?.let { add("Tecnica" to it) }
                             c.esca?.let { add("Esca" to it) }
                         }

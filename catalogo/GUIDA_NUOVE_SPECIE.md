@@ -90,6 +90,7 @@ altre (liste brevi su una riga, liste di frasi una per riga, indentazione di 2 s
 | `confusione` | specie simili: `"Nome: come si distingue"` | |
 | `tagliaComuneCm` | `[min, max]` della taglia che si prende di solito | `[25, 40]` |
 | `tagliaMaxCm` | taglia massima indicativa | `70` |
+| `pesoLunghezza` | coefficienti lunghezza-peso di **FishBase** (vedi sotto) | `{"a": 0.01202, "b": 3.02}` |
 | `misuraMinimaCm` | **misura minima di legge** in cm, `null` se non c'è | `20` |
 | `habitat` | fondali, profondità, dove cercarla | |
 | `periodo` | a parole, il periodo migliore | `"Ottobre–marzo"` |
@@ -104,6 +105,12 @@ altre (liste brevi su una riga, liste di frasi una per riga, indentazione di 2 s
 
 Regole:
 - **Tono**: italiano semplice e pratico, frasi brevi, niente gergo da biologi; come le schede esistenti.
+- **`pesoLunghezza`** (obbligatorio): serve a stimare il peso dalla misura, il peso tipico della scheda, l'avviso dei
+  5 kg per uscita e il record "pesce più grande". Si prende dalla pagina della specie su FishBase,
+  `https://www.fishbase.se/summary/Genere-specie.html`, riga **"Bayesian length-weight: a=0.01202 (…), b=3.02 (…),
+  in cm total length"**: copiare `a` (5 decimali) e `b` (2 decimali), senza gli intervalli. FishBase la dà per tutte
+  le specie (se mancano studi sulla specie, la ricava dal genere e dalla forma del corpo). Controllo veloce: con la
+  taglia comune il peso deve tornare plausibile (es. orata di 30 cm ≈ 0,35 kg).
 - **Misura minima**: solo valori sicuri (Reg. UE 1967/2006 allegato III e norme italiane sulla pesca sportiva).
   Se non c'è una misura di legge, `null` (l'app mostra "Nessuna"). Nel dubbio dirlo all'utente.
 - **Tecniche** già usate (riusarle se vanno bene): Bolentino, Bolentino leggero, Bolognese, Inglese, Surfcasting,

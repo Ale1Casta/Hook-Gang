@@ -17,15 +17,17 @@ import androidx.sqlite.execSQL
  * - v2: spot
  * - v3: invio al gruppo (catture.inviata, eliminazioni)
  * - v4: copia di sicurezza sul server (spot.uuid, spot.modificato, spot.inviato)
+ * - v5: peso delle catture (catture.pesoKg)
  */
 @Database(
     entities = [Cattura::class, Spot::class, Eliminazione::class],
-    version = 4,
+    version = 5,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
         AutoMigration(from = 3, to = 4, spec = Migrazione3a4::class),
+        AutoMigration(from = 4, to = 5),
     ],
 )
 @ConstructedBy(DiarioDatabaseConstructor::class)

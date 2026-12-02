@@ -362,6 +362,7 @@ private fun RigaCattura(v: VoceProfilo, vm: ProfiloViewModel, onApri: () -> Unit
                     listOfNotNull(
                         Formati.ora(v.dataOra),
                         v.lunghezzaCm?.let { Formati.numero(it) + " cm" },
+                        v.pesoKg?.let { Formati.peso(it) + " kg" },
                         if (v.rilasciati > 0) "rilasciat${if (v.rilasciati > 1) "i" else "o"}" else null,
                         v.locale?.luogo,
                     ).joinToString(" · "),

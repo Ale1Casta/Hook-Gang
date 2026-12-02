@@ -23,6 +23,9 @@ import it.hookgang.shared.catalogo.cerca
 import it.hookgang.shared.diario.BozzaCattura
 import it.hookgang.shared.diario.DiarioRepository
 import it.hookgang.shared.diario.avvisoSottoMisura
+import it.hookgang.shared.diario.Cattura
+import it.hookgang.shared.diario.Peso
+import it.hookgang.shared.diario.pesoStimatoKg
 import it.hookgang.shared.diario.errore
 import it.hookgang.shared.diario.inBozza
 import kotlinx.coroutines.Job
@@ -48,6 +51,9 @@ data class FormUi(
     val tutteSpecie: List<Specie> = emptyList(),
     val ricercaSpecie: String = "",
     val lunghezzaTesto: String = "",
+    val pesoTesto: String = "",
+    /** Le altre catture del diario: servono a sapere quanto pesce si è già tenuto nell'uscita. */
+    val diario: List<Cattura> = emptyList(),
     val posizione: StatoPosizione = StatoPosizione.NON_DISPONIBILE,
     /** null per una cattura già salvata: non si sa più da dove venisse. */
     val origine: OriginePosizione? = null,
@@ -68,6 +74,22 @@ data class FormUi(
     val mancaFoto: Boolean get() = sconosciuta && bozza.fotoPath == null
     val puoSalvare: Boolean get() = caricato && !salvataggio && !fotoInCaricamento && bozza.errore() == null && !mancaFoto
     val avvisoMisura: String? get() = avvisoSottoMisura(specie, bozza.lunghezzaCm)
+    /** "circa 0,35 kg" stimati dalla misura, se il peso non è stato scritto. */
+    val stimaPeso: String? get() {
+        if (bozza.pesoKg != null) return null
+        val kg = bozza.lunghezzaCm?.let { specie?.pesoStimatoKg(it) } ?: return null
+        return if (bozza.numero > 1) "Stima dalla misura: almeno ${Peso.testo(kg * bozza.numero)} in tutto"
+        else "Stima dalla misura: circa ${Peso.testo(kg)}"
+    }
+    /** Avviso se con questa cattura il pesce tenuto nell'uscita supera i 5 kg. */
+    val avvisoLimite: String? get() {
+        if (senzaCatture) return null
+        val zona = Formati.zona()
+        val voci = diario.filter { it.id != bozza.id }.map {
+            Peso.Voce(it.dataOra, it.numero, it.rilasciati, it.pesoKg, it.lunghezzaCm, tutteSpecie.firstOrNull { s -> s.id == it.specieId })
+        } + Peso.Voce(bozza.dataOra, bozza.numero, bozza.rilasciati, bozza.pesoKg, bozza.lunghezzaCm, specie, corrente = true)
+        return Peso.avvisoLimite(voci) { Instant.ofEpochMilli(it).atZone(zona).toLocalDate().toEpochDay() }
+    }
     /** Cattura di qualche ora fa con la posizione del GPS: forse non si è più dove si è pescato. */
     val forseAltrove: Boolean get() = !modifica && origine == OriginePosizione.GPS &&
         System.currentTimeMillis() - bozza.dataOra > 3 * 3600_000L
@@ -114,6 +136,9 @@ class FormCatturaViewModel(
             spotDao.tutti().collect { l -> _ui.update { it.copy(spot = l) } }
         }
         viewModelScope.launch {
+            diario.catture().collect { l -> _ui.update { it.copy(diario = l) } }
+        }
+        viewModelScope.launch {
             if (idModifica != 0L) {
                 val c = diario.leggi(idModifica)
                 if (c != null) {
@@ -123,6 +148,7 @@ class FormCatturaViewModel(
                             bozza = c.inBozza(),
                             specie = c.specieId?.let { id -> u.tutteSpecie.firstOrNull { it.id == id } },
                             lunghezzaTesto = c.lunghezzaCm?.let(Formati::numero).orEmpty(),
+                            pesoTesto = c.pesoKg?.let(Formati::peso).orEmpty(),
                             posizione = when {
                                 c.haPosizione -> StatoPosizione.TROVATA
                                 gps.haPermesso() -> StatoPosizione.RIMOSSA
@@ -184,7 +210,8 @@ class FormCatturaViewModel(
                 specie = null,
                 ricercaSpecie = "",
                 lunghezzaTesto = "",
-                bozza = it.bozza.copy(numero = 0, specieId = null, specieLibera = null, lunghezzaCm = null, rilasciati = false),
+                pesoTesto = "",
+                bozza = it.bozza.copy(numero = 0, specieId = null, specieLibera = null, lunghezzaCm = null, pesoKg = null, rilasciati = false),
             )
             else it.copy(bozza = it.bozza.copy(numero = 1))
         }
@@ -328,6 +355,16 @@ class FormCatturaViewModel(
             it.copy(
                 lunghezzaTesto = pulito,
                 bozza = it.bozza.copy(lunghezzaCm = pulito.replace(',', '.').toDoubleOrNull()?.takeIf { v -> v > 0 }),
+            )
+        }
+    }
+
+    fun peso(testo: String) {
+        val pulito = testo.filter { it.isDigit() || it == ',' || it == '.' }.take(6)
+        _ui.update {
+            it.copy(
+                pesoTesto = pulito,
+                bozza = it.bozza.copy(pesoKg = pulito.replace(',', '.').toDoubleOrNull()?.takeIf { v -> v > 0 }),
             )
         }
     }

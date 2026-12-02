@@ -38,6 +38,8 @@ data class Cattura(
     val esca: String? = null,
     val note: String? = null,
     val lunghezzaCm: Double? = null,
+    /** Peso in kg: del pesce, o di tutti i pesci della cattura se più di uno. */
+    val pesoKg: Double? = null,
     val rilasciati: Boolean = false,
     /** Percorso del file JPEG compresso nella memoria interna dell'app. */
     val fotoPath: String? = null,

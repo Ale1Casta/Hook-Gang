@@ -15,6 +15,7 @@ export interface Bozza {
   numero: number
   rilasciati: boolean
   lunghezzaCm: number | null
+  pesoKg: number | null
   dataOra: number
   tecnica: string
   esca: string
@@ -133,6 +134,7 @@ async function invia(b: Bozza, id: string, utente: string, gruppo: string) {
     numero,
     rilasciati: b.rilasciati && !vuota ? numero : 0,
     lunghezza_cm: vuota ? null : b.lunghezzaCm,
+    peso_kg: vuota ? null : b.pesoKg,
     data_ora: new Date(b.dataOra).toISOString(),
     tecnica: b.tecnica.trim() || null,
     esca: b.esca.trim() || null,

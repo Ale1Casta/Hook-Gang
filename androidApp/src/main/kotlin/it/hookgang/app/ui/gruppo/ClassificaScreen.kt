@@ -43,6 +43,7 @@ import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import it.hookgang.app.ui.tema.Card
+import it.hookgang.shared.diario.Peso
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -319,6 +320,7 @@ private fun Classifica(
                         RigaClassifica(posizione(posti, p), p, io = p.profiloId == vm.io) { onApriProfilo(p.profiloId) }
                     }
                     if (posti.size <= 1) item { InvitaAmici(s.gruppo) { invito = true } }
+                    vm.record(ui)?.let { r -> item(key = "record") { CartaRecord(r, vm) { onApriCattura(r.cattura.id) } } }
                     item {
                         Text(
                             "Ultime catture",
@@ -428,6 +430,37 @@ private fun RigaClassifica(pos: Int, p: PostoClassifica, io: Boolean, onApri: ()
     }
 }
 
+/** Il pesce più grande del periodo: peso vero, o stimato dalla misura con la scheda della specie. */
+@Composable
+private fun CartaRecord(r: Peso.Record, vm: GruppoViewModel, onApri: () -> Unit) {
+    val c = r.cattura
+    val nomeSpecie = vm.specie(c.specieId)?.nome ?: c.specieLibera ?: "Specie da schedare"
+    Card(
+        onClick = onApri,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+        modifier = Modifier.padding(top = 12.dp),
+    ) {
+        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Outlined.EmojiEvents, null, Modifier.size(28.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text("Pesce più grande", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                Text("${c.nome} · $nomeSpecie", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                Text(
+                    listOfNotNull(
+                        if (r.stimato) "circa ${Peso.testo(r.kg)} (stima da ${Formati.numero(c.lunghezzaCm ?: 0.0)} cm)"
+                        else "${Formati.peso(r.kg)} kg",
+                        Formati.giornoBreve(c.dataOra),
+                    ).joinToString(" · "),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                )
+            }
+            Icon(Icons.Outlined.ChevronRight, null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
+        }
+    }
+}
+
 @Composable
 private fun CartaCattura(c: CatturaGruppo, vm: GruppoViewModel, onApri: () -> Unit) {
     val specie = vm.specie(c.specieId)
@@ -454,6 +487,7 @@ private fun CartaCattura(c: CatturaGruppo, vm: GruppoViewModel, onApri: () -> Un
                     val dettagli = listOfNotNull(
                         Formati.giornoBreve(c.dataOra) + " " + Formati.ora(c.dataOra),
                         c.lunghezzaCm?.let { Formati.numero(it) + " cm" },
+                        c.pesoKg?.let { Formati.peso(it) + " kg" },
                         when {
                             c.rilasciati <= 0 -> null
                             c.rilasciati >= c.numero -> "rilasciat${if (c.numero > 1) "i" else "o"}"

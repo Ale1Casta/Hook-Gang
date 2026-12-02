@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { SPECIE_SCONOSCIUTA, specieDa, tutteLeSpecie, urlFoto, type Specie } from '../dati/catalogo'
-import { comprimiFoto, luoghiRecenti, privatiDi, salvaCattura, type Bozza } from '../dati/catture'
-import type { StatoGruppo } from '../dati/gruppo'
+import { comprimiFoto, luoghiRecenti, mieCatture, privatiDi, salvaCattura, type Bozza } from '../dati/catture'
+import type { CatturaGruppo, StatoGruppo } from '../dati/gruppo'
+import { avvisoLimite, pesoStimatoKg, testoPeso } from '../dati/peso'
 import { tuttiGliSpot, type Spot } from '../dati/spot'
 import { messaggio } from '../dati/supabase'
 import { Avviso, Icona, Selettore, formato } from '../ui'
@@ -26,14 +27,14 @@ function bozzaDa(id?: string): Bozza {
   const c = id ? memoriaCatture.get(id) : undefined
   if (!c) {
     return {
-      specieId: null, specieLibera: null, numero: 1, rilasciati: false, lunghezzaCm: null, dataOra: Date.now(),
+      specieId: null, specieLibera: null, numero: 1, rilasciati: false, lunghezzaCm: null, pesoKg: null, dataOra: Date.now(),
       tecnica: '', esca: '', luogo: '', note: '', lat: null, lon: null, posizioneCondivisa: false, foto: null, fotoCondivisa: false,
     }
   }
   const p = privatiDi(c.id)
   return {
     id: c.id, specieId: c.specieId, specieLibera: c.specieLibera, numero: c.numero, rilasciati: c.rilasciati > 0,
-    lunghezzaCm: c.lunghezzaCm, dataOra: c.dataOra, tecnica: c.tecnica ?? '', esca: c.esca ?? '',
+    lunghezzaCm: c.lunghezzaCm, pesoKg: c.pesoKg, dataOra: c.dataOra, tecnica: c.tecnica ?? '', esca: c.esca ?? '',
     luogo: c.luogo ?? p.luogo ?? '', note: c.note ?? p.note ?? '', lat: c.lat, lon: c.lon, posizioneCondivisa: c.posizioneCondivisa,
     foto: null, urlFotoAttuale: c.urlFoto, fotoPathAttuale: c.fotoPath, meteoAttuale: c.meteo, fotoCondivisa: c.fotoCondivisa,
   }
@@ -54,6 +55,9 @@ export function FormCattura({ stato, id }: { stato: StatoGruppo; id?: string }) 
   const [erroreFoto, setErroreFoto] = useState(false)
   const [errore, setErrore] = useState<string | null>(null)
   const [salvo, setSalvo] = useState(false)
+  /** Le proprie catture: servono a sapere quanto pesce si è già tenuto nell'uscita. */
+  const [diario, setDiario] = useState<CatturaGruppo[]>([])
+  const [pesoTesto, setPesoTesto] = useState(b.pesoKg != null ? String(b.pesoKg).replace('.', ',') : '')
   const data = useRef<HTMLInputElement>(null)
   const ora = useRef<HTMLInputElement>(null)
   const cambia = (p: Partial<Bozza>) => setB((x) => ({ ...x, ...p }))
@@ -67,6 +71,10 @@ export function FormCattura({ stato, id }: { stato: StatoGruppo; id?: string }) 
     if (!t) return tutte.slice(0, 6)
     return tutte.filter((s) => s.nome.toLowerCase().includes(t) || s.scientifico?.toLowerCase().includes(t)).slice(0, 6)
   }, [ricerca])
+
+  useEffect(() => {
+    if (stato.tipo === 'nelGruppo') mieCatture(stato.gruppo.id).then(setDiario).catch(() => {})
+  }, [])
 
   // Nuova cattura: posizione subito dal GPS, come su Android.
   useEffect(() => { if (!id) rileva() }, [])
@@ -122,6 +130,13 @@ export function FormCattura({ stato, id }: { stato: StatoGruppo; id?: string }) 
 
   const haSpecie = !!b.specieId || !!b.specieLibera?.trim()
   const senza = b.numero === 0
+  const stima = !senza && b.pesoKg == null ? pesoStimatoKg(specie, b.lunghezzaCm) : null
+  const limite = senza ? null : avvisoLimite([
+    ...diario.filter((c) => c.id !== b.id).map((c) => ({
+      dataOra: c.dataOra, numero: c.numero, rilasciati: c.rilasciati > 0, pesoKg: c.pesoKg, lunghezzaCm: c.lunghezzaCm, specie: specieDa(c.specieId),
+    })),
+    { dataOra: b.dataOra, numero: b.numero, rilasciati: b.rilasciati, pesoKg: b.pesoKg, lunghezzaCm: b.lunghezzaCm, specie, corrente: true },
+  ])
   /** "Non so la specie": serve la foto, che il gruppo vedrà per riconoscerla. */
   const sconosciuta = !senza && !b.specieId && b.specieLibera === SPECIE_SCONOSCIUTA
   const mancaFoto = sconosciuta && !anteprima
@@ -131,7 +146,8 @@ export function FormCattura({ stato, id }: { stato: StatoGruppo; id?: string }) 
     if (!si) return cambia({ numero: 1 })
     setAnteprima(undefined)
     setRicerca('')
-    cambia({ numero: 0, specieId: null, specieLibera: null, lunghezzaCm: null, rilasciati: false, foto: null, urlFotoAttuale: undefined, fotoCondivisa: false })
+    setPesoTesto('')
+    cambia({ numero: 0, specieId: null, specieLibera: null, lunghezzaCm: null, pesoKg: null, rilasciati: false, foto: null, urlFotoAttuale: undefined, fotoCondivisa: false })
   }
   const forseAltrove = !id && origine === 'gps' && Date.now() - b.dataOra > 3 * 3600_000
   const testoRicerca = ricerca.trim()
@@ -308,6 +324,20 @@ export function FormCattura({ stato, id }: { stato: StatoGruppo; id?: string }) 
           {specie?.misuraMinimaCm && b.lunghezzaCm && b.lunghezzaCm < specie.misuraMinimaCm && (
             <Avviso testo={`Sotto misura: per ${specie.nome.toLowerCase()} la minima è ${specie.misuraMinimaCm} cm. Va liberato subito.`} />
           )}
+          {!senza && <label>
+            <span class="etichetta">{b.numero > 1 ? 'Peso totale (kg)' : 'Peso (kg)'}</span>
+            <input class="campo" type="text" inputMode="decimal" value={pesoTesto}
+              onInput={(e) => {
+                const t = e.currentTarget.value.replace(/[^0-9.,]/g, '').slice(0, 6)
+                setPesoTesto(t)
+                const v = parseFloat(t.replace(',', '.'))
+                cambia({ pesoKg: isNaN(v) || v <= 0 ? null : v })
+              }} />
+            {stima != null && <span class="piccolo tenue" style={{ margin: '4px 4px 0', display: 'block' }}>
+              {b.numero > 1 ? `Stima dalla misura: almeno ${testoPeso(stima * b.numero)} in tutto` : `Stima dalla misura: circa ${testoPeso(stima)}`}
+            </span>}
+          </label>}
+          {limite && <Avviso testo={limite} />}
           <CampoConProposte etichetta="Tecnica" valore={b.tecnica} proposte={specie?.tecniche ?? TECNICHE_COMUNI} onCambia={(t) => cambia({ tecnica: t })} />
           <CampoConProposte etichetta="Esca" valore={b.esca} proposte={specie?.esche ?? ESCHE_COMUNI} onCambia={(t) => cambia({ esca: t })} />
           {!senza && <label class="interruttore" style={{ justifyContent: 'space-between' }}>
@@ -328,7 +358,7 @@ export function FormCattura({ stato, id }: { stato: StatoGruppo; id?: string }) 
           <Titolo testo="Condivisione con il gruppo" />
           <span class="piccolo tenue">{senza
             ? "Al gruppo arrivano data, tecnica ed esca: conta nei tuoi giorni di pesca, non in classifica né in bacheca. Con la posizione condivisa anche il punto e il meteo. Luogo e note restano privati."
-            : "Al gruppo arrivano specie, numero, misura, data, tecnica ed esca. Con la posizione condivisa anche il punto e il meteo. Luogo e note restano sempre privati. Tutto il resto ha comunque una copia privata sul server."}</span>
+            : "Al gruppo arrivano specie, numero, misura, peso, data, tecnica ed esca. Con la posizione condivisa anche il punto e il meteo. Luogo e note restano sempre privati. Tutto il resto ha comunque una copia privata sul server."}</span>
           {!senza && <label class="interruttore" style={{ justifyContent: 'space-between' }}>
             <div><div>Condividi foto</div>{sconosciuta ? <div class="piccolo tenue">Sempre condivisa per una specie sconosciuta</div> : !anteprima && <div class="piccolo tenue">Nessuna foto</div>}</div>
             <input type="checkbox" disabled={!anteprima || sconosciuta} checked={(b.fotoCondivisa || sconosciuta) && !!anteprima} onChange={(e) => cambia({ fotoCondivisa: e.currentTarget.checked })} />

@@ -6,6 +6,7 @@ import {
 } from '../dati/catalogo'
 import { leggiCatture, type CatturaGruppo, type StatoGruppo } from '../dati/gruppo'
 import { Giro, Icona, Selettore } from '../ui'
+import { pesoScritto, pesoTipicoTesto } from '../dati/peso'
 import { MappaCatalogo } from './MappaCatalogo'
 import { conFoto, curoIlCatalogo, daSchedare, nomeZip, scarica, persone, raggruppa, ultima, type Voce } from '../dati/schedare'
 import { messaggio } from '../dati/supabase'
@@ -248,6 +249,7 @@ export function SchedaSpecie({ id, stato }: { id?: string; stato: StatoGruppo })
               <Dato etichetta="Misura minima" valore={misuraMinimaTesto(s)} evidenza={s.misuraMinimaCm != null} />
               <Dato etichetta="Taglia comune" valore={tagliaComuneTesto(s) ?? '—'} />
             </div>
+            {pesoTipicoTesto(s) && <><hr class="divisore" /><Dato etichetta="Peso tipico" valore={pesoTipicoTesto(s)!} /></>}
             {s.habitat && <><hr class="divisore" /><Dato etichetta="Habitat" valore={s.habitat} /></>}
             {s.riproduzione && <><hr class="divisore" /><Dato etichetta="Riproduzione" valore={s.riproduzione} /></>}
           </div>
@@ -318,7 +320,7 @@ function CattureGruppoSpecie({ specieId, stato }: { specieId: string; stato: Sta
           {catture.map((c) => (
             <a key={c.id} href={`#/catalogo/cattura/${c.id}`} style={{ ...colonne, borderTop: '1px solid var(--contorno)', color: 'inherit', textDecoration: 'none', fontSize: '14px' }}>
               <span>{new Date(c.dataOra).toLocaleDateString('it-IT')}</span><span class="taglia">{c.nome}</span><span>{c.numero}</span>
-              <span>{c.lunghezzaCm != null ? `${String(c.lunghezzaCm).replace('.', ',')} cm` : '—'}</span>
+              <span>{[c.lunghezzaCm != null ? `${String(c.lunghezzaCm).replace('.', ',')} cm` : null, c.pesoKg != null ? pesoScritto(c.pesoKg) : null].filter(Boolean).join(' · ') || '—'}</span>
             </a>
           ))}
           <div style={{ ...colonne, borderTop: '1px solid var(--contorno)', fontWeight: 600, fontSize: '14px' }}>

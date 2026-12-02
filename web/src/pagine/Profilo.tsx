@@ -4,6 +4,7 @@ import { comprimiAvatar } from '../dati/catture'
 import { cambiaAvatar, catturePersona, condivisa, salvaNome, type CatturaGruppo, type StatoGruppo } from '../dati/gruppo'
 import { messaggio, supabase } from '../dati/supabase'
 import { Avatar, Avviso, Giro, Icona, formato } from '../ui'
+import { pesoScritto } from '../dati/peso'
 import { memoriaCatture } from './Classifica'
 
 /** Giorno locale "2026-11-30" di un istante. */
@@ -225,7 +226,7 @@ function RigaCattura({ c }: { c: CatturaGruppo }) {
       </div>
       <div class="cresce">
         <div style={{ fontWeight: 600 }}>{c.numero > 1 ? `${c.numero} × ` : ''}{nome}</div>
-        <div class="piccolo tenue">{[formato.ora(c.dataOra), c.lunghezzaCm ? `${formato.numero(c.lunghezzaCm)} cm` : null, c.rilasciati > 0 ? 'rilasciati' : null].filter(Boolean).join(' · ')}</div>
+        <div class="piccolo tenue">{[formato.ora(c.dataOra), c.lunghezzaCm ? `${formato.numero(c.lunghezzaCm)} cm` : null, c.pesoKg != null ? pesoScritto(c.pesoKg) : null, c.rilasciati > 0 ? 'rilasciati' : null].filter(Boolean).join(' · ')}</div>
       </div>
       <span class="tenue"><Icona nome="avanti" dimensione={20} /></span>
     </a>

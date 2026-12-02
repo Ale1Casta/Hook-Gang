@@ -115,7 +115,8 @@ fun CattureGruppoSpecie(
                         Formati.giornoNumerico(c.dataOra),
                         c.nome,
                         c.numero.toString(),
-                        c.lunghezzaCm?.let { Formati.numero(it) + " cm" } ?: "—",
+                        listOfNotNull(c.lunghezzaCm?.let { Formati.numero(it) + " cm" }, c.pesoKg?.let { Formati.peso(it) + " kg" })
+                            .joinToString(" · ").ifEmpty { "—" },
                         modifier = Modifier.clickable { onApriCattura(c.id) },
                     )
                 }
@@ -134,6 +135,6 @@ private fun RigaGruppo(data: String, chi: String, numero: String, misura: String
         Text(data, style = stile, fontWeight = peso, modifier = Modifier.weight(1.1f))
         Text(chi, style = stile, fontWeight = peso, modifier = Modifier.weight(1.1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(numero, style = stile, fontWeight = peso, modifier = Modifier.weight(0.45f))
-        Text(misura, style = stile, fontWeight = peso, modifier = Modifier.weight(0.8f))
+        Text(misura, style = stile, fontWeight = peso, modifier = Modifier.weight(0.9f))
     }
 }

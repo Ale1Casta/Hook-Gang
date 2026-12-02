@@ -31,6 +31,7 @@ data class VoceProfilo(
     val numero: Int,
     val rilasciati: Int,
     val lunghezzaCm: Double?,
+    val pesoKg: Double? = null,
     val dataOra: Long,
     /** Si vede nel calendario: le proprie sempre, quelle degli altri solo se condivise. */
     val visibile: Boolean,
@@ -186,6 +187,7 @@ class ProfiloViewModel(
         numero = c.numero,
         rilasciati = if (c.rilasciati) c.numero else 0,
         lunghezzaCm = c.lunghezzaCm,
+        pesoKg = c.pesoKg,
         dataOra = c.dataOra,
         visibile = true,
         urlFoto = c.fotoPath?.let { java.io.File(it) },
@@ -198,6 +200,7 @@ class ProfiloViewModel(
         numero = c.numero,
         rilasciati = c.rilasciati,
         lunghezzaCm = c.lunghezzaCm,
+        pesoKg = c.pesoKg,
         dataOra = c.dataOra,
         visibile = c.condivisa,
         urlFoto = c.urlFoto,

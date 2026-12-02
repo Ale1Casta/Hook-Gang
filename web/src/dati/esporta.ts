@@ -5,7 +5,7 @@ import type { CatturaGruppo } from './gruppo'
 
 /** Stesse colonne e stesse regole di EsportaCsv.kt dell'app Android. */
 const COLONNE = [
-  'Data', 'Ora', 'Specie', 'Nome scientifico', 'Da schedare', 'Numero', 'Rilasciati', 'Lunghezza (cm)',
+  'Data', 'Ora', 'Specie', 'Nome scientifico', 'Da schedare', 'Numero', 'Rilasciati', 'Lunghezza (cm)', 'Peso (kg)',
   'Luogo', 'Latitudine', 'Longitudine', 'Tecnica', 'Esca', 'Note', 'Foto', 'Posizione condivisa',
   'Vento (nodi)', 'Raffiche (nodi)', 'Direzione vento (°)', 'Onde (m)', 'Periodo onde (s)',
   'Pressione (hPa)', 'Pressione in 3 ore (hPa)', 'Acqua (°C)', 'Aria (°C)', 'Marea', 'Prossima marea',
@@ -37,7 +37,7 @@ export function creaCsv(catture: CatturaGruppo[]): string {
     righe.push([
       data(c.dataOra), ora(c.dataOra),
       c.numero === 0 ? 'Nessuna cattura' : s?.nome ?? c.specieLibera ?? c.specieId ?? '', s?.scientifico ?? '', s || c.numero === 0 ? '' : 'sì',
-      String(c.numero), c.rilasciati > 0 ? 'sì' : '', numero(c.lunghezzaCm, 1),
+      String(c.numero), c.rilasciati > 0 ? 'sì' : '', numero(c.lunghezzaCm, 1), numero(c.pesoKg, 2),
       c.luogo ?? p.luogo ?? '', numero(c.lat, 6), numero(c.lon, 6), c.tecnica ?? '', c.esca ?? '', c.note ?? p.note ?? '',
       c.fotoPath ? (c.fotoCondivisa ? 'condivisa' : 'privata') : '', c.posizioneCondivisa && c.lat != null ? 'sì' : '',
       numero(m.ventoKn, 0), numero(m.raffiche, 0), m.direzioneVento != null ? String(m.direzioneVento) : '',
