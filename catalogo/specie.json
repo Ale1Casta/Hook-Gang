@@ -1,5 +1,5 @@
 {
-  "versione": 6,
+  "versione": 7,
   "specie": [
     {
       "id": "spicara-maena",
@@ -198,7 +198,7 @@
       "id": "sarpa-salpa",
       "nome": "Salpa",
       "scientifico": "Sarpa salpa",
-      "foto": "img/salpa.jpg",
+      "foto": "img/salpa-2.jpg",
       "descrizione": "Pesce di branco erbivoro, comunissimo lungo moli e scogliere: si riconosce subito dalle righe dorate. Combattivo per la sua taglia.",
       "riconoscimento": [
         "10–11 righe gialle-dorate lungo i fianchi argentati: è il segno distintivo",
