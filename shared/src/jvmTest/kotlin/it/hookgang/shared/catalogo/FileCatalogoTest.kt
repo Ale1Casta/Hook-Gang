@@ -24,7 +24,7 @@ class FileCatalogoTest {
             assertTrue(s.mesiMigliori.all { it in 1..12 }, "${s.id}: mese non valido")
             val pl = s.pesoLunghezza
             assertTrue(pl != null, "${s.id}: manca pesoLunghezza (FishBase)")
-            assertTrue(pl.a in 0.001..0.1 && pl.b in 2.5..3.5, "${s.id}: pesoLunghezza fuori scala")
+            assertTrue(pl.a in 0.001..0.5 && pl.b in 2.4..3.5, "${s.id}: pesoLunghezza fuori scala")
             s.foto?.let { assertTrue(File(cartella, it).isFile, "${s.id}: manca la foto $it") }
             assertTrue(s.nome.isNotBlank() && s.scientifico.isNotBlank(), "${s.id}: nome o nome scientifico vuoto")
             assertTrue(s.catture.all { Regex("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}").matches(it) }, "${s.id}: uuid di cattura non valido")

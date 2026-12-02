@@ -111,10 +111,12 @@ Regole:
   in cm total length"**: copiare `a` (5 decimali) e `b` (2 decimali), senza gli intervalli. FishBase la dà per tutte
   le specie (se mancano studi sulla specie, la ricava dal genere e dalla forma del corpo). Controllo veloce: con la
   taglia comune il peso deve tornare plausibile (es. orata di 30 cm ≈ 0,35 kg).
+  Per calamari, seppie e altri cefalopodi i valori sono su **SeaLifeBase** (`https://www.sealifebase.se/summary/Genere-specie.html`,
+  link "Length-weight"): scegliere una relazione del Mediterraneo; la lunghezza è quella del **mantello**, da dire nella scheda.
 - **Misura minima**: solo valori sicuri (Reg. UE 1967/2006 allegato III e norme italiane sulla pesca sportiva).
   Se non c'è una misura di legge, `null` (l'app mostra "Nessuna"). Nel dubbio dirlo all'utente.
 - **Tecniche** già usate (riusarle se vanno bene): Bolentino, Bolentino leggero, Bolognese, Inglese, Surfcasting,
-  Beach ledgering, Pesca a fondo, Spinning, Light rockfishing, Canna fissa.
+  Beach ledgering, Pesca a fondo, Spinning, Light rockfishing, Canna fissa, Traina, Drifting, Eging.
 - **`alias` + `catture` sono obbligatori**: è così che app e web app collegano da sole le catture "da schedare" alla
   scheda nuova (per uuid o per nome), senza che nessuno debba modificarle a mano.
   - In `alias` mettere il nome scritto a mano nello ZIP (se diverso da `nome`) e le varianti comuni.

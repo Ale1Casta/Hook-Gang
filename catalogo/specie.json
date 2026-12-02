@@ -1,5 +1,5 @@
 {
-  "versione": 8,
+  "versione": 9,
   "specie": [
     {
       "id": "spicara-maena",
@@ -197,7 +197,7 @@
       ],
       "esche": ["Coreano", "Cozza", "Gamberetto", "Artificiale"],
       "cucina": "Commestibile ma poco pregiata e con molte lische: di solito si rilascia, o finisce in zuppa.",
-      "alias": ["bavosa", "gattorugine", "bavosa ruggine"],
+      "alias": ["bavosa", "bavose", "gattorugine", "bavosa ruggine"],
       "catture": ["fc30f070-e06c-48a2-8c0d-c6e5bcd1b09a"]
     },
     {
@@ -271,6 +271,531 @@
       "cucina": "Carne bianca e buona, come l'ombrina; essendo una specie in calo spesso si preferisce rilasciarla.",
       "alias": ["corvo", "corvallo"],
       "catture": ["b3e79fa7-23ae-4ed1-ac16-25a8928dd0de"]
+    },
+    {
+      "id": "chelidonichthys-lucerna",
+      "nome": "Gallinella",
+      "scientifico": "Chelidonichthys lucerna",
+      "foto": "img/gallinella.jpg",
+      "descrizione": "Pesce di fondo dalla testa corazzata e dalle grandi pinne pettorali colorate. Abbocca bene a bolentino sui fondali sabbiosi e fangosi ed è ottima in cucina.",
+      "riconoscimento": [
+        "Pinne pettorali enormi, blu-verdi con il bordo azzurro e macchie: aperte sembrano ali",
+        "Testa grossa e ossuta, a forma di elmo, con il profilo ripido",
+        "Primi raggi delle pettorali liberi, come 'dita' con cui cammina sul fondo",
+        "Corpo rosso-rosato, ventre bianco"
+      ],
+      "confusione": [
+        "Capone (altre triglie del genere Chelidonichthys): pettorali senza il bordo azzurro brillante",
+        "Scorfano: ha la testa piena di spine e lembi di pelle, e pettorali normali"
+      ],
+      "tagliaComuneCm": [20, 35],
+      "tagliaMaxCm": 75,
+      "pesoLunghezza": {"a": 0.00724, "b": 3.05},
+      "misuraMinimaCm": null,
+      "habitat": "Fondali sabbiosi, fangosi e detritici, da pochi metri fino a 150 m; d'inverno più al largo",
+      "periodo": "Autunno e inverno, ma si prende tutto l'anno",
+      "mesiMigliori": [10, 11, 12, 1, 2, 3],
+      "riproduzione": "Da dicembre a maggio; uova e larve galleggiano in mare aperto",
+      "tecniche": ["Bolentino", "Surfcasting", "Pesca a fondo"],
+      "consigli": [
+        "Bolentino a scarroccio sui fondali fangosi tra 15 e 50 m: con il calamento che tocca il fondo",
+        "Ami n. 2–6 e terminale 0,25–0,30 mm: la bocca è grande e mangia con decisione",
+        "Esche che restano sul fondo e si muovono poco: striscia di calamaro, gamberetto, sarda",
+        "Attenzione alle spine sull'opercolo quando la si slama"
+      ],
+      "esche": ["Calamaro", "Gamberetto", "Sarda", "Coreano"],
+      "cucina": "Carne bianca e soda: ottima in zuppa, nel brodetto e al forno.",
+      "alias": ["gallinelle", "capone", "capone gallinella", "luserna", "lucerna"]
+    },
+    {
+      "id": "serranus-hepatus",
+      "nome": "Sacchetto",
+      "scientifico": "Serranus hepatus",
+      "foto": "img/sacchetto.jpg",
+      "descrizione": "Piccolo serranide dei fondali sabbiosi e fangosi, comunissimo a bolentino in Adriatico. Vorace, abbocca a qualunque esca.",
+      "riconoscimento": [
+        "Macchia nera tonda sulla pinna dorsale, all'altezza dove la parte spinosa diventa morbida",
+        "Corpo bruno-rossastro con 4–5 fasce verticali scure",
+        "Taglia piccola: raramente supera i 15 cm",
+        "Bocca grande per la sua taglia, come gli altri serranidi"
+      ],
+      "confusione": [
+        "Sciarrano: più grande, con macchia blu-viola sul ventre e righe azzurre sulla testa, senza la macchia nera sulla dorsale",
+        "Perchia: più allungata, con fasce scure ma senza la macchia nera sulla dorsale"
+      ],
+      "tagliaComuneCm": [10, 15],
+      "tagliaMaxCm": 25,
+      "pesoLunghezza": {"a": 0.01175, "b": 3.04},
+      "misuraMinimaCm": null,
+      "habitat": "Fondali sabbiosi, fangosi e praterie di posidonia, 10–100 m",
+      "periodo": "Tutto l'anno, più in primavera ed estate",
+      "mesiMigliori": [4, 5, 6, 7, 8, 9],
+      "riproduzione": "Ermafrodita (maschio e femmina insieme); si riproduce in primavera ed estate",
+      "tecniche": ["Bolentino leggero", "Bolentino"],
+      "consigli": [
+        "Bolentino leggero dalla barca su sabbia e fango: spesso arriva insieme a pagelli e gallinelle",
+        "Ami piccoli n. 10–14: ha la bocca grande ma è un pesce piccolo",
+        "Se ne prendi tanti in fila, sposta la barca: dove c'è lui di solito c'è poco altro"
+      ],
+      "esche": ["Coreano", "Gamberetto", "Calamaro", "Sarda"],
+      "cucina": "Nella zuppa di pesce e nel brodetto; di solito i più piccoli si liberano.",
+      "alias": ["sacchetti"]
+    },
+    {
+      "id": "mustelus-mustelus",
+      "nome": "Palombo",
+      "scientifico": "Mustelus mustelus",
+      "foto": "img/palombo.jpg",
+      "descrizione": "Piccolo squalo dei fondali sabbiosi e fangosi, innocuo per l'uomo. Da riva e dalla barca regala combattimenti lunghi, soprattutto di notte.",
+      "riconoscimento": [
+        "Forma da squalo: due pinne dorsali senza spine e coda asimmetrica",
+        "Dorso grigio uniforme, ventre bianco, senza macchie",
+        "Denti piatti a pavimento (non taglienti): mangia granchi e molluschi",
+        "Occhi ovali grandi, con la membrana sopra"
+      ],
+      "confusione": [
+        "Palombo stellato (Mustelus asterias / punctulatus): ha piccole macchie bianche o nere sul dorso",
+        "Spinarolo: ha una spina davanti a ciascuna pinna dorsale"
+      ],
+      "tagliaComuneCm": [60, 120],
+      "tagliaMaxCm": 200,
+      "pesoLunghezza": {"a": 0.00200, "b": 3.11},
+      "misuraMinimaCm": null,
+      "habitat": "Fondali sabbiosi e fangosi, da pochi metri fino a 350 m; d'estate e di notte si avvicina alla costa",
+      "periodo": "Tarda primavera ed estate, di notte",
+      "mesiMigliori": [5, 6, 7, 8, 9],
+      "riproduzione": "Partorisce piccoli già formati (10–15 per volta) dopo una gestazione di circa un anno",
+      "tecniche": ["Surfcasting", "Pesca a fondo", "Bolentino"],
+      "consigli": [
+        "Di notte a surfcasting o a fondo, con esche grosse e profumate ferme sul fondo",
+        "Ami n. 1/0–3/0 e terminale robusto 0,40–0,50 mm: non ha denti taglienti ma è pesante",
+        "Frizione regolata morbida: le fughe sono lunghe e potenti",
+        "È una specie in calo nel Mediterraneo: valuta di liberare i più piccoli e le femmine grandi"
+      ],
+      "esche": ["Granchio", "Calamaro", "Sarda", "Cannolicchio"],
+      "cucina": "Carne bianca senza lische: in umido, alla livornese o in cotoletta. Va spellato e lavato bene subito.",
+      "alias": ["palombi", "palumbo"]
+    },
+    {
+      "id": "prionace-glauca",
+      "nome": "Verdesca",
+      "scientifico": "Prionace glauca",
+      "foto": "img/verdesca.jpg",
+      "descrizione": "Squalo di mare aperto, slanciato e blu intenso. Dal 2026 è specie protetta nel Mediterraneo: se abbocca va liberata subito, senza tirarla a bordo.",
+      "riconoscimento": [
+        "Dorso blu cobalto acceso, fianchi azzurri e ventre bianco",
+        "Corpo lunghissimo e snello, con il muso lungo e appuntito",
+        "Pinne pettorali molto lunghe e strette, come ali",
+        "Occhi grandi e denti triangolari seghettati"
+      ],
+      "confusione": [
+        "Squalo mako: più tozzo, con il muso conico e la coda a mezzaluna simmetrica",
+        "Palombo: grigio, piccolo e da fondale, con denti piatti"
+      ],
+      "tagliaComuneCm": [100, 200],
+      "tagliaMaxCm": 330,
+      "pesoLunghezza": {"a": 0.00457, "b": 3.08},
+      "misuraMinimaCm": null,
+      "habitat": "Mare aperto, dalla superficie fino a 350 m; in Adriatico più al largo e nella parte centro-meridionale",
+      "periodo": "Estate e inizio autunno",
+      "mesiMigliori": [6, 7, 8, 9, 10],
+      "riproduzione": "Partorisce molti piccoli (anche 30–50) dopo 9–12 mesi di gestazione",
+      "tecniche": ["Drifting"],
+      "consigli": [
+        "Specie protetta (Convenzione di Barcellona, dal maggio 2026): non si può tenere, va sempre rilasciata",
+        "Se abbocca a drifting, slamala in acqua o taglia il terminale vicino all'amo",
+        "Ami circle senza ardiglione e terminale in cavetto d'acciaio: il rilascio è più rapido e sicuro",
+        "Attenzione: anche una verdesca piccola morde"
+      ],
+      "esche": ["Sarda", "Sgombro", "Calamaro"],
+      "cucina": "Non si tiene: è specie protetta e va rilasciata viva.",
+      "alias": ["verdesche", "squalo azzurro"]
+    },
+    {
+      "id": "mugil-cephalus",
+      "nome": "Cefalo",
+      "scientifico": "Mugil cephalus",
+      "foto": "img/cefalo.jpg",
+      "descrizione": "Il cefalo più grande e comune nei porti, nei canali e alle foci. Sospettoso e combattivo, è il pesce ideale per la bolognese e la canna fissa.",
+      "riconoscimento": [
+        "Palpebra adiposa (una pellicola trasparente) che copre gran parte dell'occhio",
+        "Testa larga e piatta, corpo cilindrico grigio-argento",
+        "Strisce scure longitudinali sui fianchi",
+        "Due pinne dorsali ben separate, la prima con 4 spine"
+      ],
+      "confusione": [
+        "Cefalo labbrone (Chelon labrosus): labbro superiore molto spesso e niente palpebra adiposa grande",
+        "Cefalo dorato (Chelon auratus): macchia dorata sull'opercolo",
+        "Cefalo calamita (Chelon ramada): testa più stretta e macchia scura alla base della pettorale"
+      ],
+      "tagliaComuneCm": [30, 50],
+      "tagliaMaxCm": 80,
+      "pesoLunghezza": {"a": 0.01202, "b": 2.94},
+      "misuraMinimaCm": 20,
+      "habitat": "Porti, moli, canali, lagune e foci dei fiumi, in acqua salata e salmastra; di solito vicino alla superficie",
+      "periodo": "Tutto l'anno; meglio da primavera ad autunno",
+      "mesiMigliori": [4, 5, 6, 7, 8, 9, 10],
+      "riproduzione": "In autunno-inverno va al largo a riprodursi; i piccoli risalgono lagune e foci in primavera",
+      "tecniche": ["Bolognese", "Canna fissa", "Inglese"],
+      "consigli": [
+        "Pastura di pane e formaggio (o sarda) a terra, poca e spesso: tiene il branco sotto la canna",
+        "Galleggiante sensibile e terminale sottile 0,14–0,18 mm, ami n. 10–14",
+        "Ferra al primo affondo deciso: le toccate leggere sono spesso solo assaggi",
+        "Frizione morbida: alla prima fuga strappa il filo"
+      ],
+      "esche": ["Mollica di pane", "Pasta di formaggio", "Coreano", "Bigattino"],
+      "cucina": "Buono se pescato in acque pulite: alla griglia, al forno o in bottarga (le uova). Va eviscerato subito.",
+      "alias": ["cefali", "muggine", "muggini", "volpina", "mugil", "baicolo", "cievolo", "bosega"]
+    },
+    {
+      "id": "trachurus-mediterraneus",
+      "nome": "Sugarello maggiore",
+      "scientifico": "Trachurus mediterraneus",
+      "foto": "img/sugarello-maggiore.jpg",
+      "descrizione": "Pesce azzurro di branco, il sugarello più comune in Alto Adriatico. Si prende in quantità da moli e barca, soprattutto la sera, ed è ottimo anche come esca.",
+      "riconoscimento": [
+        "Fila di placche ossee (scudetti) lungo tutta la linea laterale, che piega in basso a metà corpo",
+        "Macchia nera sul bordo dell'opercolo",
+        "Dorso grigio-blu scuro, quasi nero, fianchi argentei",
+        "Occhio grande con palpebra adiposa"
+      ],
+      "confusione": [
+        "Sugarello comune (Trachurus trachurus): gli scudetti della linea laterale sono più alti; si distinguono a fatica",
+        "Sgombro: ha bande scure ondulate sul dorso e niente scudetti"
+      ],
+      "tagliaComuneCm": [18, 30],
+      "tagliaMaxCm": 50,
+      "pesoLunghezza": {"a": 0.00871, "b": 2.97},
+      "misuraMinimaCm": 15,
+      "habitat": "Mare aperto e costiero, dalla superficie a 250 m; entra in porti e golfi in branchi",
+      "periodo": "Da primavera ad autunno, soprattutto al tramonto e di notte",
+      "mesiMigliori": [5, 6, 7, 8, 9, 10],
+      "riproduzione": "In estate (giugno–agosto), uova galleggianti",
+      "tecniche": ["Bolognese", "Bolentino leggero", "Spinning"],
+      "consigli": [
+        "Al tramonto e di notte sotto le luci di moli e porti, quando caccia in superficie",
+        "Sabiki o bolognese con terminale 0,16–0,20 mm e ami n. 10–14",
+        "Con lo spinning: piccoli jig e metal da 5–15 g, recupero veloce",
+        "Ottimo come esca viva per serra, dentici e palamite"
+      ],
+      "esche": ["Sarda a pezzetti", "Gamberetto", "Coreano", "Artificiale"],
+      "cucina": "Fritto, marinato, al forno o in saor: carne saporita da pesce azzurro, va mangiato fresco.",
+      "alias": ["sugarello nero", "sugarello", "sugarelli", "suro", "suri"]
+    },
+    {
+      "id": "oblada-melanura",
+      "nome": "Occhiata",
+      "scientifico": "Oblada melanura",
+      "foto": "img/occhiata.jpg",
+      "descrizione": "Sparide argenteo che nuota a mezz'acqua vicino alle scogliere. Diffidente e veloce, dà soddisfazione con la bolognese e la pastura.",
+      "riconoscimento": [
+        "Grossa macchia nera sul peduncolo della coda, bordata di bianco: è il segno distintivo",
+        "Occhio grandissimo (da cui il nome)",
+        "Corpo ovale argenteo-grigio con sottili linee scure longitudinali",
+        "Bocca piccola, coda forcuta"
+      ],
+      "confusione": [
+        "Sarago maggiore: anche lui ha la macchia sul peduncolo, ma ha le fasce verticali scure e il corpo più alto",
+        "Salpa: niente macchia sulla coda, righe gialle lungo i fianchi"
+      ],
+      "tagliaComuneCm": [18, 28],
+      "tagliaMaxCm": 35,
+      "pesoLunghezza": {"a": 0.01148, "b": 3.02},
+      "misuraMinimaCm": null,
+      "habitat": "Scogliere, moli e praterie di posidonia, a mezz'acqua da 0 a 30 m",
+      "periodo": "Da primavera ad autunno, soprattutto con il mare un po' mosso",
+      "mesiMigliori": [5, 6, 7, 8, 9, 10],
+      "riproduzione": "In primavera (aprile–giugno)",
+      "tecniche": ["Bolognese", "Inglese", "Canna fissa"],
+      "consigli": [
+        "Pastura di pane e sarda a nuvola: le occhiate salgono a mezz'acqua a mangiarla",
+        "Esca a mezz'acqua, terminale sottile 0,14–0,18 mm e ami n. 10–14",
+        "Al tramonto e con la schiuma vicino alla scogliera è più facile",
+        "Galleggiante leggero: la mangiata è veloce e sospettosa"
+      ],
+      "esche": ["Mollica di pane", "Bigattino", "Gamberetto", "Coreano"],
+      "cucina": "Alla griglia o al forno; buona anche fritta se piccola.",
+      "alias": ["occhiate", "ociada"]
+    },
+    {
+      "id": "diplodus-sargus",
+      "nome": "Sarago maggiore",
+      "scientifico": "Diplodus sargus",
+      "foto": "img/sarago-maggiore.jpg",
+      "descrizione": "Il sarago più grande e più cercato. Vive tra gli scogli e si avvicina a riva con il mare mosso: forte, furbo e ottimo in cucina.",
+      "riconoscimento": [
+        "Macchia nera a sella sul peduncolo della coda",
+        "Fasce verticali scure sottili alternate (9 circa), più evidenti nei giovani",
+        "Corpo alto e compresso, argenteo",
+        "Denti anteriori a scalpello, come incisivi"
+      ],
+      "confusione": [
+        "Sarago pizzuto: muso appuntito e 5–6 fasce scure larghe",
+        "Sarago fasciato: due sole fasce nere larghe, sulla nuca e sulla coda",
+        "Sparaglione: più piccolo, con macchia nera sul peduncolo ma senza fasce e pinne ventrali gialle"
+      ],
+      "tagliaComuneCm": [20, 30],
+      "tagliaMaxCm": 45,
+      "pesoLunghezza": {"a": 0.01202, "b": 3.04},
+      "misuraMinimaCm": 23,
+      "habitat": "Scogliere, frangiflutti e fondali misti roccia-sabbia, da 0 a 50 m",
+      "periodo": "Autunno e inverno, con il mare mosso e torbido",
+      "mesiMigliori": [10, 11, 12, 1, 2, 3],
+      "riproduzione": "Da marzo a giugno; nasce maschio e alcuni diventano femmina",
+      "tecniche": ["Bolognese", "Pesca a fondo", "Light rockfishing"],
+      "consigli": [
+        "Con la scaduta di una mareggiata, quando l'acqua è ancora torbida vicino agli scogli",
+        "Terminale 0,18–0,22 mm e ami n. 6–10 robusti: appena allamato cerca la tana",
+        "Pastura di sarda e pane nella schiuma; esca a mezz'acqua o appena sul fondo",
+        "Di notte a fondo con il granchio vicino ai frangiflutti"
+      ],
+      "esche": ["Cozza", "Granchio", "Coreano", "Gamberetto"],
+      "cucina": "Alla griglia, al forno o all'acqua pazza: carne saporita e soda.",
+      "alias": ["sarago", "saraghi", "sargo", "sarago maggiore", "sargo maggiore"]
+    },
+    {
+      "id": "solea-solea",
+      "nome": "Sogliola",
+      "scientifico": "Solea solea",
+      "foto": "img/sogliola.jpg",
+      "descrizione": "Pesce piatto dei fondali sabbiosi e fangosi, che di giorno resta sepolto. Si prende soprattutto di notte, a fondo o a surfcasting.",
+      "riconoscimento": [
+        "Corpo piatto e ovale con tutti e due gli occhi sul lato destro (quello scuro)",
+        "Macchia nera sulla punta della pinna pettorale del lato scuro",
+        "Bocca piccola e ricurva, sul lato bianco",
+        "Pinne dorsale e anale lunghissime, unite quasi fino alla coda"
+      ],
+      "confusione": [
+        "Sogliola porro e altre sogliole: macchie diverse e pettorale senza la macchia nera",
+        "Rombo e passera: corpo più largo e romboidale, bocca più grande"
+      ],
+      "tagliaComuneCm": [20, 35],
+      "tagliaMaxCm": 60,
+      "pesoLunghezza": {"a": 0.00661, "b": 3.08},
+      "misuraMinimaCm": 20,
+      "habitat": "Fondali sabbiosi e fangosi, da pochi metri a 150 m; d'inverno più al largo",
+      "periodo": "Autunno, inverno e inizio primavera, di notte",
+      "mesiMigliori": [10, 11, 12, 1, 2, 3, 4],
+      "riproduzione": "In Adriatico da dicembre a marzo, al largo",
+      "tecniche": ["Surfcasting", "Pesca a fondo", "Bolentino"],
+      "consigli": [
+        "Di notte, con l'esca ferma sul fondo sabbioso o fangoso: di giorno sta sepolta",
+        "Ami piccoli a gambo lungo n. 6–10: la bocca è piccola",
+        "Lascia tempo: la mangiata è lenta, a piccoli tocchi",
+        "Dopo una mareggiata, quando il fondo è smosso"
+      ],
+      "esche": ["Coreano", "Arenicola", "Bibi", "Cannolicchio"],
+      "cucina": "Una delle migliori: alla mugnaia, al burro e salvia o al forno.",
+      "alias": ["sogliole", "sfoglia", "sfogio", "sfogia"]
+    },
+    {
+      "id": "belone-belone",
+      "nome": "Aguglia",
+      "scientifico": "Belone belone",
+      "foto": "img/aguglia.jpg",
+      "descrizione": "Pesce lungo e sottile con il becco pieno di denti, che caccia in superficie. Salta e si dibatte con energia: divertente a spinning e bolognese.",
+      "riconoscimento": [
+        "Becco lunghissimo e sottile, con le due mascelle piene di dentini",
+        "Corpo a forma di ago, allungatissimo",
+        "Dorso verde-blu, fianchi argentei",
+        "Lische verdi (si vedono quando la si cucina)"
+      ],
+      "confusione": [
+        "Aguglia imperiale: è un pesce spada piccolo con il rostro e la grande pinna dorsale, tutt'altra cosa",
+        "Costardella: ha una serie di pinnule dietro la dorsale e l'anale"
+      ],
+      "tagliaComuneCm": [35, 60],
+      "tagliaMaxCm": 90,
+      "pesoLunghezza": {"a": 0.00100, "b": 3.09},
+      "misuraMinimaCm": null,
+      "habitat": "Superficie del mare costiero e aperto; in primavera e autunno si avvicina a moli e scogliere",
+      "periodo": "Primavera e autunno",
+      "mesiMigliori": [3, 4, 5, 9, 10, 11],
+      "riproduzione": "In primavera vicino alla costa: le uova hanno filamenti che si attaccano alle alghe",
+      "tecniche": ["Spinning", "Bolognese"],
+      "consigli": [
+        "Spinning con ondulanti e piccoli minnow da superficie, recupero veloce",
+        "A bolognese: esca a 50–100 cm sotto la superficie con un filo di pastura di sarda",
+        "Ami fini a gambo lungo n. 8–12: il becco è duro e stretto, ferra con decisione"
+      ],
+      "esche": ["Sarda a striscia", "Gamberetto", "Artificiale"],
+      "cucina": "Buona fritta a tronchetti, in umido o alla griglia; le lische verdi sono normali.",
+      "alias": ["aguglie", "agugia"]
+    },
+    {
+      "id": "serranus-scriba",
+      "nome": "Sciarrano",
+      "scientifico": "Serranus scriba",
+      "foto": "img/sciarrano.jpg",
+      "descrizione": "Piccolo predatore degli scogli e della posidonia, coloratissimo. Curioso e vorace, abbocca facilmente con esche e piccoli artificiali.",
+      "riconoscimento": [
+        "Testa con linee azzurre e rosse sinuose, come scarabocchi (da cui 'scriba')",
+        "Macchia blu-viola sul ventre",
+        "Corpo bruno-rossastro con 5–7 fasce verticali scure",
+        "Bocca grande e muso appuntito"
+      ],
+      "confusione": [
+        "Sacchetto: più piccolo, con la macchia nera sulla pinna dorsale",
+        "Perchia: più snella, senza scarabocchi sulla testa né macchia sul ventre"
+      ],
+      "tagliaComuneCm": [12, 22],
+      "tagliaMaxCm": 35,
+      "pesoLunghezza": {"a": 0.00977, "b": 3.04},
+      "misuraMinimaCm": null,
+      "habitat": "Fondali rocciosi e praterie di posidonia, da 0 a 50 m",
+      "periodo": "Da primavera ad autunno",
+      "mesiMigliori": [4, 5, 6, 7, 8, 9, 10],
+      "riproduzione": "Ermafrodita (maschio e femmina insieme); si riproduce da maggio ad agosto",
+      "tecniche": ["Light rockfishing", "Bolentino leggero", "Canna fissa"],
+      "consigli": [
+        "Light rockfishing con piccoli siliconici (2–3 pollici) e testine da 2–5 g tra gli scogli",
+        "Ami n. 8–12: ha la bocca grande e attacca subito",
+        "Si slama facilmente dalle tane: tienilo fuori dagli scogli appena ferrato",
+        "Rilascia i piccoli: crescono lentamente"
+      ],
+      "esche": ["Gamberetto", "Coreano", "Calamaro", "Artificiale"],
+      "cucina": "Nella zuppa di pesce e nel brodetto; i più grandi al forno.",
+      "alias": ["sciarrani", "perchia scriba"]
+    },
+    {
+      "id": "pomatomus-saltatrix",
+      "nome": "Pesce serra",
+      "scientifico": "Pomatomus saltatrix",
+      "foto": "img/pesce-serra.jpg",
+      "descrizione": "Predatore velocissimo dai denti taglienti, che caccia in branco i pesci azzurri. Uno dei combattenti più duri a spinning da riva.",
+      "riconoscimento": [
+        "Bocca grande con denti triangolari taglienti come una sega (da cui il nome)",
+        "Corpo affusolato verde-blu sul dorso e argenteo sui fianchi",
+        "Macchia scura alla base della pinna pettorale",
+        "Coda ampia e forcuta"
+      ],
+      "confusione": [
+        "Leccia stella: ha le pinne a falce e niente denti taglienti",
+        "Spigola: scaglie più grandi, bocca senza denti a sega e macchia sull'opercolo"
+      ],
+      "tagliaComuneCm": [35, 70],
+      "tagliaMaxCm": 110,
+      "pesoLunghezza": {"a": 0.01072, "b": 2.97},
+      "misuraMinimaCm": null,
+      "habitat": "Acque costiere e aperte, dalla superficie a 200 m; segue i branchi di sardine e sugarelli fin sotto riva",
+      "periodo": "Fine estate e autunno",
+      "mesiMigliori": [8, 9, 10, 11],
+      "riproduzione": "In estate, al largo",
+      "tecniche": ["Spinning", "Pesca a fondo"],
+      "consigli": [
+        "Spinning con minnow, popper e metal jig, recupero veloce quando 'mangianze' rompono la superficie",
+        "Terminale in fluorocarbon spesso (0,50 mm o più) o un corto cavetto d'acciaio: i denti tagliano tutto",
+        "All'alba e al tramonto, vicino a foci e punte di scogliera",
+        "Attenzione alle mani quando lo slami: morde anche fuori dall'acqua"
+      ],
+      "esche": ["Artificiale", "Sugarello vivo", "Sarda", "Calamaro"],
+      "cucina": "Carne scura e saporita: va dissanguato subito; alla griglia o al forno.",
+      "alias": ["serra", "serre", "pesci serra", "bluefish", "pesce serra"]
+    },
+    {
+      "id": "dentex-dentex",
+      "nome": "Dentice",
+      "scientifico": "Dentex dentex",
+      "foto": "img/dentice.jpg",
+      "descrizione": "Il re degli sparidi predatori: grosso, potente e sospettoso. Si cerca dalla barca con il vivo o a jigging sui fondali rocciosi.",
+      "riconoscimento": [
+        "Grandi denti a canino davanti, in entrambe le mascelle",
+        "Corpo alto e robusto, grigio-argento con riflessi blu e puntini scuri sul dorso",
+        "Testa massiccia, che nei grandi esemplari diventa più ripida",
+        "Nei giovani pinne con riflessi blu e rosati"
+      ],
+      "confusione": [
+        "Dentice corazziere e dentice occhione: più rosati, più rari e da fondali più profondi",
+        "Pagro: rosato, con denti meno sporgenti e coda con le punte bianche"
+      ],
+      "tagliaComuneCm": [30, 60],
+      "tagliaMaxCm": 100,
+      "pesoLunghezza": {"a": 0.01122, "b": 3.02},
+      "misuraMinimaCm": null,
+      "habitat": "Fondali rocciosi, secche e cigliate, da 15 a 200 m; i giovani anche sotto costa",
+      "periodo": "Primavera e autunno",
+      "mesiMigliori": [4, 5, 6, 9, 10, 11],
+      "riproduzione": "In primavera (marzo–giugno)",
+      "tecniche": ["Bolentino", "Spinning", "Traina"],
+      "consigli": [
+        "Traina col vivo (calamaro, sugarello, seppia) sulle secche e sulle cigliate rocciose",
+        "Vertical jigging con jig da 60–150 g sui fondali tra 30 e 80 m",
+        "Terminale 0,40–0,60 mm: appena ferrato va tenuto lontano dalle rocce",
+        "All'alba e quando c'è corrente: i dentici cacciano sui cambi di marea"
+      ],
+      "esche": ["Calamaro vivo", "Sugarello vivo", "Seppia", "Artificiale"],
+      "cucina": "Tra i pesci più pregiati: al forno, al sale o in crosta.",
+      "alias": ["dentici"]
+    },
+    {
+      "id": "loligo-vulgaris",
+      "nome": "Calamaro",
+      "scientifico": "Loligo vulgaris",
+      "foto": "img/calamaro.jpg",
+      "descrizione": "Il cefalopode più cercato con l'eging: si prende di sera e di notte da moli e barca con le totanare (egi). Nelle schede la misura è quella del mantello.",
+      "riconoscimento": [
+        "Corpo (mantello) lungo e affusolato, con due pinne a rombo che arrivano a metà o più del mantello",
+        "Dieci braccia: otto corte e due tentacoli lunghi con le ventose a clava",
+        "Pelle trasparente-rosata con puntini rossi e bruni che cambiano colore",
+        "Dentro ha una 'penna' sottile trasparente (non l'osso bianco della seppia)"
+      ],
+      "confusione": [
+        "Totano: pinne corte a freccia solo in fondo al mantello, più robusto",
+        "Seppia: corpo largo e piatto con l'osso bianco interno e la pinna lungo tutto il bordo"
+      ],
+      "tagliaComuneCm": [15, 30],
+      "tagliaMaxCm": 45,
+      "pesoLunghezza": {"a": 0.10700, "b": 2.553},
+      "misuraMinimaCm": null,
+      "habitat": "Acque costiere da 20 a 250 m; di notte sale e si avvicina a moli e porti illuminati",
+      "periodo": "Autunno e inverno, al tramonto e di notte",
+      "mesiMigliori": [10, 11, 12, 1, 2],
+      "riproduzione": "D'inverno-primavera sotto costa: depone uova in cordoni gelatinosi sul fondo, poi muore",
+      "tecniche": ["Eging", "Bolentino"],
+      "consigli": [
+        "Eging con totanare da 2.5–3.0 al tramonto e di notte sotto le luci dei moli",
+        "Recupero a scatti (jerk) con pause lunghe: attacca quasi sempre nella pausa",
+        "Recupera con calma e costante: le ventose si staccano facilmente",
+        "La misura nell'app è la lunghezza del mantello, senza tentacoli"
+      ],
+      "esche": ["Totanara", "Pesciolino morto", "Sarda"],
+      "cucina": "Fritto, ripieno, alla griglia o nel risotto: tra i migliori, va pulito dalla penna e dalla pelle.",
+      "alias": ["calamari", "calamaretto", "calamaretti", "calamar"]
+    },
+    {
+      "id": "sepia-officinalis",
+      "nome": "Seppia",
+      "scientifico": "Sepia officinalis",
+      "foto": "img/seppia.jpg",
+      "descrizione": "Il cefalopode simbolo dell'Adriatico: in primavera si avvicina a riva per deporre le uova ed è il momento migliore per pescarla. Nelle schede la misura è quella del mantello.",
+      "riconoscimento": [
+        "Corpo (mantello) largo e appiattito con una pinna stretta lungo tutto il bordo",
+        "Osso bianco calcareo interno (l'osso di seppia)",
+        "Dorso con striature zebrate che cambiano colore in un attimo",
+        "Otto braccia corte e due tentacoli lunghi che restano nascosti fino all'attacco"
+      ],
+      "confusione": [
+        "Calamaro: corpo lungo e stretto con le pinne a rombo, senza osso",
+        "Seppiola: piccolissima (pochi cm), con due pinne tonde come orecchie"
+      ],
+      "tagliaComuneCm": [12, 20],
+      "tagliaMaxCm": 35,
+      "pesoLunghezza": {"a": 0.27600, "b": 2.685},
+      "misuraMinimaCm": null,
+      "habitat": "Fondali sabbiosi, fangosi e praterie di posidonia, da 0 a 200 m; in primavera vicino alla costa",
+      "periodo": "Primavera e autunno",
+      "mesiMigliori": [3, 4, 5, 6, 10, 11],
+      "riproduzione": "In primavera sotto costa: attacca grappoli di uova nere ad alghe e oggetti, poi muore",
+      "tecniche": ["Eging", "Canna fissa", "Bolentino"],
+      "consigli": [
+        "Eging lento sul fondo con totanare da 2.5–3.5, anche di giorno sulla posidonia",
+        "In primavera da moli e scogliere bassi, vicino a fondali con alghe",
+        "Recupero lento con pause lunghe: la seppia segue e attacca con calma",
+        "Tieni la seppia lontano da te quando la tiri su: spruzza l'inchiostro"
+      ],
+      "esche": ["Totanara", "Pesciolino morto", "Gamberetto"],
+      "cucina": "In umido con i piselli, al nero nel risotto, alla griglia o fritta.",
+      "alias": ["seppie", "sepa", "sepe", "sepia"]
     }
   ]
 }
