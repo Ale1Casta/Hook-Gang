@@ -61,8 +61,14 @@ Ogni "Specie sconosciuta" è una voce a sé: ognuna è un pesce diverso.
    Poi, per la foto scelta (da qualunque fonte):
    - aggiungere una riga a `catalogo/CREDITI.md`: file, autore, licenza, link alla pagina della foto;
    - **non** aggiungere crediti nella scheda: nell'app non si mostrano (l'app è privata).
-3. Ridimensionare a **lato lungo 980 px**, JPEG qualità ~82, e salvare in `catalogo/img/NOME.jpg`
-   (nome in minuscolo con trattini, es. `orata.jpg`, `bavosa-gattorugine.jpg`):
+3. **Una foto per scheda, un pesce per foto.** Se la foto mostra più pesci (foto di gruppo), ritagliare solo quello
+   della scheda. Se il pesce è in verticale, ruotarlo in orizzontale e **guardare il risultato**: dorso e pinna
+   dorsale in alto, pancia in basso (la testa può stare a destra o a sinistra). Mai pubblicare una foto senza averla
+   guardata dopo la rotazione.
+4. Ridimensionare a **lato lungo 980 px**, JPEG qualità ~82, e salvare in `catalogo/img/NOME.jpg`
+   (nome in minuscolo con trattini, es. `orata.jpg`, `bavosa-gattorugine.jpg`).
+   **Per sostituire una foto già pubblicata usare un nome nuovo** (es. `salpa-2.jpg`) e aggiornare `foto` nella scheda:
+   app e web app tengono in memoria le immagini per indirizzo e con lo stesso nome mostrerebbero ancora quella vecchia.
 
 ```
 python -c "from PIL import Image; im=Image.open('SORGENTE').convert('RGB'); im.thumbnail((980,980)); im.save('catalogo/img/NOME.jpg', quality=82, optimize=True)"
