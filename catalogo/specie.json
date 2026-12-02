@@ -1,5 +1,5 @@
 {
-  "versione": 5,
+  "versione": 6,
   "specie": [
     {
       "id": "spicara-maena",
@@ -193,6 +193,76 @@
       "cucina": "Commestibile ma poco pregiata e con molte lische: di solito si rilascia, o finisce in zuppa.",
       "alias": ["bavosa", "gattorugine", "bavosa ruggine"],
       "catture": ["fc30f070-e06c-48a2-8c0d-c6e5bcd1b09a"]
+    },
+    {
+      "id": "sarpa-salpa",
+      "nome": "Salpa",
+      "scientifico": "Sarpa salpa",
+      "foto": "img/salpa.jpg",
+      "descrizione": "Pesce di branco erbivoro, comunissimo lungo moli e scogliere: si riconosce subito dalle righe dorate. Combattivo per la sua taglia.",
+      "riconoscimento": [
+        "10–11 righe gialle-dorate lungo i fianchi argentati: è il segno distintivo",
+        "Piccola macchia nera alla base della pinna pettorale",
+        "Corpo ovale e affusolato, bocca piccola con labbra sottili",
+        "Occhio giallo-arancio"
+      ],
+      "confusione": [
+        "Boga (Boops boops): più affusolata, occhio grande e righe appena accennate",
+        "Occhiata (Oblada melanura): ha una grossa macchia nera sul peduncolo della coda e niente righe gialle"
+      ],
+      "tagliaComuneCm": [20, 30],
+      "tagliaMaxCm": 45,
+      "misuraMinimaCm": null,
+      "habitat": "Scogliere, moli e porti, praterie di posidonia e fondali con alghe, da 0 a 20 m; in branchi vicino alla superficie",
+      "periodo": "Tutto l'anno, meglio da primavera ad autunno",
+      "mesiMigliori": [4, 5, 6, 9, 10, 11],
+      "riproduzione": "Nasce maschio e diventa femmina; si riproduce in autunno e in primavera",
+      "tecniche": ["Bolognese", "Canna fissa", "Inglese"],
+      "consigli": [
+        "Pastura con pane bagnato e alghe tritate: il branco sale e si fa vedere",
+        "Ami piccoli a gambo lungo n. 12–16 e terminale sottile (0,14–0,16 mm)",
+        "Galleggiante leggero a mezz'acqua, vicino alle pareti del molo coperte di alghe",
+        "Va pulita subito: l'intestino pieno di alghe le dà un odore forte"
+      ],
+      "esche": ["Lattuga di mare", "Pane", "Pastella", "Cozza"],
+      "cucina": "Solo freschissima e pulita subito, alla griglia o in zuppa. Si racconta che testa e interiora possano dare allucinazioni: meglio non mangiarle.",
+      "alias": ["sarpa", "salpe"],
+      "catture": ["d5fd4a3b-87e4-4a98-8166-b9c439f5c728"]
+    },
+    {
+      "id": "sciaena-umbra",
+      "nome": "Corvina",
+      "scientifico": "Sciaena umbra",
+      "foto": "img/corvina.jpg",
+      "descrizione": "Pesce di scogliera notturno, tozzo e scuro con riflessi dorati. Bellissima da prendere, ma è una specie in calo: le grandi meglio rilasciarle.",
+      "riconoscimento": [
+        "Colore bruno-bronzo scuro con riflessi dorati, più chiaro sul ventre",
+        "Pinne ventrali e anale nere, con il primo raggio bordato di bianco",
+        "Corpo alto con il dorso arcuato, coda dritta (non forcuta)",
+        "Due pinne dorsali, la seconda lunga; tira fuori un \"gracidio\" quando la si prende"
+      ],
+      "confusione": [
+        "Ombrina (Umbrina cirrosa): più chiara, con righe oblique dorate e un barbiglio sotto il mento",
+        "Ombrina bocca d'oro (Argyrosomus regius): molto più grande e argentata, interno della bocca giallo"
+      ],
+      "tagliaComuneCm": [25, 40],
+      "tagliaMaxCm": 70,
+      "misuraMinimaCm": null,
+      "habitat": "Scogliere, frangiflutti, grotte e fessure tra i massi, praterie di posidonia, da 3 a 30 m; di giorno sta rintanata",
+      "periodo": "Da fine primavera ad autunno, soprattutto di notte",
+      "mesiMigliori": [5, 6, 7, 8, 9, 10],
+      "riproduzione": "Estate (maggio–agosto); i maschi richiamano le femmine con suoni fatti con la vescica natatoria",
+      "tecniche": ["Bolognese", "Pesca a fondo", "Light rockfishing"],
+      "consigli": [
+        "Pesca al tramonto e di notte, sotto le scogliere e i frangiflutti",
+        "Ami n. 2–6 e terminale 0,25–0,30 mm: appena allamata cerca di rintanarsi, va tenuta lontana dai massi",
+        "Con il galleggiante innescare gamberi o granchi vivi, sfiorando il fondo",
+        "Specie vulnerabile e protetta in molte aree marine: rilascia quelle grandi"
+      ],
+      "esche": ["Gamberetto", "Granchio", "Coreano", "Cannolicchio", "Calamaro"],
+      "cucina": "Carne bianca e buona, come l'ombrina; essendo una specie in calo spesso si preferisce rilasciarla.",
+      "alias": ["corvo", "corvallo"],
+      "catture": ["b3e79fa7-23ae-4ed1-ac16-25a8928dd0de"]
     }
   ]
 }
