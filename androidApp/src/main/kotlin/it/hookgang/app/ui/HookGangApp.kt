@@ -1,5 +1,9 @@
 package it.hookgang.app.ui
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import it.hookgang.app.ui.diario.CattureGruppoSpecieViewModel
+import it.hookgang.app.ui.diario.CattureGruppoSpecie
 import it.hookgang.app.ui.catalogo.MappaCatalogoViewModel
 import it.hookgang.app.ui.catalogo.DaSchedareScreen
 import androidx.compose.ui.Alignment
@@ -266,8 +270,28 @@ private fun NavGraphBuilder.schermateComuni(prefisso: String, nav: NavHostContro
             idSpecie = voce.arguments?.getString("id").orEmpty(),
             onIndietro = { nav.popBackStack() },
             sezioneFinale = { specie ->
-                CattureSpecie(specie.id, onApriCattura = { nav.navigate(Rotte.cattura(prefisso, it)) })
+                Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                    CattureSpecie(specie.id, onApriCattura = { nav.navigate(Rotte.cattura(prefisso, it)) })
+                    CattureGruppoSpecie(specie.id, onApriCattura = { nav.navigate("$prefisso/specie/${specie.id}/gruppo/$it") })
+                }
             },
+        )
+    }
+    composable("$prefisso/specie/{sid}/gruppo/{id}") { voce ->
+        // Stesso ViewModel della tabella nella scheda specie: la cattura è già tra quelle caricate.
+        val sid = voce.arguments?.getString("sid").orEmpty()
+        val voceScheda = remember(voce) { nav.previousBackStackEntry ?: voce }
+        val vm: CattureGruppoSpecieViewModel = viewModel(
+            viewModelStoreOwner = voceScheda,
+            key = CattureGruppoSpecieViewModel.chiave(sid),
+            factory = CattureGruppoSpecieViewModel.factory(sid),
+        )
+        DettaglioCatturaGruppoScreen(
+            c = vm.cattura(voce.arguments?.getString("id").orEmpty()),
+            specieDi = vm::specie,
+            onIndietro = { nav.popBackStack() },
+            onApriSpecie = { nav.navigate(Rotte.specie(prefisso, it)) },
+            onApriMappa = { lat, lon, titolo -> nav.navigate(Coordinate.rotta(prefisso, lat, lon, titolo)) },
         )
     }
     composable("$prefisso/cattura/{id}") { voce ->

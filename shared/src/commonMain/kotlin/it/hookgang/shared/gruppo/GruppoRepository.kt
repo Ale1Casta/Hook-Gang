@@ -275,6 +275,13 @@ class GruppoRepository(
         }.getOrDefault(emptySet())
     }
 
+    /** Le catture di una specie fatte dai compagni (non le proprie), per la scheda specie. */
+    suspend fun cattureDelGruppoDiSpecie(specieId: String): List<CatturaGruppo> {
+        val g = gruppoAttuale ?: return emptyList()
+        val io = server.sessione.value?.utenteId ?: return emptyList()
+        return leggiCatture("&gruppo_id=eq.${g.id}&specie_id=eq.$specieId&profilo_id=neq.$io&numero=gt.0&order=data_ora.desc")
+    }
+
     /** Tutte le catture di un compagno nel gruppo, per il suo profilo. */
     suspend fun catturePersona(profiloId: String): List<CatturaGruppo> {
         val g = gruppoAttuale ?: return emptyList()

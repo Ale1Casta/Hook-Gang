@@ -4,7 +4,7 @@ import {
   caricaCatalogo, cercaSpecie, misuraMinimaTesto, origineCatalogo, specieDa, tagliaComuneTesto, tutteLeSpecie, urlFoto,
   versioneCatalogo, type Aggiornamento, type Specie,
 } from '../dati/catalogo'
-import type { CatturaGruppo, StatoGruppo } from '../dati/gruppo'
+import { leggiCatture, type CatturaGruppo, type StatoGruppo } from '../dati/gruppo'
 import { Giro, Icona, Selettore } from '../ui'
 import { MappaCatalogo } from './MappaCatalogo'
 import { conFoto, curoIlCatalogo, daSchedare, nomeZip, scarica, persone, raggruppa, ultima, type Voce } from '../dati/schedare'
@@ -269,6 +269,7 @@ export function SchedaSpecie({ id, stato }: { id?: string; stato: StatoGruppo })
           {!!s.esche?.length && <Sezione titolo="Esche"><Pillole voci={s.esche} /></Sezione>}
           {s.cucina && <Sezione titolo="In cucina"><span>{s.cucina}</span></Sezione>}
           <CattureSpecie specieId={s.id} stato={stato} />
+          <CattureGruppoSpecie specieId={s.id} stato={stato} />
         </div>
       )}
     </main>
@@ -290,6 +291,42 @@ function Dato({ etichetta, valore, evidenza }: { etichetta: string; valore: stri
       <div class="piccolo tenue">{etichetta}</div>
       <div style={{ marginTop: '2px', fontSize: '17px', color: evidenza ? 'var(--arancio)' : undefined }}>{valore}</div>
     </div>
+  )
+}
+
+/**
+ * Tabella "Catture del gruppo" della scheda specie (CattureGruppoSpecie.kt): chi, quando, quanti, misura.
+ * Una riga apre la cattura con i soli dati che il suo autore ha condiviso.
+ */
+function CattureGruppoSpecie({ specieId, stato }: { specieId: string; stato: StatoGruppo }) {
+  const [catture, setCatture] = useState<CatturaGruppo[] | null>(null)
+  useEffect(() => {
+    if (stato.tipo !== 'nelGruppo') return
+    leggiCatture((q) => q.eq('gruppo_id', stato.gruppo.id).eq('specie_id', specieId).neq('profilo_id', stato.io).gt('numero', 0).order('data_ora', { ascending: false }))
+      .then((l) => { l.forEach((c) => memoriaCatture.set(c.id, c)); setCatture(l) })
+      .catch(() => setCatture([]))
+  }, [specieId, stato.tipo])
+  if (stato.tipo !== 'nelGruppo') return null
+  const colonne = { gridTemplateColumns: '1.1fr 1.1fr 0.45fr 0.8fr', display: 'grid', gap: '6px', padding: '10px 12px' }
+  return (
+    <Sezione titolo="Catture del gruppo">
+      {catture === null ? <Giro /> : catture.length === 0 ? (
+        <span class="tenue">Nessun compagno di gruppo ha ancora preso questa specie.</span>
+      ) : (
+        <div class="vetro" style={{ padding: '0', overflow: 'hidden' }}>
+          <div style={{ ...colonne, fontWeight: 600, fontSize: '14px' }}><span>Data</span><span>Chi</span><span>N.</span><span>Misura</span></div>
+          {catture.map((c) => (
+            <a key={c.id} href={`#/catalogo/cattura/${c.id}`} style={{ ...colonne, borderTop: '1px solid var(--contorno)', color: 'inherit', textDecoration: 'none', fontSize: '14px' }}>
+              <span>{new Date(c.dataOra).toLocaleDateString('it-IT')}</span><span class="taglia">{c.nome}</span><span>{c.numero}</span>
+              <span>{c.lunghezzaCm != null ? `${String(c.lunghezzaCm).replace('.', ',')} cm` : '—'}</span>
+            </a>
+          ))}
+          <div style={{ ...colonne, borderTop: '1px solid var(--contorno)', fontWeight: 600, fontSize: '14px' }}>
+            <span>Totale</span><span /><span>{catture.reduce((t, c) => t + c.numero, 0)}</span><span />
+          </div>
+        </div>
+      )}
+    </Sezione>
   )
 }
 
