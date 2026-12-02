@@ -47,6 +47,7 @@ import coil3.compose.AsyncImage
 import it.hookgang.app.ui.Formati
 import it.hookgang.app.ui.catalogo.Etichetta
 import it.hookgang.app.ui.meteo.nomeVento
+import it.hookgang.shared.diario.Peso
 import it.hookgang.shared.meteo.MeteoRepository
 import it.hookgang.app.ui.mappa.AnteprimaPunto
 import it.hookgang.shared.astro.Astro
@@ -140,7 +141,8 @@ fun DettaglioCatturaScreen(
                                     (c.precisioneM?.let { " (±${it.toInt()} m)" } ?: ""))
                             }
                             c.lunghezzaCm?.let { add("Lunghezza" to "${Formati.numero(it)} cm") }
-                            c.pesoKg?.let { add((if (c.numero > 1) "Peso totale" else "Peso") to "${Formati.peso(it)} kg") }
+                            (c.pesoKg?.let { "${Formati.peso(it)} kg" } ?: Peso.stimaTesto(v.specie, c.lunghezzaCm, c.numero))
+                                ?.let { add((if (c.numero > 1) "Peso totale" else "Peso") to it) }
                             c.tecnica?.let { add("Tecnica" to it) }
                             c.esca?.let { add("Esca" to it) }
                             c.note?.let { add("Note" to it) }

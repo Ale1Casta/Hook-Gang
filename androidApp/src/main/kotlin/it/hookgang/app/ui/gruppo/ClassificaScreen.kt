@@ -315,12 +315,12 @@ private fun Classifica(
                     item { Box(Modifier.fillMaxWidth().padding(32.dp), Alignment.Center) { CircularProgressIndicator() } }
                 }
                 if (ui.caricata) {
+                    vm.record(ui)?.let { r -> item(key = "record") { CartaRecord(r, vm) { onApriCattura(r.cattura.id) } } }
                     if (posti.size > 1 && posti.first().totale > 0) item { Podio(posti.take(3), vm.io, onApriProfilo) }
                     items(posti, key = { "p-" + it.profiloId }) { p ->
                         RigaClassifica(posizione(posti, p), p, io = p.profiloId == vm.io) { onApriProfilo(p.profiloId) }
                     }
                     if (posti.size <= 1) item { InvitaAmici(s.gruppo) { invito = true } }
-                    vm.record(ui)?.let { r -> item(key = "record") { CartaRecord(r, vm) { onApriCattura(r.cattura.id) } } }
                     item {
                         Text(
                             "Ultime catture",
@@ -438,7 +438,6 @@ private fun CartaRecord(r: Peso.Record, vm: GruppoViewModel, onApri: () -> Unit)
     Card(
         onClick = onApri,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
-        modifier = Modifier.padding(top = 12.dp),
     ) {
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Outlined.EmojiEvents, null, Modifier.size(28.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)

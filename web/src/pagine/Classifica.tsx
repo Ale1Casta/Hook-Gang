@@ -192,6 +192,7 @@ function Vista({ stato }: { stato: Extract<StatoGruppo, { tipo: 'nelGruppo' }> }
         {!ultime && !errore && <Giro />}
         {ultime && (
           <>
+            {record && <CartaRecord r={record} />}
             {lista.length > 1 && lista[0].totale > 0 && <Podio primi={lista.slice(0, 3)} io={stato.io} />}
             {lista.map((p) => <RigaClassifica key={p.profilo_id} pos={posizione(lista, p)} p={p} io={p.profilo_id === stato.io} />)}
             {lista.length <= 1 && (
@@ -201,7 +202,6 @@ function Vista({ stato }: { stato: Extract<StatoGruppo, { tipo: 'nelGruppo' }> }
                 <button class="bottone" onClick={() => setInvito(true)}><Icona nome="condividi" /> Invita</button>
               </div>
             )}
-            {record && <CartaRecord r={record} />}
             <div class="titoletto">Ultime catture</div>
             {ultime.length === 0 && <p class="tenue">Ancora niente. Le catture arrivano qui da sole.</p>}
             {ultime.map((c) => <CartaCattura key={c.id} c={c} />)}
@@ -264,7 +264,7 @@ function CartaRecord({ r }: { r: RecordPeso }) {
   const c = r.cattura
   return (
     <a class="vetro riga" href={`#/classifica/cattura/${c.id}`}
-      style={{ padding: '14px', marginTop: '12px', background: 'var(--verde-tenue)', color: 'var(--su-verde-tenue)' }}>
+      style={{ padding: '14px', background: 'var(--verde-tenue)', color: 'var(--su-verde-tenue)' }}>
       <Icona nome="coppa" dimensione={28} />
       <div class="cresce">
         <div class="piccolo" style={{ fontWeight: 600 }}>Pesce più grande</div>

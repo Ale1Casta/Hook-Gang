@@ -37,6 +37,7 @@ import it.hookgang.app.ui.Formati
 import it.hookgang.app.ui.catalogo.Etichetta
 import it.hookgang.app.ui.diario.CondizioniCattura
 import it.hookgang.app.ui.mappa.AnteprimaPunto
+import it.hookgang.shared.diario.Peso
 import it.hookgang.shared.catalogo.Specie
 import it.hookgang.shared.gruppo.CatturaGruppo
 
@@ -103,7 +104,8 @@ fun DettaglioCatturaGruppoScreen(
                             add("Pescatore" to c.nome)
                             add("Data" to "${Formati.giornoLungo(c.dataOra)}, ${Formati.ora(c.dataOra)}")
                             c.lunghezzaCm?.let { add("Lunghezza" to "${Formati.numero(it)} cm") }
-                            c.pesoKg?.let { add((if (c.numero > 1) "Peso totale" else "Peso") to "${Formati.peso(it)} kg") }
+                            (c.pesoKg?.let { "${Formati.peso(it)} kg" } ?: Peso.stimaTesto(specie, c.lunghezzaCm, c.numero))
+                                ?.let { add((if (c.numero > 1) "Peso totale" else "Peso") to it) }
                             c.tecnica?.let { add("Tecnica" to it) }
                             c.esca?.let { add("Esca" to it) }
                         }

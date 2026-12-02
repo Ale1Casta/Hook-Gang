@@ -47,6 +47,16 @@ object Peso {
         return if (conUnita || unita == "g") "$valore $unita" else valore
     }
 
+    /**
+     * Peso stimato dalla misura, per chi non l'ha pesato: "circa 0,14 kg (stima dalla misura)", oppure con più pesci
+     * "almeno 1,2 kg in tutto (stima dalla misura)" (la misura è del più piccolo). null se non si può stimare.
+     */
+    fun stimaTesto(specie: Specie?, lunghezzaCm: Double?, numero: Int): String? {
+        val kg = lunghezzaCm?.let { specie?.pesoStimatoKg(it) } ?: return null
+        return if (numero > 1) "almeno ${testo(kg * numero)} in tutto (stima dalla misura)"
+        else "circa ${testo(kg)} (stima dalla misura)"
+    }
+
     /** Una registrazione vista dal punto di vista del peso. [corrente] = quella che si sta scrivendo. */
     data class Voce(
         val dataOra: Long,

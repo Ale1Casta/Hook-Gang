@@ -47,6 +47,13 @@ export function pesoTipicoTesto(s: Specie): string | null {
   return `circa ${testoPeso(t[0], false)}–${testoPeso(t[1])}` + (max != null ? ` (max ~${testoPeso(max)})` : '')
 }
 
+/** Peso stimato dalla misura: "circa 0,14 kg (stima dalla misura)", o con più pesci "almeno … in tutto". */
+export function stimaTesto(s: Specie | null | undefined, cm: number | null | undefined, numero: number): string | null {
+  const kg = pesoStimatoKg(s, cm)
+  if (kg == null) return null
+  return numero > 1 ? `almeno ${testoPeso(kg * numero)} in tutto (stima dalla misura)` : `circa ${testoPeso(kg)} (stima dalla misura)`
+}
+
 export interface VocePeso {
   dataOra: number
   numero: number
