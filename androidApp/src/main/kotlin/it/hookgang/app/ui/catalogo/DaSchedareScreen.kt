@@ -1,5 +1,6 @@
 package it.hookgang.app.ui.catalogo
 
+import it.hookgang.shared.catalogo.CatalogoRepository
 import android.content.ContentResolver
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -87,7 +88,7 @@ data class DaSchedareUi(
 )
 
 /** Specie non ancora in catalogo nelle catture del gruppo: elenco e invio per aggiornare il catalogo. */
-class DaSchedareViewModel(private val gruppo: GruppoRepository) : ViewModel() {
+class DaSchedareViewModel(private val gruppo: GruppoRepository, private val catalogo: CatalogoRepository) : ViewModel() {
     private val _ui = MutableStateFlow(DaSchedareUi())
     val ui = _ui.asStateFlow()
 
@@ -97,6 +98,12 @@ class DaSchedareViewModel(private val gruppo: GruppoRepository) : ViewModel() {
             gruppo.stato.map { it is StatoGruppo.NelGruppo }.distinctUntilChanged().collect { carica() }
         }
         viewModelScope.launch { gruppo.invii.collect { if (gruppo.stato.value is StatoGruppo.NelGruppo) carica() } }
+        // Catalogo nuovo: le voci che ora ha si collegano e spariscono.
+        viewModelScope.launch {
+            catalogo.stato.map { it.catalogo?.versione }.distinctUntilChanged().collect {
+                if (it != null && gruppo.stato.value is StatoGruppo.NelGruppo) carica()
+            }
+        }
     }
 
     fun carica() {
@@ -107,7 +114,11 @@ class DaSchedareViewModel(private val gruppo: GruppoRepository) : ViewModel() {
             if (!gruppo.curoIlCatalogo()) return@launch _ui.update { it.copy(caricamento = false, curatore = false, voci = emptyList()) }
             _ui.update { it.copy(curatore = true) }
             try {
-                val voci = DaSchedare.raggruppa(gruppo.daSchedare())
+                // Quelle che il catalogo ora riconosce si collegano subito alla scheda, per tutto il gruppo.
+                catalogo.caricaLocale()
+                val tutte = gruppo.daSchedare()
+                val collegate = catalogo.stato.value.catalogo?.let { gruppo.collegaDaSchedare(it, tutte) }.orEmpty()
+                val voci = DaSchedare.raggruppa(tutte.filter { it.uuid !in collegate })
                 _ui.update { it.copy(caricamento = false, voci = voci) }
             } catch (e: ErroreServer) {
                 _ui.update { it.copy(caricamento = false, errore = e.message) }
@@ -160,7 +171,10 @@ class DaSchedareViewModel(private val gruppo: GruppoRepository) : ViewModel() {
 
     companion object {
         val Factory = viewModelFactory {
-            initializer { DaSchedareViewModel((this[APPLICATION_KEY] as HookGangApplication).gruppo) }
+            initializer {
+                val app = this[APPLICATION_KEY] as HookGangApplication
+                DaSchedareViewModel(app.gruppo, app.catalogo)
+            }
         }
     }
 }

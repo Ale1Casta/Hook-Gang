@@ -1,4 +1,4 @@
-import { SPECIE_SCONOSCIUTA, normalizzaNome } from './catalogo'
+import { SPECIE_SCONOSCIUTA, normalizzaNome, specieDaSchedare } from './catalogo'
 import { leggiCatture, type CatturaGruppo } from './gruppo'
 import { supabase } from './supabase'
 
@@ -11,8 +11,22 @@ export async function curoIlCatalogo(): Promise<boolean> {
   return !error && (data?.length ?? 0) > 0
 }
 
-export const daSchedare = (gruppo: string) =>
-  leggiCatture((q) => q.eq('gruppo_id', gruppo).is('specie_id', null).gt('numero', 0).order('data_ora', { ascending: false }))
+/**
+ * Le catture del gruppo ancora da schedare. Quelle che il catalogo ora riconosce si collegano subito alla
+ * scheda per tutto il gruppo (funzione collega_da_schedare, solo per chi cura il catalogo) e non compaiono.
+ */
+export async function daSchedare(gruppo: string): Promise<CatturaGruppo[]> {
+  const tutte = await leggiCatture((q) => q.eq('gruppo_id', gruppo).is('specie_id', null).gt('numero', 0).order('data_ora', { ascending: false }))
+  const coppie = tutte.flatMap((c) => {
+    const s = specieDaSchedare(c.id, c.specieLibera)
+    return s ? [{ id: c.id, specie_id: s.id }] : []
+  })
+  if (coppie.length === 0) return tutte
+  const { data, error } = await supabase.rpc('collega_da_schedare', { collegamenti: coppie })
+  if (error || !data) return tutte
+  const collegate = new Set(coppie.map((c) => c.id))
+  return tutte.filter((c) => !collegate.has(c.id))
+}
 
 export const persone = (v: Voce) => [...new Set(v.catture.map((c) => c.nome))]
 export const ultima = (v: Voce) => Math.max(...v.catture.map((c) => c.dataOra))

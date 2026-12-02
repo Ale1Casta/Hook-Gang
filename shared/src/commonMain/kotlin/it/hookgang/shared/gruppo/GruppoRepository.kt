@@ -1,5 +1,7 @@
 package it.hookgang.shared.gruppo
 
+import it.hookgang.shared.catalogo.specieDaSchedare
+import it.hookgang.shared.catalogo.Catalogo
 import it.hookgang.shared.catalogo.DaSchedare
 import io.ktor.client.request.header
 import io.ktor.client.request.setBody
@@ -246,6 +248,31 @@ class GruppoRepository(
         return leggiCatture("&gruppo_id=eq.${g.id}&specie_id=is.null&numero=gt.0&order=data_ora.desc").map {
             DaSchedare.Cattura(it.id, it.specieLibera, it.nome, it.numero, it.dataOra, it.urlFoto)
         }
+    }
+
+    /**
+     * Collega alle schede del catalogo le catture "da schedare" del gruppo che il catalogo ora riconosce
+     * (funzione collega_da_schedare, solo per chi cura il catalogo). Restituisce gli uuid collegati;
+     * se il server rifiuta (script non eseguito, non curatore) nessuno.
+     */
+    suspend fun collegaDaSchedare(catalogo: Catalogo, catture: List<DaSchedare.Cattura>): Set<String> {
+        val coppie = catture.mapNotNull { c -> catalogo.specieDaSchedare(c.uuid, c.nome)?.let { c.uuid to it.id } }
+        if (coppie.isEmpty()) return emptySet()
+        return runCatching {
+            val r = server.chiama(HttpMethod.Post, "/rest/v1/rpc/collega_da_schedare") {
+                with(server) {
+                    corpo(buildJsonObject {
+                        putJsonArray("collegamenti") {
+                            coppie.forEach { (id, specie) -> add(buildJsonObject { put("id", id); put("specie_id", specie) }) }
+                        }
+                    })
+                }
+            }
+            // Il server dice quante ne ha cambiate: solo allora si avvisano classifica e liste (niente giri a vuoto).
+            val n = server.controlla(r).trim().toIntOrNull() ?: 0
+            if (n > 0) _invii.value++
+            if (n > 0) coppie.map { it.first }.toSet() else emptySet()
+        }.getOrDefault(emptySet())
     }
 
     /** Tutte le catture di un compagno nel gruppo, per il suo profilo. */
