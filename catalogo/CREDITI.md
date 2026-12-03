@@ -21,5 +21,6 @@ non ha foto) si usano secondo la loro licenza, che chiede di citare l'autore: lo
 | `img/dentice.jpg` | juan_vi | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Dentex_dentex_Spain_02.jpg |
 | `img/calamaro.jpg` | Hans Hillewaert | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Loligo_vulgaris.jpg |
 | `img/seppia.jpg` | Diego Delso | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Sepia_com%C3%BAn_(Sepia_officinalis),_franja_marina_Teno-Rasca,_Tenerife,_Espa%C3%B1a,_2022-01-09,_DD_24.jpg |
+| `img/spigola.jpg` | Bjoertvedt | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Dicentrarchus_labrax_LoroParqueTenerife_seabass_IMG_4959.JPG |
 
 Le foto sono state ridimensionate (lato lungo 980 px); aguglia e verdesca anche ritagliate attorno al pesce. Quelle con licenza CC BY-SA restano sotto la stessa licenza.
