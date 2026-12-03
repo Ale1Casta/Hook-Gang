@@ -40,6 +40,9 @@ function bozzaDa(id?: string): Bozza {
   }
 }
 
+/** Sul computer il clic sul testo del campo non apre il calendario: lo si apre a mano (su iPhone si apre da solo). */
+const apriSelettore = (e: Event) => { try { (e.currentTarget as HTMLInputElement).showPicker?.() } catch { /* già aperto o non permesso */ } }
+
 const Titolo = ({ testo }: { testo: string }) => <div style={{ color: 'var(--verde)', fontWeight: 600, fontSize: '15px' }}>{testo}</div>
 
 /** Nuova cattura o modifica: stessi campi, stesso ordine e stessa privacy del modulo dell'app Android. */
@@ -233,12 +236,15 @@ export function FormCattura({ stato, id }: { stato: StatoGruppo; id?: string }) 
         <section class="colonna" style={{ gap: '8px' }}>
           <Titolo testo="Quando" />
           <div class="riga" style={{ gap: '8px' }}>
-            <button class="chip" onClick={() => data.current?.showPicker?.() ?? data.current?.click()}><Icona nome="calendario" /> {formato.giorno(b.dataOra)} {new Date(b.dataOra).getFullYear()}</button>
-            <button class="chip" onClick={() => ora.current?.showPicker?.() ?? ora.current?.click()}><Icona nome="orologio" /> {formato.ora(b.dataOra)}</button>
-            <input ref={data} type="date" value={perData(b.dataOra)} max={perData(Date.now())} style={{ position: 'absolute', opacity: 0, pointerEvents: 'none', width: '1px' }}
-              onInput={(e) => { const v = Date.parse(`${e.currentTarget.value}T${perOra(b.dataOra)}`); if (!isNaN(v)) cambia({ dataOra: v }) }} />
-            <input ref={ora} type="time" value={perOra(b.dataOra)} style={{ position: 'absolute', opacity: 0, pointerEvents: 'none', width: '1px' }}
-              onInput={(e) => { const v = Date.parse(`${perData(b.dataOra)}T${e.currentTarget.value}`); if (!isNaN(v)) cambia({ dataOra: v }) }} />
+            {/* Su iPhone il selettore si apre solo toccando il campo vero: è trasparente, sopra il bottone. */}
+            <label class="chip campo-sopra"><Icona nome="calendario" /> {formato.giorno(b.dataOra)} {new Date(b.dataOra).getFullYear()}
+              <input ref={data} type="date" aria-label="Data" value={perData(b.dataOra)} max={perData(Date.now())} onClick={apriSelettore}
+                onInput={(e) => { const v = Date.parse(`${e.currentTarget.value}T${perOra(b.dataOra)}`); if (!isNaN(v)) cambia({ dataOra: v }) }} />
+            </label>
+            <label class="chip campo-sopra"><Icona nome="orologio" /> {formato.ora(b.dataOra)}
+              <input ref={ora} type="time" aria-label="Ora" value={perOra(b.dataOra)} onClick={apriSelettore}
+                onInput={(e) => { const v = Date.parse(`${perData(b.dataOra)}T${e.currentTarget.value}`); if (!isNaN(v)) cambia({ dataOra: v }) }} />
+            </label>
           </div>
         </section>
 
