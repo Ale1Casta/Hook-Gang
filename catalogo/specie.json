@@ -1,5 +1,5 @@
 {
-  "versione": 10,
+  "versione": 11,
   "specie": [
     {
       "id": "spicara-maena",
@@ -832,6 +832,43 @@
       "esche": ["Artificiale", "Gamberetto vivo", "Coreano", "Granchio", "Sarda"],
       "cucina": "Tra i pesci più pregiati: al forno, al sale, alla griglia o all'acqua pazza.",
       "alias": ["spigole", "branzino", "branzini", "bransin", "spigola comune"]
+    },
+    {
+      "id": "labrus-merula",
+      "nome": "Tordo nero",
+      "scientifico": "Labrus merula",
+      "foto": "img/tordo-nero.jpg",
+      "descrizione": "Grosso labride degli scogli e della posidonia, scuro e con le pinne bordate di blu. Si prende da riva tra i massi, dove si rintana appena allamato.",
+      "riconoscimento": [
+        "Pinne dorsale, anale, ventrali e coda bordate di blu elettrico: è il segno più evidente",
+        "Corpo robusto verde oliva o bruno scuro, spesso marmorizzato a scacchi, che con l'età diventa quasi nero-blu",
+        "Una sola pinna dorsale lunghissima, spinosa davanti e morbida dietro",
+        "Labbra grosse e carnose, muso appuntito e coda arrotondata"
+      ],
+      "confusione": [
+        "Tordo verde (Labrus viridis): più slanciato, verde brillante, spesso con una linea chiara lungo il fianco",
+        "Tordo pavone (Symphodus tinca): più piccolo, con macchie rosse e blu sulla testa e una macchia scura sulla coda",
+        "Cernia giovane: bocca molto più grande e due pinne dorsali poco distinte, senza bordo blu"
+      ],
+      "tagliaComuneCm": [20, 35],
+      "tagliaMaxCm": 45,
+      "pesoLunghezza": {"a": 0.00977, "b": 3.07},
+      "misuraMinimaCm": null,
+      "habitat": "Scogliere, massi e praterie di posidonia, da pochi metri fino a 50 m; vive vicino alle tane",
+      "periodo": "Tutto l'anno; meglio in primavera e autunno, di giorno",
+      "mesiMigliori": [3, 4, 5, 9, 10, 11],
+      "riproduzione": "Da febbraio a maggio: il maschio costruisce un nido di alghe sul fondo e sorveglia le uova",
+      "tecniche": ["Light rockfishing", "Bolognese", "Canna fissa"],
+      "consigli": [
+        "Esca a pochi centimetri dal fondo, tra i massi e al margine della posidonia",
+        "Ami n. 6–10 robusti e terminale 0,20–0,25 mm: appena ferrato va tenuto fuori dalle tane",
+        "Ferra deciso e non dare filo: se entra tra le rocce è quasi persa",
+        "Mangia granchi, ricci e molluschi: con il granchio o la cozza si selezionano i più grandi"
+      ],
+      "esche": ["Granchio", "Cozza", "Coreano", "Gamberetto", "Artificiale"],
+      "cucina": "Carne bianca e un po' molle: nella zuppa di pesce e nel brodetto; molti lo rilasciano.",
+      "alias": ["tordo", "tordi", "tordi neri", "merlo", "tordo merlo"],
+      "catture": ["af992ff3-2d1a-4c61-85a3-b2042c475cf2"]
     }
   ]
 }
