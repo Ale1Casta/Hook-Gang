@@ -2,6 +2,7 @@ import L from 'leaflet'
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { aggiornaPesi, calcolaIndice, MALUS, momentiMigliori, TESTO_MOTIVO, type Finestra, type VoceIndice } from '../dati/indice'
 import { haMare, previsione, statoMarea, tendenzaPressione, type OraMeteo, type PrevisioneMeteo } from '../dati/meteo'
+import { episodioForte, mareAgitato, precedenti, sullaCosta, TESTO_COSTA, tipoCosta, titoloEpisodio, type Episodio, type Precedenti } from '../dati/condizioni'
 import { emojiTempo, descrizioneTempo, pioggiaTesto, tempoDelGiorno } from '../dati/tempo'
 import { eliminaSpot, salvaSpot, tuttiGliSpot, type Spot } from '../dati/spot'
 import { coloreIndice, GraficoIndice, GraficoOrario, testoIndice, type Segno } from '../grafici'
@@ -345,6 +346,10 @@ function Pianificazione({ p, indice, offline }: { p: PrevisioneMeteo; indice: Vo
   const o = g.ore[sel]
   const v = g.indice[sel]
   const maree = p.maree.filter((m) => g.ore[0].t <= m.t && m.t < g.ore[g.ore.length - 1].t + 3600)
+  const episodio = episodioForte(p, adessoSec)
+  // Pioggia e mare dei giorni prima: oggi fino ad adesso, gli altri giorni fino alla mezzanotte.
+  const eOggi = g.data.getTime() === oggi.getTime()
+  const prima = precedenti(p, eOggi ? Math.floor(adessoSec / 3600) * 3600 : g.ore[0].t)
   const nome = (d: Date) => d.getTime() === oggi.getTime() ? 'Oggi' : d.getTime() === domani.getTime() ? 'Domani' : sezione(nomeGiornoBreve.format(d))
 
   return (
@@ -354,6 +359,9 @@ function Pianificazione({ p, indice, offline }: { p: PrevisioneMeteo; indice: Vo
           <Icona nome="nuvola" dimensione={16} /> Offline · dati delle {formato.ora(p.scaricata)} del {new Date(p.scaricata).toLocaleDateString('it-IT')}
         </div>
       )}
+
+      {/* Mare mosso o vento forte in arrivo (o in corso): dipende da adesso, non dal giorno scelto. */}
+      {episodio && <AvvisoForte e={episodio} oggi={oggi} />}
 
       {/* Giorni con il loro indice massimo, tutte le caselle uguali. */}
       <div style={{ display: 'flex', gap: '8px', overflowX: 'auto', margin: '0 -16px', padding: '0 16px', scrollbarWidth: 'none' }}>
@@ -382,6 +390,8 @@ function Pianificazione({ p, indice, offline }: { p: PrevisioneMeteo; indice: Vo
         <GraficoIndice voci={g.indice} selezionata={sel} onSeleziona={setOraScelta} />
         {v && v.motivi.length > 0 && <span class="piccolo tenue">{sezione(v.motivi.map((m) => TESTO_MOTIVO[m]).join(' · '))}</span>}
       </div>
+
+      {prima && <GiorniPrima c={prima} oggi={eOggi} />}
 
       <Riepilogo p={p} o={o} adesso={g.data.getTime() === oggi.getTime() && o.t <= adessoSec && adessoSec - o.t < 3600} />
 
@@ -453,6 +463,53 @@ function Grafici({ ore, maree, mare, sel, onSel }: { ore: OraMeteo[]; maree: Pre
   )
 }
 
+const nomeGiornoLungo = new Intl.DateTimeFormat('it-IT', { weekday: 'long', day: 'numeric' })
+
+/** "oggi alle 15", "domani alle 9", "sabato 12 alle 9". */
+function quando(tSec: number, oggi: Date): string {
+  const d = new Date(tSec * 1000)
+  const g0 = new Date(d); g0.setHours(0, 0, 0, 0)
+  const giorni = Math.round((g0.getTime() - oggi.getTime()) / 86400000)
+  const giorno = giorni === 0 ? 'oggi' : giorni === 1 ? 'domani' : nomeGiornoLungo.format(d)
+  return `${giorno} alle ${d.getHours()}`
+}
+
+function AvvisoForte({ e, oggi }: { e: Episodio; oggi: Date }) {
+  const forteForte = mareAgitato(e) || (e.ventoMax ?? 0) >= 28
+  const fine = quando(e.a + 3600, oggi)
+  const inizio = quando(e.da, oggi)
+  const [giornoDa, oraDa] = inizio.split(' alle ')
+  const [giornoA, oraA] = fine.split(' alle ')
+  const periodo = e.inCorso && e.oltre ? 'In corso, per tutti i giorni della previsione'
+    : e.inCorso ? `In corso, fino a ${fine}`
+      : e.oltre ? `Da ${inizio} in poi`
+        : giornoDa === giornoA ? `${sezione(giornoDa)} dalle ${oraDa} alle ${oraA}`
+          : `Da ${inizio} a ${fine}`
+  const valori = [e.ondeMax != null ? `onde fino a ${n1(e.ondeMax)} m` : null,
+    e.ventoMax != null ? `vento fino a ${n0(e.ventoMax)} kn${e.raffiche != null ? ` (raffiche ${n0(e.raffiche)})` : ''}` : null].filter(Boolean).join(' · ')
+  return (
+    <div class={`avviso-scheda ${forteForte ? 'regole' : 'attenzione'}`}>
+      <strong>{titoloEpisodio(e)}</strong>
+      <span>{periodo}</span>
+      {valori && <span style={{ fontSize: '13px' }}>{sezione(valori)}</span>}
+    </div>
+  )
+}
+
+function GiorniPrima({ c, oggi }: { c: Precedenti; oggi: boolean }) {
+  const parti = [c.pioggiaMm != null ? (c.pioggiaMm < 0.5 ? 'niente pioggia' : `pioggia ${n0(c.pioggiaMm)} mm`) : null,
+    c.ondeMax != null ? `onde fino a ${n1(c.ondeMax)} m` : null, c.ventoMax != null ? `vento fino a ${n0(c.ventoMax)} kn` : null]
+  return (
+    <div class="vetro scheda colonna" style={{ gap: '4px' }}>
+      <span style={{ fontWeight: 500, fontSize: '15px' }}>{oggi ? 'Ultimi 3 giorni' : 'Nei 3 giorni prima'}</span>
+      <span>{sezione(parti.filter(Boolean).join(' · '))}</span>
+      <span class="piccolo" style={{ color: c.torbida ? 'var(--arancio)' : 'var(--testo-2)' }}>
+        {c.torbida ? 'Acqua probabilmente torbida sottocosta: meglio esche visibili o odorose' : 'Acqua probabilmente limpida'}
+      </span>
+    </div>
+  )
+}
+
 function Riepilogo({ p, o, adesso }: { p: PrevisioneMeteo; o: OraMeteo; adesso: boolean }) {
   const ms = o.t * 1000
   const tendenza = tendenzaPressione(p, o.t)
@@ -476,6 +533,8 @@ function Riepilogo({ p, o, adesso }: { p: PrevisioneMeteo; o: OraMeteo; adesso: 
         <div>
           <div style={{ fontSize: '28px', fontWeight: 650 }}>{o.ventoKn != null ? `${n0(o.ventoKn)} nodi` : '—'}</div>
           <div>{[o.direzioneVento != null ? nomeVento(o.direzioneVento) : null, o.raffiche != null ? `raffiche ${n0(o.raffiche)}` : null].filter(Boolean).join(' · ')}</div>
+          {/* Vicino alla costa: il vento arriva da terra o dal mare? Riga sempre presente. */}
+          {sullaCosta(p.mare) && <div>{(() => { const t = tipoCosta(p.mare, o.direzioneVento); return t ? TESTO_COSTA[t] : '—' })()}</div>}
         </div>
       </div>
       <div class="riga" style={{ alignItems: 'flex-start' }}>

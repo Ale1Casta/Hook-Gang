@@ -86,7 +86,7 @@ class MeteoRepository(
             return@withLock EsitoMeteo(salvata)
         }
         try {
-            val nuova = client.scarica(lat, lon, giorniPassati = 1, giorniFuturi = GIORNI_PREVISIONE, adessoMillis = adesso())
+            val nuova = client.scarica(lat, lon, giorniPassati = GIORNI_PASSATI, giorniFuturi = GIORNI_PREVISIONE, adessoMillis = adesso(), conCosta = true)
             val aggiornata = (listOf(nuova) + lista.filterNot { vicino(it.lat, it.lon, lat, lon) }).take(MAX_SALVATE)
             recenti = aggiornata
             archivio.scrivi(json.encodeToString(aggiornata))
@@ -150,6 +150,8 @@ class MeteoRepository(
 
         private const val VALIDITA_MS = 30 * 60 * 1000L
         const val GIORNI_PREVISIONE = 7
+        /** Tre giorni indietro per "nei giorni prima" (pioggia e mare), più uno di margine. */
+        const val GIORNI_PASSATI = 4
         private const val MAX_SALVATE = 5
         private const val GIORNO_MS = 24 * 3600 * 1000L
 

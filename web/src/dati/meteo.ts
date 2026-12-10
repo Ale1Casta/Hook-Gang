@@ -1,4 +1,5 @@
 import { faseLunare } from './astro'
+import { mareDaAltitudini, puntiCosta } from './condizioni'
 import { calcolaIndice, pesiAttuali } from './indice'
 
 /**
@@ -38,6 +39,8 @@ export interface PrevisioneMeteo {
   maree: EventoMarea[]
   /** Quando è stata scaricata, in millisecondi. */
   scaricata: number
+  /** Quota di mare nelle 16 direzioni attorno (vedi condizioni.ts); manca se non si è potuto saperlo. */
+  mare?: number[] | null
 }
 
 export const haMare = (p: PrevisioneMeteo) => p.ore.some((o) => o.onde != null || o.livelloMare != null)
@@ -109,10 +112,22 @@ async function richiesta(url: string, lat: number, lon: number, passati: number,
 }
 
 /** Scarica e unisce meteo e mare (il mare è facoltativo: sulla terraferma non c'è). */
-export async function scarica(lat: number, lon: number, passati = 0, futuri = 3): Promise<PrevisioneMeteo> {
-  const [meteo, mare] = await Promise.all([
+/** Altitudine di 48 punti attorno (0 m = mare): da che parte c'è il mare. */
+async function mareAttorno(lat: number, lon: number): Promise<number[] | null> {
+  const punti = puntiCosta(lat, lon)
+  const u = new URL('https://api.open-meteo.com/v1/elevation')
+  u.searchParams.set('latitude', punti.map((x) => x[0].toFixed(5)).join(','))
+  u.searchParams.set('longitude', punti.map((x) => x[1].toFixed(5)).join(','))
+  const r = await fetch(u)
+  if (!r.ok) return null
+  return mareDaAltitudini((await r.json()).elevation ?? [])
+}
+
+export async function scarica(lat: number, lon: number, passati = 0, futuri = 3, conCosta = false): Promise<PrevisioneMeteo> {
+  const [meteo, mare, costa] = await Promise.all([
     richiesta('https://api.open-meteo.com/v1/forecast', lat, lon, passati, futuri, VARIABILI_METEO),
     richiesta('https://marine-api.open-meteo.com/v1/marine', lat, lon, passati, futuri, VARIABILI_MARE).catch(() => null),
+    conCosta ? mareAttorno(lat, lon).catch(() => null) : Promise.resolve(null),
   ])
   const m = meteo.hourly
   const s = mare?.hourly
@@ -140,7 +155,7 @@ export async function scarica(lat: number, lon: number, passati = 0, futuri = 3)
       diGiorno: v(m, 'is_day', i) == null ? null : v(m, 'is_day', i)! > 0.5,
     }
   })
-  return { lat, lon, utcOffsetSec: meteo.utc_offset_seconds ?? 0, ore, maree: trovaMaree(ore), scaricata: Date.now() }
+  return { lat, lon, utcOffsetSec: meteo.utc_offset_seconds ?? 0, ore, maree: trovaMaree(ore), scaricata: Date.now(), mare: costa }
 }
 
 // ------------------------------------------------------------------ archivio (MeteoRepository)
@@ -163,7 +178,8 @@ export async function previsione(lat: number, lon: number, forza = false): Promi
   const salvata = lista.find((p) => vicino(p.lat, p.lon, lat, lon))
   if (!forza && salvata && Date.now() - salvata.scaricata < VALIDITA_MS) return { previsione: salvata, vecchia: false, errore: null }
   try {
-    const nuova = await scarica(lat, lon, 1, GIORNI_PREVISIONE)
+    // Quattro giorni indietro per "nei giorni prima" (pioggia e mare).
+    const nuova = await scarica(lat, lon, 4, GIORNI_PREVISIONE, true)
     const aggiornata = [nuova, ...lista.filter((p) => !vicino(p.lat, p.lon, lat, lon))].slice(0, MAX_SALVATE)
     try { localStorage.setItem(CHIAVE, JSON.stringify(aggiornata)) } catch { /* memoria piena: pazienza */ }
     return { previsione: nuova, vecchia: false, errore: null }

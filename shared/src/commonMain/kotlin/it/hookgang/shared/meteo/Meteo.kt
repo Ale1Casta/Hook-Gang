@@ -43,6 +43,11 @@ data class PrevisioneMeteo(
     val maree: List<EventoMarea>,
     /** Quando è stata scaricata, in millisecondi. */
     val scaricata: Long,
+    /**
+     * Dove sta il mare attorno al punto: 16 direzioni (da nord, ogni 22,5° in senso orario),
+     * ognuna con la quota di punti in mare (0–1). Null se non è stato possibile saperlo.
+     */
+    val mare: List<Double>? = null,
 ) {
     val haMare: Boolean get() = ore.any { it.onde != null || it.livelloMare != null }
 

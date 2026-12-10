@@ -12,8 +12,14 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.draw.alpha
+import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.ui.unit.sp
 import it.hookgang.shared.meteo.Tempo
+import it.hookgang.shared.meteo.Costa
+import it.hookgang.shared.meteo.Episodio
+import it.hookgang.shared.meteo.Precedenti
+import it.hookgang.shared.meteo.episodioForte
+import it.hookgang.shared.meteo.precedenti
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -222,6 +228,11 @@ private fun Pianificazione(ui: MeteoUi, p: PrevisioneMeteo) {
         }
     }
 
+    // Mare mosso o vento forte in arrivo (o in corso): dipende da adesso, non dal giorno scelto.
+    remember(p, adessoSec / 3600) { p.episodioForte(adessoSec) }?.let { e ->
+        AvvisoForte(e, oggi, Modifier.padding(horizontal = 16.dp))
+    }
+
     // Giorni con il loro indice massimo.
     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         itemsIndexed(giorni) { i, g ->
@@ -264,6 +275,12 @@ private fun Pianificazione(ui: MeteoUi, p: PrevisioneMeteo) {
                     }
                 }
             }
+        }
+
+        // Pioggia e mare dei giorni prima: oggi fino ad adesso, gli altri giorni fino alla mezzanotte.
+        val finePrecedenti = if (giorno.data == oggi) adessoSec else giorno.ore.first().t
+        remember(p, giorno.data, finePrecedenti / 3600) { p.precedenti(finePrecedenti) }?.let {
+            GiorniPrima(it, oggi = giorno.data == oggi)
         }
 
         Riepilogo(p, o, adesso = giorno.data == oggi && o.t <= adessoSec && adessoSec - o.t < 3600)
@@ -469,6 +486,15 @@ private fun Riepilogo(p: PrevisioneMeteo, o: OraMeteo, adesso: Boolean) {
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
+                    // Vicino alla costa: il vento arriva da terra o dal mare? Riga sempre presente.
+                    if (Costa.sullaCosta(p.mare)) {
+                        Text(
+                            Costa.tipo(p.mare, o.direzioneVento)?.testo ?: "—",
+                            style = MaterialTheme.typography.bodyMedium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
             }
             Row {
@@ -534,6 +560,75 @@ fun nomeVento(gradi: Int): String {
         "S · Ostro", "SO · Libeccio", "O · Ponente", "NO · Maestrale",
     )
     return nomi[(((gradi % 360) + 360 + 22) % 360) / 45]
+}
+
+@Composable
+private fun AvvisoForte(e: Episodio, oggi: LocalDate, modifier: Modifier = Modifier) {
+    val forte = e.mareAgitato || (e.ventoMax ?: 0.0) >= 28.0
+    val fondo = if (forte) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.tertiaryContainer
+    val testo = if (forte) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onTertiaryContainer
+    val fine = quando(e.a + 3600, oggi)
+    val giornoDa = quando(e.da, oggi).substringBefore(" alle ")
+    val giornoA = fine.substringBefore(" alle ")
+    val periodo = when {
+        e.inCorso && e.oltre -> "In corso, per tutti i giorni della previsione"
+        e.inCorso -> "In corso, fino a $fine"
+        e.oltre -> "Da ${quando(e.da, oggi)} in poi"
+        giornoDa == giornoA -> "${giornoDa.replaceFirstChar { it.uppercase() }} dalle ${quando(e.da, oggi).substringAfter(" alle ")} alle ${fine.substringAfter(" alle ")}"
+        else -> "Da ${quando(e.da, oggi)} a $fine"
+    }
+    val valori = listOfNotNull(
+        e.ondeMax?.let { "onde fino a %.1f m".format(Locale.ITALIAN, it) },
+        e.ventoMax?.let { "vento fino a %.0f kn".format(it) + (e.raffiche?.let { r -> " (raffiche %.0f)".format(r) } ?: "") },
+    ).joinToString(" · ").replaceFirstChar { it.uppercase() }
+    Card(colors = CardDefaults.cardColors(containerColor = fondo), modifier = modifier.fillMaxWidth()) {
+        Row(Modifier.padding(14.dp)) {
+            Icon(Icons.Outlined.Warning, null, tint = testo, modifier = Modifier.padding(top = 2.dp))
+            Spacer(Modifier.width(12.dp))
+            Column {
+                Text(e.titolo, style = MaterialTheme.typography.titleSmall, color = testo)
+                Text(periodo, style = MaterialTheme.typography.bodyMedium, color = testo)
+                Text(valori, style = MaterialTheme.typography.bodySmall, color = testo)
+            }
+        }
+    }
+}
+
+/** "oggi alle 15", "domani alle 9", "sabato alle 9". */
+private fun quando(tSec: Long, oggi: LocalDate): String {
+    val t = Instant.ofEpochSecond(tSec).atZone(Formati.zona())
+    val giorno = when (t.toLocalDate()) {
+        oggi -> "oggi"
+        oggi.plusDays(1) -> "domani"
+        else -> DateTimeFormatter.ofPattern("EEEE d", Locale.ITALIAN).format(t)
+    }
+    return "$giorno alle ${t.hour}"
+}
+
+@Composable
+private fun GiorniPrima(c: Precedenti, oggi: Boolean) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(if (oggi) "Ultimi 3 giorni" else "Nei 3 giorni prima", style = MaterialTheme.typography.titleSmall)
+            Text(
+                listOfNotNull(
+                    c.pioggiaMm?.let { if (it < 0.5) "niente pioggia" else "pioggia %.0f mm".format(it) },
+                    c.ondeMax?.let { "onde fino a %.1f m".format(Locale.ITALIAN, it) },
+                    c.ventoMax?.let { "vento fino a %.0f kn".format(it) },
+                ).joinToString(" · ").replaceFirstChar { it.uppercase() },
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Text(
+                if (c.torbida) "Acqua probabilmente torbida sottocosta: meglio esche visibili o odorose"
+                else "Acqua probabilmente limpida",
+                style = MaterialTheme.typography.bodySmall,
+                color = if (c.torbida) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
 }
 
 /** "Pioggia 40% · 0,5 mm", o null se Open-Meteo non ha il dato. */

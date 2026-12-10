@@ -27,6 +27,7 @@ class OpenMeteoClient(
     private val http: HttpClient = HttpClient(),
     private val urlForecast: String = "https://api.open-meteo.com/v1/forecast",
     private val urlMarine: String = "https://marine-api.open-meteo.com/v1/marine",
+    private val urlAltitudine: String = "https://api.open-meteo.com/v1/elevation",
 ) {
     suspend fun scarica(
         lat: Double,
@@ -34,6 +35,8 @@ class OpenMeteoClient(
         giorniPassati: Int = 0,
         giorniFuturi: Int = 3,
         adessoMillis: Long,
+        /** Cerca anche da che parte c'è il mare (serve per la previsione, non per le catture). */
+        conCosta: Boolean = false,
     ): PrevisioneMeteo = coroutineScope {
         val meteo = async { richiesta(urlForecast, lat, lon, giorniPassati, giorniFuturi, VARIABILI_METEO) }
         // Il mare è facoltativo: sulla terraferma o se il servizio non risponde si va avanti senza.
@@ -46,7 +49,30 @@ class OpenMeteoClient(
                 null
             }
         }
-        unisci(lat, lon, meteo.await(), mare.await(), adessoMillis)
+        val costa = async {
+            if (!conCosta) return@async null
+            try {
+                mareAttorno(lat, lon)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                null
+            }
+        }
+        unisci(lat, lon, meteo.await(), mare.await(), adessoMillis).copy(mare = costa.await())
+    }
+
+    /** Altitudine di 48 punti attorno (Copernicus DEM, 0 m in mare): da che parte c'è il mare. */
+    private suspend fun mareAttorno(lat: Double, lon: Double): List<Double>? {
+        val punti = Costa.punti(lat, lon)
+        val risposta = http.get(urlAltitudine) {
+            parameter("latitude", punti.joinToString(",") { ((it.first * 1e5).toLong() / 1e5).toString() })
+            parameter("longitude", punti.joinToString(",") { ((it.second * 1e5).toLong() / 1e5).toString() })
+        }
+        if (!risposta.status.isSuccess()) return null
+        val quote = (json.parseToJsonElement(risposta.bodyAsText()).jsonObject["elevation"] as? JsonArray)
+            ?.map { (it as? JsonPrimitive)?.doubleOrNull } ?: return null
+        return Costa.mareDaAltitudini(quote)
     }
 
     private suspend fun richiesta(

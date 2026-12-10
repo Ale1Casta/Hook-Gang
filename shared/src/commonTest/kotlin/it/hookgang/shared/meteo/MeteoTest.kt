@@ -123,10 +123,10 @@ class MeteoTest {
         val repo = MeteoRepository(client(chiamate = chiamate), archivio, adesso = { ora })
 
         assertNotNull(repo.previsione(45.6, 13.7).previsione)
-        assertEquals(2, chiamate.size)
+        assertEquals(3, chiamate.size, "meteo, mare e altitudine (per sapere dov'è il mare)")
         ora += 10 * 60 * 1000
         repo.previsione(45.6005, 13.7005)
-        assertEquals(2, chiamate.size, "stesso punto e meno di 30 minuti: niente download")
+        assertEquals(3, chiamate.size, "stesso punto e meno di 30 minuti: niente download")
 
         // Senza rete, nuova istanza: usa la copia salvata e lo dice.
         ora += 60 * 60 * 1000
