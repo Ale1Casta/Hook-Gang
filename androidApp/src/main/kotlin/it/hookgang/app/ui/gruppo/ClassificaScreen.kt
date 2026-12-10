@@ -61,7 +61,8 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -260,14 +261,17 @@ private fun Classifica(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text(s.gruppo.nome, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.headlineMedium)
-                        Text(s.nome, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                },
-                actions = {
+            // Testata fatta a mano: a differenza di TopAppBar, un nome del gruppo lungo va a capo invece di essere tagliato.
+            Row(
+                Modifier.fillMaxWidth().windowInsetsPadding(TopAppBarDefaults.windowInsets)
+                    .padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+                verticalAlignment = Alignment.Top,
+            ) {
+                Column(Modifier.weight(1f).padding(top = 4.dp)) {
+                    Text(s.gruppo.nome, style = MaterialTheme.typography.headlineMedium)
+                    Text(s.nome, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = { invito = true }) { Icon(Icons.Outlined.PersonAdd, "Invita amici") }
                     Box {
                         IconButton(onClick = { menu = true }) { Icon(Icons.Outlined.MoreVert, "Altro") }
@@ -286,8 +290,8 @@ private fun Classifica(
                             dimensione = 34.dp, chiave = s.avatarPath,
                         )
                     }
-                },
-            )
+                }
+            }
         },
     ) { padding ->
         PullToRefreshBox(
