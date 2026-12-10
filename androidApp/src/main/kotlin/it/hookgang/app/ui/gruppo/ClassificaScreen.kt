@@ -345,58 +345,19 @@ private fun Classifica(
 }
 
 /** Posizione in classifica, con gli ex aequo allo stesso posto. */
-private fun posizione(posti: List<PostoClassifica>, p: PostoClassifica) =
+internal fun posizione(posti: List<PostoClassifica>, p: PostoClassifica) =
     1 + posti.count { it.totale > p.totale }
 
 private val ORO = Color(0xFFE2B33C)
 private val ARGENTO = Color(0xFFA9B4C2)
 private val BRONZO = Color(0xFFC98A55)
 
-private fun coloreMedaglia(pos: Int, totale: Int) = when {
+internal fun coloreMedaglia(pos: Int, totale: Int) = when {
     totale == 0 -> null
     pos == 1 -> ORO
     pos == 2 -> ARGENTO
     pos == 3 -> BRONZO
     else -> null
-}
-
-@Composable
-private fun Podio(primi: List<PostoClassifica>, io: String?, onApriProfilo: (String) -> Unit) {
-    // Ordine del podio: secondo, primo, terzo.
-    val ordine = listOfNotNull(primi.getOrNull(1), primi.getOrNull(0), primi.getOrNull(2))
-    Row(
-        Modifier.fillMaxWidth().padding(top = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.Bottom,
-    ) {
-        ordine.forEach { p ->
-            val pos = posizione(primi, p)
-            val colore = coloreMedaglia(pos, p.totale) ?: MaterialTheme.colorScheme.surfaceContainerHigh
-            val altezza = when (pos) { 1 -> 96.dp; 2 -> 72.dp; else -> 56.dp }
-            Column(
-                Modifier.weight(1f).clickable { onApriProfilo(p.profiloId) },
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Avatar(p.urlAvatar, p.nome, colore, if (pos == 1) 56.dp else 46.dp, bordo = colore, chiave = p.avatarPath)
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    p.nome, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    fontWeight = if (p.profiloId == io) FontWeight.Bold else FontWeight.Normal,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                Text(Formati.pesci(p.totale), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(Modifier.height(4.dp))
-                Box(
-                    Modifier.fillMaxWidth().height(altezza)
-                        .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
-                        .background(colore.copy(alpha = 0.35f)),
-                    contentAlignment = Alignment.TopCenter,
-                ) {
-                    Text("$pos", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp))
-                }
-            }
-        }
-    }
 }
 
 @Composable

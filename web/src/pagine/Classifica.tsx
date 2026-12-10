@@ -228,18 +228,105 @@ function Podio({ primi, io }: { primi: Posto[]; io: string }) {
   const ordine = [primi[1], primi[0], primi[2]].filter(Boolean)
   return (
     <div class="podio">
-      {ordine.map((p) => {
-        const pos = posizione(primi, p)
-        const colore = medaglia(pos, p.totale) ?? 'var(--vetro-pieno)'
-        return (
-          <div key={p.profilo_id} onClick={() => (location.hash = `#/classifica/profilo/${p.profilo_id}`)}>
-            <Avatar url={p.urlAvatar} nome={p.nome} lato={pos === 1 ? 56 : 46} colore={colore} bordo={colore} />
-            <div class="taglia" style={{ marginTop: '4px', fontWeight: p.profilo_id === io ? 700 : 500, maxWidth: '100%' }}>{p.nome}</div>
-            <div class="piccolo tenue">{formato.pesci(p.totale)}</div>
-            <div class="gradino" style={{ height: pos === 1 ? '96px' : pos === 2 ? '72px' : '56px', background: `color-mix(in srgb, ${colore} 35%, transparent)`, marginTop: '4px' }}>{pos}</div>
-          </div>
-        )
-      })}
+      <div class="podio-colonne">
+        {ordine.map((p) => {
+          const pos = posizione(primi, p)
+          const colore = medaglia(pos, p.totale) ?? 'var(--vetro-alto)'
+          const lato = pos === 1 ? 62 : 50
+          return (
+            <div key={p.profilo_id} class={`podio-posto posto-${pos}`} style={{ '--c': colore } as any}
+              onClick={() => (location.hash = `#/classifica/profilo/${p.profilo_id}`)}>
+              {pos === 1 && <Corona />}
+              <div class="podio-avatar" style={{ width: `${lato}px`, height: `${lato}px` }}>
+                {pos === 1 && <Alloro lato={lato} />}
+                <div class="podio-anello"><Avatar url={p.urlAvatar} nome={p.nome} lato={lato - 6} colore="color-mix(in srgb, var(--c) 30%, white)" /></div>
+                <span class="podio-medaglia">{pos}</span>
+              </div>
+              <div class="taglia podio-nome" style={{ fontWeight: p.profilo_id === io ? 700 : 500 }}>
+                {p.profilo_id === io ? `${p.nome} (tu)` : p.nome}
+              </div>
+              <div class="gradino">
+                <span class="gradino-numero">{p.totale}</span>
+                <span class="gradino-pesci">{p.totale === 1 ? 'pesce' : 'pesci'}</span>
+              </div>
+            </div>
+          )
+        })}
+      </div>
+      <Onde />
+    </div>
+  )
+}
+
+/** Corona dorata sopra il primo. */
+function Corona() {
+  return (
+    <svg class="podio-corona" viewBox="0 0 40 28" width="34" height="24" aria-hidden="true">
+      <defs>
+        <linearGradient id="oro-corona" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fbe7a1" /><stop offset="0.5" stop-color="#e2b33c" /><stop offset="1" stop-color="#a87b14" />
+        </linearGradient>
+      </defs>
+      <path d="M3 24 L1 7 L11 15 L20 2 L29 15 L39 7 L37 24 Z" fill="url(#oro-corona)" stroke="#8a6410" stroke-width="1.2" stroke-linejoin="round" />
+      <rect x="3" y="22" width="34" height="5" rx="1.5" fill="url(#oro-corona)" stroke="#8a6410" stroke-width="1.2" />
+      <circle cx="1.5" cy="6.5" r="2" fill="#fbe7a1" /><circle cx="20" cy="2" r="2" fill="#fbe7a1" /><circle cx="38.5" cy="6.5" r="2" fill="#fbe7a1" />
+      <circle cx="20" cy="17" r="2.4" fill="#d9483b" />
+    </svg>
+  )
+}
+
+/** Corona d'alloro intorno alla foto del primo: due rami di foglie che salgono dai lati. */
+function Alloro({ lato }: { lato: number }) {
+  const m = 14
+  const dim = lato + 2 * m
+  const c = dim / 2
+  const r = lato / 2 + 5
+  const foglie: preact.JSX.Element[] = []
+  for (const lato_ of [-1, 1]) {
+    for (let i = 0; i < 8; i++) {
+      // Angolo sul cerchio (0° a destra, 90° in basso): dal basso sale fin quasi in cima.
+      const gradi = 90 - lato_ * (12 + i * 17)
+      const a = (gradi * Math.PI) / 180
+      const fuori = i % 2 === 0 ? 3 : -1
+      const x = c + (r + fuori) * Math.cos(a)
+      const y = c + (r + fuori) * Math.sin(a)
+      const dir = gradi - lato_ * 90 + (i % 2 === 0 ? -lato_ * 28 : lato_ * 28)
+      const grande = 1 - i * 0.04
+      foglie.push(
+        <ellipse key={`${lato_}${i}`} cx={x} cy={y} rx={7 * grande} ry={3.1 * grande} transform={`rotate(${dir} ${x} ${y})`}
+          fill="url(#oro-alloro)" stroke="#8a6410" stroke-width="0.7" />,
+      )
+    }
+  }
+  const ramo = (l: number) => {
+    const a0 = ((90 - l * 8) * Math.PI) / 180
+    const a1 = ((90 - l * 135) * Math.PI) / 180
+    return `M${c + r * Math.cos(a0)} ${c + r * Math.sin(a0)} A${r} ${r} 0 0 ${l === 1 ? 0 : 1} ${c + r * Math.cos(a1)} ${c + r * Math.sin(a1)}`
+  }
+  return (
+    <svg class="podio-alloro" width={dim} height={dim} viewBox={`0 0 ${dim} ${dim}`} style={{ left: `${-m}px`, top: `${-m}px` }} aria-hidden="true">
+      <defs>
+        <linearGradient id="oro-alloro" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#fbe7a1" /><stop offset="0.55" stop-color="#e2b33c" /><stop offset="1" stop-color="#a87b14" />
+        </linearGradient>
+      </defs>
+      <path d={ramo(-1)} fill="none" stroke="#a87b14" stroke-width="1.4" />
+      <path d={ramo(1)} fill="none" stroke="#a87b14" stroke-width="1.4" />
+      {foglie}
+    </svg>
+  )
+}
+
+/** Il mare da cui escono i gradini: due onde che scorrono piano, qualche bolla. */
+function Onde() {
+  const onda = 'M0 10 Q 25 0 50 10 T 100 10 T 150 10 T 200 10 V 30 H 0 Z'
+  return (
+    <div class="podio-mare" aria-hidden="true">
+      <svg class="onda dietro" viewBox="0 0 200 30" preserveAspectRatio="none"><path d={onda} /></svg>
+      <svg class="onda davanti" viewBox="0 0 200 30" preserveAspectRatio="none"><path d={onda} /></svg>
+      <span class="bolla" style={{ left: '18%', animationDelay: '0s' }} />
+      <span class="bolla" style={{ left: '52%', animationDelay: '1.4s' }} />
+      <span class="bolla" style={{ left: '81%', animationDelay: '2.6s' }} />
     </div>
   )
 }
