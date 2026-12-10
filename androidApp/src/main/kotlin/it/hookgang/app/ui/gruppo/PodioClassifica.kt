@@ -33,6 +33,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -69,7 +70,7 @@ private fun Color.scuro(f: Float) = lerp(this, Color.Black, f)
 
 /** Podio dei primi tre: gradini in rilievo color medaglia che escono dal mare, corona e alloro per il primo. */
 @Composable
-internal fun Podio(primi: List<PostoClassifica>, io: String?, onApriProfilo: (String) -> Unit) {
+internal fun Podio(primi: List<PostoClassifica>, io: String?, periodo: Any, onApriProfilo: (String) -> Unit) {
     // Ordine del podio: secondo, primo, terzo.
     val ordine = listOfNotNull(primi.getOrNull(1), primi.getOrNull(0), primi.getOrNull(2))
     val mare = MaterialTheme.colorScheme.primary
@@ -80,12 +81,14 @@ internal fun Podio(primi: List<PostoClassifica>, io: String?, onApriProfilo: (St
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.Bottom,
         ) {
-            ordine.forEach { p ->
+            // key(periodo): cambiando periodo le colonne e la corona rifanno l'animazione.
+            // Scorrendo, l'elemento della lista esce e rientra: l'animazione riparte da sola.
+            ordine.forEach { p -> key(periodo, p.profiloId) {
                 val pos = posizione(primi, p)
                 // Sul podio ognuno ha il colore del suo posto, anche con zero pesci.
                 val colore = coloreMedaglia(pos, 1) ?: MaterialTheme.colorScheme.surfaceContainerHighest
                 Posto(pos, p, colore, mare, p.profiloId == io, Modifier.weight(1f).clickable { onApriProfilo(p.profiloId) })
-            }
+            } }
         }
         Onde(Modifier.align(Alignment.BottomCenter).fillMaxWidth())
     }

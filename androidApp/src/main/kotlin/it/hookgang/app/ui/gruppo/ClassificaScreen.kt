@@ -61,8 +61,6 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -259,41 +257,7 @@ private fun Classifica(
     var menu by remember { mutableStateOf(false) }
     var esci by remember { mutableStateOf(false) }
 
-    Scaffold(
-        topBar = {
-            // Testata fatta a mano: a differenza di TopAppBar, un nome del gruppo lungo va a capo invece di essere tagliato.
-            Row(
-                Modifier.fillMaxWidth().windowInsetsPadding(TopAppBarDefaults.windowInsets)
-                    .padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
-                verticalAlignment = Alignment.Top,
-            ) {
-                Column(Modifier.weight(1f).padding(top = 4.dp)) {
-                    Text(s.gruppo.nome, style = MaterialTheme.typography.headlineMedium)
-                    Text(s.nome, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = { invito = true }) { Icon(Icons.Outlined.PersonAdd, "Invita amici") }
-                    Box {
-                        IconButton(onClick = { menu = true }) { Icon(Icons.Outlined.MoreVert, "Altro") }
-                        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
-                            DropdownMenuItem(
-                                text = { Text("Esci dall'account") },
-                                leadingIcon = { Icon(Icons.AutoMirrored.Outlined.Logout, null) },
-                                onClick = { menu = false; esci = true },
-                            )
-                        }
-                    }
-                    // In alto a destra: la propria foto, che apre il profilo.
-                    IconButton(onClick = { vm.io?.let(onApriProfilo) }) {
-                        Avatar(
-                            url = s.urlAvatar, nome = s.nome, colore = MaterialTheme.colorScheme.primaryContainer,
-                            dimensione = 34.dp, chiave = s.avatarPath,
-                        )
-                    }
-                }
-            }
-        },
-    ) { padding ->
+    Scaffold { padding ->
         PullToRefreshBox(
             isRefreshing = ui.caricamento && ui.caricata,
             onRefresh = vm::aggiornaClassifica,
@@ -301,10 +265,42 @@ private fun Classifica(
         ) {
             val posti = ui.posti[ui.periodo].orEmpty()
             LazyColumn(
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp + spazioBarra()),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 0.dp, bottom = 16.dp + spazioBarra()),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier.fillMaxSize(),
             ) {
+                // La testata scorre con la pagina; un nome del gruppo lungo va a capo.
+                item {
+                    Row(
+                        Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp),
+                        verticalAlignment = Alignment.Top,
+                    ) {
+                        Column(Modifier.weight(1f).padding(top = 4.dp)) {
+                            Text(s.gruppo.nome, style = MaterialTheme.typography.headlineMedium)
+                            Text(s.nome, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            IconButton(onClick = { invito = true }) { Icon(Icons.Outlined.PersonAdd, "Invita amici") }
+                            Box {
+                                IconButton(onClick = { menu = true }) { Icon(Icons.Outlined.MoreVert, "Altro") }
+                                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
+                                    DropdownMenuItem(
+                                        text = { Text("Esci dall'account") },
+                                        leadingIcon = { Icon(Icons.AutoMirrored.Outlined.Logout, null) },
+                                        onClick = { menu = false; esci = true },
+                                    )
+                                }
+                            }
+                            // In alto a destra: la propria foto, che apre il profilo.
+                            IconButton(onClick = { vm.io?.let(onApriProfilo) }) {
+                                Avatar(
+                                    url = s.urlAvatar, nome = s.nome, colore = MaterialTheme.colorScheme.primaryContainer,
+                                    dimensione = 34.dp, chiave = s.avatarPath,
+                                )
+                            }
+                        }
+                    }
+                }
                 item {
                     SelettorePillola(
                         voci = Periodo.entries.map { it.titolo },
@@ -320,7 +316,7 @@ private fun Classifica(
                 }
                 if (ui.caricata) {
                     vm.record(ui)?.let { r -> item(key = "record") { CartaRecord(r, vm) { onApriCattura(r.cattura.id) } } }
-                    if (posti.size > 1 && posti.first().totale > 0) item { Podio(posti.take(3), vm.io, onApriProfilo) }
+                    if (posti.size > 1 && posti.first().totale > 0) item { Podio(posti.take(3), vm.io, ui.periodo, onApriProfilo) }
                     items(posti, key = { "p-" + it.profiloId }) { p ->
                         RigaClassifica(posizione(posti, p), p, io = p.profiloId == vm.io) { onApriProfilo(p.profiloId) }
                     }

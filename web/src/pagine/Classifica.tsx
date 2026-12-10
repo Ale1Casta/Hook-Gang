@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks'
+import { useEffect, useRef, useState } from 'preact/hooks'
 import { nomeSpecie, specieDa } from '../dati/catalogo'
 import {
   bacheca, catturePesate, classifica, creaGruppo, entraNelGruppo, esci, inviaCodice, posizione, salvaNome, verificaCodice,
@@ -193,7 +193,7 @@ function Vista({ stato }: { stato: Extract<StatoGruppo, { tipo: 'nelGruppo' }> }
         {ultime && (
           <>
             {record && <CartaRecord r={record} />}
-            {lista.length > 1 && lista[0].totale > 0 && <Podio primi={lista.slice(0, 3)} io={stato.io} />}
+            {lista.length > 1 && lista[0].totale > 0 && <Podio primi={lista.slice(0, 3)} io={stato.io} periodo={periodo} />}
             {lista.map((p) => <RigaClassifica key={p.profilo_id} pos={posizione(lista, p)} p={p} io={p.profilo_id === stato.io} />)}
             {lista.length <= 1 && (
               <div class="vetro scheda colonna" style={{ background: 'var(--verde-tenue)', color: 'var(--su-verde-tenue)' }}>
@@ -224,11 +224,25 @@ function Vista({ stato }: { stato: Extract<StatoGruppo, { tipo: 'nelGruppo' }> }
   )
 }
 
-function Podio({ primi, io }: { primi: Posto[]; io: string }) {
+function Podio({ primi, io, periodo }: { primi: Posto[]; io: string; periodo: string }) {
+  // Le animazioni ripartono quando cambia il periodo e ogni volta che il podio torna visibile scorrendo.
+  const contenitore = useRef<HTMLDivElement>(null)
+  const [giro, setGiro] = useState(0)
+  useEffect(() => {
+    const el = contenitore.current
+    if (!el) return
+    let uscito = false
+    const osserva = new IntersectionObserver(([v]) => {
+      if (!v.isIntersecting) uscito = true
+      else if (uscito) { uscito = false; setGiro((g) => g + 1) }
+    })
+    osserva.observe(el)
+    return () => osserva.disconnect()
+  }, [])
   const ordine = [primi[1], primi[0], primi[2]].filter(Boolean)
   return (
-    <div class="podio">
-      <div class="podio-colonne">
+    <div class="podio" ref={contenitore}>
+      <div class="podio-colonne" key={`${periodo}-${giro}`}>
         {ordine.map((p) => {
           const pos = posizione(primi, p)
           // Sul podio ognuno ha il colore del suo posto, anche con zero pesci.
