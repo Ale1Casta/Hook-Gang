@@ -23,8 +23,8 @@ android {
         applicationId = "it.hookgang.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 48
-        versionName = "0.26.3"
+        versionCode = 49
+        versionName = "0.26.4"
         val raw = "https://raw.githubusercontent.com/$catalogoRepo/$catalogoBranch"
         buildConfigField("String", "CATALOGO_URL", "\"$raw/catalogo/\"")
         buildConfigField("String", "CONFIG_URL", "\"$raw/config/\"")
@@ -103,6 +103,10 @@ androidComponents {
 
 // Pubblica l'APK di release in download/ insieme a versione-app.json, che l'app legge per avvisare
 // chi ha una versione vecchia. Uso: ./gradlew :androidApp:pubblicaApk, poi commit e push.
+// Oltre a HookGang.apk (il link fisso del README) scrive HookGang-<versionCode>.apk: GitHub tiene
+// i file in cache per 5 minuti e ignora i parametri dell'indirizzo, quindi solo un nome nuovo per
+// ogni versione garantisce che chi aggiorna scarichi davvero quella appena pubblicata.
+// I due file sono identici: git li salva una volta sola.
 tasks.register("pubblicaApk") {
     dependsOn("assembleRelease")
     val apk = layout.buildDirectory.file("outputs/apk/release/androidApp-release.apk")
@@ -111,8 +115,13 @@ tasks.register("pubblicaApk") {
     val nome = android.defaultConfig.versionName
     doLast {
         val dest = cartella.asFile
+        val versionato = "HookGang-$codice.apk"
+        dest.listFiles { f -> f.name.matches(Regex("HookGang-\\d+\\.apk")) && f.name != versionato }?.forEach { it.delete() }
         apk.get().asFile.copyTo(File(dest, "HookGang.apk"), overwrite = true)
-        File(dest, "versione-app.json").writeText("{\"versionCode\": $codice, \"versionName\": \"$nome\"}\n")
+        apk.get().asFile.copyTo(File(dest, versionato), overwrite = true)
+        File(dest, "versione-app.json").writeText(
+            "{\"versionCode\": $codice, \"versionName\": \"$nome\", \"apk\": \"download/$versionato\"}\n",
+        )
     }
 }
 

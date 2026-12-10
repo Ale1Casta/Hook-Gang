@@ -93,7 +93,7 @@ catalogo/            catalogo delle specie, letto da app e web app direttamente 
 config/
   indice.json        pesi dell'indice di attività, scaricati all'avvio
 supabase/            script SQL del database e configurazione delle email (CONFIGURAZIONE.md)
-download/            HookGang.apk, l'ultima versione dell'app Android firmata
+download/            HookGang.apk, l'ultima versione dell'app Android firmata (con una copia HookGang-<versionCode>.apk per l'avviso di aggiornamento)
 firma/               chiave di firma dell'APK (esclusa da Git)
 ```
 

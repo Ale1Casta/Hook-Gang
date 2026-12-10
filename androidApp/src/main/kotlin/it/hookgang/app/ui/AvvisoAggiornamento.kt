@@ -22,8 +22,12 @@ import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 
-/** Versione più recente pubblicata in download/versione-app.json. */
-private data class UltimaVersione(val codice: Int, val nome: String)
+/**
+ * Versione più recente pubblicata in download/versione-app.json, con l'indirizzo del suo APK.
+ * L'APK ha un nome diverso per ogni versione (HookGang-<codice>.apk): con il nome fisso GitHub
+ * poteva servire per qualche minuto quello vecchio dalla cache, e si reinstallava la versione precedente.
+ */
+private data class UltimaVersione(val codice: Int, val nome: String, val apk: String)
 
 private suspend fun leggiUltimaVersione(): UltimaVersione? = withContext(Dispatchers.IO) {
     runCatching {
@@ -33,7 +37,9 @@ private suspend fun leggiUltimaVersione(): UltimaVersione? = withContext(Dispatc
         c.useCaches = false
         try {
             val j = JSONObject(c.inputStream.bufferedReader().use { it.readText() })
-            UltimaVersione(j.getInt("versionCode"), j.optString("versionName"))
+            val percorso = j.optString("apk")
+            val apk = if (percorso.isNotBlank()) BuildConfig.VERSIONE_APP_URL.substringBefore("download/") + percorso else BuildConfig.APK_URL
+            UltimaVersione(j.getInt("versionCode"), j.optString("versionName"), apk)
         } finally {
             c.disconnect()
         }
@@ -69,7 +75,7 @@ fun AvvisoAggiornamento() {
         },
         confirmButton = {
             TextButton(onClick = {
-                contesto.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(BuildConfig.APK_URL)))
+                contesto.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(v.apk)))
             }) { Text("Scarica") }
         },
         dismissButton = { TextButton(onClick = { rimandato = true }) { Text("Più tardi") } },
