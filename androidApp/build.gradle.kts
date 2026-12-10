@@ -23,11 +23,13 @@ android {
         applicationId = "it.hookgang.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 38
-        versionName = "0.19.0"
+        versionCode = 39
+        versionName = "0.20.0"
         val raw = "https://raw.githubusercontent.com/$catalogoRepo/$catalogoBranch"
         buildConfigField("String", "CATALOGO_URL", "\"$raw/catalogo/\"")
         buildConfigField("String", "CONFIG_URL", "\"$raw/config/\"")
+        buildConfigField("String", "VERSIONE_APP_URL", "\"$raw/download/versione-app.json\"")
+        buildConfigField("String", "APK_URL", "\"https://github.com/$catalogoRepo/raw/$catalogoBranch/download/HookGang.apk\"")
         buildConfigField("String", "SUPABASE_URL", "\"$supabaseUrl\"")
         buildConfigField("String", "SUPABASE_KEY", "\"$supabaseKey\"")
     }
@@ -96,6 +98,21 @@ androidComponents {
     onVariants { variant ->
         variant.sources.assets?.addGeneratedSourceDirectory(copiaCatalogo, CopiaCatalogo::destinazione)
         variant.sources.assets?.addGeneratedSourceDirectory(copiaConfig, CopiaCatalogo::destinazione)
+    }
+}
+
+// Pubblica l'APK di release in download/ insieme a versione-app.json, che l'app legge per avvisare
+// chi ha una versione vecchia. Uso: ./gradlew :androidApp:pubblicaApk, poi commit e push.
+tasks.register("pubblicaApk") {
+    dependsOn("assembleRelease")
+    val apk = layout.buildDirectory.file("outputs/apk/release/androidApp-release.apk")
+    val cartella = rootProject.layout.projectDirectory.dir("download")
+    val codice = android.defaultConfig.versionCode
+    val nome = android.defaultConfig.versionName
+    doLast {
+        val dest = cartella.asFile
+        apk.get().asFile.copyTo(File(dest, "HookGang.apk"), overwrite = true)
+        File(dest, "versione-app.json").writeText("{\"versionCode\": $codice, \"versionName\": \"$nome\"}\n")
     }
 }
 

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'preact/hooks'
+import { AvvisoAggiornamento } from './AvvisoAggiornamento'
 import { caricaCatalogo } from './dati/catalogo'
 import { leggiStato, type StatoGruppo } from './dati/gruppo'
 import { messaggio, supabase } from './dati/supabase'
@@ -85,6 +86,7 @@ export function App() {
   return (
     <>
       {pagina}
+      <AvvisoAggiornamento />
       {!(scheda === 'diario' && (resto[0] === 'nuova' || resto[0] === 'modifica')) && <nav class="barra" aria-label="Schede">
         {SCHEDE.map((s) => (
           <a key={s.percorso} href={`#/${s.percorso}`} class={s.percorso === scheda ? 'attiva' : ''} aria-current={s.percorso === scheda ? 'page' : undefined} aria-label={s.titolo}>

@@ -259,6 +259,7 @@ fun HookGangApp() {
                     )
             }
         }
+        AvvisoAggiornamento()
     }
     }
     }

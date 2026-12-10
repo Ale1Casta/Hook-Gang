@@ -1,12 +1,25 @@
 import preact from '@preact/preset-vite'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
+
+// Identificativo di questa build: finisce nel codice e in versione.json, che la web app aperta
+// rilegge per accorgersi che ne è uscita una più nuova (vedi AvvisoAggiornamento).
+const VERSIONE = new Date().toISOString()
+const fileVersione = (): Plugin => ({
+  name: 'versione-json',
+  apply: 'build',
+  generateBundle() {
+    this.emitFile({ type: 'asset', fileName: 'versione.json', source: JSON.stringify({ versione: VERSIONE }) })
+  },
+})
 
 // Pubblicata su GitHub Pages: https://ale1casta.github.io/Hook-Gang/
 export default defineConfig({
   base: '/Hook-Gang/',
+  define: { __VERSIONE__: JSON.stringify(VERSIONE) },
   plugins: [
     preact(),
+    fileVersione(),
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: false,

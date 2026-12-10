@@ -1,0 +1,66 @@
+import { useEffect, useState } from 'preact/hooks'
+
+/** Legge versione.json dal sito, senza cache: se non coincide con questa build ne è uscita una nuova. */
+async function versionePubblicata(): Promise<string | null> {
+  try {
+    const r = await fetch(`${import.meta.env.BASE_URL}versione.json?t=${Date.now()}`, { cache: 'no-store' })
+    if (!r.ok) return null
+    return ((await r.json()) as { versione?: string }).versione ?? null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Avviso "nuova versione": controlla all'apertura e ogni volta che la web app torna in primo piano
+ * (su iPhone resta aperta in background anche per giorni). "Aggiorna ora" scarica la versione nuova
+ * e ricarica; in alternativa basta chiudere e riaprire la web app.
+ */
+export function AvvisoAggiornamento() {
+  const [nuova, setNuova] = useState(false)
+  const [rimandato, setRimandato] = useState(false)
+  const [inCorso, setInCorso] = useState(false)
+
+  useEffect(() => {
+    if (import.meta.env.DEV) return
+    const controlla = async () => {
+      if (document.visibilityState !== 'visible') return
+      const v = await versionePubblicata()
+      if (v && v !== __VERSIONE__) setNuova(true)
+    }
+    controlla()
+    document.addEventListener('visibilitychange', controlla)
+    return () => document.removeEventListener('visibilitychange', controlla)
+  }, [])
+
+  const aggiornaOra = async () => {
+    setInCorso(true)
+    try {
+      // La copia offline (service worker) va aggiornata prima di ricaricare, se no torna la versione vecchia.
+      const reg = await navigator.serviceWorker?.getRegistration()
+      await reg?.update()
+      const nuovo = reg?.installing ?? reg?.waiting
+      if (nuovo) {
+        await new Promise<void>((fatto) => {
+          const fine = setTimeout(fatto, 15000)
+          const controlla = () => { if (nuovo.state === 'activated' || nuovo.state === 'redundant') { clearTimeout(fine); fatto() } }
+          nuovo.addEventListener('statechange', controlla)
+          controlla()
+        })
+      }
+    } catch { /* si ricarica comunque */ }
+    location.reload()
+  }
+
+  if (!nuova || rimandato) return null
+  return (
+    <div class="dialogo-fondo">
+      <div class="dialogo colonna" role="alertdialog" aria-labelledby="titolo-aggiornamento">
+        <b id="titolo-aggiornamento" style={{ fontSize: '18px' }}>Aggiornamento disponibile</b>
+        <span>È uscita una nuova versione di Hook Gang. Tocca «Aggiorna ora», oppure chiudi la web app e riaprila.</span>
+        <button class="bottone" disabled={inCorso} onClick={aggiornaOra}>{inCorso ? 'Aggiornamento…' : 'Aggiorna ora'}</button>
+        <button class="bottone testo" onClick={() => setRimandato(true)}>Più tardi</button>
+      </div>
+    </div>
+  )
+}
