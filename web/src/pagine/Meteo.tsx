@@ -1,5 +1,5 @@
 import L from 'leaflet'
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { aggiornaPesi, calcolaIndice, MALUS, momentiMigliori, TESTO_MOTIVO, type Finestra, type VoceIndice } from '../dati/indice'
 import { haMare, previsione, statoMarea, tendenzaPressione, type OraMeteo, type PrevisioneMeteo } from '../dati/meteo'
 import { episodioForte, mareAgitato, precedenti, sullaCosta, TESTO_COSTA, tipoCosta, titoloEpisodio, type Episodio, type Precedenti } from '../dati/condizioni'
@@ -310,24 +310,36 @@ function Pianificazione({ p, indice, offline }: { p: PrevisioneMeteo; indice: Vo
   const adessoSec = Date.now() / 1000
   const oggi = new Date(); oggi.setHours(0, 0, 0, 0)
   const domani = new Date(oggi); domani.setDate(oggi.getDate() + 1)
+  const ieri = new Date(oggi); ieri.setDate(oggi.getDate() - 1)
+  // Si possono scegliere anche i 7 giorni passati.
+  const primo = new Date(oggi); primo.setDate(oggi.getDate() - 7)
 
   const giorni = useMemo<Giorno[]>(() => {
     const perOra = new Map(indice.map((v) => [v.t, v]))
     const mappa = new Map<string, OraMeteo[]>()
     p.ore.forEach((o) => {
-      if (o.t * 1000 < oggi.getTime()) return
+      if (o.t * 1000 < primo.getTime()) return
       const k = giornoLocale(o.t * 1000)
       mappa.set(k, [...(mappa.get(k) ?? []), o])
     })
-    return [...mappa.entries()].map(([chiave, ore]) => {
+    const lista = [...mappa.entries()].map(([chiave, ore]) => {
       const ind = ore.flatMap((o) => (perOra.has(o.t) ? [perOra.get(o.t)!] : []))
       const d = new Date(ore[0].t * 1000); d.setHours(0, 0, 0, 0)
       return { chiave, data: d, ore, indice: ind, massimo: Math.max(0, ...ind.map((v) => v.valore)), migliori: momentiMigliori(ind) }
-    }).filter((g) => g.ore.length >= 12).slice(0, 7)
+    }).filter((g) => g.ore.length >= 12)
+    return [...lista.filter((g) => g.data < oggi), ...lista.filter((g) => g.data >= oggi).slice(0, 7)]
   }, [p, indice])
+  // Si parte da oggi: i giorni passati sono a sinistra, da scorrere.
+  const indiceOggi = Math.max(0, giorni.findIndex((gg) => gg.data.getTime() === oggi.getTime()))
 
-  const [giornoScelto, setGiornoScelto] = useState(0)
-  useEffect(() => setGiornoScelto(0), [p.lat, p.lon])
+  const [giornoScelto, setGiornoScelto] = useState(indiceOggi)
+  useEffect(() => setGiornoScelto(indiceOggi), [p.lat, p.lon])
+  const fila = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const f = fila.current
+    const casella = f?.children[indiceOggi] as HTMLElement | undefined
+    if (f && casella) f.scrollLeft = casella.offsetLeft - f.offsetLeft - 16
+  }, [p.lat, p.lon, giorni.length > 0])
   const g = giorni[Math.min(giornoScelto, giorni.length - 1)]
 
   const oraIniziale = (gg: Giorno) => {
@@ -340,7 +352,7 @@ function Pianificazione({ p, indice, offline }: { p: PrevisioneMeteo; indice: Vo
   const [oraScelta, setOraScelta] = useState(() => oraIniziale(g))
   useEffect(() => setOraScelta(oraIniziale(g)), [g?.chiave, p])
 
-  if (!g) return <Avviso testo="La previsione salvata è scaduta. Collegati a internet per aggiornarla." />
+  if (!g || !giorni.some((gg) => gg.data >= oggi)) return <Avviso testo="La previsione salvata è scaduta. Collegati a internet per aggiornarla." />
 
   const sel = Math.min(Math.max(oraScelta, 0), g.ore.length - 1)
   const o = g.ore[sel]
@@ -350,7 +362,7 @@ function Pianificazione({ p, indice, offline }: { p: PrevisioneMeteo; indice: Vo
   // Pioggia e mare dei giorni prima: oggi fino ad adesso, gli altri giorni fino alla mezzanotte.
   const eOggi = g.data.getTime() === oggi.getTime()
   const prima = precedenti(p, eOggi ? Math.floor(adessoSec / 3600) * 3600 : g.ore[0].t)
-  const nome = (d: Date) => d.getTime() === oggi.getTime() ? 'Oggi' : d.getTime() === domani.getTime() ? 'Domani' : sezione(nomeGiornoBreve.format(d))
+  const nome = (d: Date) => d.getTime() === oggi.getTime() ? 'Oggi' : d.getTime() === domani.getTime() ? 'Domani' : d.getTime() === ieri.getTime() ? 'Ieri' : sezione(nomeGiornoBreve.format(d))
 
   return (
     <>
@@ -364,7 +376,7 @@ function Pianificazione({ p, indice, offline }: { p: PrevisioneMeteo; indice: Vo
       {episodio && <AvvisoForte e={episodio} oggi={oggi} />}
 
       {/* Giorni con il loro indice massimo, tutte le caselle uguali. */}
-      <div style={{ display: 'flex', gap: '8px', overflowX: 'auto', margin: '0 -16px', padding: '0 16px', scrollbarWidth: 'none' }}>
+      <div ref={fila} style={{ display: 'flex', gap: '8px', overflowX: 'auto', margin: '0 -16px', padding: '0 16px', scrollbarWidth: 'none' }}>
         {giorni.map((gg, i) => {
           const vento = Math.max(...gg.ore.map((x) => x.ventoKn ?? -1))
           return (

@@ -150,8 +150,10 @@ class MeteoRepository(
 
         private const val VALIDITA_MS = 30 * 60 * 1000L
         const val GIORNI_PREVISIONE = 7
-        /** Tre giorni indietro per "nei giorni prima" (pioggia e mare), più uno di margine. */
-        const val GIORNI_PASSATI = 4
+        /** I 7 giorni passati che si possono scegliere, più 3 per "nei 3 giorni prima" del più vecchio. */
+        const val GIORNI_PASSATI = 10
+        /** Giorni passati mostrati nella fila dei giorni. */
+        const val GIORNI_MOSTRATI_PRIMA = 7
         private const val MAX_SALVATE = 5
         private const val GIORNO_MS = 24 * 3600 * 1000L
 

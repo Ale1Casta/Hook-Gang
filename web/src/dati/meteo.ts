@@ -178,8 +178,8 @@ export async function previsione(lat: number, lon: number, forza = false): Promi
   const salvata = lista.find((p) => vicino(p.lat, p.lon, lat, lon))
   if (!forza && salvata && Date.now() - salvata.scaricata < VALIDITA_MS) return { previsione: salvata, vecchia: false, errore: null }
   try {
-    // Quattro giorni indietro per "nei giorni prima" (pioggia e mare).
-    const nuova = await scarica(lat, lon, 4, GIORNI_PREVISIONE, true)
+    // Dieci giorni indietro: i 7 che si possono scegliere più i 3 "giorni prima" del più vecchio.
+    const nuova = await scarica(lat, lon, 10, GIORNI_PREVISIONE, true)
     const aggiornata = [nuova, ...lista.filter((p) => !vicino(p.lat, p.lon, lat, lon))].slice(0, MAX_SALVATE)
     try { localStorage.setItem(CHIAVE, JSON.stringify(aggiornata)) } catch { /* memoria piena: pazienza */ }
     return { previsione: nuova, vecchia: false, errore: null }

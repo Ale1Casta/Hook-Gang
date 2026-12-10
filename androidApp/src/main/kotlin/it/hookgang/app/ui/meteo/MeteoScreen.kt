@@ -33,6 +33,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.LazyListState
+import it.hookgang.shared.meteo.MeteoRepository
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -193,18 +195,21 @@ private fun Pianificazione(ui: MeteoUi, p: PrevisioneMeteo) {
     val giorni = remember(p, ui.indice) {
         val indicePerOra = ui.indice.associateBy { it.t }
         p.ore.groupBy { Instant.ofEpochSecond(it.t).atZone(zona).toLocalDate() }
-            .filterKeys { !it.isBefore(oggi) }
+            .filterKeys { !it.isBefore(oggi.minusDays(MeteoRepository.GIORNI_MOSTRATI_PRIMA.toLong())) }
             .toSortedMap()
             .map { (data, ore) -> Giorno(data, ore, ore.mapNotNull { indicePerOra[it.t] }) }
             .filter { it.ore.size >= 12 }
-            .take(7)
+            .let { lista -> lista.filter { it.data.isBefore(oggi) } + lista.filter { !it.data.isBefore(oggi) }.take(7) }
     }
-    if (giorni.isEmpty()) {
+    // Si parte da oggi: i giorni passati sono a sinistra, da scorrere.
+    val indiceOggi = giorni.indexOfFirst { it.data == oggi }.coerceAtLeast(0)
+    // Solo giorni passati: la previsione salvata non serve più per pianificare.
+    if (giorni.none { !it.data.isBefore(oggi) }) {
         Avviso("La previsione salvata è scaduta. Collegati a internet per aggiornarla.", pulsante = null) {}
         return
     }
 
-    var giornoScelto by rememberSaveable(p.lat, p.lon) { mutableIntStateOf(0) }
+    var giornoScelto by rememberSaveable(p.lat, p.lon) { mutableIntStateOf(indiceOggi) }
     val giorno = giorni[giornoScelto.coerceIn(0, giorni.lastIndex)]
     // Ora iniziale: adesso se è oggi, altrimenti l'inizio del momento migliore.
     var oraScelta by remember(giorno.data, p) {
@@ -234,7 +239,8 @@ private fun Pianificazione(ui: MeteoUi, p: PrevisioneMeteo) {
     }
 
     // Giorni con il loro indice massimo.
-    LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    val filaGiorni = remember(p.lat, p.lon) { LazyListState(firstVisibleItemIndex = indiceOggi) }
+    LazyRow(state = filaGiorni, contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         itemsIndexed(giorni) { i, g ->
             SchedaGiorno(g, oggi, scelto = i == giornoScelto) { giornoScelto = i }
         }
@@ -325,6 +331,7 @@ private fun Pianificazione(ui: MeteoUi, p: PrevisioneMeteo) {
 private fun SchedaGiorno(g: Giorno, oggi: LocalDate, scelto: Boolean, onClick: () -> Unit) {
     val nome = when (g.data) {
         oggi -> "Oggi"
+        oggi.minusDays(1) -> "Ieri"
         oggi.plusDays(1) -> "Domani"
         else -> DateTimeFormatter.ofPattern("EEE d", Locale.ITALIAN).format(g.data).replaceFirstChar { it.titlecase(Locale.ITALIAN) }
     }
