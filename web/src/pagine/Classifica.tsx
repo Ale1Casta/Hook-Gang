@@ -231,7 +231,8 @@ function Podio({ primi, io }: { primi: Posto[]; io: string }) {
       <div class="podio-colonne">
         {ordine.map((p) => {
           const pos = posizione(primi, p)
-          const colore = medaglia(pos, p.totale) ?? 'var(--vetro-alto)'
+          // Sul podio ognuno ha il colore del suo posto, anche con zero pesci.
+          const colore = MEDAGLIE[pos - 1]
           const lato = pos === 1 ? 62 : 50
           return (
             <div key={p.profilo_id} class={`podio-posto posto-${pos}`} style={{ '--c': colore } as any}

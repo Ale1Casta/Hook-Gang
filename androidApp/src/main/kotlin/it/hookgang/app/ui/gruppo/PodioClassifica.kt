@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -70,7 +72,9 @@ private fun Color.scuro(f: Float) = lerp(this, Color.Black, f)
 internal fun Podio(primi: List<PostoClassifica>, io: String?, onApriProfilo: (String) -> Unit) {
     // Ordine del podio: secondo, primo, terzo.
     val ordine = listOfNotNull(primi.getOrNull(1), primi.getOrNull(0), primi.getOrNull(2))
-    Column(Modifier.fillMaxWidth().padding(top = 8.dp)) {
+    val mare = MaterialTheme.colorScheme.primary
+    // Il mare copre il fondo dei gradini: sembrano usciti dall'acqua.
+    Box(Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(bottomStart = 18.dp, bottomEnd = 18.dp))) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -78,28 +82,32 @@ internal fun Podio(primi: List<PostoClassifica>, io: String?, onApriProfilo: (St
         ) {
             ordine.forEach { p ->
                 val pos = posizione(primi, p)
-                val colore = coloreMedaglia(pos, p.totale) ?: MaterialTheme.colorScheme.surfaceContainerHighest
-                Posto(pos, p, colore, p.profiloId == io, Modifier.weight(1f).clickable { onApriProfilo(p.profiloId) })
+                // Sul podio ognuno ha il colore del suo posto, anche con zero pesci.
+                val colore = coloreMedaglia(pos, 1) ?: MaterialTheme.colorScheme.surfaceContainerHighest
+                Posto(pos, p, colore, mare, p.profiloId == io, Modifier.weight(1f).clickable { onApriProfilo(p.profiloId) })
             }
         }
-        Onde(Modifier.fillMaxWidth().offset(y = (-14).dp))
+        Onde(Modifier.align(Alignment.BottomCenter).fillMaxWidth())
     }
 }
 
 @Composable
-private fun Posto(pos: Int, p: PostoClassifica, colore: Color, sonoIo: Boolean, modifier: Modifier) {
+private fun Posto(pos: Int, p: PostoClassifica, colore: Color, mare: Color, sonoIo: Boolean, modifier: Modifier) {
     val lato = if (pos == 1) 62.dp else 50.dp
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         if (pos == 1) Corona()
         Box(Modifier.size(lato)) {
             if (pos == 1) Alloro(Modifier.align(Alignment.Center).requiredSize(lato + 28.dp))
-            Box(
-                Modifier.fillMaxSize().shadow(6.dp, CircleShape)
-                    .background(Brush.linearGradient(listOf(colore.chiaro(0.65f), colore, colore.scuro(0.4f))), CircleShape)
-                    .padding(3.dp),
-            ) {
-                Avatar(p.urlAvatar, p.nome, colore.chiaro(0.7f), lato - 6.dp, chiave = p.avatarPath)
+            // Foto senza anello, con un alone del colore della medaglia.
+            Canvas(Modifier.align(Alignment.Center).requiredSize(lato + 20.dp)) {
+                drawCircle(
+                    Brush.radialGradient(
+                        0.55f to colore.copy(alpha = 0.75f), 1f to Color.Transparent,
+                        center = center, radius = size.minDimension / 2,
+                    ),
+                )
             }
+            Avatar(p.urlAvatar, p.nome, colore.chiaro(0.7f), lato - 6.dp, Modifier.align(Alignment.Center), chiave = p.avatarPath)
             val medaglia = if (pos == 1) 25.dp else 22.dp
             Box(
                 Modifier.align(Alignment.BottomEnd).offset(5.dp, 4.dp).size(medaglia)
@@ -118,49 +126,33 @@ private fun Posto(pos: Int, p: PostoClassifica, colore: Color, sonoIo: Boolean, 
             style = MaterialTheme.typography.bodyMedium,
         )
         Spacer(Modifier.height(6.dp))
-        Gradino(pos, p.totale, colore)
+        Gradino(pos, p.totale, colore, mare)
     }
 }
 
-/** Gradino in rilievo: faccia di sopra vista un po' dall'alto, davanti sfumato, sale dal basso all'apertura. */
+/** Gradino: il colore della medaglia in alto sfuma nel colore del mare verso il fondo; sale dal basso all'apertura. */
 @Composable
-private fun Gradino(pos: Int, totale: Int, colore: Color) {
-    val altezza = when (pos) { 1 -> 116.dp; 2 -> 90.dp; else -> 72.dp }
+private fun Gradino(pos: Int, totale: Int, colore: Color, mare: Color) {
+    val altezza = when (pos) { 1 -> 150.dp; 2 -> 122.dp; else -> 102.dp }
     val sale = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
         kotlinx.coroutines.delay(when (pos) { 1 -> 150L; 2 -> 0L; else -> 300L })
         sale.animateTo(1f, spring(dampingRatio = 0.65f, stiffness = 220f))
     }
-    val sopra = 10.dp
+    val forma = RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp)
     Box(
-        Modifier.fillMaxWidth().height(altezza + sopra)
-            .graphicsLayer { scaleY = sale.value; transformOrigin = TransformOrigin(0.5f, 1f) },
-    ) {
-        Canvas(Modifier.fillMaxSize()) {
-            val s = sopra.toPx()
-            val r = 4.dp.toPx()
-            // Faccia di sopra.
-            val tetto = Path().apply {
-                moveTo(size.width * 0.07f, 0f); lineTo(size.width * 0.93f, 0f); lineTo(size.width, s); lineTo(0f, s); close()
-            }
-            drawPath(tetto, Brush.verticalGradient(listOf(colore.chiaro(0.55f), colore.chiaro(0.25f)), 0f, s))
-            // Davanti.
-            val davanti = Path().apply {
-                addRoundRect(androidx.compose.ui.geometry.RoundRect(0f, s, size.width, size.height, topLeftCornerRadius = androidx.compose.ui.geometry.CornerRadius(r, r), topRightCornerRadius = androidx.compose.ui.geometry.CornerRadius(r, r)))
-            }
-            drawPath(davanti, Brush.verticalGradient(listOf(colore.chiaro(0.15f), colore, colore.scuro(0.25f)), s, size.height))
-            drawPath(
-                davanti,
-                Brush.horizontalGradient(
-                    0f to Color.White.copy(alpha = 0.28f), 0.35f to Color.Transparent,
-                    0.7f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.18f),
+        Modifier.padding(top = 8.dp).fillMaxWidth().height(altezza)
+            .graphicsLayer { scaleY = sale.value; transformOrigin = TransformOrigin(0.5f, 1f) }
+            .clip(forma)
+            .background(
+                Brush.verticalGradient(
+                    0f to colore.chiaro(0.2f), 0.3f to colore, 0.75f to lerp(colore, mare, 0.65f), 1f to mare,
                 ),
-            )
-        }
-        Column(
-            Modifier.fillMaxWidth().padding(top = sopra + 10.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
+            ),
+    ) {
+        // Riga di luce sul bordo di sopra.
+        Canvas(Modifier.fillMaxWidth().height(2.dp)) { drawRect(Color.White.copy(alpha = 0.4f)) }
+        Column(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             val testo = colore.scuro(0.75f)
             Text("$totale", fontSize = if (pos == 1) 34.sp else 28.sp, fontWeight = FontWeight.ExtraBold, color = testo, lineHeight = 34.sp)
             Text(if (totale == 1) "pesce" else "pesci", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = testo.copy(alpha = 0.8f))
@@ -233,11 +225,12 @@ private fun Alloro(modifier: Modifier) {
 @Composable
 private fun Onde(modifier: Modifier) {
     val mare = MaterialTheme.colorScheme.primary
+    val fondo = MaterialTheme.colorScheme.background
     val t = rememberInfiniteTransition(label = "mare")
     val dietro by t.animateFloat(0f, 1f, infiniteRepeatable(tween(7000, easing = LinearEasing)), label = "dietro")
     val davanti by t.animateFloat(1f, 0f, infiniteRepeatable(tween(4500, easing = LinearEasing)), label = "davanti")
     val bolle by t.animateFloat(0f, 1f, infiniteRepeatable(tween(4000, easing = FastOutSlowInEasing), RepeatMode.Restart), label = "bolle")
-    Canvas(modifier.height(30.dp)) {
+    Canvas(modifier.height(46.dp)) {
         fun onda(fase: Float, alto: Float, ampiezza: Float): Path {
             val lunghezza = size.width / 2
             return Path().apply {
@@ -256,8 +249,8 @@ private fun Onde(modifier: Modifier) {
                 addRoundRect(androidx.compose.ui.geometry.RoundRect(0f, 0f, size.width, size.height, bottomLeftCornerRadius = androidx.compose.ui.geometry.CornerRadius(raggio, raggio), bottomRightCornerRadius = androidx.compose.ui.geometry.CornerRadius(raggio, raggio)))
             },
         ) {
-            drawPath(onda(dietro, size.height * 0.33f, 4.dp.toPx()), mare.copy(alpha = 0.45f))
-            drawPath(onda(davanti, size.height * 0.5f, 3.dp.toPx()), mare.copy(alpha = 0.8f))
+            drawPath(onda(dietro, size.height * 0.3f, 4.dp.toPx()), lerp(mare, fondo, 0.3f))
+            drawPath(onda(davanti, size.height * 0.5f, 3.dp.toPx()), mare)
             listOf(0.18f to 0f, 0.52f to 0.35f, 0.81f to 0.65f).forEach { (x, ritardo) ->
                 val f = (bolle + ritardo) % 1f
                 val alpha = if (f < 0.2f) f / 0.2f else 1f - f

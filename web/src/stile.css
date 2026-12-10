@@ -191,46 +191,42 @@ button.vetro, a.vetro { cursor: pointer; text-align: left; width: 100%; text-dec
 .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
 /* Podio: gradini in rilievo color medaglia che escono dal mare. */
-.podio { position: relative; margin-top: 8px; padding-top: 6px; }
+.podio { position: relative; margin-top: 8px; padding-top: 6px; border-radius: 0 0 18px 18px; overflow: hidden; }
 .podio-colonne { display: flex; gap: 6px; align-items: flex-end; padding: 0 4px; }
 .podio-posto { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
 .podio-corona { margin-bottom: 2px; filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); animation: corona-su .6s .5s both cubic-bezier(.3,1.6,.5,1); }
 .podio-avatar { position: relative; }
 .podio-alloro { position: absolute; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.25)); }
-.podio-anello { position: relative; width: 100%; height: 100%; border-radius: 50%; padding: 3px; box-sizing: border-box;
-  background: linear-gradient(145deg, color-mix(in srgb, var(--c) 35%, white), var(--c) 50%, color-mix(in srgb, var(--c) 60%, black));
-  box-shadow: 0 4px 10px rgba(0,0,0,.22); }
+/* La foto senza anello, con un alone del colore della medaglia. */
+.podio-anello { position: relative; width: 100%; height: 100%; display: grid; place-items: center; }
+.podio-anello .avatar { box-shadow: 0 0 14px 3px color-mix(in srgb, var(--c) 75%, transparent); }
 .podio-medaglia { position: absolute; right: -5px; bottom: -4px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
   font-size: 12px; font-weight: 800; color: #1b1f27; border: 2px solid var(--fondo);
   background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c) 30%, white), var(--c) 55%, color-mix(in srgb, var(--c) 65%, black));
   box-shadow: 0 2px 4px rgba(0,0,0,.3); }
 .posto-1 .podio-medaglia { width: 25px; height: 25px; font-size: 13px; }
 .podio-nome { margin-top: 8px; max-width: 100%; font-size: 14px; }
-.gradino { position: relative; width: 100%; margin-top: 16px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
-  padding-top: 10px; border-radius: 4px 4px 0 0; color: color-mix(in srgb, var(--c) 25%, black);
-  background:
-    linear-gradient(90deg, rgba(255,255,255,.28), rgba(255,255,255,0) 35%, rgba(0,0,0,0) 70%, rgba(0,0,0,.18)),
-    linear-gradient(180deg, color-mix(in srgb, var(--c) 85%, white), var(--c) 45%, color-mix(in srgb, var(--c) 75%, black));
-  box-shadow: inset 0 -12px 18px -12px rgba(0,0,0,.25), 0 6px 14px rgba(0,0,0,.12);
+/* Gradini: il colore della medaglia in alto sfuma nel colore del mare verso il fondo, che finisce sott'acqua. */
+.gradino { width: 100%; margin-top: 8px; display: flex; flex-direction: column; align-items: center; padding-top: 10px; box-sizing: border-box;
+  border-radius: 14px 14px 0 0; color: color-mix(in srgb, var(--c) 25%, black);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 80%, white) 0, var(--c) 30%, color-mix(in srgb, var(--c) 35%, var(--verde)) 75%, var(--verde) 100%);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.4);
   transform-origin: bottom; animation: gradino-su .7s both cubic-bezier(.2,.9,.3,1.1); }
-/* La faccia di sopra, vista un po' dall'alto. */
-.gradino::before { content: ''; position: absolute; left: 0; right: 0; top: -10px; height: 10px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 45%, white), color-mix(in srgb, var(--c) 75%, white));
-  clip-path: polygon(7% 0, 93% 0, 100% 100%, 0 100%); }
-.posto-1 .gradino { height: 116px; animation-delay: .15s; }
-.posto-2 .gradino { height: 90px; animation-delay: 0s; }
-.posto-3 .gradino { height: 72px; animation-delay: .3s; }
+.posto-1 .gradino { height: 150px; animation-delay: .15s; }
+.posto-2 .gradino { height: 122px; animation-delay: 0s; }
+.posto-3 .gradino { height: 102px; animation-delay: .3s; }
 .gradino-numero { font-size: 28px; font-weight: 800; line-height: 1; text-shadow: 0 1px 0 rgba(255,255,255,.45); }
 .posto-1 .gradino-numero { font-size: 34px; }
 .gradino-pesci { font-size: 12px; font-weight: 600; opacity: .8; }
-.podio-mare { position: relative; height: 30px; margin-top: -14px; overflow: hidden; border-radius: 0 0 18px 18px; pointer-events: none; }
+/* Il mare copre il fondo dei gradini: sembrano usciti dall'acqua. */
+.podio-mare { position: absolute; left: 0; right: 0; bottom: 0; height: 46px; pointer-events: none; }
 .onda { position: absolute; left: 0; bottom: 0; width: 200%; height: 100%; animation: onda 7s linear infinite; }
-.onda.dietro path { fill: color-mix(in srgb, var(--verde) 45%, transparent); }
-.onda.davanti { height: 78%; animation-duration: 4.5s; animation-direction: reverse; }
-.onda.davanti path { fill: color-mix(in srgb, var(--verde) 80%, transparent); }
+.onda.dietro path { fill: color-mix(in srgb, var(--verde) 70%, var(--fondo)); }
+.onda.davanti { height: 80%; animation-duration: 4.5s; animation-direction: reverse; }
+.onda.davanti path { fill: var(--verde); }
 .bolla { position: absolute; bottom: 2px; width: 5px; height: 5px; border-radius: 50%; border: 1px solid rgba(255,255,255,.8); animation: bolla 4s ease-in infinite; }
 @keyframes onda { to { transform: translateX(-50%); } }
-@keyframes bolla { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-26px); opacity: 0; } }
+@keyframes bolla { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-30px); opacity: 0; } }
 @keyframes gradino-su { from { transform: scaleY(0); } }
 @keyframes corona-su { from { transform: translateY(10px) scale(.4); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .onda, .bolla, .gradino, .podio-corona { animation: none; } }
