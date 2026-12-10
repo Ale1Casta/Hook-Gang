@@ -13,6 +13,12 @@ export interface Specie {
   /** Relazione lunghezza-peso di FishBase: peso (g) = a × lunghezza (cm) ^ b. */
   pesoLunghezza?: { a: number; b: number } | null
   misuraMinimaCm?: number | null
+  /** Specie protetta: non si può tenere, va liberata. */
+  protetta?: boolean
+  /** Regole speciali oltre la misura minima (protezione, limiti di numero, fermi). */
+  regole?: string | null
+  /** Pericoli quando la si maneggia o la si mangia e cosa fare. */
+  attenzione?: string | null
   habitat?: string
   periodo?: string
   mesiMigliori?: number[]
@@ -94,7 +100,19 @@ export const urlFoto = (s?: Specie) => (s?.foto ? CATALOGO_URL + s.foto : undefi
 export const nomeSpecie = (id?: string | null, libera?: string | null, numero?: number) =>
   numero === 0 ? 'Uscita senza catture' : specieDa(id)?.nome ?? libera ?? 'Specie da schedare'
 
-export const misuraMinimaTesto = (s: Specie) => (s.misuraMinimaCm != null ? `${s.misuraMinimaCm} cm` : 'Nessuna')
+/** Nomi alternativi da mostrare: senza i plurali (tordi, branzini) e i doppioni del nome (come altriNomi di Android). */
+export function altriNomi(s: Specie): string[] {
+  const radice = (t: string) => t.toLowerCase().trim().split(' ').filter(Boolean).map((p) => p.slice(0, -1)).join(' ')
+  const visti = new Set([radice(s.nome)])
+  return (s.alias ?? []).filter((a) => { const r = radice(a); if (visti.has(r)) return false; visti.add(r); return true })
+}
+
+export const misuraMinimaTesto = (s: Specie) =>
+  s.protetta ? 'Protetta: si libera' : s.misuraMinimaCm != null ? `${s.misuraMinimaCm} cm` : 'Nessuna'
+
+/** Messaggio se la specie è protetta e la cattura non è segnata come rilasciata (come avvisoProtetta di Android). */
+export const avvisoProtetta = (s: Specie | null | undefined, rilasciati: boolean) =>
+  s?.protetta && !rilasciati ? `${s.nome} è una specie protetta: non si può tenere, va liberata subito. Segna la cattura come rilasciata.` : null
 export function tagliaComuneTesto(s: Specie): string | null {
   const t = s.tagliaComuneCm ?? []
   if (t.length >= 2) return `${t[0]}–${t[1]} cm` + (s.tagliaMaxCm ? ` (max ~${s.tagliaMaxCm} cm)` : '')

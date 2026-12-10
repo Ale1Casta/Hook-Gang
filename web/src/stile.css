@@ -156,6 +156,10 @@ button.vetro, a.vetro { cursor: pointer; text-align: left; width: 100%; text-dec
 .campo.codice { text-align: center; font-size: 26px; letter-spacing: 8px; font-family: ui-monospace, Menlo, monospace; }
 .etichetta { font-size: 13px; color: var(--testo-2); margin: 0 4px 6px; display: block; }
 
+.avviso-scheda { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 16px; font-size: 15px; }
+.avviso-scheda strong { font-size: 15px; }
+.avviso-scheda.regole { background: var(--errore-fondo); color: var(--errore); }
+.avviso-scheda.attenzione { background: var(--arancio-tenue); color: var(--su-arancio-tenue); }
 .avviso { padding: 12px 14px; border-radius: 14px; background: var(--errore-fondo); color: var(--errore); font-size: 15px; }
 
 .selettore { display: flex; padding: 4px; border-radius: 999px; background: var(--vetro); border: 1px solid var(--vetro-bordo); -webkit-backdrop-filter: var(--sfoc); backdrop-filter: var(--sfoc); }

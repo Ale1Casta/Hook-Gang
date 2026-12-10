@@ -670,6 +670,7 @@ private fun Dettagli(ui: FormUi, vm: FormCatturaViewModel) {
             attivo = b.rilasciati,
             onCambia = { v -> vm.modifica { it.copy(rilasciati = v) } },
         )
+        ui.avvisoProtetta?.let { AvvisoForm(it) }
 
         OutlinedTextField(
             value = b.note.orEmpty(),

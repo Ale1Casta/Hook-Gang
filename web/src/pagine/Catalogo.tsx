@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks'
 import { mieCatture, privatiDi } from '../dati/catture'
 import {
-  caricaCatalogo, cercaSpecie, misuraMinimaTesto, origineCatalogo, specieDa, tagliaComuneTesto, tutteLeSpecie, urlFoto,
+  altriNomi, caricaCatalogo, cercaSpecie, misuraMinimaTesto, origineCatalogo, specieDa, tagliaComuneTesto, tutteLeSpecie, urlFoto,
   versioneCatalogo, type Aggiornamento, type Specie,
 } from '../dati/catalogo'
 import { leggiCatture, type CatturaGruppo, type StatoGruppo } from '../dati/gruppo'
@@ -139,7 +139,7 @@ export function Catalogo({ stato: statoGruppo }: { stato: StatoGruppo }) {
               <div class="taglia" style={{ fontWeight: 600, fontSize: '17px' }}>{s.nome}</div>
               <div class="tenue taglia" style={{ fontStyle: 'italic' }}>{s.scientifico}</div>
               <div class="riga" style={{ gap: '6px', marginTop: '6px' }}>
-                <Etichetta testo={s.misuraMinimaCm != null ? `Min ${s.misuraMinimaCm} cm` : 'Nessuna minima'} evidenza={s.misuraMinimaCm != null} />
+                <Etichetta testo={s.protetta ? 'Protetta' : s.misuraMinimaCm != null ? `Min ${s.misuraMinimaCm} cm` : 'Nessuna minima'} evidenza={s.misuraMinimaCm != null || !!s.protetta} />
                 {s.mesiMigliori?.includes(mese) && <Etichetta testo="In stagione" stagione />}
               </div>
             </div>
@@ -241,12 +241,22 @@ export function SchedaSpecie({ id, stato }: { id?: string; stato: StatoGruppo })
           <div>
             <div style={{ fontSize: '28px', fontWeight: 650, letterSpacing: '-0.5px' }}>{s.nome}</div>
             {s.scientifico && <div class="tenue" style={{ fontSize: '17px', fontStyle: 'italic' }}>{s.scientifico}</div>}
+            {altriNomi(s).length > 0 && <div class="tenue" style={{ fontSize: '15px', marginTop: '2px' }}>Detta anche: {altriNomi(s).join(', ')}</div>}
             {s.descrizione && <p style={{ margin: '8px 0 0', fontSize: '17px' }}>{s.descrizione}</p>}
           </div>
 
+          {(s.protetta || s.regole) && <div class="avviso-scheda regole">
+            <strong>{s.protetta ? 'Specie protetta' : 'Regole'}</strong>
+            <span>{s.regole ?? 'Non si può tenere: va liberata subito.'}</span>
+          </div>}
+          {s.attenzione && <div class="avviso-scheda attenzione">
+            <strong>Attenzione</strong>
+            <span>{s.attenzione}</span>
+          </div>}
+
           <div class="vetro scheda">
             <div class="riga" style={{ alignItems: 'flex-start' }}>
-              <Dato etichetta="Misura minima" valore={misuraMinimaTesto(s)} evidenza={s.misuraMinimaCm != null} />
+              <Dato etichetta="Misura minima" valore={misuraMinimaTesto(s)} evidenza={s.misuraMinimaCm != null || !!s.protetta} />
               <Dato etichetta="Taglia comune" valore={tagliaComuneTesto(s) ?? '—'} />
             </div>
             {pesoTipicoTesto(s) && <><hr class="divisore" /><Dato etichetta="Peso tipico" valore={pesoTipicoTesto(s)!} /></>}

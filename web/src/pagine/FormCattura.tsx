@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
-import { SPECIE_SCONOSCIUTA, specieDa, tutteLeSpecie, urlFoto, type Specie } from '../dati/catalogo'
+import { avvisoProtetta, SPECIE_SCONOSCIUTA, specieDa, tutteLeSpecie, urlFoto, type Specie } from '../dati/catalogo'
 import { comprimiFoto, luoghiRecenti, mieCatture, privatiDi, salvaCattura, type Bozza } from '../dati/catture'
 import type { CatturaGruppo, StatoGruppo } from '../dati/gruppo'
 import { avvisoLimite, pesoStimatoKg, testoPeso } from '../dati/peso'
@@ -353,6 +353,7 @@ export function FormCattura({ stato, id }: { stato: StatoGruppo; id?: string }) 
             </div>
             <input type="checkbox" checked={b.rilasciati} onChange={(e) => cambia({ rilasciati: e.currentTarget.checked })} />
           </label>}
+          {!senza && avvisoProtetta(specie, b.rilasciati) && <Avviso testo={avvisoProtetta(specie, b.rilasciati)!} />}
           <label>
             <span class="etichetta">Note</span>
             <textarea class="campo" value={b.note} onInput={(e) => cambia({ note: e.currentTarget.value })} />

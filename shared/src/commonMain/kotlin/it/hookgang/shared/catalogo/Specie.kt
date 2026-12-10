@@ -41,6 +41,12 @@ data class Specie(
     val pesoLunghezza: PesoLunghezza? = null,
     /** null = nessuna misura minima di legge. */
     val misuraMinimaCm: Int? = null,
+    /** Specie protetta: non si può tenere, va liberata. */
+    val protetta: Boolean = false,
+    /** Regole speciali oltre la misura minima (protezione, limiti di numero, fermi), a parole. */
+    val regole: String? = null,
+    /** Pericoli quando la si maneggia o la si mangia (spine, veleno, denti) e cosa fare. */
+    val attenzione: String? = null,
     val habitat: String? = null,
     /** Descrizione a parole del periodo migliore. */
     val periodo: String? = null,
@@ -64,6 +70,14 @@ data class Specie(
             else -> tagliaMaxCm?.let { "max ~$it cm" }
         }
 
+    /** Nomi alternativi da mostrare: senza i plurali (tordi, branzini) e i doppioni del nome. */
+    val altriNomi: List<String>
+        get() {
+            fun radice(t: String) = t.lowercase().trim().split(' ').filter { it.isNotEmpty() }.joinToString(" ") { it.dropLast(1) }
+            val visti = mutableSetOf(radice(nome))
+            return alias.filter { visti.add(radice(it)) }
+        }
+
     val misuraMinimaTesto: String
-        get() = misuraMinimaCm?.let { "$it cm" } ?: "Nessuna"
+        get() = if (protetta) "Protetta: si libera" else misuraMinimaCm?.let { "$it cm" } ?: "Nessuna"
 }

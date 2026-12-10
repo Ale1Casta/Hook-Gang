@@ -23,6 +23,7 @@ import it.hookgang.shared.catalogo.cerca
 import it.hookgang.shared.diario.BozzaCattura
 import it.hookgang.shared.diario.DiarioRepository
 import it.hookgang.shared.diario.avvisoSottoMisura
+import it.hookgang.shared.diario.avvisoProtetta
 import it.hookgang.shared.diario.Cattura
 import it.hookgang.shared.diario.Peso
 import it.hookgang.shared.diario.pesoStimatoKg
@@ -74,6 +75,7 @@ data class FormUi(
     val mancaFoto: Boolean get() = sconosciuta && bozza.fotoPath == null
     val puoSalvare: Boolean get() = caricato && !salvataggio && !fotoInCaricamento && bozza.errore() == null && !mancaFoto
     val avvisoMisura: String? get() = avvisoSottoMisura(specie, bozza.lunghezzaCm)
+    val avvisoProtetta: String? get() = if (senzaCatture) null else avvisoProtetta(specie, bozza.rilasciati)
     /** "circa 0,35 kg" stimati dalla misura, se il peso non è stato scritto. */
     val stimaPeso: String? get() {
         if (bozza.pesoKg != null) return null

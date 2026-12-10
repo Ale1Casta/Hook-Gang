@@ -16,6 +16,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.Gavel
+import androidx.compose.material.icons.outlined.Warning
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import it.hookgang.app.ui.tema.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -100,15 +105,41 @@ private fun ContenutoScheda(specie: Specie, urlFoto: String?, sezioneFinale: @Co
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+                if (specie.altriNomi.isNotEmpty()) {
+                    Text(
+                        "Detta anche: " + specie.altriNomi.joinToString(", "),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 specie.descrizione?.let {
                     Spacer(Modifier.height(8.dp))
                     Text(it, style = MaterialTheme.typography.bodyLarge)
                 }
             }
 
+            if (specie.protetta || specie.regole != null) {
+                Avviso(
+                    titolo = if (specie.protetta) "Specie protetta" else "Regole",
+                    testo = specie.regole ?: "Non si può tenere: va liberata subito.",
+                    contenitore = MaterialTheme.colorScheme.errorContainer,
+                    colore = MaterialTheme.colorScheme.onErrorContainer,
+                    icona = Icons.Outlined.Gavel,
+                )
+            }
+            specie.attenzione?.let {
+                Avviso(
+                    titolo = "Attenzione",
+                    testo = it,
+                    contenitore = MaterialTheme.colorScheme.tertiaryContainer,
+                    colore = MaterialTheme.colorScheme.onTertiaryContainer,
+                    icona = Icons.Outlined.Warning,
+                )
+            }
+
             Riquadro {
                 Row(Modifier.fillMaxWidth()) {
-                    Dato("Misura minima", specie.misuraMinimaTesto, Modifier.weight(1f), evidenza = specie.misuraMinimaCm != null)
+                    Dato("Misura minima", specie.misuraMinimaTesto, Modifier.weight(1f), evidenza = specie.misuraMinimaCm != null || specie.protetta)
                     Dato("Taglia comune", specie.tagliaComuneTesto ?: "—", Modifier.weight(1f))
                 }
                 specie.pesoTipicoTesto?.let {
@@ -162,6 +193,21 @@ private fun Sezione(titolo: String, contenuto: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(titolo, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
         contenuto()
+    }
+}
+
+@Composable
+private fun Avviso(titolo: String, testo: String, contenitore: Color, colore: Color, icona: ImageVector) {
+    Card(colors = CardDefaults.cardColors(containerColor = contenitore), modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(14.dp)) {
+            Icon(icona, null, tint = colore, modifier = Modifier.padding(top = 2.dp))
+            Spacer(Modifier.width(12.dp))
+            Column {
+                Text(titolo, style = MaterialTheme.typography.titleSmall, color = colore)
+                Spacer(Modifier.height(2.dp))
+                Text(testo, style = MaterialTheme.typography.bodyMedium, color = colore)
+            }
+        }
     }
 }
 

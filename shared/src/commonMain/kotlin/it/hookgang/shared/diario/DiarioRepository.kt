@@ -45,6 +45,12 @@ fun avvisoSottoMisura(specie: Specie?, lunghezzaCm: Double?): String? {
     return "Sotto misura: per ${specie.nome.lowercase()} la minima è $minima cm. Va liberato subito."
 }
 
+/** Messaggio da mostrare se la specie è protetta e non è segnata come rilasciata. */
+fun avvisoProtetta(specie: Specie?, rilasciati: Boolean): String? {
+    if (specie?.protetta != true || rilasciati) return null
+    return "${specie.nome} è una specie protetta: non si può tenere, va liberata subito. Segna la cattura come rilasciata."
+}
+
 /** Uscita senza catture: numero 0 e nessuna specie. */
 val BozzaCattura.senzaCatture: Boolean get() = numero == 0
 
