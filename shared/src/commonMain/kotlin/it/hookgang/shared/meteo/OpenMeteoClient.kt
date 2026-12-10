@@ -73,7 +73,8 @@ class OpenMeteoClient(
 
     companion object {
         private val json = Json { ignoreUnknownKeys = true }
-        const val VARIABILI_METEO = "temperature_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl"
+        const val VARIABILI_METEO = "temperature_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl," +
+            "weather_code,precipitation,precipitation_probability,is_day"
         const val VARIABILI_MARE = "wave_height,wave_direction,wave_period,sea_surface_temperature,sea_level_height_msl"
 
         /** Unisce le due risposte per orario. Pubblica per i test. */
@@ -95,6 +96,10 @@ class OpenMeteoClient(
                     periodoOnde = j?.let { s?.d("wave_period", it) },
                     tempAcqua = j?.let { s?.d("sea_surface_temperature", it) },
                     livelloMare = j?.let { s?.d("sea_level_height_msl", it) },
+                    codiceTempo = m.d("weather_code", i)?.toInt(),
+                    pioggiaMm = m.d("precipitation", i),
+                    probPioggia = m.d("precipitation_probability", i)?.toInt(),
+                    diGiorno = m.d("is_day", i)?.let { it > 0.5 },
                 )
             }
             val offset = (meteo["utc_offset_seconds"] as? JsonPrimitive)?.intOrNull ?: 0

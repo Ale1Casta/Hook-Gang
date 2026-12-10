@@ -11,6 +11,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.unit.sp
+import it.hookgang.shared.meteo.Tempo
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -243,12 +246,23 @@ private fun Pianificazione(ui: MeteoUi, p: PrevisioneMeteo) {
                 )
             }
             GraficoIndice(giorno.indice, sel) { oraScelta = it }
-            v?.motivi?.takeIf { it.isNotEmpty() }?.let { motivi ->
-                Text(
-                    motivi.joinToString(" · ") { it.testo }.replaceFirstChar { it.uppercase() },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            // Il testo dei motivi cambia lunghezza da un'ora all'altra: lo spazio è quello del più lungo
+            // della giornata (gli altri ci sono ma invisibili), così trascinando sui grafici qui sotto la
+            // pagina non salta su e giù.
+            val testiMotivi = giorno.indice.map { voce ->
+                voce.motivi.joinToString(" · ") { it.testo }.replaceFirstChar { it.uppercase() }
+            }
+            if (testiMotivi.any { it.isNotEmpty() }) {
+                Box {
+                    testiMotivi.forEachIndexed { i, t ->
+                        Text(
+                            t,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.alpha(if (i == sel) 1f else 0f),
+                        )
+                    }
+                }
             }
         }
 
@@ -316,11 +330,14 @@ private fun SchedaGiorno(g: Giorno, oggi: LocalDate, scelto: Boolean, onClick: (
                 Text("${g.massimo}", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = testoIndice(g.massimo))
             }
             val vento = g.ore.mapNotNull { it.ventoKn }.maxOrNull()
+            val zona = Formati.zona()
+            val tempo = Tempo.delGiorno(g.ore) { Instant.ofEpochSecond(it.t).atZone(zona).hour }
             Spacer(Modifier.height(4.dp))
             Text(
-                vento?.let { "%.0f kn".format(it) } ?: "",
+                listOfNotNull(Tempo.emoji(tempo), vento?.let { "%.0f kn".format(it) }).joinToString(" "),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
             )
         }
     }
@@ -380,6 +397,10 @@ private fun Grafici(ore: List<OraMeteo>, maree: List<EventoMarea>, haMare: Boole
         "Vento (nodi)", ore, { it.ventoKn }, { "%.0f kn".format(it) }, c.primary, sel, onSel,
         secondario = { it.raffiche }, etichettaSecondario = "raffiche", daZero = true,
     )
+    GraficoOrario(
+        "Probabilità di pioggia", ore, { o -> o.probPioggia?.toDouble() }, { "%.0f%%".format(it) }, c.primary, sel, onSel,
+        daZero = true,
+    )
     if (haMare) {
         GraficoOrario("Onde (m)", ore, { it.onde }, { "%.1f m".format(Locale.ITALIAN, it) }, c.secondary, sel, onSel, daZero = true)
         val segni = maree.map { m ->
@@ -410,6 +431,25 @@ private fun Riepilogo(p: PrevisioneMeteo, o: OraMeteo, adesso: Boolean) {
                 if (adesso) "Adesso" else "${Formati.giornoLungo(ms)}, ${Formati.ora(ms)}",
                 style = MaterialTheme.typography.labelLarge,
             )
+            // Tipo di tempo: riga sempre presente (anche senza dato) perché la scheda non cambi altezza.
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    Tempo.emoji(o.codiceTempo, o.diGiorno ?: true) ?: "—",
+                    fontSize = 30.sp,
+                    modifier = Modifier.width(36.dp),
+                    textAlign = TextAlign.Center,
+                )
+                Spacer(Modifier.width(12.dp))
+                Column {
+                    Text(Tempo.descrizione(o.codiceTempo) ?: "—", style = MaterialTheme.typography.titleMedium, maxLines = 1)
+                    Text(
+                        pioggiaTesto(o) ?: "Pioggia: —",
+                        style = MaterialTheme.typography.bodyMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     Icons.Outlined.Navigation,
@@ -494,6 +534,15 @@ fun nomeVento(gradi: Int): String {
         "S · Ostro", "SO · Libeccio", "O · Ponente", "NO · Maestrale",
     )
     return nomi[(((gradi % 360) + 360 + 22) % 360) / 45]
+}
+
+/** "Pioggia 40% · 0,5 mm", o null se Open-Meteo non ha il dato. */
+private fun pioggiaTesto(o: OraMeteo): String? {
+    if (o.probPioggia == null && o.pioggiaMm == null) return null
+    return "Pioggia " + listOfNotNull(
+        o.probPioggia?.let { "$it%" },
+        o.pioggiaMm?.takeIf { it > 0 }?.let { "%.1f mm".format(Locale.ITALIAN, it) },
+    ).joinToString(" · ")
 }
 
 private fun segno(v: Double) = "%s%.2f".format(Locale.ITALIAN, if (v > 0) "+" else "", v)

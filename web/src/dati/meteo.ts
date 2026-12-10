@@ -18,6 +18,13 @@ export interface OraMeteo {
   tempAcqua: number | null
   /** Livello del mare in metri, marea più effetto della pressione. */
   livelloMare: number | null
+  /** Codice WMO del tempo (vedi tempo.ts). Manca nelle previsioni salvate prima di questa versione. */
+  codiceTempo?: number | null
+  /** Pioggia nell'ora, in mm. */
+  pioggiaMm?: number | null
+  /** Probabilità di pioggia, 0–100. */
+  probPioggia?: number | null
+  diGiorno?: boolean | null
 }
 
 export type TipoMarea = 'ALTA' | 'BASSA'
@@ -87,7 +94,7 @@ export function trovaMaree(ore: OraMeteo[], ampiezzaMinima = 0.05): EventoMarea[
   return estremi
 }
 
-const VARIABILI_METEO = 'temperature_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl'
+const VARIABILI_METEO = 'temperature_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,weather_code,precipitation,precipitation_probability,is_day'
 const VARIABILI_MARE = 'wave_height,wave_direction,wave_period,sea_surface_temperature,sea_level_height_msl'
 
 async function richiesta(url: string, lat: number, lon: number, passati: number, futuri: number, variabili: string) {
@@ -127,6 +134,10 @@ export async function scarica(lat: number, lon: number, passati = 0, futuri = 3)
       periodoOnde: v(s, 'wave_period', j),
       tempAcqua: v(s, 'sea_surface_temperature', j),
       livelloMare: v(s, 'sea_level_height_msl', j),
+      codiceTempo: v(m, 'weather_code', i),
+      pioggiaMm: v(m, 'precipitation', i),
+      probPioggia: v(m, 'precipitation_probability', i),
+      diGiorno: v(m, 'is_day', i) == null ? null : v(m, 'is_day', i)! > 0.5,
     }
   })
   return { lat, lon, utcOffsetSec: meteo.utc_offset_seconds ?? 0, ore, maree: trovaMaree(ore), scaricata: Date.now() }

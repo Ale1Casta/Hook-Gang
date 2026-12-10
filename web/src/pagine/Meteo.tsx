@@ -2,6 +2,7 @@ import L from 'leaflet'
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { aggiornaPesi, calcolaIndice, MALUS, momentiMigliori, TESTO_MOTIVO, type Finestra, type VoceIndice } from '../dati/indice'
 import { haMare, previsione, statoMarea, tendenzaPressione, type OraMeteo, type PrevisioneMeteo } from '../dati/meteo'
+import { emojiTempo, descrizioneTempo, pioggiaTesto, tempoDelGiorno } from '../dati/tempo'
 import { eliminaSpot, salvaSpot, tuttiGliSpot, type Spot } from '../dati/spot'
 import { coloreIndice, GraficoIndice, GraficoOrario, testoIndice, type Segno } from '../grafici'
 import { iconaSegnaposto, nuovaMappa } from '../mappa'
@@ -365,7 +366,7 @@ function Pianificazione({ p, indice, offline }: { p: PrevisioneMeteo; indice: Vo
             }}>
               <div style={{ fontWeight: 500, fontSize: '14px' }}>{nome(gg.data)}</div>
               <div style={{ width: '36px', height: '36px', borderRadius: '50%', margin: '6px auto 4px', display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: '14px', background: coloreIndice(gg.massimo), color: testoIndice(gg.massimo) }}>{gg.massimo}</div>
-              <div class="piccolo tenue" style={{ fontSize: '11px' }}>{vento >= 0 ? `${n0(vento)} kn` : ''}</div>
+              <div class="piccolo tenue" style={{ fontSize: '11px', whiteSpace: 'nowrap' }}>{[emojiTempo(tempoDelGiorno(gg.ore)), vento >= 0 ? `${n0(vento)} kn` : null].filter(Boolean).join(' ')}</div>
             </button>
           )
         })}
@@ -441,6 +442,7 @@ function Grafici({ ore, maree, mare, sel, onSel }: { ore: OraMeteo[]; maree: Pre
     <>
       <GraficoOrario titolo="Vento (nodi)" ore={ore} valore={(o) => o.ventoKn} formato={(v) => `${n0(v)} kn`} coloreVar="--verde" selezionata={sel} onSeleziona={onSel}
         secondario={(o) => o.raffiche} etichettaSecondario="raffiche" daZero />
+      <GraficoOrario titolo="Probabilità di pioggia" ore={ore} valore={(o) => o.probPioggia ?? null} formato={(v) => `${n0(v)}%`} coloreVar="--verde" selezionata={sel} onSeleziona={onSel} daZero />
       {mare && <GraficoOrario titolo="Onde (m)" ore={ore} valore={(o) => o.onde} formato={(v) => `${n1(v)} m`} coloreVar="--secondario" selezionata={sel} onSeleziona={onSel} daZero />}
       {mare && <GraficoOrario titolo="Marea (livello del mare)" ore={ore} valore={(o) => o.livelloMare} formato={(v) => `${segno(v)} m`} coloreVar="--arancio" selezionata={sel} onSeleziona={onSel}
         segni={segni} formatoAsse={(v) => (v === 0 ? '0 m' : `${v > 0 ? '+' : ''}${n1(v)} m`)} />}
@@ -458,6 +460,14 @@ function Riepilogo({ p, o, adesso }: { p: PrevisioneMeteo; o: OraMeteo; adesso: 
   return (
     <div class="vetro scheda colonna" style={{ gap: '12px', background: 'var(--verde-tenue)', color: 'var(--su-verde-tenue)' }}>
       <span style={{ fontWeight: 500 }}>{adesso ? 'Adesso' : `${formato.giornoLungo(ms)}, ${formato.ora(ms)}`}</span>
+      {/* Tipo di tempo: riga sempre presente, così la scheda non cambia altezza. */}
+      <div class="riga">
+        <span style={{ fontSize: '30px', width: '36px', textAlign: 'center', lineHeight: 1 }} aria-hidden="true">{emojiTempo(o.codiceTempo, o.diGiorno ?? true) ?? '—'}</span>
+        <div>
+          <div style={{ fontSize: '17px', fontWeight: 600 }}>{descrizioneTempo(o.codiceTempo) ?? '—'}</div>
+          <div>{pioggiaTesto(o) ?? 'Pioggia: —'}</div>
+        </div>
+      </div>
       <div class="riga">
         {/* La freccia indica dove va il vento: direzione di provenienza + 180°. */}
         <svg viewBox="0 0 24 24" width="36" height="36" style={{ transform: `rotate(${((o.direzioneVento ?? 0) + 180) % 360}deg)` }} aria-hidden="true">

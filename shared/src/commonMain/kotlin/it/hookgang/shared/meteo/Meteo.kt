@@ -18,6 +18,14 @@ data class OraMeteo(
     val tempAcqua: Double? = null,
     /** Livello del mare in metri, marea più effetto della pressione. */
     val livelloMare: Double? = null,
+    /** Codice WMO del tempo (sereno, pioggia, temporale…): vedi [Tempo]. */
+    val codiceTempo: Int? = null,
+    /** Pioggia (o neve fusa) nell'ora, in mm. */
+    val pioggiaMm: Double? = null,
+    /** Probabilità di pioggia, 0–100. */
+    val probPioggia: Int? = null,
+    /** Di giorno (sole sopra l'orizzonte): serve per scegliere sole o luna nell'icona. */
+    val diGiorno: Boolean? = null,
 )
 
 @Serializable
