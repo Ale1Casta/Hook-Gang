@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'preact/hooks'
 
+// Ogni pubblicazione della web app fa comparire questo avviso a chi ha la versione precedente.
 /** Legge versione.json dal sito, senza cache: se non coincide con questa build ne è uscita una nuova. */
 async function versionePubblicata(): Promise<string | null> {
   try {
