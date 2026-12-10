@@ -24,14 +24,19 @@ export function AvvisoAggiornamento() {
 
   useEffect(() => {
     if (import.meta.env.DEV) return
+    let attesa = 0
     const controlla = async () => {
-      if (document.visibilityState !== 'visible') return
+      if (document.visibilityState !== 'visible' || attesa) return
       const v = await versionePubblicata()
-      if (v && v !== __VERSIONE__) setNuova(true)
+      if (!v || v === __VERSIONE__) return
+      // Di solito la versione nuova si installa e ricarica la pagina da sola in pochi secondi:
+      // la si fa partire subito e il popup compare solo se dopo 8 secondi la pagina è ancora la vecchia.
+      navigator.serviceWorker?.getRegistration().then((r) => r?.update()).catch(() => {})
+      attesa = window.setTimeout(() => { attesa = 0; setNuova(true) }, 8000)
     }
     controlla()
     document.addEventListener('visibilitychange', controlla)
-    return () => document.removeEventListener('visibilitychange', controlla)
+    return () => { clearTimeout(attesa); document.removeEventListener('visibilitychange', controlla) }
   }, [])
 
   const aggiornaOra = async () => {
@@ -62,7 +67,7 @@ export function AvvisoAggiornamento() {
     <div class="dialogo-fondo">
       <div class="dialogo colonna" role="alertdialog" aria-labelledby="titolo-aggiornamento">
         <b id="titolo-aggiornamento" style={{ fontSize: '18px' }}>Aggiornamento disponibile</b>
-        <span>È uscita una nuova versione di Hook Gang. Tocca «Aggiorna ora» oppure chiudi la web app e riaprila.</span>
+        <span>È uscita una nuova versione di Hook Gang. Tocca «Aggiorna ora», oppure chiudi la web app e riaprila.</span>
         <button class="bottone" disabled={inCorso} onClick={aggiornaOra}>{inCorso ? 'Aggiornamento…' : 'Aggiorna ora'}</button>
         <button class="bottone testo" onClick={() => setRimandato(true)}>Più tardi</button>
       </div>
