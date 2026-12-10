@@ -41,6 +41,10 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // La versione nuova prende il posto della vecchia appena scaricata, senza aspettare che tutte
+        // le finestre della web app vengano chiuse (se no "Aggiorna ora" ricaricava quella vecchia).
+        skipWaiting: true,
+        clientsClaim: true,
         navigateFallback: 'index.html',
         runtimeCaching: [
           {
