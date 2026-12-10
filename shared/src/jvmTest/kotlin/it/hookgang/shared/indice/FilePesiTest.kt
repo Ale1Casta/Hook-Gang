@@ -20,7 +20,10 @@ class FilePesiTest {
 
         val pesi = Json { ignoreUnknownKeys = true }.decodeFromString<PesiIndice>(testo)
         assertTrue(pesi.versione >= 1)
-        assertTrue(pesi.pesoFaseMinimo in 0.0..1.0)
+        assertTrue(pesi.versione >= 2, "i pesi della versione 1 erano della formula vecchia")
+        assertTrue(pesi.faseMinimo < pesi.faseMassimo && pesi.faseMassimo <= 100)
+        assertTrue(pesi.oraMinima in 0.0..1.0)
+        listOf(pesi.pesoTransito, pesi.pesoSorgere, pesi.pesoAlba, pesi.pesoMarea).forEach { assertTrue(it in 0.0..1.0) }
         assertTrue(pesi.sogliaCaloPressione < 0)
         assertTrue(pesi.ondeMassimeM > pesi.sogliaOndeM && pesi.ventoMassimoKn > pesi.sogliaVentoKn)
     }

@@ -132,10 +132,12 @@ l'elenco e le foto. La procedura completa (riconoscimento, foto, campi, stile) �
 
 ### Indice di attività
 
-L'indice (0–100, ora per ora) somma una base, i periodi solunari (luna al transito e al sorgere/tramonto, pesati
-con la fase), alba e tramonto e il cambio di marea; toglie punti con pressione in forte calo, mare mosso e vento
-forte. Tutti i numeri sono in `config/indice.json`: cambia i valori, aumenta `versione`, controlla con
-`./gradlew :shared:jvmTest`, commit e push.
+L'indice (0–100, ora per ora) parte dal valore del giorno, che viene dalla fase lunare come nelle tabelle solunari
+(alto vicino a luna nuova e piena, basso ai quarti) con un piccolo aggiustamento per l'ampiezza della marea. Le ore
+ne prendono una parte: le ore morte circa il 40%, quelle con luna al transito o al sorgere/tramonto, alba o tramonto
+e cambio di marea fino al valore pieno (i periodi si combinano senza superarlo). Pressione in forte calo, mare mosso
+e vento forte tolgono punti. Tutti i numeri sono in `config/indice.json`: cambia i valori, aumenta `versione`,
+controlla con `./gradlew :shared:jvmTest`, commit e push.
 
 ### Compilare
 
@@ -147,7 +149,8 @@ App Android (serve il JDK di Android Studio):
 ```
 
 Per pubblicare una versione nuova: aumenta `versionCode` e `versionName` in `androidApp/build.gradle.kts`,
-compila la release e copiala in `download/HookGang.apk`, poi commit e push.
+poi `./gradlew :androidApp:pubblicaApk` (copia l'APK in `download/` e aggiorna `download/versione-app.json`,
+che fa comparire l'avviso di aggiornamento nelle app installate), poi commit e push.
 
 Web app:
 

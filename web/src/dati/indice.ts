@@ -2,18 +2,21 @@ import { CATALOGO_URL } from '../config'
 import { eventi, faseLunare, type EventoAstro, type TipoAstro } from './astro'
 import { oraVicina, tendenzaPressione, type EventoMarea, type PrevisioneMeteo } from './meteo'
 
-/** Pesi dell'indice: config/indice.json su GitHub (gli stessi dell'app Android). */
+/** Pesi dell'indice: config/indice.json su GitHub (gli stessi dell'app Android, vedi PesiIndice). */
 export interface PesiIndice {
   versione: number
-  base: number
-  transitoLuna: number
+  faseMassimo: number
+  faseMinimo: number
+  esponenteFase: number
+  bonusMarea: number
+  oraMinima: number
+  pesoTransito: number
   durataTransitoMin: number
-  sorgereTramontoLuna: number
+  pesoSorgere: number
   durataSorgereMin: number
-  pesoFaseMinimo: number
-  albaTramonto: number
+  pesoAlba: number
   durataAlbaMin: number
-  cambioMarea: number
+  pesoMarea: number
   durataMareaMin: number
   malusPressione: number
   sogliaCaloPressione: number
@@ -26,14 +29,18 @@ export interface PesiIndice {
 }
 
 const PREDEFINITI: PesiIndice = {
-  versione: 1, base: 10, transitoLuna: 40, durataTransitoMin: 120, sorgereTramontoLuna: 20, durataSorgereMin: 60,
-  pesoFaseMinimo: 0.6, albaTramonto: 20, durataAlbaMin: 120, cambioMarea: 20, durataMareaMin: 120,
+  versione: 2, faseMassimo: 95, faseMinimo: 25, esponenteFase: 1.5, bonusMarea: 8, oraMinima: 0.4,
+  pesoTransito: 0.9, durataTransitoMin: 120, pesoSorgere: 0.6, durataSorgereMin: 60, pesoAlba: 0.6, durataAlbaMin: 120,
+  pesoMarea: 0.5, durataMareaMin: 120,
   malusPressione: 15, sogliaCaloPressione: -3, malusOnde: 20, sogliaOndeM: 1.5, ondeMassimeM: 2.5,
   malusVento: 15, sogliaVentoKn: 18, ventoMassimoKn: 30,
 }
 
+/** Pesi salvati: quelli della formula vecchia (versione 1) non valgono più. */
+const validi = (o: Partial<PesiIndice>) => ((o.versione ?? 0) >= 2 ? { ...PREDEFINITI, ...o } : PREDEFINITI)
+
 let pesi: PesiIndice = (() => {
-  try { return { ...PREDEFINITI, ...JSON.parse(localStorage.getItem('pesi-indice') ?? '{}') } } catch { return PREDEFINITI }
+  try { return validi(JSON.parse(localStorage.getItem('pesi-indice') ?? '{}')) } catch { return PREDEFINITI }
 })()
 export const pesiAttuali = () => pesi
 
@@ -43,7 +50,7 @@ export async function aggiornaPesi(): Promise<boolean> {
     const r = await fetch(CATALOGO_URL.replace('/catalogo/', '/config/') + 'indice.json', { cache: 'no-cache' })
     if (!r.ok) return false
     const testo = await r.text()
-    const nuovi = { ...PREDEFINITI, ...JSON.parse(testo) }
+    const nuovi = validi(JSON.parse(testo))
     const cambiati = JSON.stringify(nuovi) !== JSON.stringify(pesi)
     pesi = nuovi
     localStorage.setItem('pesi-indice', testo)
@@ -82,36 +89,72 @@ function forma(distanzaMin: number, durataMin: number): number {
 
 const limita = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
 
-/** Indice di attività del pesce, copia di IndiceAttivita.kt. */
+const MESE_LUNARE = 29.530588
+
+/** "molto alta", "alta", "media" o "bassa". */
+export const livello = (v: number) => (v >= 80 ? 'molto alta' : v >= 60 ? 'alta' : v >= 40 ? 'media' : 'bassa')
+
+/** Giorni che mancano (o sono passati) alla luna nuova o piena più vicina. */
+export function giorniDaSizigia(ms: number): number {
+  const f = faseLunare(ms)
+  return Math.min(f, Math.abs(f - 0.5), 1 - f) * MESE_LUNARE
+}
+
+/** Valore del giorno dalla sola fase lunare. */
+export function valoreFase(ms: number, w: PesiIndice = pesi): number {
+  const quarto = MESE_LUNARE / 4
+  const d = Math.min(giorniDaSizigia(ms), quarto)
+  const forma = Math.pow((1 + Math.cos((Math.PI * d) / quarto)) / 2, w.esponenteFase)
+  return w.faseMinimo + (w.faseMassimo - w.faseMinimo) * forma
+}
+
+/**
+ * Indice di attività del pesce, copia di IndiceAttivita.kt: il valore del giorno viene dalla fase
+ * lunare (più l'ampiezza della marea), le ore ne prendono una parte secondo i periodi favorevoli.
+ */
 export function calcolaIndice(p: PrevisioneMeteo, w: PesiIndice = pesi): VoceIndice[] {
   if (p.ore.length === 0) return []
   const margine = 4 * 3600_000
   const ev = eventi(p.ore[0].t * 1000 - margine, p.ore[p.ore.length - 1].t * 1000 + margine, p.lat, p.lon)
-  return p.ore.map((o) => voce(o.t, p, ev, p.maree, w))
+
+  const chiaveGiorno = (tSec: number) => Math.floor((tSec + p.utcOffsetSec) / 86_400)
+  const ampiezze = p.maree.slice(1).map((b, i) => ({ t: b.t, a: Math.abs(b.livello - p.maree[i].livello) }))
+  const media = ampiezze.length ? ampiezze.reduce((s, x) => s + x.a, 0) / ampiezze.length : 0
+  const giorni = new Map<number, number>()
+  const giorno = (tSec: number) => {
+    const k = chiaveGiorno(tSec)
+    let v = giorni.get(k)
+    if (v == null) {
+      v = valoreFase((k * 86_400 - p.utcOffsetSec + 12 * 3600) * 1000, w)
+      const delGiorno = ampiezze.filter((x) => chiaveGiorno(x.t) === k).map((x) => x.a)
+      if (media > 0.02 && delGiorno.length) v += w.bonusMarea * limita((Math.max(...delGiorno) / media - 1) / 0.5, -1, 1)
+      v = limita(v, 0, 100)
+      giorni.set(k, v)
+    }
+    return v
+  }
+  return p.ore.map((o) => voce(o.t, giorno(o.t), p, ev, p.maree, w))
 }
 
-function voce(tSec: number, p: PrevisioneMeteo, ev: EventoAstro[], maree: EventoMarea[], w: PesiIndice): VoceIndice {
+function voce(tSec: number, valoreGiorno: number, p: PrevisioneMeteo, ev: EventoAstro[], maree: EventoMarea[], w: PesiIndice): VoceIndice {
   const centroMs = tSec * 1000 + 30 * 60_000
   const motivi: Motivo[] = []
   const vicinanza = (tipi: TipoAstro[], durataMin: number) =>
     Math.max(0, ...ev.filter((e) => tipi.includes(e.tipo)).map((e) => forma(Math.abs(e.t - centroMs) / 60_000, durataMin)))
 
-  const fase = faseLunare(centroMs)
-  const pesoFase = w.pesoFaseMinimo + (1 - w.pesoFaseMinimo) * Math.abs(Math.cos(2 * Math.PI * fase))
   const transito = vicinanza(['LUNA_TRANSITO_SUP', 'LUNA_TRANSITO_INF'], w.durataTransitoMin)
   const sorgere = vicinanza(['LUNA_SORGE', 'LUNA_TRAMONTA'], w.durataSorgereMin)
-  const solunare = Math.max(transito * w.transitoLuna, sorgere * w.sorgereTramontoLuna) * pesoFase
+  const sole = vicinanza(['ALBA', 'TRAMONTO'], w.durataAlbaMin)
+  const marea = Math.max(0, ...maree.map((m) => forma(Math.abs(m.t * 1000 - centroMs) / 60_000, w.durataMareaMin)))
   if (transito >= 0.5) motivi.push('TRANSITO_LUNA')
   else if (sorgere >= 0.5) motivi.push('SORGERE_LUNA')
-  if (solunare > 0 && pesoFase >= 0.9 && (transito >= 0.5 || sorgere >= 0.5)) motivi.push('LUNA_NUOVA_PIENA')
-
-  const sole = vicinanza(['ALBA', 'TRAMONTO'], w.durataAlbaMin)
+  if ((transito >= 0.5 || sorgere >= 0.5) && giorniDaSizigia(centroMs) <= 2.5) motivi.push('LUNA_NUOVA_PIENA')
   if (sole >= 0.5) motivi.push('ALBA_TRAMONTO')
-
-  const marea = Math.max(0, ...maree.map((m) => forma(Math.abs(m.t * 1000 - centroMs) / 60_000, w.durataMareaMin)))
   if (marea >= 0.5) motivi.push('CAMBIO_MAREA')
 
-  let punti = w.base + solunare + sole * w.albaTramonto + marea * w.cambioMarea
+  // I periodi favorevoli si combinano: insieme si avvicinano al valore pieno del giorno senza superarlo.
+  const favorevole = 1 - (1 - w.pesoTransito * transito) * (1 - w.pesoSorgere * sorgere) * (1 - w.pesoAlba * sole) * (1 - w.pesoMarea * marea)
+  let punti = valoreGiorno * (w.oraMinima + (1 - w.oraMinima) * favorevole)
 
   const ora = oraVicina(p, tSec)
   const calo = tendenzaPressione(p, tSec)
@@ -134,7 +177,8 @@ function voce(tSec: number, p: PrevisioneMeteo, ev: EventoAstro[], maree: Evento
 export function momentiMigliori(voci: VoceIndice[], quante = 3): Finestra[] {
   if (voci.length === 0) return []
   const massimo = Math.max(...voci.map((v) => v.valore))
-  const soglia = Math.max(massimo - 15, 25)
+  // Le ore che arrivano all'80% del massimo del giorno.
+  const soglia = Math.max(Math.round(massimo * 0.8), 25)
   if (massimo < 25) return []
   const fasce: VoceIndice[][] = []
   let corrente: VoceIndice[] = []

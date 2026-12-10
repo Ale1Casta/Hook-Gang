@@ -1,6 +1,6 @@
 import L from 'leaflet'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks'
-import { aggiornaPesi, calcolaIndice, MALUS, momentiMigliori, TESTO_MOTIVO, type Finestra, type VoceIndice } from '../dati/indice'
+import { aggiornaPesi, calcolaIndice, livello, MALUS, momentiMigliori, TESTO_MOTIVO, type Finestra, type VoceIndice } from '../dati/indice'
 import { haMare, previsione, statoMarea, tendenzaPressione, type OraMeteo, type PrevisioneMeteo } from '../dati/meteo'
 import { episodioForte, mareAgitato, precedenti, sullaCosta, TESTO_COSTA, tipoCosta, titoloEpisodio, type Episodio, type Precedenti } from '../dati/condizioni'
 import { emojiTempo, descrizioneTempo, pioggiaTesto, tempoDelGiorno } from '../dati/tempo'
@@ -425,7 +425,7 @@ function Pianificazione({ p, indice, offline }: { p: PrevisioneMeteo; indice: Vo
       <Grafici ore={g.ore} maree={maree} mare={haMare(p)} sel={sel} onSel={setOraScelta} />
 
       <p class="piccolo tenue" style={{ margin: '0' }}>
-        L'indice segue la teoria solunare (luna al transito, sorgere e tramonto, fase) corretta con alba, tramonto, cambio di marea, pressione, onde e vento. Non è una legge scientifica: è un aiuto per scegliere l'ora. I pesi si regolano nel file config/indice.json del progetto.
+        L'indice segue la teoria solunare: il valore del giorno dipende dalla fase lunare (alto vicino a luna nuova e piena, basso ai quarti), le ore migliori sono quelle con luna al transito o al sorgere e tramonto, alba, tramonto e cambio di marea; pressione in calo, onde e vento tolgono punti. Non è una legge scientifica: è un aiuto per scegliere giorno e ora. I pesi si regolano nel file config/indice.json del progetto.
       </p>
       <p class="piccolo tenue" style={{ margin: '0' }}>
         Dati meteo e mare Open-Meteo. Il livello del mare include marea e pressione su una griglia di circa 8 km: va bene per scegliere l'ora, non per la navigazione.
@@ -438,7 +438,10 @@ function Pianificazione({ p, indice, offline }: { p: PrevisioneMeteo; indice: Vo
 function MomentiMigliori({ g, onScegli }: { g: Giorno; onScegli: (f: Finestra) => void }) {
   return (
     <div class="vetro scheda colonna" style={{ gap: '10px', background: 'var(--secondario-tenue)', color: 'var(--su-secondario-tenue)' }}>
-      <span style={{ fontWeight: 500, fontSize: '15px' }}>Momenti migliori · {formato.giornoLungo(g.ore[0].t * 1000)}</span>
+      <div>
+        <div style={{ fontWeight: 500, fontSize: '15px' }}>Momenti migliori · {formato.giornoLungo(g.ore[0].t * 1000)}</div>
+        <div>Attività del giorno: {livello(g.massimo)} ({g.massimo}/100)</div>
+      </div>
       {g.migliori.length === 0 && <span>Giornata debole: nessuna fascia sopra la media.</span>}
       {g.migliori.map((f) => {
         const positivi = f.motivi.filter((m) => !MALUS.includes(m))

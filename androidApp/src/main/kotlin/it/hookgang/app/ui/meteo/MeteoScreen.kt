@@ -311,9 +311,10 @@ private fun Pianificazione(ui: MeteoUi, p: PrevisioneMeteo) {
         Grafici(giorno.ore, maree, p.haMare, sel) { oraScelta = it }
 
         Text(
-            "L'indice segue la teoria solunare (luna al transito, sorgere e tramonto, fase) corretta con alba, tramonto, " +
-                "cambio di marea, pressione, onde e vento. Non è una legge scientifica: è un aiuto per scegliere l'ora. " +
-                "I pesi si regolano nel file config/indice.json del progetto.",
+            "L'indice segue la teoria solunare: il valore del giorno dipende dalla fase lunare (alto vicino a luna nuova " +
+                "e piena, basso ai quarti), le ore migliori sono quelle con luna al transito o al sorgere e tramonto, alba, " +
+                "tramonto e cambio di marea; pressione in calo, onde e vento tolgono punti. Non è una legge scientifica: " +
+                "è un aiuto per scegliere giorno e ora. I pesi si regolano nel file config/indice.json del progetto.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -374,7 +375,13 @@ private fun MomentiMigliori(g: Giorno, onScegli: (it.hookgang.shared.indice.Fine
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Momenti migliori · ${Formati.giornoLungo(g.ore.first().t * 1000)}", style = MaterialTheme.typography.titleSmall)
+            Column {
+                Text("Momenti migliori · ${Formati.giornoLungo(g.ore.first().t * 1000)}", style = MaterialTheme.typography.titleSmall)
+                Text(
+                    "Attività del giorno: ${IndiceAttivita.livello(g.massimo)} (${g.massimo}/100)",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
             if (g.migliori.isEmpty()) {
                 Text("Giornata debole: nessuna fascia sopra la media.", style = MaterialTheme.typography.bodyMedium)
             }

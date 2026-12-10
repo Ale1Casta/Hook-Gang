@@ -43,7 +43,7 @@ class IndiceAttivitaTest {
         val t = inizio + 10 * 3600
         val senza = IndiceAttivita.calcola(previsione()).first { it.t == t }
         val con = IndiceAttivita.calcola(previsione(maree = listOf(EventoMarea(t + 1800, TipoMarea.ALTA, 0.3)))).first { it.t == t }
-        assertEquals(senza.valore + 20, con.valore)
+        assertTrue(con.valore > senza.valore)
         assertTrue(Motivo.CAMBIO_MAREA in con.motivi)
     }
 
@@ -65,8 +65,30 @@ class IndiceAttivitaTest {
 
     @Test
     fun pesiPersonalizzati() {
-        val senzaLuna = PesiIndice(base = 50.0, transitoLuna = 0.0, sorgereTramontoLuna = 0.0, albaTramonto = 0.0, cambioMarea = 0.0)
-        assertTrue(IndiceAttivita.calcola(previsione(), senzaLuna).all { it.valore == 50 })
+        // Fase che non conta e nessun periodo favorevole: ogni ora vale metà del giorno.
+        val piatto = PesiIndice(faseMassimo = 60.0, faseMinimo = 60.0, oraMinima = 0.5, pesoTransito = 0.0, pesoSorgere = 0.0, pesoAlba = 0.0, pesoMarea = 0.0)
+        assertTrue(IndiceAttivita.calcola(previsione(), piatto).all { it.valore == 30 })
+    }
+
+    @Test
+    fun ilGiornoDipendeDallaFaseLunare() {
+        // Luna nuova il 9 dicembre 2026, primo quarto il 17.
+        val lunaNuova = 1_796_817_600_000L // 9/12 12:00 UTC
+        val primoQuarto = 1_797_487_200_000L // 17/12 06:00 UTC
+        assertTrue(IndiceAttivita.valoreFase(lunaNuova) >= 90, "${IndiceAttivita.valoreFase(lunaNuova)}")
+        assertTrue(IndiceAttivita.valoreFase(primoQuarto) <= 30, "${IndiceAttivita.valoreFase(primoQuarto)}")
+        // Quattro giorni dopo la luna nuova: attività media.
+        val quattroDopo = lunaNuova + 4 * 86_400_000L
+        assertEquals("media", IndiceAttivita.livello(IndiceAttivita.valoreFase(quattroDopo).toInt()))
+    }
+
+    @Test
+    fun nessunOraSuperaIlValoreDelGiorno() {
+        val voci = IndiceAttivita.calcola(previsione(ore = 72))
+        voci.forEach { v -> assertTrue(v.valore <= IndiceAttivita.valoreFase(v.t * 1000 + 1_800_000).toInt() + 2, "${v.t}: ${v.valore}") }
+        // Le ore morte restano sotto metà del giorno, le migliori ci si avvicinano.
+        val perGiorno = voci.groupBy { it.t / 86_400 }
+        perGiorno.values.forEach { g -> assertTrue(g.maxOf { it.valore } > 2 * g.minOf { it.valore }) }
     }
 
     @Test
