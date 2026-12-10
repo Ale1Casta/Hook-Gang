@@ -92,6 +92,9 @@ altre (liste brevi su una riga, liste di frasi una per riga, indentazione di 2 s
 | `tagliaMaxCm` | taglia massima indicativa | `70` |
 | `pesoLunghezza` | coefficienti lunghezza-peso di **FishBase** (vedi sotto) | `{"a": 0.01202, "b": 3.02}` |
 | `misuraMinimaCm` | **misura minima di legge** in cm, `null` se non c'è | `20` |
+| `protetta` | `true` solo se la specie è **protetta** (non si può tenere); altrimenti ometterlo | `true` |
+| `regole` | regole speciali oltre la misura minima (protezione, limiti di numero, fermi), solo se **certe**; altrimenti ometterlo | `"Protetta dal 2026 (Convenzione di Barcellona)…"` |
+| `attenzione` | pericoli quando la si maneggia o la si mangia (spine, veleno, denti, tossine) e **cosa fare**; ometterlo se non ce ne sono di rilevanti | `"Spine velenose sulla dorsale: in caso di puntura acqua più calda possibile per 30–60 minuti"` |
 | `habitat` | fondali, profondità, dove cercarla | |
 | `periodo` | a parole, il periodo migliore | `"Ottobre–marzo"` |
 | `mesiMigliori` | numeri dei mesi migliori, 1 = gennaio | `[9, 10, 11, 12]` |
