@@ -1,6 +1,14 @@
 package it.hookgang.app.ui.gruppo
 
 import android.content.ContentValues
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Constraints
+import kotlin.math.roundToInt
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -25,17 +33,14 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -56,7 +61,6 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -73,6 +77,7 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
 import it.hookgang.app.ui.Formati
+import it.hookgang.app.ui.tema.LocalVetro
 import it.hookgang.shared.diario.Peso
 import it.hookgang.shared.gruppo.CatturaGruppo
 import it.hookgang.shared.gruppo.PostoClassifica
@@ -107,7 +112,11 @@ fun RiepilogoDialog(
         if (occupato) return
         occupato = true
         scope.launch {
-            runCatching { azione(livello.toImageBitmap().asAndroidBitmap()) }
+            runCatching {
+                // Sempre 1080 × 1920, qualunque sia la densità dello schermo.
+                val b = livello.toImageBitmap().asAndroidBitmap().copy(Bitmap.Config.ARGB_8888, false)
+                azione(Bitmap.createScaledBitmap(b, 1080, 1920, true))
+            }
                 .onFailure { Toast.makeText(contesto, "Non sono riuscito a preparare l'immagine", Toast.LENGTH_SHORT).show() }
             occupato = false
         }
@@ -116,22 +125,30 @@ fun RiepilogoDialog(
     Dialog(onDismissRequest = onChiudi, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.6f))) {
             Column(
-                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().navigationBarsPadding().padding(16.dp),
+                Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Box(Modifier.widthIn(max = 420.dp).fillMaxWidth()) {
-                    FilledTonalIconButton(onClick = onChiudi, modifier = Modifier.align(Alignment.CenterEnd)) {
-                        Icon(Icons.Outlined.Close, "Chiudi")
+                // La storia 9:16 si disegna sempre a 360 × 640 dp e si rimpicciolisce per stare nello schermo.
+                BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    val scala = minOf(maxWidth / LARGHEZZA, maxHeight / ALTEZZA)
+                    Box(Modifier.size(LARGHEZZA * scala, ALTEZZA * scala)) {
+                        Box(
+                            Modifier.requiredSize(LARGHEZZA, ALTEZZA)
+                                .graphicsLayer { scaleX = scala; scaleY = scala }
+                                .drawWithContent {
+                                    livello.record { this@drawWithContent.drawContent() }
+                                    drawLayer(livello)
+                                },
+                        ) {
+                            CartaImmagine(sel, gruppo, io, membri, catture, vm)
+                        }
+                        IconButton(
+                            onClick = onChiudi,
+                            colors = IconButtonDefaults.iconButtonColors(containerColor = Color.Black.copy(alpha = 0.35f), contentColor = Color.White),
+                            modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
+                        ) { Icon(Icons.Outlined.Close, "Chiudi") }
                     }
-                }
-                Box(
-                    Modifier.widthIn(max = 420.dp).fillMaxWidth().drawWithContent {
-                        livello.record { this@drawWithContent.drawContent() }
-                        drawLayer(livello)
-                    },
-                ) {
-                    CartaImmagine(sel, gruppo, io, membri, catture, vm)
                 }
                 Row(Modifier.widthIn(max = 420.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Button(
@@ -179,6 +196,9 @@ private suspend fun salvaInGalleria(contesto: Context, bitmap: Bitmap, nome: Str
     Toast.makeText(contesto, "Salvata in Immagini › Hook Gang", Toast.LENGTH_SHORT).show()
 }
 
+private val LARGHEZZA = 360.dp
+private val ALTEZZA = 640.dp
+
 private val ORO = Color(0xFFE2B33C)
 private val ARGENTO = Color(0xFFA9B4C2)
 private val BRONZO = Color(0xFFC98A55)
@@ -196,8 +216,9 @@ private fun CartaImmagine(
     catture: List<CatturaGruppo>,
     vm: GruppoViewModel,
 ) {
-    val scuro = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    val fondoApp = MaterialTheme.colorScheme.background
+    // Lo sfondo dei colori Material è trasparente (sotto c'è il vetro): il tema giusto lo dà LocalVetro.
+    val scuro = LocalVetro.current.scuro
+    val fondoApp = LocalVetro.current.fondo
     val testo = if (scuro) Color(0xFFEAF6F3) else MaterialTheme.colorScheme.onBackground
     val tenue = if (scuro) Color(0xFFEAF6F3).copy(alpha = 0.7f) else MaterialTheme.colorScheme.onSurfaceVariant
     val cella = if (scuro) Color.White.copy(alpha = 0.09f) else MaterialTheme.colorScheme.surfaceContainerHigh
@@ -212,34 +233,39 @@ private fun CartaImmagine(
     val n = remember(membri, catture, sel) { numeri(membri, catture, sel, vm::nomeSpecie) }
     val specie = specieDi(catture, io, sel)
     val record = remember(catture, sel, io) { if (io == null) null else Peso.piuGrande(catture.filter { it.profiloId == io && sel.contiene(it) }, vm::specie, null) }
+    // Il più grande di tutto il gruppo, con chi l'ha preso; se è il proprio basta una riga sola.
+    val recordGruppo = remember(catture, sel) { Peso.piuGrande(catture.filter { sel.contiene(it) }, vm::specie, null) }
+    val tuoAncheDelGruppo = record != null && recordGruppo?.cattura?.id == record.cattura.id
+    val righeRecord = listOfNotNull(
+        record?.let { Triple(it, if (tuoAncheDelGruppo) "Il pesce più grande del gruppo è tuo 🏆" else "Il tuo pesce più grande", null) },
+        recordGruppo?.takeIf { !tuoAncheDelGruppo }?.let { Triple(it, "Il pesce più grande del gruppo", it.cattura.nome) },
+    )
     val coloreMio = medaglia(pos, me?.totale ?: 0) ?: VERDE
 
-    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(fondo)) {
-        Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 44.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+    Box(Modifier.fillMaxSize().clip(RoundedCornerShape(24.dp)).background(fondo)) {
+        // Un blocco per riga: Storia divide tra i blocchi lo spazio che avanza.
+        Storia(Modifier.fillMaxSize().padding(start = 20.dp, end = 20.dp, top = 26.dp, bottom = 50.dp)) {
+            // In alto a sinistra: a destra, sullo schermo, c'è il bottone per chiudere.
+            Column(Modifier.padding(end = 56.dp)) {
                 Text("HOOK GANG", color = testo, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.5.sp)
-                Spacer(Modifier.weight(1f))
-                Text(gruppo, color = tenue, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 200.dp))
+                Text(gruppo, color = tenue, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            Spacer(Modifier.height(14.dp))
-            Text(
-                if (sel is Selezione.Anno) "IL TUO ANNO" else "IL TUO MESE", color = tenue, fontSize = 13.sp, letterSpacing = 1.3.sp,
-                textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
-            )
-            Text(sel.titolo, color = testo, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-            Spacer(Modifier.height(14.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(if (sel is Selezione.Anno) "IL TUO ANNO" else "IL TUO MESE", color = tenue, fontSize = 13.sp, letterSpacing = 1.3.sp)
+                Text(sel.titolo, color = testo, fontSize = 32.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+            }
+            Row(horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                 Box(contentAlignment = Alignment.Center) {
                     // Alone del colore della medaglia, come sul podio.
-                    Canvas(Modifier.requiredSize(96.dp)) {
+                    Canvas(Modifier.requiredSize(112.dp)) {
                         drawCircle(Brush.radialGradient(listOf(coloreMio.copy(alpha = 0.7f), Color.Transparent)), radius = size.minDimension / 2)
                     }
-                    FotoProfilo(me?.urlAvatar, me?.nome ?: "?", 72.dp, lerp(coloreMio, Color.White, 0.65f), coloreMio)
+                    FotoProfilo(me?.urlAvatar, me?.nome ?: "?", 80.dp, lerp(coloreMio, Color.White, 0.65f), coloreMio)
                 }
-                Spacer(Modifier.width(14.dp))
+                Spacer(Modifier.width(16.dp))
                 Column {
                     if (me != null && me.totale > 0) {
-                        Text("$pos°", color = coloreMio, fontSize = 44.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 44.sp)
+                        Text("$pos°", color = coloreMio, fontSize = 50.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 50.sp)
                         Text("posto su ${posti.size}", color = tenue, fontSize = 14.sp)
                     } else {
                         Text("Nessun pesce", color = testo, fontSize = 18.sp, fontWeight = FontWeight.Bold)
@@ -247,7 +273,6 @@ private fun CartaImmagine(
                     }
                 }
             }
-            Spacer(Modifier.height(14.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val pesci = me?.totale ?: 0
                 val numCatture = me?.catture ?: 0
@@ -257,72 +282,71 @@ private fun CartaImmagine(
                     "$specie" to "specie",
                 ).forEach { (v, t) ->
                     Column(
-                        Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(cella).padding(vertical = 10.dp),
+                        Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(cella).padding(vertical = 11.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Text(v, color = testo, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                        Text(v, color = testo, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
                         Text(t, color = tenue, fontSize = 12.sp)
                     }
                 }
             }
-            record?.let { r ->
-                Spacer(Modifier.height(10.dp))
+            righeRecord.forEach { (r, etichetta, chi) ->
                 Row(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(cella).padding(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     r.cattura.urlFoto?.let { url ->
-                        ImmagineSoftware(url, Modifier.size(width = 76.dp, height = 56.dp).clip(RoundedCornerShape(10.dp)))
+                        ImmagineSoftware(url, Modifier.size(width = 76.dp, height = 50.dp).clip(RoundedCornerShape(10.dp)))
                         Spacer(Modifier.width(12.dp))
                     }
                     Column(Modifier.weight(1f).padding(start = if (r.cattura.urlFoto == null) 6.dp else 0.dp)) {
-                        Text("Il tuo pesce più grande", color = tenue, fontSize = 12.sp)
+                        Text(etichetta, color = tenue, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(
                             "${vm.nomeSpecie(r.cattura)} · ${if (r.stimato) "circa ${Peso.testo(r.kg)}" else "${Formati.peso(r.kg)} kg"}",
                             color = testo, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         )
                         Text(
-                            listOfNotNull(r.cattura.lunghezzaCm?.let { "${Formati.numero(it)} cm" }, Formati.giornoBreve(r.cattura.dataOra)).joinToString(" · "),
-                            color = tenue, fontSize = 12.sp,
+                            listOfNotNull(chi, r.cattura.lunghezzaCm?.let { "${Formati.numero(it)} cm" }, Formati.giornoBreve(r.cattura.dataOra)).joinToString(" · "),
+                            color = tenue, fontSize = 12.sp, fontWeight = if (chi != null) FontWeight.SemiBold else FontWeight.Normal,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
             }
-            Spacer(Modifier.height(16.dp))
-            Text(
-                "Classifica di ${if (sel is Selezione.Mese) MESI[sel.mese - 1] else sel.titolo}",
-                color = testo, fontSize = 15.sp, fontWeight = FontWeight.Bold,
-            )
-            Spacer(Modifier.height(6.dp))
-            posti.forEach { p ->
-                val pp = posizioneIn(posti, p.profiloId)
-                val m = medaglia(pp, p.totale)
-                val mio = p.profiloId == io
-                Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
-                        .background(if (mio) evidenza else Color.Transparent).padding(horizontal = 8.dp, vertical = 5.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text("$pp", color = m ?: testo, fontWeight = FontWeight.Bold, fontSize = 14.sp, textAlign = TextAlign.Center, modifier = Modifier.width(18.dp))
-                    Spacer(Modifier.width(8.dp))
-                    FotoProfilo(p.urlAvatar, p.nome, 24.dp, m ?: cella, null)
-                    Spacer(Modifier.width(10.dp))
-                    Text(
-                        p.nome + if (pp == 1 && p.totale > 0) " 👑" else "",
-                        color = testo, fontSize = 14.sp, fontWeight = if (mio) FontWeight.Bold else FontWeight.Medium,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
-                    )
-                    Text("${p.totale}", color = testo, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            Column {
+                Text(
+                    "Classifica di ${if (sel is Selezione.Mese) MESI[sel.mese - 1] else sel.titolo}",
+                    color = testo, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 4.dp),
+                )
+                posti.forEach { p ->
+                    val pp = posizioneIn(posti, p.profiloId)
+                    val m = medaglia(pp, p.totale)
+                    val mio = p.profiloId == io
+                    Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
+                            .background(if (mio) evidenza else Color.Transparent).padding(horizontal = 8.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text("$pp", color = m ?: testo, fontWeight = FontWeight.Bold, fontSize = 14.sp, textAlign = TextAlign.Center, modifier = Modifier.width(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        FotoProfilo(p.urlAvatar, p.nome, 22.dp, m ?: cella, null)
+                        Spacer(Modifier.width(10.dp))
+                        Text(
+                            p.nome + if (pp == 1 && p.totale > 0) " 👑" else "",
+                            color = testo, fontSize = 14.sp, fontWeight = if (mio) FontWeight.Bold else FontWeight.Medium,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+                        )
+                        Text("${p.totale}", color = testo, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    }
                 }
             }
-            Spacer(Modifier.height(12.dp))
             Text(
                 "Il gruppo: ${n.pesci} ${if (n.pesci == 1) "pesce" else "pesci"} · ${n.specie} specie · ${n.catture} ${if (n.catture == 1) "cattura" else "catture"}",
-                color = tenue, fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
+                color = tenue, fontSize = 12.sp, textAlign = TextAlign.Center,
             )
         }
         // Onde in fondo, come sotto il podio.
-        Canvas(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(22.dp)) {
+        Canvas(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(30.dp)) {
             fun onda(base: Float, ampiezza: Float, fase: Float, colore: Color) {
                 val p = Path().apply {
                     moveTo(0f, size.height)
@@ -336,8 +360,38 @@ private fun CartaImmagine(
                 }
                 drawPath(p, colore)
             }
-            onda(size.height * 0.2f, 4.dp.toPx(), 0.8f, ondaDietro)
-            onda(size.height * 0.5f, 4.dp.toPx(), 0f, VERDE)
+            onda(size.height * 0.2f, 5.dp.toPx(), 0.8f, ondaDietro)
+            onda(size.height * 0.5f, 5.dp.toPx(), 0f, VERDE)
+        }
+    }
+}
+
+/**
+ * Mette i blocchi uno sotto l'altro, larghi quanto la storia: lo spazio che avanza va diviso tra
+ * un blocco e l'altro; se non ci stanno (gruppo grande) si rimpiccioliscono tutti allo stesso modo.
+ */
+@Composable
+private fun Storia(modifier: Modifier, minimo: Dp = 12.dp, content: @Composable () -> Unit) {
+    Layout(content, modifier) { figli, c ->
+        val w = c.maxWidth
+        val h = c.maxHeight
+        val misurati = figli.map { it.measure(Constraints(minWidth = w, maxWidth = w)) }
+        val somma = misurati.sumOf { it.height }
+        val n = misurati.size
+        val min = minimo.toPx()
+        val naturale = somma + min * (n - 1)
+        val scala = if (naturale > h) h / naturale else 1f
+        val tra = if (scala < 1f || n < 2) min else (h - somma).toFloat() / (n - 1)
+        layout(w, h) {
+            var y = 0f
+            misurati.forEach { f ->
+                f.placeWithLayer(0, y.roundToInt()) {
+                    scaleX = scala
+                    scaleY = scala
+                    transformOrigin = TransformOrigin(0.5f, 0f)
+                }
+                y += (f.height + tra) * scala
+            }
         }
     }
 }

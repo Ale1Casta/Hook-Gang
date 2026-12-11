@@ -347,8 +347,12 @@ private fun Classifica(
                                 CartaRiepilogo(r, postiR, vm.io, specieDi(ui.catture, vm.io, r)) { riepilogo = r }
                             }
                         }
-                        vm.record(ui)?.let { r -> item(key = "record") { CartaRecord(r, vm) { onApriCattura(r.cattura.id) } } }
+                        // Nei periodi finiti in cima c'è il riepilogo: il pesce più grande scende sotto il podio.
+                        val record = vm.record(ui)
+                        val passato = sel.concluso()
+                        if (!passato) record?.let { r -> item(key = "record") { CartaRecord(r, vm) { onApriCattura(r.cattura.id) } } }
                         if (posti.size > 1 && posti.first().totale > 0) item { Podio(posti.take(3), vm.io, sel, onApriProfilo) }
+                        if (passato) record?.let { r -> item(key = "record") { CartaRecord(r, vm) { onApriCattura(r.cattura.id) } } }
                         items(posti, key = { "p-" + it.profiloId }) { p ->
                             RigaClassifica(posizione(posti, p), p, io = p.profiloId == vm.io, mossa = mosse[p.profiloId] ?: 0) { onApriProfilo(p.profiloId) }
                         }

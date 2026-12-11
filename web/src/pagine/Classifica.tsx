@@ -223,8 +223,10 @@ function Vista({ stato }: { stato: Extract<StatoGruppo, { tipo: 'nelGruppo' }> }
           <>
             {conRiepilogo && <CartaRiepilogo sel={conRiepilogo} posti={classificaDi(membri, catture, conRiepilogo)} io={stato.io}
               specie={specieDi(catture, stato.io, conRiepilogo)} onApri={() => setRiepilogo(conRiepilogo)} />}
-            {record && <CartaRecord r={record} />}
+            {/* Nei periodi finiti in cima c'è il riepilogo: il pesce più grande scende sotto il podio. */}
+            {record && !concluso(sel) && <CartaRecord r={record} />}
             {lista.length > 1 && lista[0].totale > 0 && <Podio primi={lista.slice(0, 3)} io={stato.io} periodo={titolo(sel)} />}
+            {record && concluso(sel) && <CartaRecord r={record} />}
             {lista.map((p) => <RigaClassifica key={p.profilo_id} pos={posizione(lista, p)} p={p} io={p.profilo_id === stato.io} mossa={mosse.get(p.profilo_id) ?? 0} />)}
             {lista.length <= 1 && (
               <div class="vetro scheda colonna" style={{ background: 'var(--verde-tenue)', color: 'var(--su-verde-tenue)' }}>
