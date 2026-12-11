@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { avvisoProtetta, SPECIE_SCONOSCIUTA, specieDa, tutteLeSpecie, urlFoto, type Specie } from '../dati/catalogo'
 import { comprimiFoto, luoghiRecenti, mieCatture, privatiDi, salvaCattura, type Bozza } from '../dati/catture'
 import type { CatturaGruppo, StatoGruppo } from '../dati/gruppo'
+import { chiaveSpecie, recordDi, salvaUscita, uscitaInCorso } from '../dati/diario'
 import { avvisoLimite, pesoStimatoKg, testoPeso } from '../dati/peso'
 import { tuttiGliSpot, type Spot } from '../dati/spot'
 import { messaggio } from '../dati/supabase'
@@ -26,9 +27,12 @@ const perOra = (ms: number) => {
 function bozzaDa(id?: string): Bozza {
   const c = id ? memoriaCatture.get(id) : undefined
   if (!c) {
+    // Durante un'uscita in corso la cattura parte con posto, tecnica ed esca dell'uscita.
+    const u = id ? null : uscitaInCorso()
     return {
       specieId: null, specieLibera: null, numero: 1, rilasciati: false, lunghezzaCm: null, pesoKg: null, dataOra: Date.now(),
-      tecnica: '', esca: '', luogo: '', note: '', lat: null, lon: null, posizioneCondivisa: false, foto: null, fotoCondivisa: false,
+      tecnica: u?.tecnica ?? '', esca: u?.esca ?? '', luogo: u?.luogo ?? '', note: '', lat: u?.lat ?? null, lon: u?.lon ?? null,
+      posizioneCondivisa: false, foto: null, fotoCondivisa: false,
     }
   }
   const p = privatiDi(c.id)
@@ -115,12 +119,30 @@ export function FormCattura({ stato, id }: { stato: StatoGruppo; id?: string }) 
     }
   }
 
+  /** Batte il proprio record della specie? (Solo se c'era già una misura con cui confrontarla.) */
+  function nuovoRecord(): string | null {
+    if (b.numero === 0 || (!b.specieId && !b.specieLibera?.trim())) return null
+    const finta = { specieId: b.specieId, specieLibera: b.specieLibera } as CatturaGruppo
+    const prima = recordDi(diario, chiaveSpecie(finta), b.id)
+    const nome = specie?.nome.toLowerCase() ?? b.specieLibera?.trim()
+    const peso = b.numero === 1 && b.pesoKg != null && prima.pesoKg != null && b.pesoKg > prima.pesoKg
+    const lung = b.lunghezzaCm != null && prima.lunghezzaCm != null && b.lunghezzaCm > prima.lunghezzaCm
+    if (!peso && !lung) return null
+    const misure = [lung ? `${formato.numero(b.lunghezzaCm!)} cm` : '', peso ? `${formato.numero(b.pesoKg!)} kg` : ''].filter(Boolean).join(' e ')
+    return `Nuovo record personale di ${nome}: ${misure}!`
+  }
+
   async function salva() {
     if (stato.tipo !== 'nelGruppo') return
     setSalvo(true)
     setErrore(null)
     try {
+      const record = nuovoRecord()
       await salvaCattura(b, stato.gruppo.id)
+      if (record) sessionStorage.setItem('diario-avviso', record)
+      // L'uscita in corso si tiene tecnica ed esca dell'ultima cattura (si cambia esca a metà).
+      const u = uscitaInCorso()
+      if (u && !id) salvaUscita({ ...u, tecnica: b.tecnica.trim() || u.tecnica, esca: b.esca.trim() || u.esca })
       // Come su Android: la nuova cattura torna al diario, la modifica torna al dettaglio.
       if (history.length > 1) history.back()
       else location.hash = id ? `#/diario/cattura/${id}` : '#/diario'

@@ -3,6 +3,8 @@ package it.hookgang.app.ui.diario
 import it.hookgang.shared.catalogo.SPECIE_SCONOSCIUTA
 import it.hookgang.shared.diario.senzaCatture
 import it.hookgang.shared.diario.Spot
+import it.hookgang.app.dati.UscitaInCorso
+import it.hookgang.shared.diario.AnalisiDiario
 import it.hookgang.shared.diario.SpotDao
 
 import android.net.Uri
@@ -106,6 +108,8 @@ class FormCatturaViewModel(
     private val spotDao: SpotDao,
     /** Chiamata dopo il salvataggio: scarica in background il meteo da allegare. */
     private val dopoSalvataggio: () -> Unit = {},
+    /** "Sono a pesca": le catture nuove partono con posto, tecnica ed esca dell'uscita. */
+    private val uscite: UscitaInCorso? = null,
 ) : ViewModel() {
 
     private val idModifica: Long = savedState.get<String>("id")?.toLongOrNull() ?: 0L
@@ -161,10 +165,15 @@ class FormCatturaViewModel(
                 }
                 _ui.update { it.copy(caricato = true) }
             } else {
+                val u = uscite?.uscita?.value
                 _ui.update {
                     it.copy(
                         caricato = true,
-                        bozza = it.bozza.copy(dataOra = System.currentTimeMillis()),
+                        bozza = it.bozza.copy(
+                            dataOra = System.currentTimeMillis(),
+                            luogo = u?.luogo?.ifBlank { null }, tecnica = u?.tecnica?.ifBlank { null }, esca = u?.esca?.ifBlank { null },
+                            lat = u?.lat, lon = u?.lon,
+                        ),
                         posizione = if (gps.haPermesso()) StatoPosizione.IN_CORSO else StatoPosizione.SENZA_PERMESSO,
                     )
                 }
@@ -282,7 +291,7 @@ class FormCatturaViewModel(
         lavoroGps = viewModelScope.launch {
             val p = gps.attuale()
             _ui.update {
-                if (p == null) it.copy(posizione = StatoPosizione.NON_DISPONIBILE)
+                if (p == null) it.copy(posizione = if (it.bozza.lat != null) StatoPosizione.TROVATA else StatoPosizione.NON_DISPONIBILE)
                 else it.copy(
                     posizione = StatoPosizione.TROVATA,
                     origine = OriginePosizione.GPS,
@@ -377,8 +386,16 @@ class FormCatturaViewModel(
         val stato = _ui.value
         if (!stato.puoSalvare) return
         _ui.update { it.copy(salvataggio = true) }
+        val record = nuovoRecord(stato)
         viewModelScope.launch {
             val id = diario.salva(stato.bozza)
+            if (record != null) uscite?.avviso?.value = record
+            // L'uscita in corso si tiene tecnica ed esca dell'ultima cattura (si cambia esca a metà).
+            val u = uscite?.uscita?.value
+            if (u != null && !stato.modifica) {
+                val nuova = u.copy(tecnica = stato.bozza.tecnica?.trim()?.ifBlank { null } ?: u.tecnica, esca = stato.bozza.esca?.trim()?.ifBlank { null } ?: u.esca)
+                if (nuova != u) uscite.salva(nuova)
+            }
             val finale = stato.bozza.fotoPath
             if (fotoOriginale != null && fotoOriginale != finale) foto.elimina(fotoOriginale)
             fotoNuove.remove(finale)
@@ -387,6 +404,27 @@ class FormCatturaViewModel(
             dopoSalvataggio()
             _ui.update { it.copy(salvataggio = false, salvataId = id) }
         }
+    }
+
+    /** Batte il proprio record della specie? (Solo se c'era già una misura con cui confrontarla.) */
+    private fun nuovoRecord(stato: FormUi): String? {
+        val b = stato.bozza
+        if (b.senzaCatture || !stato.haSpecie) return null
+        val chiave = b.specieId ?: (b.specieLibera ?: "?").trim().lowercase()
+        val prima = AnalisiDiario.record(stato.diario, chiave, esclusa = b.id.takeIf { it != 0L })
+        val kg = b.pesoKg
+        val cm = b.lunghezzaCm
+        val pesoPrima = prima.pesoKg
+        val cmPrima = prima.lunghezzaCm
+        val peso = b.numero == 1 && kg != null && pesoPrima != null && kg > pesoPrima
+        val lung = cm != null && cmPrima != null && cm > cmPrima
+        if (!peso && !lung) return null
+        val nome = stato.specie?.nome?.lowercase() ?: b.specieLibera?.trim()
+        val misure = listOfNotNull(
+            b.lunghezzaCm?.takeIf { lung }?.let { "${Formati.numero(it)} cm" },
+            b.pesoKg?.takeIf { peso }?.let { "${Formati.peso(it)} kg" },
+        ).joinToString(" e ")
+        return "Nuovo record personale di $nome: $misure!"
     }
 
     override fun onCleared() {
@@ -402,6 +440,7 @@ class FormCatturaViewModel(
                 FormCatturaViewModel(
                     createSavedStateHandle(), app.diario, app.catalogo, app.foto, app.posizione, app.spot,
                     dopoSalvataggio = app::allegaMeteoAlleCatture,
+                    uscite = app.uscita,
                 )
             }
         }

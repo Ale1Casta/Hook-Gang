@@ -60,6 +60,19 @@ data class PostoClassifica(
     @kotlinx.serialization.Transient val urlAvatar: String? = null,
 )
 
+/** Un'uscita di "Sono a pesca" come sta sul server ([fine] null finché è in corso). */
+data class UscitaServer(
+    val id: String,
+    val inizio: Long,
+    val fine: Long?,
+    val luogo: String?,
+    val lat: Double?,
+    val lon: Double?,
+    val tecnica: String?,
+    val esca: String?,
+    val modificata: Long,
+)
+
 /** Una cattura di un compagno di gruppo, per la bacheca. */
 data class CatturaGruppo(
     val id: String,
@@ -323,6 +336,48 @@ class GruppoRepository(
             }
         } else {
             server.chiama(HttpMethod.Delete, "/rest/v1/reazioni?cattura_id=eq.$catturaId&profilo_id=eq.$io") {}
+        }
+        server.controlla(r)
+    }
+
+    /** Le proprie uscite di "Sono a pesca" (tabella uscite, solo proprie), più recenti per prime. */
+    suspend fun uscite(): List<UscitaServer> =
+        leggiLista("/rest/v1/uscite?select=*&order=inizio.desc&limit=1000").mapNotNull { e ->
+            val o = e as? JsonObject ?: return@mapNotNull null
+            UscitaServer(
+                id = o.testo("id") ?: return@mapNotNull null,
+                inizio = o.istante("inizio") ?: return@mapNotNull null,
+                fine = o.istante("fine"),
+                luogo = o.testo("luogo"),
+                lat = o.testo("lat")?.toDoubleOrNull(),
+                lon = o.testo("lon")?.toDoubleOrNull(),
+                tecnica = o.testo("tecnica"),
+                esca = o.testo("esca"),
+                modificata = o.istante("modificata") ?: 0L,
+            )
+        }
+
+    /** Manda (nuove o modificate) le uscite: vince la versione con "modificata" più recente. */
+    suspend fun inviaUscite(uscite: List<UscitaServer>) {
+        if (uscite.isEmpty()) return
+        val io = server.sessione.value?.utenteId ?: throw ErroreServer("Serve rifare l'accesso")
+        val r = server.chiama(HttpMethod.Post, "/rest/v1/uscite?on_conflict=id") {
+            header("Prefer", "resolution=merge-duplicates,return=minimal")
+            contentType(ContentType.Application.Json)
+            setBody(JsonArray(uscite.map { u ->
+                buildJsonObject {
+                    put("id", u.id)
+                    put("profilo_id", io)
+                    put("inizio", iso(u.inizio))
+                    put("fine", u.fine?.let(::iso))
+                    put("luogo", u.luogo?.ifBlank { null })
+                    put("lat", u.lat)
+                    put("lon", u.lon)
+                    put("tecnica", u.tecnica?.ifBlank { null })
+                    put("esca", u.esca?.ifBlank { null })
+                    put("modificata", iso(u.modificata))
+                }
+            }).toString())
         }
         server.controlla(r)
     }

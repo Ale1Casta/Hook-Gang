@@ -348,3 +348,28 @@ button.carta-riepilogo { display: flex; padding: 14px; font: inherit; color: inh
   position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 7px 5px; font-size: 11px; font-weight: 600; color: white;
   background: linear-gradient(transparent, rgba(0,0,0,.6)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
+
+/* Diario: uscita in corso, calendario, record */
+.fab-sinistra { right: auto; left: 20px; }
+@media (min-width: 672px) { .fab-sinistra { left: calc(50% - 300px); } .fab:not(.fab-sinistra) { right: calc(50% - 300px); } }
+.barra-uscita {
+  position: fixed; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 90px); z-index: 9;
+  max-width: 608px; margin: 0 auto; padding: 12px; border-radius: 26px;
+  background: var(--barra); border: 1.5px solid var(--verde);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6);
+}
+.pallino-vivo { width: 12px; height: 12px; border-radius: 50%; background: var(--verde); flex: none; box-shadow: 0 0 0 0 var(--verde); animation: vivo 2s infinite; }
+@keyframes vivo { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--verde) 60%, transparent); } 70%, 100% { box-shadow: 0 0 0 10px transparent; } }
+.calendario { padding: 6px 0 4px; border-top: 1px solid var(--contorno); border-bottom: 1px solid var(--contorno); margin: 4px 0; }
+.griglia-mese { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; margin-top: 6px; }
+.griglia-mese > span { padding: 2px 0; }
+.giorno-mese { height: 36px; border-radius: 10px; border: 1.5px solid transparent; background: transparent; color: inherit; font-size: 14px; padding: 0; cursor: pointer; font-family: inherit; }
+.giorno-mese:disabled { cursor: default; opacity: .75; }
+.giorno-mese.oggi { font-weight: 800; }
+.giorno-mese.vuoto { border: 1.5px dashed var(--testo-2); }
+.giorno-mese.l1 { background: color-mix(in srgb, var(--verde) 35%, transparent); }
+.giorno-mese.l2 { background: color-mix(in srgb, var(--verde) 65%, transparent); }
+.giorno-mese.l3 { background: var(--verde); color: var(--su-verde); }
+.giorno-mese.scelto { outline: 2.5px solid var(--arancio); outline-offset: 1px; font-weight: 800; }
+.etichetta-record { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--arancio) 22%, transparent); font-weight: 600; white-space: nowrap; }
+.riquadro-uscita { gap: 8px; padding: 8px; border-radius: 26px; border: 1.5px solid color-mix(in srgb, var(--verde) 45%, transparent); background: color-mix(in srgb, var(--verde) 8%, transparent); }

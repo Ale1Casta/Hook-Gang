@@ -63,6 +63,9 @@ class HookGangApplication : Application() {
     /** Reazioni e commenti del gruppo, con il pallino dei commenti nuovi. */
     lateinit var commenti: it.hookgang.app.dati.StatoCommenti
         private set
+    /** "Sono a pesca": l'uscita in corso su questo telefono. */
+    lateinit var uscita: it.hookgang.app.dati.UscitaInCorso
+        private set
 
     private var lavoroMeteoCatture: Job? = null
     private val meteoDaRifare = AtomicBoolean(false)
@@ -101,6 +104,7 @@ class HookGangApplication : Application() {
         )
 
         commenti = it.hookgang.app.dati.StatoCommenti(this, gruppo, scopeApp)
+        uscita = it.hookgang.app.dati.UscitaInCorso(this, gruppo)
 
         // All'avvio: catalogo aggiornato da GitHub e meteo per le catture rimaste senza.
         scopeApp.launch { catalogo.aggiorna() }

@@ -1,6 +1,17 @@
 package it.hookgang.app.ui.diario
 
 import androidx.compose.material.icons.outlined.DoNotDisturbOn
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.graphics.vector.ImageVector
+import it.hookgang.app.HookGangApplication
+import it.hookgang.app.dati.Uscita
+import it.hookgang.shared.diario.Cattura
+import androidx.compose.foundation.border
 import java.time.LocalDate
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
@@ -82,7 +93,10 @@ fun DiarioScreen(
 ) {
     val ui by vm.ui.collectAsStateWithLifecycle()
     var scheda by rememberSaveable { mutableIntStateOf(0) }
+    var tendina by rememberSaveable { mutableStateOf(false) }
+    var foglio by rememberSaveable { mutableStateOf<String?>(null) }
     val contesto = LocalContext.current
+    val app = contesto.applicationContext as HookGangApplication
     val scope = rememberCoroutineScope()
     // Esporta in CSV: si sceglie dove salvarlo (Download, Drive…), poi lo si apre con Excel o Fogli.
     val esporta = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
@@ -96,6 +110,9 @@ fun DiarioScreen(
             ).show()
         }
     }
+    // Uscita lasciata aperta da ore: si chiede se era finita.
+    LaunchedEffect(ui.caricato, ui.uscita?.id) { if (ui.caricato && vm.daChiedereFine()) foglio = "fine" }
+    LaunchedEffect(Unit) { vm.sincronizzaUscite() }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0),
@@ -103,7 +120,7 @@ fun DiarioScreen(
             TopAppBar(
                 title = { Text("Diario", style = MaterialTheme.typography.headlineMedium) },
                 actions = {
-                    if (ui.catture.isNotEmpty()) {
+                    if (ui.tutte.isNotEmpty()) {
                         IconButton(onClick = { esporta.launch("hook-gang-diario-${LocalDate.now()}.csv") }) {
                             Icon(Icons.Outlined.FileDownload, contentDescription = "Esporta in CSV")
                         }
@@ -111,63 +128,169 @@ fun DiarioScreen(
                 },
             )
         },
-        floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = onNuovaCattura,
-                shape = CircleShape,
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-                elevation = FloatingActionButtonDefaults.elevation(2.dp, 2.dp, 2.dp, 2.dp),
-                modifier = Modifier.padding(bottom = spazioBarra()),
-                icon = { Icon(Icons.Outlined.Add, contentDescription = null) },
-                text = { Text("Nuova cattura") },
-            )
-        },
     ) { padding ->
-        Column(Modifier.padding(padding).fillMaxSize()) {
-            SelettorePillola(
-                voci = listOf("Catture", "Per specie"),
-                selezionata = scheda,
-                onSeleziona = { scheda = it },
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-            )
-            when {
-                !ui.caricato -> Unit
-                ui.catture.isEmpty() -> DiarioVuoto()
-                scheda == 0 -> ElencoCatture(ui.catture, onApriCattura)
-                else -> ElencoPerSpecie(ui, onApriSpecie)
+        Box(Modifier.padding(padding).fillMaxSize()) {
+            Column(Modifier.fillMaxSize()) {
+                SelettorePillola(
+                    voci = listOf("Catture", "Per specie", "Condizioni"),
+                    selezionata = scheda,
+                    onSeleziona = { scheda = it },
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                )
+                when {
+                    !ui.caricato -> Unit
+                    ui.tutte.isEmpty() -> DiarioVuoto()
+                    else -> LazyColumn(
+                        contentPadding = PaddingValues(
+                            start = 16.dp, end = 16.dp, top = 4.dp,
+                            bottom = (if (ui.uscita != null) 150.dp else 96.dp) + spazioBarra(),
+                        ),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.fillMaxSize(),
+                    ) {
+                        ui.avviso?.let { testo ->
+                            item(key = "avviso") { AvvisoRecord(testo, vm::chiudiAvviso) }
+                        }
+                        item(key = "ricerca") {
+                            Column {
+                                RicercaDiario(ui.ricerca, vm::cerca, ui.filtri.quanti, tendina) { tendina = !tendina }
+                                if (tendina) TendinaDiario(ui, vm::filtri) { tendina = false }
+                                else FiltriScelti(ui, vm::filtri)
+                            }
+                        }
+                        if (ui.filtrato && ui.catture.isEmpty()) item(key = "nessuna") {
+                            Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text("Nessuna cattura con questi filtri.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Spacer(Modifier.height(8.dp))
+                                FilledTonalButton(onClick = { vm.filtri(FiltriDiario()); vm.cerca("") }) { Text("Togli i filtri") }
+                            }
+                        }
+                        when (scheda) {
+                            0 -> elencoCatture(ui.catture, ui.uscite, onApriCattura)
+                            1 -> elencoPerSpecie(ui, onApriSpecie)
+                            else -> if (ui.catture.isNotEmpty()) item(key = "condizioni") { CondizioniDiario(ui.catture) }
+                        }
+                    }
+                }
             }
+            val sotto = Modifier.align(Alignment.BottomCenter).padding(start = 16.dp, end = 16.dp, bottom = spazioBarra() + 12.dp)
+            val uscita = ui.uscita
+            if (uscita != null) {
+                BarraUscita(uscita, ui.tutte.map { it.cattura }, onCattura = onNuovaCattura, onFine = { foglio = "fine" }, modifier = sotto)
+            } else if (ui.caricato) {
+                Row(sotto.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    BottoneDiario("Sono a pesca", Icons.Outlined.Phishing) { foglio = "inizio" }
+                    BottoneDiario("Nuova cattura", Icons.Outlined.Add, onNuovaCattura)
+                }
+            }
+        }
+    }
+
+    if (foglio == "inizio") {
+        val spot by app.spot.tutti().collectAsStateWithLifecycle(emptyList())
+        val recenti by app.diario.luoghiRecenti(4).collectAsStateWithLifecycle(emptyList())
+        InizioUscitaDialog(
+            catture = ui.tutte.map { it.cattura }, spot = spot, luoghiRecenti = recenti, gps = app.posizione,
+            onInizia = { vm.iniziaUscita(it); foglio = null }, onChiudi = { foglio = null },
+        )
+    }
+    val uscita = ui.uscita
+    if (foglio == "fine" && uscita != null) {
+        FineUscitaDialog(uscita, ui.tutte, onRiprendi = { foglio = null }, onChiudi = { vm.chiudiUscita(it); foglio = null })
+    }
+}
+
+@Composable
+private fun BottoneDiario(testo: String, icona: ImageVector, onClick: () -> Unit) {
+    ExtendedFloatingActionButton(
+        onClick = onClick,
+        shape = CircleShape,
+        containerColor = MaterialTheme.colorScheme.primary,
+        contentColor = MaterialTheme.colorScheme.onPrimary,
+        elevation = FloatingActionButtonDefaults.elevation(2.dp, 2.dp, 2.dp, 2.dp),
+        icon = { Icon(icona, contentDescription = null) },
+        text = { Text(testo, maxLines = 1) },
+    )
+}
+
+@Composable
+private fun AvvisoRecord(testo: String, onChiudi: () -> Unit) {
+    Card(
+        onClick = onChiudi,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        ),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("🏆", style = MaterialTheme.typography.headlineSmall)
+            Text(testo, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f).padding(horizontal = 10.dp))
+            Icon(Icons.Outlined.Close, contentDescription = "Chiudi", modifier = Modifier.size(18.dp))
+        }
+    }
+}
+
+private fun LazyListScope.elencoCatture(catture: List<VoceCattura>, uscite: List<Uscita>, onApri: (Long) -> Unit) {
+    val perGiorno = catture.groupBy { Formati.data(it.cattura.dataOra) }
+    fun uscitaDi(c: Cattura) =
+        if (c.senzaCatture) null else uscite.firstOrNull { c.dataOra >= it.inizio - 60_000 && c.dataOra <= (it.fine ?: (it.inizio + USCITA_DIMENTICATA_MS)) }
+    perGiorno.forEach { (_, voci) ->
+        item(key = "g-${voci.first().cattura.dataOra}-${voci.first().cattura.id}") {
+            val pesci = voci.sumOf { it.cattura.numero }
+            Row(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 2.dp)) {
+                Text(
+                    Formati.giornoLungo(voci.first().cattura.dataOra),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    Formati.pesci(pesci),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        // Le catture fatte con "Sono a pesca" stanno insieme in un riquadro dell'uscita.
+        val blocchi = mutableListOf<Pair<Uscita?, MutableList<VoceCattura>>>()
+        voci.forEach { v ->
+            val u = uscitaDi(v.cattura)
+            val ultimo = blocchi.lastOrNull()
+            if (u != null && ultimo?.first == u) ultimo.second += v else blocchi += u to mutableListOf(v)
+        }
+        blocchi.forEach { (u, l) ->
+            if (u == null) items(l, key = { it.cattura.id }) { voce -> RigaCattura(voce) { onApri(voce.cattura.id) } }
+            else item(key = "u-${u.id}-${l.first().cattura.id}") { RiquadroUscita(u, l, onApri) }
         }
     }
 }
 
 @Composable
-private fun ElencoCatture(catture: List<VoceCattura>, onApri: (Long) -> Unit) {
-    val perGiorno = catture.groupBy { Formati.data(it.cattura.dataOra) }
-    LazyColumn(
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp + spazioBarra()),
+private fun RiquadroUscita(u: Uscita, voci: List<VoceCattura>, onApri: (Long) -> Unit) {
+    val verde = MaterialTheme.colorScheme.primary
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(26.dp))
+            .background(verde.copy(alpha = 0.08f))
+            .border(1.5.dp, verde.copy(alpha = 0.45f), RoundedCornerShape(26.dp))
+            .padding(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.fillMaxSize(),
     ) {
-        perGiorno.forEach { (_, voci) ->
-            item(key = "g-${voci.first().cattura.dataOra}-${voci.first().cattura.id}") {
-                val pesci = voci.sumOf { it.cattura.numero }
-                Row(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 2.dp)) {
-                    Text(
-                        Formati.giornoLungo(voci.first().cattura.dataOra),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Text(
-                        Formati.pesci(pesci),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-            items(voci, key = { it.cattura.id }) { voce -> RigaCattura(voce) { onApri(voce.cattura.id) } }
+        Row(Modifier.padding(horizontal = 4.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Outlined.Phishing, contentDescription = null, tint = verde, modifier = Modifier.size(18.dp))
+            Text(
+                (if (u.fine == null) "Uscita in corso" else "Uscita") + if (u.luogo.isNotBlank()) " · ${u.luogo}" else "",
+                style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
+            )
+            Text(
+                Formati.ora(u.inizio) + (u.fine?.let { "–${Formati.ora(it)}" } ?: "") + " · " + Formati.pesci(voci.sumOf { it.cattura.numero }),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
+            )
         }
+        voci.forEach { voce -> RigaCattura(voce) { onApri(voce.cattura.id) } }
     }
 }
 
@@ -211,22 +334,25 @@ private fun RigaCattura(voce: VoceCattura, onClick: () -> Unit) {
     }
 }
 
-@Composable
-private fun ElencoPerSpecie(ui: DiarioUi, onApriSpecie: (String) -> Unit) {
-    LazyColumn(
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 96.dp + spazioBarra()),
-        modifier = Modifier.fillMaxSize(),
-    ) {
-        item {
-            Text(
-                "${Formati.pesci(ui.totalePesci)} in ${ui.numeroCatture} catture, ${ui.riepilogo.size} specie",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(bottom = 8.dp),
-            )
-        }
-        items(ui.riepilogo, key = { (it.riepilogo.specieId ?: "libera") + it.nome }) { voce ->
-            val id = voce.specie?.id
+@OptIn(ExperimentalLayoutApi::class)
+private fun LazyListScope.elencoPerSpecie(ui: DiarioUi, onApriSpecie: (String) -> Unit) {
+    val specie = ui.perSpecie
+    if (specie.isEmpty()) return
+    item(key = "totale") {
+        val pesci = specie.sumOf { it.pesci }
+        val uscite = ui.catture.map { Formati.data(it.cattura.dataOra) }.distinct().size
+        Text(
+            "${Formati.pesci(pesci)} in ${if (uscite == 1) "1 uscita" else "$uscite uscite"}, ${specie.size} specie",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 8.dp),
+        )
+    }
+    items(specie, key = { "s-" + it.chiave }) { voce ->
+        val id = voce.specie?.id
+        val record = listOfNotNull(voce.record.pesoKg?.let { "${Formati.peso(it)} kg" }, voce.record.lunghezzaCm?.let { "${Formati.numero(it)} cm" })
+            .joinToString(" · ")
+        Column {
             Row(
                 Modifier
                     .fillMaxWidth()
@@ -235,21 +361,28 @@ private fun ElencoPerSpecie(ui: DiarioUi, onApriSpecie: (String) -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(voce.nome, style = MaterialTheme.typography.titleMedium)
-                        if (voce.specie == null) {
-                            Spacer(Modifier.width(8.dp))
-                            Etichetta("Da schedare", evidenza = false)
-                        }
+                        if (voce.specie == null) Etichetta("Da schedare", evidenza = false)
+                        if (record.isNotEmpty()) Text(
+                            "🏆 $record",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onTertiaryContainer,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(50))
+                                .background(MaterialTheme.colorScheme.tertiaryContainer)
+                                .padding(horizontal = 8.dp, vertical = 2.dp),
+                        )
                     }
                     Text(
-                        "${voce.riepilogo.catture} uscite · ultima ${Formati.giornoBreve(voce.riepilogo.ultima)}",
+                        "${if (voce.uscite == 1) "1 uscita" else "${voce.uscite} uscite"} · ultima ${Formati.giornoBreve(voce.ultima)}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 Text(
-                    "${voce.riepilogo.pesci}",
+                    "${voce.pesci}",
                     style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.primary,
                 )
@@ -281,7 +414,7 @@ private fun DiarioVuoto() {
         Text("Nessuna cattura ancora", style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(6.dp))
         Text(
-            "Tocca \"Nuova cattura\": specie, numero e salva. Data, ora e posizione si compilano da sole.",
+            "Tocca \"Nuova cattura\": specie, numero e salva. Data, ora e posizione si compilano da sole. Quando arrivi al posto puoi toccare \"Sono a pesca\".",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
