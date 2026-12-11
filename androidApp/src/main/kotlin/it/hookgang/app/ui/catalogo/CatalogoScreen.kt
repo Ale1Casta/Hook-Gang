@@ -55,6 +55,13 @@ import it.hookgang.shared.catalogo.OrigineCatalogo
 import it.hookgang.shared.catalogo.Specie
 import it.hookgang.shared.catalogo.StatoAggiornamento
 import java.time.LocalDate
+import androidx.compose.foundation.background
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.runtime.LaunchedEffect
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -118,6 +125,7 @@ fun CatalogoScreen(
             keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }),
         )
 
+        if (ui.totale > 0) RigaFiltri(ui, vm)
         RigaStato(ui, Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
 
         PullToRefreshBox(
@@ -130,13 +138,21 @@ fun CatalogoScreen(
                     CircularProgressIndicator()
                 }
                 ui.totale == 0 -> MessaggioVuoto("Il catalogo è vuoto.\nTira giù per scaricarlo da GitHub.")
-                ui.risultati.isEmpty() -> MessaggioVuoto("Nessuna specie trovata per \"${ui.ricerca}\".")
+                ui.cercate == 0 -> MessaggioVuoto("Nessuna specie trovata per \"${ui.ricerca}\".")
+                ui.risultati.isEmpty() -> Column(
+                    Modifier.fillMaxWidth().padding(32.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text("Nessuna specie con questi filtri.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    FilledTonalButton(onClick = vm::togliFiltri) { Text("Togli i filtri") }
+                }
                 else -> LazyColumn(
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp + spazioBarra()),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                     modifier = Modifier.fillMaxSize(),
                 ) {
-                    if (ui.ricerca.isEmpty()) item(key = "da-schedare") { AvvisoDaSchedare(onApri = onDaSchedare) }
+                    if (ui.ricerca.isEmpty() && ui.filtri.vuoti) item(key = "da-schedare") { AvvisoDaSchedare(onApri = onDaSchedare) }
                     items(ui.risultati, key = { it.id }) { specie ->
                         SchedaElenco(
                             specie = specie,
@@ -145,6 +161,58 @@ fun CatalogoScreen(
                         )
                     }
                 }
+            }
+        }
+    }
+}
+
+/**
+ * Filtri rapidi che scorrono di lato: In stagione, Già presa, Mai presa, Con misura minima e le tecniche.
+ * Quelli attivi vanno in testa (con la ✕ per toglierli tutti), così si vedono anche a riga scorsa.
+ */
+@Composable
+private fun RigaFiltri(ui: CatalogoUi, vm: CatalogoViewModel) {
+    val f = ui.filtri
+    val stato = rememberLazyListState()
+    LaunchedEffect(f) { stato.animateScrollToItem(0) }
+    data class Voce(val chiave: String, val testo: String, val attiva: Boolean, val fa: () -> Unit)
+    val voci = buildList {
+        Filtro.entries.filter { it in f.attivi }.forEach { add(Voce(it.name, it.titolo, true) { vm.tocca(it) }) }
+        f.tecnica?.let { t -> add(Voce("t-$t", t, true) { vm.tecnica(null) }) }
+        Filtro.entries.filter { it !in f.attivi }.forEach { add(Voce(it.name, it.titolo, false) { vm.tocca(it) }) }
+        add(Voce("|", "", false) {})
+        ui.tecniche.filter { it != f.tecnica }.forEach { t -> add(Voce("t-$t", t, false) { vm.tecnica(t) }) }
+    }
+    LazyRow(
+        state = stato,
+        contentPadding = PaddingValues(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+    ) {
+        if (!f.vuoti) item(key = "togli") {
+            FilterChip(
+                selected = false,
+                onClick = vm::togliFiltri,
+                label = { Icon(Icons.Outlined.Close, "Togli i filtri", Modifier.size(18.dp)) },
+                shape = RoundedCornerShape(50),
+            )
+        }
+        items(voci, key = { it.chiave }) { v ->
+            if (v.chiave == "|") {
+                Box(Modifier.width(1.dp).height(22.dp).background(MaterialTheme.colorScheme.outlineVariant))
+            } else {
+                FilterChip(
+                    selected = v.attiva,
+                    onClick = v.fa,
+                    label = { Text(v.testo) },
+                    shape = RoundedCornerShape(50),
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = MaterialTheme.colorScheme.primary,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                    ),
+                    modifier = Modifier.animateItem(),
+                )
             }
         }
     }
@@ -168,7 +236,7 @@ private fun RigaStato(ui: CatalogoUi, modifier: Modifier = Modifier) {
         Icon(icona, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.outline)
         Spacer(Modifier.width(6.dp))
         Text(
-            listOf(versione, "${ui.totale} specie", testo).filter { it.isNotEmpty() }.joinToString(" · "),
+            listOf(versione, if (ui.filtri.vuoti) "${ui.totale} specie" else "${ui.risultati.size} di ${ui.totale} specie", testo).filter { it.isNotEmpty() }.joinToString(" · "),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,

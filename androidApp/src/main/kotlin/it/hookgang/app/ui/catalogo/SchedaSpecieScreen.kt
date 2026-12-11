@@ -1,5 +1,15 @@
 package it.hookgang.app.ui.catalogo
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.material.icons.outlined.ChevronRight
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import it.hookgang.app.ui.tema.spazioBarra
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -51,6 +61,8 @@ fun SchedaSpecieScreen(
     onIndietro: () -> Unit,
     /** Sezione in fondo alla scheda (le catture del diario per questa specie). */
     sezioneFinale: @Composable (Specie) -> Unit = {},
+    /** Apre un'altra scheda (dalle specie di "Da non confondere con"). */
+    onApriSpecie: (String) -> Unit = {},
     vm: CatalogoViewModel = viewModel(factory = CatalogoViewModel.Factory),
 ) {
     // Si osserva lo stato così la scheda si aggiorna se arriva un catalogo nuovo.
@@ -71,13 +83,20 @@ fun SchedaSpecieScreen(
                 Text("Questa specie non è nel catalogo.", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         } else {
-            ContenutoScheda(specie, vm.urlFoto(specie), sezioneFinale)
+            ContenutoScheda(specie, vm.urlFoto(specie), sezioneFinale) {
+                Confusione(specie, vm.tutte(), vm::urlFoto, onApriSpecie)
+            }
         }
     }
 }
 
 @Composable
-private fun ContenutoScheda(specie: Specie, urlFoto: String?, sezioneFinale: @Composable (Specie) -> Unit) {
+private fun ContenutoScheda(
+    specie: Specie,
+    urlFoto: String?,
+    sezioneFinale: @Composable (Specie) -> Unit,
+    confusione: @Composable () -> Unit,
+) {
     Column(
         Modifier
             .fillMaxSize()
@@ -169,7 +188,7 @@ private fun ContenutoScheda(specie: Specie, urlFoto: String?, sezioneFinale: @Co
                 Sezione("Come riconoscerla") { ElencoPuntato(specie.riconoscimento) }
             }
             if (specie.confusione.isNotEmpty()) {
-                Sezione("Da non confondere con") { ElencoPuntato(specie.confusione) }
+                Sezione("Da non confondere con") { confusione() }
             }
             if (specie.tecniche.isNotEmpty() || specie.consigli.isNotEmpty()) {
                 Sezione("Tecniche di pesca") {
@@ -186,6 +205,63 @@ private fun ContenutoScheda(specie: Specie, urlFoto: String?, sezioneFinale: @Co
             sezioneFinale(specie)
         }
     }
+}
+
+/** "Da non confondere con": le specie che sono nel catalogo si aprono toccandole. */
+@Composable
+private fun Confusione(specie: Specie, tutte: List<Specie>, urlFoto: (Specie) -> String?, onApri: (String) -> Unit) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        specie.confusione.forEachIndexed { i, voce ->
+            if (i > 0) HorizontalDivider()
+            val altra = specieCitata(voce, tutte, specie.id)
+            val due = voce.indexOf(':')
+            val testo = buildAnnotatedString {
+                if (due > 0) {
+                    withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append(voce.substring(0, due)) }
+                    append(voce.substring(due))
+                } else append(voce)
+            }
+            Row(
+                Modifier.fillMaxWidth()
+                    .let { m -> if (altra != null) m.clickable { onApri(altra.id) } else m }
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = if (altra != null) Alignment.CenterVertically else Alignment.Top,
+            ) {
+                if (altra != null) {
+                    FotoSpecie(
+                        specie = altra,
+                        urlRete = urlFoto(altra),
+                        modifier = Modifier.size(width = 56.dp, height = 40.dp).clip(RoundedCornerShape(8.dp)),
+                    )
+                } else {
+                    Text("•", color = MaterialTheme.colorScheme.primary, textAlign = TextAlign.Center, modifier = Modifier.width(56.dp))
+                }
+                Spacer(Modifier.width(12.dp))
+                Text(testo, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                if (altra != null) Icon(Icons.Outlined.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+/**
+ * La specie del catalogo di cui parla una voce di "Da non confondere con": il nome prima dei due punti
+ * ("Occhiata: ...", "Ombrina e corvina: ...") o il nome scientifico tra parentesi; un nome generico di
+ * una parola ("Sarago", "Pagello") vale se nel catalogo c'è una sola specie che comincia così.
+ */
+internal fun specieCitata(voce: String, tutte: List<Specie>, esclusa: String): Specie? {
+    val testa = voce.substringBefore(':').lowercase()
+    val parti = testa.replace(Regex("""\([^)]*\)"""), "").split(Regex(""",| e """)).map { it.trim() }
+    val altre = tutte.filter { it.id != esclusa }
+    altre.firstOrNull { s -> s.nome.lowercase() in parti || (s.scientifico.isNotBlank() && s.scientifico.lowercase() in testa) }?.let { return it }
+    for (p in parti.filter { it.isNotEmpty() && ' ' !in it }) {
+        val simili = altre.filter { it.nome.lowercase().startsWith("$p ") }
+        if (simili.size == 1) return simili[0]
+    }
+    return null
 }
 
 @Composable

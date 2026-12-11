@@ -323,3 +323,22 @@ button.carta-riepilogo { display: flex; padding: 14px; font: inherit; color: inh
 }
 .riepilogo-fondo img.immagine { width: 100%; height: 100%; border-radius: 22px; display: block; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
 .riepilogo-fondo .chiudi { position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,.35); color: white; border: none; }
+
+/* Catalogo: filtri rapidi che scorrono di lato, da bordo a bordo */
+.filtri { display: flex; gap: 8px; overflow-x: auto; margin: 10px -16px 0; padding: 2px 16px; scrollbar-width: none; }
+.filtri::-webkit-scrollbar { display: none; }
+.filtro {
+  flex: none; padding: 7px 14px; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer;
+  background: var(--vetro); color: var(--testo); border: 1px solid var(--vetro-bordo); -webkit-tap-highlight-color: transparent;
+}
+.filtro.attivo { background: var(--verde); color: var(--su-verde); border-color: transparent; }
+.filtri-divisore { flex: none; width: 1px; margin: 6px 2px; background: var(--contorno); }
+/* Scheda specie: foto del gruppo */
+.galleria { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.foto-galleria { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: var(--vetro-pieno); }
+.foto-galleria img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.foto-galleria span {
+  position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 7px 5px; font-size: 11px; font-weight: 600; color: white;
+  background: linear-gradient(transparent, rgba(0,0,0,.6)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.filtro.togli { padding: 7px 10px; display: grid; place-items: center; }

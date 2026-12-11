@@ -44,6 +44,7 @@ import androidx.navigation.compose.rememberNavController
 import it.hookgang.app.ui.catalogo.CatalogoScreen
 import it.hookgang.app.ui.catalogo.SchedaSpecieScreen
 import it.hookgang.app.ui.diario.CattureSpecie
+import it.hookgang.app.ui.diario.FotoGruppoSpecie
 import it.hookgang.app.ui.diario.DettaglioCatturaScreen
 import it.hookgang.app.ui.diario.DiarioScreen
 import it.hookgang.app.ui.diario.FormCatturaScreen
@@ -285,8 +286,14 @@ private fun NavGraphBuilder.schermateComuni(prefisso: String, nav: NavHostContro
                 Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
                     CattureSpecie(specie.id, onApriCattura = { nav.navigate(Rotte.cattura(prefisso, it)) })
                     CattureGruppoSpecie(specie.id, onApriCattura = { nav.navigate("$prefisso/specie/${specie.id}/gruppo/$it") })
+                    FotoGruppoSpecie(
+                        specie.id,
+                        onApriMia = { nav.navigate(Rotte.cattura(prefisso, it)) },
+                        onApriDelGruppo = { nav.navigate("$prefisso/specie/${specie.id}/gruppo/$it") },
+                    )
                 }
             },
+            onApriSpecie = { nav.navigate(Rotte.specie(prefisso, it)) },
         )
     }
     composable("$prefisso/specie/{sid}/gruppo/{id}") { voce ->

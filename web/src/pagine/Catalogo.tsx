@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks'
+import { useEffect, useRef, useState } from 'preact/hooks'
 import { mieCatture, privatiDi } from '../dati/catture'
 import {
   altriNomi, caricaCatalogo, cercaSpecie, misuraMinimaTesto, origineCatalogo, specieDa, tagliaComuneTesto, tutteLeSpecie, urlFoto,
@@ -70,6 +70,34 @@ function FotoSpecie({ s, stile }: { s: Specie; stile: Record<string, string> }) 
 
 // ------------------------------------------------------------------ elenco (CatalogoScreen.kt)
 
+type Filtro = 'stagione' | 'presa' | 'maiPresa' | 'minima'
+const FILTRI: [Filtro, string][] = [['stagione', 'In stagione'], ['presa', 'Già presa'], ['maiPresa', 'Mai presa'], ['minima', 'Con misura minima']]
+
+/** Le tecniche del catalogo, dalla più usata. */
+function tecnicheDi(tutte: Specie[]) {
+  const conto = new Map<string, number>()
+  tutte.forEach((s) => s.tecniche?.forEach((t) => conto.set(t, (conto.get(t) ?? 0) + 1)))
+  return [...conto].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([t]) => t)
+}
+
+/**
+ * La specie del catalogo di cui parla una voce di "Da non confondere con": il nome prima dei due punti
+ * ("Occhiata: ...", "Ombrina e corvina: ...") oppure il nome scientifico tra parentesi.
+ */
+export function specieCitata(voce: string, tutte: Specie[], esclusa: string): Specie | undefined {
+  const testa = voce.split(':')[0].toLowerCase()
+  const parti = testa.replace(/\([^)]*\)/g, '').split(/,| e /).map((p) => p.trim())
+  const altre = tutte.filter((s) => s.id !== esclusa)
+  const esatta = altre.find((s) => parti.includes(s.nome.toLowerCase()) || (!!s.scientifico && testa.includes(s.scientifico.toLowerCase())))
+  if (esatta) return esatta
+  // Un nome generico di una parola ("Sarago", "Pagello") vale se nel catalogo c'è una sola specie che comincia così.
+  for (const p of parti.filter((x) => x && !x.includes(' '))) {
+    const simili = altre.filter((s) => s.nome.toLowerCase().startsWith(p + ' '))
+    if (simili.length === 1) return simili[0]
+  }
+  return undefined
+}
+
 export function Catalogo({ stato: statoGruppo }: { stato: StatoGruppo }) {
   const [ricerca, setRicerca] = useState('')
   const [sezione, setSezione] = useState<'specie' | 'mappa'>(() => (sessionStorage.getItem('catalogo-sezione') as 'mappa') ?? 'specie')
@@ -89,13 +117,43 @@ export function Catalogo({ stato: statoGruppo }: { stato: StatoGruppo }) {
   }
   useEffect(() => { aggiorna() }, [])
 
+  // Filtri rapidi: si combinano tra loro e restano finché non si chiude la scheda del browser.
+  const [filtri, setFiltri] = useState<{ f: Filtro[]; t: string | null }>(() => {
+    try { return JSON.parse(sessionStorage.getItem('catalogo-filtri') ?? '') } catch { return { f: [], t: null } }
+  })
+  const rigaFiltri = useRef<HTMLDivElement>(null)
+  const cambiaFiltri = (n: { f: Filtro[]; t: string | null }) => {
+    setFiltri(n)
+    sessionStorage.setItem('catalogo-filtri', JSON.stringify(n))
+    rigaFiltri.current?.scrollTo({ left: 0, behavior: 'smooth' })
+  }
+  const tocca = (x: Filtro) => {
+    const opposto: Partial<Record<Filtro, Filtro>> = { presa: 'maiPresa', maiPresa: 'presa' }
+    const f = filtri.f.includes(x) ? filtri.f.filter((y) => y !== x) : [...filtri.f.filter((y) => y !== opposto[x]), x]
+    cambiaFiltri({ ...filtri, f })
+  }
+  // Le specie che ho già preso (dal diario arrivato al server).
+  const [prese, setPrese] = useState<Set<string> | null>(null)
+  useEffect(() => {
+    if (!gruppo) return
+    mieCatture(gruppo).then((l) => setPrese(new Set(l.filter((c) => c.numero > 0 && c.specieId).map((c) => c.specieId!)))).catch(() => {})
+  }, [gruppo])
+
   const tutte = tutteLeSpecie()
-  const risultati = cercaSpecie(tutte, ricerca)
+  const cercate = cercaSpecie(tutte, ricerca)
   const versione = versioneCatalogo()
   const stato = agg.tipo === 'aggiornato' ? 'aggiornato ora da GitHub' : agg.tipo === 'giaAggiornato' ? 'aggiornato'
     : agg.tipo === 'errore' ? `offline · ${agg.messaggio.toLowerCase()}` : agg.tipo === 'inCorso' ? 'controllo aggiornamenti…'
     : origineCatalogo() === 'cache' ? 'copia salvata' : ''
   const mese = new Date().getMonth() + 1
+  const tecniche = tecnicheDi(tutte)
+  const risultati = cercate.filter((s) =>
+    (!filtri.f.includes('stagione') || !!s.mesiMigliori?.includes(mese))
+    && (!filtri.f.includes('minima') || s.misuraMinimaCm != null || !!s.protetta)
+    && (!filtri.f.includes('presa') || !!prese?.has(s.id))
+    && (!filtri.f.includes('maiPresa') || (!!prese && !prese.has(s.id)))
+    && (!filtri.t || !!s.tecniche?.some((t) => t === filtri.t || t.startsWith(filtri.t + ' '))))
+  const filtrato = filtri.f.length > 0 || !!filtri.t
 
   return (
     <main class="pagina">
@@ -114,15 +172,36 @@ export function Catalogo({ stato: statoGruppo }: { stato: StatoGruppo }) {
           placeholder="Cerca per nome, tecnica o esca" value={ricerca} onInput={(e) => setRicerca(e.currentTarget.value)} />
         {ricerca && <button class="tondo" style={{ border: '0', background: 'transparent' }} aria-label="Cancella ricerca" onClick={() => setRicerca('')}><Icona nome="chiudi" dimensione={20} /></button>}
       </div>
+      {tutte.length > 0 && (
+        /* I filtri attivi vanno in testa, così si vedono anche quando la riga è scorsa. */
+        <div class="filtri" ref={rigaFiltri} role="group" aria-label="Filtri">
+          {filtrato && <button class="filtro togli" aria-label="Togli i filtri" onClick={() => cambiaFiltri({ f: [], t: null })}><Icona nome="chiudi" dimensione={16} /></button>}
+          {[
+            ...FILTRI.filter(([f]) => filtri.f.includes(f)).map(([f, testo]) => ({ k: f, testo, on: true, fa: () => tocca(f) })),
+            ...(filtri.t ? [{ k: 't-' + filtri.t, testo: filtri.t, on: true, fa: () => cambiaFiltri({ ...filtri, t: null }) }] : []),
+            ...FILTRI.filter(([f]) => !filtri.f.includes(f) && (prese || (f !== 'presa' && f !== 'maiPresa'))).map(([f, testo]) => ({ k: f, testo, on: false, fa: () => tocca(f) })),
+            { k: '|', testo: '', on: false, fa: () => {} },
+            ...tecniche.filter((t) => t !== filtri.t).map((t) => ({ k: 't-' + t, testo: t, on: false, fa: () => cambiaFiltri({ ...filtri, t }) })),
+          ].map((x) => x.k === '|' ? <span key="|" class="filtri-divisore" /> : (
+            <button key={x.k} class={`filtro ${x.on ? 'attivo' : ''}`} aria-pressed={x.on} onClick={x.fa}>{x.testo}</button>
+          ))}
+        </div>
+      )}
       <div class="riga piccolo tenue taglia" style={{ padding: '8px 4px', gap: '6px' }}>
         <Icona nome={agg.tipo === 'errore' || agg.tipo === 'maiControllato' ? 'nuvola' : 'nuvolaOk'} dimensione={16} />
-        <span class="taglia">{[versione ? `Versione ${versione}` : 'Nessun catalogo', `${tutte.length} specie`, stato].filter(Boolean).join(' · ')}</span>
+        <span class="taglia">{[versione ? `Versione ${versione}` : 'Nessun catalogo', filtrato ? `${risultati.length} di ${tutte.length} specie` : `${tutte.length} specie`, stato].filter(Boolean).join(' · ')}</span>
       </div>
       {tutte.length === 0 && agg.tipo === 'inCorso' && <Giro />}
       {tutte.length === 0 && agg.tipo !== 'inCorso' && <p class="tenue" style={{ padding: '16px' }}>Il catalogo è vuoto. Tocca l'icona in alto per scaricarlo da GitHub.</p>}
-      {tutte.length > 0 && risultati.length === 0 && <p class="tenue" style={{ padding: '16px' }}>Nessuna specie trovata per "{ricerca}".</p>}
+      {tutte.length > 0 && cercate.length === 0 && <p class="tenue" style={{ padding: '16px' }}>Nessuna specie trovata per "{ricerca}".</p>}
+      {cercate.length > 0 && risultati.length === 0 && (
+        <div class="colonna centro" style={{ padding: '16px', gap: '10px', alignItems: 'center' }}>
+          <span class="tenue">Nessuna specie con questi filtri.</span>
+          <button class="bottone tonale" onClick={() => cambiaFiltri({ f: [], t: null })}>Togli i filtri</button>
+        </div>
+      )}
       <div class="colonna" style={{ gap: '10px' }}>
-        {!ricerca && nDaSchedare > 0 && (
+        {!ricerca && !filtrato && nDaSchedare > 0 && (
           <a class="vetro riga" href="#/catalogo/da-schedare" style={{ padding: '14px', gap: '12px', background: 'var(--verde-tenue)', color: 'var(--su-verde-tenue)' }}>
             <Icona nome="domanda" />
             <div class="cresce">
@@ -271,7 +350,7 @@ export function SchedaSpecie({ id, stato }: { id?: string; stato: StatoGruppo })
             </Sezione>
           )}
           {!!s.riconoscimento?.length && <Sezione titolo="Come riconoscerla"><ElencoPuntato voci={s.riconoscimento} /></Sezione>}
-          {!!s.confusione?.length && <Sezione titolo="Da non confondere con"><ElencoPuntato voci={s.confusione} /></Sezione>}
+          {!!s.confusione?.length && <Sezione titolo="Da non confondere con"><Confusione voci={s.confusione} s={s} /></Sezione>}
           {(!!s.tecniche?.length || !!s.consigli?.length) && (
             <Sezione titolo="Tecniche di pesca">
               {!!s.tecniche?.length && <Pillole voci={s.tecniche} />}
@@ -282,9 +361,67 @@ export function SchedaSpecie({ id, stato }: { id?: string; stato: StatoGruppo })
           {s.cucina && <Sezione titolo="In cucina"><span>{s.cucina}</span></Sezione>}
           <CattureSpecie specieId={s.id} stato={stato} />
           <CattureGruppoSpecie specieId={s.id} stato={stato} />
+          <FotoGruppoSpecie specieId={s.id} stato={stato} />
         </div>
       )}
     </main>
+  )
+}
+
+/** "Da non confondere con": le specie che sono nel catalogo si aprono toccandole. */
+function Confusione({ voci, s }: { voci: string[]; s: Specie }) {
+  const tutte = tutteLeSpecie()
+  return (
+    <div class="vetro" style={{ padding: '0', overflow: 'hidden' }}>
+      {voci.map((v, i) => {
+        const altra = specieCitata(v, tutte, s.id)
+        const due = v.indexOf(':')
+        const testo = due > 0 ? <span class="cresce"><b>{v.slice(0, due)}</b>{v.slice(due)}</span> : <span class="cresce">{v}</span>
+        const stile = { padding: '10px 12px', gap: '12px', borderTop: i > 0 ? '1px solid var(--contorno)' : undefined }
+        return altra ? (
+          <a key={v} class="riga" href={`#/catalogo/specie/${altra.id}`} style={{ ...stile, color: 'inherit', textDecoration: 'none' }}>
+            <FotoSpecie s={altra} stile={{ width: '56px', height: '40px', borderRadius: '8px', flex: 'none' }} />
+            {testo}
+            <span class="tenue" style={{ flex: 'none' }}><Icona nome="avanti" dimensione={18} /></span>
+          </a>
+        ) : (
+          <div key={v} class="riga" style={{ ...stile, alignItems: 'flex-start' }}>
+            <span style={{ color: 'var(--verde)', width: '56px', textAlign: 'center', flex: 'none' }}>•</span>
+            {testo}
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+/** In fondo alla scheda: le foto delle catture del gruppo di questa specie (le proprie e quelle condivise). */
+function FotoGruppoSpecie({ specieId, stato }: { specieId: string; stato: StatoGruppo }) {
+  const [catture, setCatture] = useState<CatturaGruppo[]>([])
+  useEffect(() => {
+    if (stato.tipo !== 'nelGruppo') return
+    leggiCatture((q) => q.eq('gruppo_id', stato.gruppo.id).eq('specie_id', specieId).not('foto_path', 'is', null).order('data_ora', { ascending: false }).limit(60))
+      .then((l) => {
+        l.forEach((c) => memoriaCatture.set(c.id, c))
+        setCatture(l.filter((c) => c.urlFoto && (c.fotoCondivisa || c.profiloId === stato.io)))
+      })
+      .catch(() => setCatture([]))
+  }, [specieId, stato.tipo])
+  if (stato.tipo !== 'nelGruppo' || catture.length === 0) return null
+  return (
+    <Sezione titolo="Foto del gruppo">
+      <div class="galleria">
+        {catture.map((c) => {
+          const mia = c.profiloId === stato.io
+          return (
+            <a key={c.id} class="foto-galleria" href={mia ? `#/diario/cattura/${c.id}` : `#/catalogo/cattura/${c.id}`}>
+              <img src={c.urlFoto} alt="" loading="lazy" />
+              <span>{mia ? 'Tu' : c.nome} · {new Date(c.dataOra).toLocaleDateString('it-IT', { day: 'numeric', month: 'short' })}</span>
+            </a>
+          )
+        })}
+      </div>
+    </Sezione>
   )
 }
 
