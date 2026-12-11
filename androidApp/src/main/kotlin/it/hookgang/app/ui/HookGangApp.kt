@@ -59,6 +59,8 @@ import it.hookgang.app.ui.tema.BarraPillola
 import it.hookgang.app.ui.tema.SfondoVetro
 import it.hookgang.app.ui.tema.VoceBarra
 import androidx.compose.ui.graphics.Color
+import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.repeatOnLifecycle
 import it.hookgang.app.ui.gruppo.DettaglioCatturaGruppoScreen
 import it.hookgang.app.ui.gruppo.GruppoViewModel
 import it.hookgang.app.ui.mappa.Coordinate
@@ -100,6 +102,15 @@ fun HookGangApp() {
 
     // Nel modulo della cattura e sulle mappe a tutto schermo la barra si nasconde.
     val conBarra = !Rotte.eModulo(destinazione?.route)
+    // Pallino sulla scheda Classifica: commenti di altri non ancora letti. Si ricontrolla tornando nell'app.
+    val app = androidx.compose.ui.platform.LocalContext.current.applicationContext as it.hookgang.app.HookGangApplication
+    val commentiNuovi by app.commenti.nuovi.collectAsStateWithLifecycle()
+    val statoGruppo by app.gruppo.stato.collectAsStateWithLifecycle()
+    val ciclo = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    LaunchedEffect(ciclo, statoGruppo is StatoGruppo.NelGruppo) {
+        if (statoGruppo !is StatoGruppo.NelGruppo) return@LaunchedEffect
+        ciclo.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) { app.commenti.aggiorna() }
+    }
     val spazio = if (conBarra) ALTEZZA_BARRA + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() else 0.dp
     SfondoVetro {
     CompositionLocalProvider(LocalSpazioBarra provides spazio) {
@@ -186,7 +197,7 @@ fun HookGangApp() {
                     val bacheca by vmGruppo.classifica.collectAsStateWithLifecycle()
                     val id = voce.arguments?.getString("id").orEmpty()
                     DettaglioCatturaGruppoScreen(
-                        c = bacheca.bacheca.firstOrNull { it.id == id },
+                        c = bacheca.catture.firstOrNull { it.id == id },
                         specieDi = vmGruppo::specie,
                         onIndietro = { nav.popBackStack() },
                         onApriSpecie = { nav.navigate(Rotte.specie("classifica", it)) },
@@ -201,7 +212,7 @@ fun HookGangApp() {
                     val classifica by vmGruppo.classifica.collectAsStateWithLifecycle()
                     val vm: ProfiloViewModel = viewModel(key = "profilo-$id", factory = ProfiloViewModel.factory(id))
                     val nel = stato as? StatoGruppo.NelGruppo
-                    val posto = classifica.posti[Periodo.Sempre]?.firstOrNull { it.profiloId == id }
+                    val posto = classifica.membri.firstOrNull { it.profiloId == id }
                     ProfiloScreen(
                         vm = vm,
                         nome = if (vm.mio) nel?.nome.orEmpty() else posto?.nome ?: "?",
@@ -241,7 +252,7 @@ fun HookGangApp() {
                         destinazione?.hierarchy?.any { it.route == scheda.grafo } == true
                     }
                     BarraPillola(
-                        voci = Scheda.entries.map { VoceBarra(it.titolo, it.icona) },
+                        voci = Scheda.entries.map { VoceBarra(it.titolo, it.icona, pallino = it == Scheda.Classifica && commentiNuovi.isNotEmpty()) },
                         selezionata = attiva,
                         onSeleziona = { i ->
                             val scheda = Scheda.entries[i]

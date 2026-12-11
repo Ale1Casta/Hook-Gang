@@ -38,6 +38,8 @@ export interface CatturaGruppo {
   /** Peso in kg (di tutti i pesci della cattura), se scritto. */
   pesoKg: number | null
   dataOra: number
+  /** Quando è stata registrata (per le frecce della classifica). */
+  creata: number
   urlFoto?: string
   lat: number | null
   lon: number | null
@@ -136,6 +138,10 @@ export const bacheca = (gruppo: string, quante = 30) =>
 export const catturePesate = (gruppo: string) =>
   leggiCatture((q) => q.eq('gruppo_id', gruppo).eq('numero', 1).or('peso_kg.not.is.null,lunghezza_cm.not.is.null').order('data_ora'))
 
+/** Tutte le catture del gruppo (anche le uscite senza pesci): classifica, numeri e riepiloghi di ogni periodo. */
+export const tutteLeCatture = (gruppo: string) =>
+  leggiCatture((q) => q.eq('gruppo_id', gruppo).order('data_ora', { ascending: false }))
+
 export const catturePersona = (gruppo: string, profilo: string) =>
   leggiCatture((q) => q.eq('gruppo_id', gruppo).eq('profilo_id', profilo).order('data_ora', { ascending: false }))
 
@@ -144,7 +150,7 @@ export type Query = ReturnType<ReturnType<typeof supabase.from>['select']>
 export async function leggiCatture(filtro: (q: Query) => Query): Promise<CatturaGruppo[]> {
   const q = supabase
     .from('catture_visibili')
-    .select('id,profilo_id,specie_id,specie_libera,numero,rilasciati,lunghezza_cm,peso_kg,data_ora,foto_path,foto_condivisa,lat,lon,posizione_condivisa,tecnica,esca,meteo,luogo,note')
+    .select('id,profilo_id,specie_id,specie_libera,numero,rilasciati,lunghezza_cm,peso_kg,data_ora,creata,foto_path,foto_condivisa,lat,lon,posizione_condivisa,tecnica,esca,meteo,luogo,note')
   const { data, error } = await filtro(q as Query)
   if (error) throw error
   const righe = (data ?? []) as unknown as Array<Record<string, any>>
@@ -168,6 +174,7 @@ export async function leggiCatture(filtro: (q: Query) => Query): Promise<Cattura
     lunghezzaCm: r.lunghezza_cm,
     pesoKg: r.peso_kg ?? null,
     dataOra: Date.parse(r.data_ora),
+    creata: r.creata ? Date.parse(r.creata) : Date.parse(r.data_ora),
     urlFoto: r.foto_path ? foto[r.foto_path] : undefined,
     lat: r.lat,
     lon: r.lon,
@@ -193,7 +200,7 @@ async function linkFoto(bucket: string, percorsi: string[]): Promise<Record<stri
 
 /** Le foto profilo cambiano nome a ogni modifica: il link si tiene in memoria per 50 minuti. */
 const cacheAvatar = new Map<string, { url: string; scade: number }>()
-async function linkAvatar(percorsi: string[]): Promise<Record<string, string>> {
+export async function linkAvatar(percorsi: string[]): Promise<Record<string, string>> {
   const ora = Date.now()
   const mancanti = percorsi.filter((p) => (cacheAvatar.get(p)?.scade ?? 0) < ora)
   if (mancanti.length) {

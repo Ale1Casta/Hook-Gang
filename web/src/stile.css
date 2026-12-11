@@ -283,3 +283,37 @@ hr.divisore { border: 0; border-top: 1px solid var(--contorno); margin: 10px 0; 
 /* Mappe: tenendo premuto per scegliere un punto, Safari su iPhone apriva la lente della selezione
    del testo e lasciava selezionare scritte come "OpenStreetMap". Sulle mappe niente selezione né menu. */
 .leaflet-container, .leaflet-container * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+
+/* Classifica: frecce di posizione, pallino, numeri, reazioni e commenti, riepilogo */
+.posizione-mossa { display: flex; flex-direction: column; align-items: center; width: 28px; flex: none; gap: 1px; }
+.posizione-mossa .posizione { width: auto; }
+.mossa { font-size: 11px; line-height: 1; color: var(--testo-2); }
+.mossa.su { color: #2fa36b; }
+.mossa.giu { color: #d0583a; }
+.pallino { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #e5484d; margin-left: 6px; vertical-align: middle; flex: none; }
+.barra a { position: relative; }
+.barra a .pallino { position: absolute; top: 8px; left: calc(50% + 6px); margin: 0; max-width: none; opacity: 1; }
+.barra a.attiva .pallino { left: 30px; }
+button.carta-riepilogo { display: flex; padding: 14px; font: inherit; color: inherit; background: linear-gradient(120deg, color-mix(in srgb, var(--oro) 35%, var(--vetro-pieno)), var(--vetro-pieno)); }
+.griglia-numeri { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.barre { display: flex; align-items: flex-end; gap: 6px; }
+.barra-colonna { flex: 1; min-width: 0; text-align: center; display: flex; flex-direction: column; gap: 4px; }
+.barra-valore { background: var(--verde); border-radius: 6px 6px 2px 2px; }
+.barra-fondo { height: 10px; border-radius: 5px; background: var(--vetro-alto); overflow: hidden; }
+.barra-piena { height: 100%; border-radius: 5px; background: var(--verde); }
+.social-riga { padding: 0 14px 12px; gap: 6px; flex-wrap: wrap; }
+.reazione-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; background: var(--vetro-alto); font-size: 14px; }
+.commenti-conto { font-size: 14px; color: var(--testo-2); }
+.reazioni-barra { display: flex; justify-content: space-between; gap: 4px; padding: 8px; }
+.reazioni-barra button { flex: 1; border: 0; background: transparent; border-radius: 14px; padding: 6px 0; font-size: 24px; cursor: pointer; display: flex; flex-direction: column; align-items: center; color: inherit; font-family: inherit; }
+.reazioni-barra button span { font-size: 12px; color: var(--testo-2); min-height: 15px; }
+.reazioni-barra button.mia { background: var(--verde-tenue); }
+.reazioni-barra button.mia span { color: var(--su-verde-tenue); font-weight: 600; }
+.commento { display: flex; gap: 10px; align-items: flex-start; }
+.commento .fumetto { flex: 1; min-width: 0; background: var(--vetro-alto); border-radius: 4px 16px 16px 16px; padding: 8px 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.commento.nuovo .fumetto { box-shadow: inset 3px 0 0 #e5484d; }
+.scrivi-commento { display: flex; gap: 8px; align-items: flex-end; }
+.scrivi-commento textarea { flex: 1; resize: none; min-height: 46px; max-height: 140px; padding: 12px 16px; border-radius: 23px; font: inherit; }
+.riepilogo-fondo { position: fixed; inset: 0; z-index: 30; background: rgba(0,0,0,.6); overflow-y: auto; padding: calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 24px); }
+.riepilogo-fondo .contenuto { max-width: 400px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+.riepilogo-fondo img.immagine { width: 100%; border-radius: 24px; display: block; box-shadow: 0 10px 30px rgba(0,0,0,.35); }

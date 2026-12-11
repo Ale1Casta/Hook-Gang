@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CardColors
@@ -248,6 +249,8 @@ fun SelettorePillola(
     selezionata: Int,
     onSeleziona: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    /** Voci con il pallino rosso accanto (qualcosa di nuovo da vedere). */
+    pallini: Set<Int> = emptySet(),
 ) {
     val colori = MaterialTheme.colorScheme
     Row(
@@ -265,13 +268,18 @@ fun SelettorePillola(
                 Modifier.weight(1f).clip(CircleShape).background(fondo).clickable { onSeleziona(i) }.padding(vertical = 9.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(
-                    voce,
-                    color = testo,
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = if (scelta) FontWeight.SemiBold else FontWeight.Medium,
-                    maxLines = 1,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        voce,
+                        color = testo,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = if (scelta) FontWeight.SemiBold else FontWeight.Medium,
+                        maxLines = 1,
+                    )
+                    if (i in pallini) {
+                        Box(Modifier.padding(start = 6.dp).size(8.dp).clip(CircleShape).background(Color(0xFFE5484D)))
+                    }
+                }
             }
         }
     }

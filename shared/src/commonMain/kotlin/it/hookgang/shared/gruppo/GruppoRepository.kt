@@ -74,6 +74,8 @@ data class CatturaGruppo(
     val pesoKg: Double? = null,
     /** Millisecondi dal 1/1/1970. */
     val dataOra: Long,
+    /** Quando è stata registrata (per le frecce della classifica). */
+    val creata: Long = dataOra,
     /** Link temporaneo alla foto, se condivisa. */
     val urlFoto: String?,
     /** Solo se l'autore ha condiviso la posizione. */
@@ -91,6 +93,27 @@ data class CatturaGruppo(
     /** Uscita senza catture: conta nei giorni di pesca, non nella classifica né nella bacheca. */
     val senzaCatture: Boolean get() = numero == 0
 }
+
+/** Le reazioni veloci possibili (le stesse ammesse dal server). */
+val REAZIONI = listOf("🔥", "👏", "😍", "😂", "😮", "🎣")
+
+data class MetaCommento(val profiloId: String, val creato: Long)
+
+/** Per ogni cattura: le reazioni (chi → emoji) e i commenti (solo chi e quando). */
+data class Interazioni(
+    val reazioni: Map<String, Map<String, String>> = emptyMap(),
+    val commenti: Map<String, List<MetaCommento>> = emptyMap(),
+)
+
+data class Commento(
+    val id: String,
+    val profiloId: String,
+    val nome: String,
+    val urlAvatar: String?,
+    val avatarPath: String?,
+    val testo: String,
+    val creato: Long,
+)
 
 /** A che punto è l'utente: accesso, nome, gruppo. */
 sealed interface StatoGruppo {
@@ -231,6 +254,79 @@ class GruppoRepository(
         return leggiCatture("&gruppo_id=eq.${g.id}&numero=gt.0&order=data_ora.desc&limit=$quante")
     }
 
+    /** Tutte le catture del gruppo (anche le uscite senza pesci): classifica, numeri e riepiloghi di ogni periodo. */
+    suspend fun tutteLeCatture(): List<CatturaGruppo> {
+        val g = gruppoAttuale ?: return emptyList()
+        return leggiCatture("&gruppo_id=eq.${g.id}&order=data_ora.desc")
+    }
+
+    // ------------------------------------------------------------------ reazioni e commenti (supabase/commenti.sql)
+
+    /** Tutte le reazioni e i commenti visibili (il server filtra da solo per gruppo). */
+    suspend fun interazioni(): Interazioni {
+        val reazioni = leggiLista("/rest/v1/reazioni?select=cattura_id,profilo_id,emoji").map { it as JsonObject }
+        val commenti = leggiLista("/rest/v1/commenti?select=cattura_id,profilo_id,creato&order=creato.asc").map { it as JsonObject }
+        return Interazioni(
+            reazioni = reazioni.groupBy { it.testo("cattura_id").orEmpty() }
+                .mapValues { (_, l) -> l.associate { it.testo("profilo_id").orEmpty() to it.testo("emoji").orEmpty() } },
+            commenti = commenti.groupBy { it.testo("cattura_id").orEmpty() }
+                .mapValues { (_, l) -> l.map { MetaCommento(it.testo("profilo_id").orEmpty(), it.istante("creato") ?: 0L) } },
+        )
+    }
+
+    /** Le reazioni di una cattura: chi → emoji. */
+    suspend fun reazioniDi(catturaId: String): Map<String, String> =
+        leggiLista("/rest/v1/reazioni?select=profilo_id,emoji&cattura_id=eq.$catturaId").map { it as JsonObject }
+            .associate { it.testo("profilo_id").orEmpty() to it.testo("emoji").orEmpty() }
+
+    suspend fun commentiDi(catturaId: String): List<Commento> {
+        val righe = leggiLista("/rest/v1/commenti?select=id,profilo_id,testo,creato&cattura_id=eq.$catturaId&order=creato.asc")
+            .map { it as JsonObject }
+        val ids = righe.mapNotNull { it.testo("profilo_id") }.distinct()
+        val profili = if (ids.isEmpty()) emptyMap() else leggiLista(
+            "/rest/v1/profili?select=id,nome,avatar_path&id=in.(${ids.joinToString(",")})"
+        ).map { it as JsonObject }.associateBy { it.testo("id") }
+        val avatar = linkAvatarSicuri(profili.values.mapNotNull { it.testo("avatar_path") }.distinct())
+        return righe.map { o ->
+            val p = profili[o.testo("profilo_id")]
+            Commento(
+                id = o.testo("id").orEmpty(),
+                profiloId = o.testo("profilo_id").orEmpty(),
+                nome = p?.testo("nome") ?: "?",
+                urlAvatar = p?.testo("avatar_path")?.let(avatar::get),
+                avatarPath = p?.testo("avatar_path"),
+                testo = o.testo("testo").orEmpty(),
+                creato = o.istante("creato") ?: 0L,
+            )
+        }
+    }
+
+    suspend fun scriviCommento(catturaId: String, testo: String) {
+        val r = server.chiama(HttpMethod.Post, "/rest/v1/commenti") {
+            header("Prefer", "return=minimal")
+            with(server) { corpo(buildJsonObject { put("cattura_id", catturaId); put("testo", testo.trim().take(500)) }) }
+        }
+        server.controlla(r)
+    }
+
+    suspend fun eliminaCommento(id: String) {
+        server.controlla(server.chiama(HttpMethod.Delete, "/rest/v1/commenti?id=eq.$id") {})
+    }
+
+    /** Mette la reazione (una a testa: sostituisce quella di prima) o la toglie con null. */
+    suspend fun reagisci(catturaId: String, emoji: String?) {
+        val io = server.sessione.value?.utenteId ?: throw ErroreServer("Serve rifare l'accesso")
+        val r = if (emoji != null) {
+            server.chiama(HttpMethod.Post, "/rest/v1/reazioni?on_conflict=cattura_id,profilo_id") {
+                header("Prefer", "resolution=merge-duplicates,return=minimal")
+                with(server) { corpo(buildJsonObject { put("cattura_id", catturaId); put("profilo_id", io); put("emoji", emoji) }) }
+            }
+        } else {
+            server.chiama(HttpMethod.Delete, "/rest/v1/reazioni?cattura_id=eq.$catturaId&profilo_id=eq.$io") {}
+        }
+        server.controlla(r)
+    }
+
     /** Le catture dei compagni con la posizione condivisa, per la mappa del Catalogo (le proprie sono nel diario). */
     suspend fun posizioniDelGruppo(): List<CatturaGruppo> {
         val g = gruppoAttuale ?: return emptyList()
@@ -303,7 +399,7 @@ class GruppoRepository(
     private suspend fun leggiCatture(filtro: String): List<CatturaGruppo> {
         val righe = leggiLista(
             "/rest/v1/catture_visibili?select=id,profilo_id,specie_id,specie_libera,numero,rilasciati,lunghezza_cm,peso_kg," +
-                "data_ora,foto_path,foto_condivisa,lat,lon,posizione_condivisa,tecnica,esca,meteo$filtro"
+                "data_ora,creata,foto_path,foto_condivisa,lat,lon,posizione_condivisa,tecnica,esca,meteo$filtro"
         ).map { it as JsonObject }
         val idProfili = righe.mapNotNull { it.testo("profilo_id") }.distinct()
         val profili = if (idProfili.isEmpty()) emptyMap() else leggiLista(
@@ -326,6 +422,7 @@ class GruppoRepository(
                 lunghezzaCm = o.testo("lunghezza_cm")?.toDoubleOrNull(),
                 pesoKg = o.testo("peso_kg")?.toDoubleOrNull(),
                 dataOra = o.istante("data_ora") ?: 0L,
+                creata = o.istante("creata") ?: o.istante("data_ora") ?: 0L,
                 urlFoto = if (o.vero("foto_condivisa")) o.testo("foto_path")?.let { link[it] } else null,
                 lat = if (posizione) o.testo("lat")?.toDoubleOrNull() else null,
                 lon = if (posizione) o.testo("lon")?.toDoubleOrNull() else null,

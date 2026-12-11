@@ -20,6 +20,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -40,7 +42,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
-data class VoceBarra(val titolo: String, val icona: ImageVector)
+/** [pallino]: qualcosa di nuovo da vedere nella scheda (es. commenti non letti). */
+data class VoceBarra(val titolo: String, val icona: ImageVector, val pallino: Boolean = false)
 
 /** Quanto spazio lascia in fondo una pagina perché l'ultimo elemento non resti sotto la barra sospesa. */
 val LocalSpazioBarra = compositionLocalOf { 0.dp }
@@ -82,7 +85,19 @@ fun BarraPillola(voci: List<VoceBarra>, selezionata: Int, onSeleziona: (Int) -> 
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(voce.icona, contentDescription = null, tint = tinta)
+                    Box {
+                        Icon(voce.icona, contentDescription = null, tint = tinta)
+                        if (voce.pallino) {
+                            Box(
+                                Modifier.align(androidx.compose.ui.Alignment.TopEnd)
+                                    .padding(top = 0.dp)
+                                    .size(9.dp)
+                                    .clip(CircleShape)
+                                    .background(Color(0xFFE5484D))
+                                    .semantics { contentDescription = "novità" },
+                            )
+                        }
+                    }
                     AnimatedVisibility(
                         visible = scelta,
                         enter = expandHorizontally() + fadeIn(),

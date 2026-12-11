@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -65,7 +66,7 @@ fun DettaglioCatturaGruppoScreen(
             Text("Cattura non più disponibile.", Modifier.padding(16.dp))
             return@Column
         }
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp + spazioBarra())) {
+        Column(Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(bottom = 24.dp + spazioBarra())) {
             c.urlFoto?.let {
                 AsyncImage(
                     model = it,
@@ -135,6 +136,7 @@ fun DettaglioCatturaGruppoScreen(
                 specie?.let { s ->
                     OutlinedButton(onClick = { onApriSpecie(s.id) }) { Text("Scheda specie") }
                 }
+                if (!c.senzaCatture) CommentiCattura(c.id, c.profiloId)
                 Spacer(Modifier.height(8.dp))
             }
         }

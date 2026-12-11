@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'preact/hooks'
 import { nomeSpecie, specieDa } from '../dati/catalogo'
 import { eliminaCattura, mieCatture, privatiDi } from '../dati/catture'
-import { bacheca, type CatturaGruppo, type StatoGruppo } from '../dati/gruppo'
+import { tutteLeCatture, type CatturaGruppo, type StatoGruppo } from '../dati/gruppo'
 import { messaggio } from '../dati/supabase'
 import { AnteprimaPunto } from '../mappa'
 import { Etichetta } from './Catalogo'
 import { Avviso, Giro, Icona, formato } from '../ui'
 import { pesoScritto, stimaTesto } from '../dati/peso'
 import { memoriaCatture } from './Classifica'
+import { Commenti } from './Commenti'
 
 /** Una cattura del gruppo, con tutto quello che l'autore ha scelto di condividere. */
 /** [diario]: aperta dal proprio diario, con il layout di DettaglioCatturaScreen; altrimenti come DettaglioCatturaGruppoScreen. */
@@ -18,7 +19,7 @@ export function DettaglioCattura({ stato, id, diario = false }: { stato: StatoGr
   useEffect(() => {
     // Aperta da un link o dopo aver ricaricato la pagina: rilegge le ultime catture.
     if (c || !id || stato.tipo !== 'nelGruppo') return
-    ;(diario ? mieCatture(stato.gruppo.id) : bacheca(stato.gruppo.id, 100))
+    ;(diario ? mieCatture(stato.gruppo.id) : tutteLeCatture(stato.gruppo.id))
       .then((l) => { l.forEach((x) => memoriaCatture.set(x.id, x)); setC(memoriaCatture.get(id)) })
       .catch((e) => setErrore(messaggio(e)))
   }, [id, stato.tipo])
@@ -119,6 +120,7 @@ export function DettaglioCattura({ stato, id, diario = false }: { stato: StatoGr
             <p class="piccolo tenue riga"><Icona nome="posto" dimensione={18} /> {c.nome} non ha condiviso la posizione di questa cattura.</p>
           )}
           {specie && <a class="chip" style={{ alignSelf: 'flex-start', textDecoration: 'none', color: 'inherit' }} href={`#/${diario ? 'diario' : 'classifica'}/specie/${specie.id}`}>Scheda specie</a>}
+          {!vuota && stato.tipo === 'nelGruppo' && <Commenti catturaId={c.id} io={stato.io} autore={c.profiloId} />}
         </div>
       )}
       {conferma && c && (

@@ -59,7 +59,7 @@ export function Avatar({ url, nome, lato, colore, bordo }: { url?: string; nome:
   )
 }
 
-export function Selettore<T extends string>({ voci, scelta, onScegli }: { voci: [T, string][]; scelta: T; onScegli: (v: T) => void }) {
+export function Selettore<T extends string>({ voci, scelta, onScegli }: { voci: [T, ComponentChildren][]; scelta: T; onScegli: (v: T) => void }) {
   return (
     <div class="selettore" role="tablist">
       {voci.map(([v, testo]) => (

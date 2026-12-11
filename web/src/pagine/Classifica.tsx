@@ -1,7 +1,13 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
+import {
+  MESI, attuale, classificaDi, concluso, dentro, inCorso, intervallo, movimenti, numeri, posizioneIn, specieDi, sposta, titolo,
+  type Numeri, type Selezione,
+} from '../dati/statistiche'
+import { ascoltaVisti, conCommentiNuovi, leggiInterazioni, riassuntoReazioni, type Interazioni } from '../dati/social'
+import { Riepilogo } from './Riepilogo'
 import { nomeSpecie, specieDa } from '../dati/catalogo'
 import {
-  bacheca, catturePesate, classifica, creaGruppo, entraNelGruppo, esci, inviaCodice, posizione, salvaNome, verificaCodice,
+  classifica, tutteLeCatture, creaGruppo, entraNelGruppo, esci, inviaCodice, posizione, salvaNome, verificaCodice,
   type CatturaGruppo, type Gruppo, type Periodo, type Posto, type StatoGruppo,
 } from '../dati/gruppo'
 import { messaggio } from '../dati/supabase'
@@ -147,37 +153,57 @@ const PERIODI: [Periodo, string][] = [['mese', 'Mese'], ['anno', 'Anno'], ['semp
 const MEDAGLIE = ['var(--oro)', 'var(--argento)', 'var(--bronzo)']
 const medaglia = (pos: number, totale: number) => (totale > 0 && pos <= 3 ? MEDAGLIE[pos - 1] : undefined)
 
+type Sezione = 'classifica' | 'catture' | 'numeri'
+
+/** Il periodo scelto resta tornando alla scheda (es. dopo aver aperto una cattura). */
+const ricordo = {
+  sezione: (sessionStorage.getItem('classifica-sezione') as Sezione) ?? 'classifica',
+  sel: (() => { try { return JSON.parse(sessionStorage.getItem('classifica-periodo') ?? '') as Selezione } catch { return attuale('mese') } })(),
+}
+
 function Vista({ stato }: { stato: Extract<StatoGruppo, { tipo: 'nelGruppo' }> }) {
-  const [periodo, setPeriodo] = useState<Periodo>('mese')
-  const [posti, setPosti] = useState<Partial<Record<Periodo, Posto[]>>>({})
-  const [ultime, setUltime] = useState<CatturaGruppo[] | null>(null)
-  const [pesate, setPesate] = useState<CatturaGruppo[]>([])
+  const [sezione, setSezione] = useState<Sezione>(ricordo.sezione)
+  const [sel, setSel] = useState<Selezione>(ricordo.sel)
+  const [membri, setMembri] = useState<Posto[] | null>(null)
+  const [catture, setCatture] = useState<CatturaGruppo[]>([])
+  const [social, setSocial] = useState<Interazioni | null>(null)
+  const [, setVisti] = useState(0)
   const [errore, setErrore] = useState<string | null>(null)
   const [invito, setInvito] = useState(false)
   const [menu, setMenu] = useState(false)
+  const [riepilogo, setRiepilogo] = useState<Selezione | null>(null)
+
+  const scegliSezione = (v: Sezione) => { setSezione(v); ricordo.sezione = v; sessionStorage.setItem('classifica-sezione', v) }
+  const scegli = (v: Selezione) => { setSel(v); ricordo.sel = v; sessionStorage.setItem('classifica-periodo', JSON.stringify(v)) }
 
   const carica = async () => {
     setErrore(null)
     try {
-      const [m, a, s, b] = await Promise.all([
-        classifica(stato.gruppo.id, 'mese'), classifica(stato.gruppo.id, 'anno'),
-        classifica(stato.gruppo.id, 'sempre'), bacheca(stato.gruppo.id),
-      ])
-      setPosti({ mese: m, anno: a, sempre: s })
-      b.forEach((c) => memoriaCatture.set(c.id, c))
-      setUltime(b)
-      catturePesate(stato.gruppo.id).then((l) => { l.forEach((c) => memoriaCatture.set(c.id, c)); setPesate(l) }).catch(() => {})
+      const [m, c] = await Promise.all([classifica(stato.gruppo.id, 'sempre'), tutteLeCatture(stato.gruppo.id)])
+      c.forEach((x) => memoriaCatture.set(x.id, x))
+      setMembri(m)
+      setCatture(c)
     } catch (e) {
       setErrore(messaggio(e))
     }
+    // Senza commenti.sql eseguito sul server le reazioni semplicemente non compaiono.
+    leggiInterazioni().then(setSocial).catch(() => setSocial(null))
   }
   useEffect(() => { carica() }, [stato.gruppo.id])
+  useEffect(() => ascoltaVisti(() => setVisti((n) => n + 1)), [])
 
-  const lista = posti[periodo] ?? []
+  const lista = membri ? classificaDi(membri, catture, sel) : []
+  const mosse = membri ? movimenti(membri, catture, sel) : new Map<string, number>()
+  const [da, a] = intervallo(sel)
+  const record = piuGrande(catture.filter((c) => c.dataOra >= da && c.dataOra < a), specieDa, null)
+  const nuovi = social ? conCommentiNuovi(social, stato.io) : new Set<string>()
+  const nelPeriodo = catture.filter((c) => c.numero > 0 && dentro(c, sel))
+  // Riepilogo: del periodo scelto se è finito; nei primi 7 giorni del mese anche quello del mese appena chiuso.
   const oggi = new Date()
-  const record = piuGrande(pesate, specieDa,
-    periodo === 'mese' ? new Date(oggi.getFullYear(), oggi.getMonth(), 1).getTime()
-      : periodo === 'anno' ? new Date(oggi.getFullYear(), 0, 1).getTime() : null)
+  const daRiepilogare: Selezione | null = concluso(sel) ? sel
+    : sel.periodo === 'mese' && inCorso(sel) && oggi.getDate() <= 7 ? sposta(sel, -1) : null
+  const conRiepilogo = daRiepilogare && membri && catture.some((c) => c.numero > 0 && dentro(c, daRiepilogare)) ? daRiepilogare : null
+
   return (
     <main class="pagina">
       <Testata titolo={stato.gruppo.nome} sotto={stato.nome}>
@@ -187,14 +213,19 @@ function Vista({ stato }: { stato: Extract<StatoGruppo, { tipo: 'nelGruppo' }> }
       </Testata>
 
       <div class="colonna">
-        <Selettore voci={PERIODI} scelta={periodo} onScegli={setPeriodo} />
+        <Selettore<Sezione> voci={[['classifica', 'Classifica'], ['catture', <>Catture{nuovi.size > 0 && <span class="pallino" aria-label="commenti nuovi" />}</>], ['numeri', 'Numeri']]}
+          scelta={sezione} onScegli={scegliSezione} />
+        <Selettore<Periodo> voci={PERIODI} scelta={sel.periodo} onScegli={(p) => scegli(attuale(p))} />
+        {sel.periodo !== 'sempre' && <Navigatore sel={sel} onCambia={scegli} />}
         {errore && <Avviso testo={`${errore} · tocca per riprovare`} onTocco={carica} />}
-        {!ultime && !errore && <Giro />}
-        {ultime && (
+        {!membri && !errore && <Giro />}
+        {membri && sezione === 'classifica' && (
           <>
+            {conRiepilogo && <CartaRiepilogo sel={conRiepilogo} posti={classificaDi(membri, catture, conRiepilogo)} io={stato.io}
+              specie={specieDi(catture, stato.io, conRiepilogo)} onApri={() => setRiepilogo(conRiepilogo)} />}
             {record && <CartaRecord r={record} />}
-            {lista.length > 1 && lista[0].totale > 0 && <Podio primi={lista.slice(0, 3)} io={stato.io} periodo={periodo} />}
-            {lista.map((p) => <RigaClassifica key={p.profilo_id} pos={posizione(lista, p)} p={p} io={p.profilo_id === stato.io} />)}
+            {lista.length > 1 && lista[0].totale > 0 && <Podio primi={lista.slice(0, 3)} io={stato.io} periodo={titolo(sel)} />}
+            {lista.map((p) => <RigaClassifica key={p.profilo_id} pos={posizione(lista, p)} p={p} io={p.profilo_id === stato.io} mossa={mosse.get(p.profilo_id) ?? 0} />)}
             {lista.length <= 1 && (
               <div class="vetro scheda colonna" style={{ background: 'var(--verde-tenue)', color: 'var(--su-verde-tenue)' }}>
                 <b>Sei solo in classifica</b>
@@ -202,13 +233,21 @@ function Vista({ stato }: { stato: Extract<StatoGruppo, { tipo: 'nelGruppo' }> }
                 <button class="bottone" onClick={() => setInvito(true)}><Icona nome="condividi" /> Invita</button>
               </div>
             )}
-            <div class="titoletto">Ultime catture</div>
-            {ultime.length === 0 && <p class="tenue">Ancora niente. Le catture arrivano qui da sole.</p>}
-            {ultime.map((c) => <CartaCattura key={c.id} c={c} />)}
           </>
         )}
+        {membri && sezione === 'catture' && (
+          <>
+            {nelPeriodo.length === 0 && <p class="tenue centro">Nessuna cattura in questo periodo. Le nuove arrivano qui da sole.</p>}
+            {nelPeriodo.map((c) => <CartaCattura key={c.id} c={c} reazioni={social?.reazioni.get(c.id)}
+              commenti={social?.commenti.get(c.id)?.length ?? 0} nuovi={nuovi.has(c.id)} />)}
+          </>
+        )}
+        {membri && sezione === 'numeri' && <SezioneNumeri n={numeri(membri, catture, sel)} />}
       </div>
 
+      {riepilogo && membri && (
+        <Riepilogo sel={riepilogo} gruppo={stato.gruppo.nome} io={stato.io} membri={membri} catture={catture} onChiudi={() => setRiepilogo(null)} />
+      )}
       {invito && <Invito gruppo={stato.gruppo} onChiudi={() => setInvito(false)} />}
       {menu && (
         <div class="dialogo-fondo" onClick={() => setMenu(false)}>
@@ -221,6 +260,81 @@ function Vista({ stato }: { stato: Extract<StatoGruppo, { tipo: 'nelGruppo' }> }
         </div>
       )}
     </main>
+  )
+}
+
+/** "‹ Novembre 2026 ›": si va indietro fino a quando si vuole, avanti fino al periodo in corso. */
+function Navigatore({ sel, onCambia }: { sel: Selezione; onCambia: (s: Selezione) => void }) {
+  const ultimo = inCorso(sel)
+  return (
+    <div class="riga" style={{ justifyContent: 'space-between', padding: '0 4px' }}>
+      <button class="tondo" aria-label={sel.periodo === 'mese' ? 'Mese prima' : 'Anno prima'} onClick={() => onCambia(sposta(sel, -1))}><Icona nome="indietro" /></button>
+      <b style={{ fontSize: '17px' }}>{titolo(sel)}</b>
+      <button class="tondo" aria-label={sel.periodo === 'mese' ? 'Mese dopo' : 'Anno dopo'} disabled={ultimo}
+        style={{ opacity: ultimo ? 0.35 : 1 }} onClick={() => !ultimo && onCambia(sposta(sel, 1))}><Icona nome="avanti" /></button>
+    </div>
+  )
+}
+
+/** La carta in classifica che apre il riepilogo del mese (o dell'anno). */
+function CartaRiepilogo({ sel, posti, io, specie, onApri }: { sel: Selezione; posti: Posto[]; io: string; specie: number; onApri: () => void }) {
+  const me = posti.find((p) => p.profilo_id === io)
+  const pos = posizioneIn(posti, io)
+  const nome = sel.periodo === 'mese' ? MESI[sel.mese] : `${titolo(sel)}`
+  return (
+    <button class="vetro riga carta-riepilogo" onClick={onApri}>
+      <span style={{ fontSize: '28px' }} aria-hidden="true">🏆</span>
+      <div class="cresce" style={{ textAlign: 'left' }}>
+        <div class="piccolo" style={{ fontWeight: 600 }}>Il tuo {nome} è pronto</div>
+        <div style={{ fontWeight: 600, fontSize: '16px' }}>
+          {me && me.totale > 0 ? `${pos}° posto · ${me.totale} ${me.totale === 1 ? 'pesce' : 'pesci'} · ${specie} ${specie === 1 ? 'specie' : 'specie'}` : 'Guarda com\'è andata al gruppo'}
+        </div>
+        <div class="piccolo tenue">Tocca per vederlo e condividerlo</div>
+      </div>
+      <Icona nome="avanti" dimensione={20} />
+    </button>
+  )
+}
+
+function SezioneNumeri({ n }: { n: Numeri }) {
+  const max = Math.max(1, ...n.barre.map((b) => b.valore))
+  const maxSpecie = Math.max(1, ...n.specieTop.map((b) => b.valore))
+  return (
+    <>
+      <div class="griglia-numeri">
+        {([[n.pesci, n.pesci === 1 ? 'pesce' : 'pesci', 'pesce'], [n.catture, n.catture === 1 ? 'cattura' : 'catture', 'calendario'],
+          [n.specie, 'specie', 'amo'], [`${n.attivi} su ${n.membri}`, 'pescatori attivi', 'gruppo']] as const).map(([v, t, ic]) => (
+          <div key={t} class="vetro riga" style={{ padding: '12px' }}>
+            <span style={{ color: 'var(--verde)' }}><Icona nome={ic} /></span>
+            <div><div style={{ fontWeight: 700, fontSize: '18px' }}>{v}</div><div class="piccolo tenue">{t}</div></div>
+          </div>
+        ))}
+      </div>
+      {n.pesci > 0 && n.rilasciati > 0 && <p class="piccolo tenue" style={{ margin: '0 4px' }}>{n.rilasciati === 1 ? '1 pesce rilasciato' : `${n.rilasciati} pesci rilasciati`}</p>}
+      <div class="vetro scheda colonna">
+        <b>{n.titoloBarre}</b>
+        <div class="barre">
+          {n.barre.map((b) => (
+            <div key={b.etichetta} class="barra-colonna">
+              <div class="piccolo" style={{ fontWeight: 600, minHeight: '18px' }}>{b.valore > 0 ? b.valore : ''}</div>
+              <div class="barra-valore" style={{ height: `${Math.max(b.valore > 0 ? 4 : 2, (b.valore / max) * 100)}px`, opacity: b.valore > 0 ? 1 : 0.25 }} />
+              <div class="piccolo tenue">{b.etichetta}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div class="vetro scheda colonna">
+        <b>Specie più prese</b>
+        {n.specieTop.length === 0 && <span class="tenue">Ancora nessun pesce in questo periodo.</span>}
+        {n.specieTop.map((s) => (
+          <div key={s.etichetta} class="riga">
+            <span class="taglia" style={{ width: '110px' }}>{s.etichetta}</span>
+            <div class="cresce barra-fondo"><div class="barra-piena" style={{ width: `${(s.valore / maxSpecie) * 100}%` }} /></div>
+            <b style={{ width: '28px', textAlign: 'right' }}>{s.valore}</b>
+          </div>
+        ))}
+      </div>
+    </>
   )
 }
 
@@ -346,11 +460,14 @@ function Onde() {
   )
 }
 
-function RigaClassifica({ pos, p, io }: { pos: number; p: Posto; io: boolean }) {
+function RigaClassifica({ pos, p, io, mossa }: { pos: number; p: Posto; io: boolean; mossa: number }) {
   const m = medaglia(pos, p.totale)
   return (
     <a href={`#/classifica/profilo/${p.profilo_id}`} class={`vetro riga ${io ? 'io' : ''}`} style={{ padding: '10px 14px' }}>
-      <span class="posizione">{pos}</span>
+      <span class="posizione-mossa">
+        <span class="posizione">{pos}</span>
+        {mossa > 0 ? <span class="mossa su" aria-label="salito">▲</span> : mossa < 0 ? <span class="mossa giu" aria-label="sceso">▼</span> : <span class="mossa" aria-hidden="true">–</span>}
+      </span>
       <Avatar url={p.urlAvatar} nome={p.nome} lato={38} colore={m ?? 'var(--vetro-pieno)'} bordo={m} />
       <div class="cresce">
         <div class="taglia" style={{ fontWeight: 600 }}>{io ? `${p.nome} (tu)` : p.nome}</div>
@@ -380,7 +497,8 @@ function CartaRecord({ r }: { r: RecordPeso }) {
   )
 }
 
-function CartaCattura({ c }: { c: CatturaGruppo }) {
+function CartaCattura({ c, reazioni, commenti, nuovi }: { c: CatturaGruppo; reazioni?: Map<string, string>; commenti: number; nuovi: boolean }) {
+  const r = riassuntoReazioni(reazioni)
   const specie = nomeSpecie(c.specieId, c.specieLibera)
   const dettagli = [
     `${formato.giorno(c.dataOra)} ${formato.ora(c.dataOra)}`,
@@ -400,6 +518,13 @@ function CartaCattura({ c }: { c: CatturaGruppo }) {
         {c.lat != null && <span style={{ color: 'var(--verde)' }}><Icona nome="posto" dimensione={18} /></span>}
         <span class="tenue"><Icona nome="avanti" dimensione={20} /></span>
       </div>
+      {(r.length > 0 || commenti > 0) && (
+        <div class="riga social-riga">
+          {r.map(([e, n]) => <span key={e} class="reazione-chip">{e} {n}</span>)}
+          <span class="cresce" />
+          {commenti > 0 && <span class="riga commenti-conto" style={{ gap: '4px' }}>💬 {commenti}{nuovi && <span class="pallino" aria-label="commenti nuovi" />}</span>}
+        </div>
+      )}
     </a>
   )
 }

@@ -34,12 +34,15 @@ data class AccessoUi(
     val codice: String = "",
 )
 
+enum class Sezione(val titolo: String) { Classifica("Classifica"), Catture("Catture"), Numeri("Numeri") }
+
 data class ClassificaUi(
-    val periodo: Periodo = Periodo.Mese,
-    val posti: Map<Periodo, List<PostoClassifica>> = emptyMap(),
-    val bacheca: List<CatturaGruppo> = emptyList(),
-    /** Catture di un pesce solo con peso o misura, per il record del pesce più grande. */
-    val pesate: List<CatturaGruppo> = emptyList(),
+    val sezione: Sezione = Sezione.Classifica,
+    val selezione: Selezione = Selezione.attuale(Periodo.Mese),
+    /** Tutti i membri del gruppo (con nome e foto); i conti di ogni periodo si fanno dalle catture. */
+    val membri: List<PostoClassifica> = emptyList(),
+    /** Tutte le catture del gruppo, anche le uscite senza pesci. */
+    val catture: List<CatturaGruppo> = emptyList(),
     val caricamento: Boolean = false,
     val caricata: Boolean = false,
     val errore: String? = null,
@@ -48,6 +51,7 @@ data class ClassificaUi(
 class GruppoViewModel(
     private val gruppo: GruppoRepository,
     private val catalogo: CatalogoRepository,
+    val commenti: it.hookgang.app.dati.StatoCommenti,
 ) : ViewModel() {
 
     val stato: StateFlow<StatoGruppo> = gruppo.stato
@@ -114,38 +118,30 @@ class GruppoViewModel(
 
     fun esci() = esegui { gruppo.esci() }
 
-    /** Il pesce più grande del periodo (peso vero o stimato dalla misura). */
-    fun record(ui: ClassificaUi): Peso.Record? {
-        val zona = Formati.zona()
-        val oggi = java.time.LocalDate.now(zona)
-        val inizio = when (ui.periodo) {
-            Periodo.Mese -> oggi.withDayOfMonth(1)
-            Periodo.Anno -> oggi.withDayOfYear(1)
-            Periodo.Sempre -> null
-        }?.atStartOfDay(zona)?.toInstant()?.toEpochMilli()
-        return Peso.piuGrande(ui.pesate, catalogo::specie, inizio)
-    }
+    /** Il pesce più grande del periodo (peso vero o stimato dalla misura), di tutti o di una persona. */
+    fun record(ui: ClassificaUi, s: Selezione = ui.selezione, profilo: String? = null): Peso.Record? =
+        Peso.piuGrande(ui.catture.filter { s.contiene(it) && (profilo == null || it.profiloId == profilo) }, catalogo::specie, null)
 
-    fun scegliPeriodo(p: Periodo) = _classifica.update { it.copy(periodo = p) }
+    fun nomeSpecie(c: CatturaGruppo): String = specie(c.specieId)?.nome ?: c.specieLibera ?: "Specie da schedare"
 
-    /** Rilegge classifica (tutti e tre i periodi) e bacheca; prima manda le catture in attesa. */
+    fun cattura(id: String): CatturaGruppo? = _classifica.value.catture.firstOrNull { it.id == id }
+
+    fun scegliSezione(s: Sezione) = _classifica.update { it.copy(sezione = s) }
+    fun scegliPeriodo(p: Periodo) = _classifica.update { it.copy(selezione = Selezione.attuale(p)) }
+    fun sposta(passo: Int) = _classifica.update { it.copy(selezione = it.selezione.sposta(passo)) }
+
+    /** Rilegge membri, catture, reazioni e commenti; prima manda le catture in attesa. */
     fun aggiornaClassifica() {
         caricamento?.cancel()
         caricamento = viewModelScope.launch {
             _classifica.update { it.copy(caricamento = true, errore = null) }
             try {
                 runCatching { gruppo.sincronizza() }
-                val posti = Periodo.entries.map { p -> p to async { gruppo.classifica(p) } }
-                val bacheca = async { gruppo.bacheca() }
-                val pesate = async { runCatching { gruppo.catturePesate() }.getOrDefault(emptyList()) }
+                val membri = async { gruppo.classifica(Periodo.Sempre) }
+                val catture = async { gruppo.tutteLeCatture() }
+                launch { commenti.aggiorna() }
                 _classifica.update {
-                    it.copy(
-                        posti = posti.associate { (p, d) -> p to d.await() },
-                        bacheca = bacheca.await(),
-                        pesate = pesate.await(),
-                        caricamento = false,
-                        caricata = true,
-                    )
+                    it.copy(membri = membri.await(), catture = catture.await(), caricamento = false, caricata = true)
                 }
             } catch (e: ErroreServer) {
                 _classifica.update { it.copy(caricamento = false, errore = e.message) }
@@ -174,7 +170,7 @@ class GruppoViewModel(
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as HookGangApplication
-                GruppoViewModel(app.gruppo, app.catalogo)
+                GruppoViewModel(app.gruppo, app.catalogo, app.commenti)
             }
         }
     }

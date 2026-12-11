@@ -14,6 +14,7 @@ import { sincronizzaSpot } from './dati/spot'
 import { Catalogo, DaSchedare, SchedaSpecie } from './pagine/Catalogo'
 import { Meteo } from './pagine/Meteo'
 import { Icona } from './ui'
+import { ascoltaVisti, conCommentiNuovi, leggiInterazioni, type Interazioni } from './dati/social'
 
 const SCHEDE = [
   { percorso: 'meteo', titolo: 'Meteo', icona: 'sole' },
@@ -65,6 +66,20 @@ export function App() {
     return () => data.subscription.unsubscribe()
   }, [])
 
+  // Pallino sulla scheda Classifica: commenti di altri non ancora letti. Si ricontrolla tornando nell'app.
+  const [social, setSocial] = useState<Interazioni | null>(null)
+  const [, setVisti] = useState(0)
+  useEffect(() => {
+    if (stato.tipo !== 'nelGruppo') return
+    const leggi = () => leggiInterazioni().then(setSocial).catch(() => {})
+    leggi()
+    const visibile = () => document.visibilityState === 'visible' && leggi()
+    document.addEventListener('visibilitychange', visibile)
+    const via = ascoltaVisti(() => setVisti((n) => n + 1))
+    return () => { document.removeEventListener('visibilitychange', visibile); via() }
+  }, [stato.tipo])
+  const commentiNuovi = stato.tipo === 'nelGruppo' && social ? conCommentiNuovi(social, stato.io).size > 0 : false
+
   const [scheda, ...resto] = percorso
   let pagina
   // La scheda specie si apre da ogni scheda (diario/specie/…, classifica/specie/…, catalogo/specie/…).
@@ -92,6 +107,7 @@ export function App() {
           <a key={s.percorso} href={`#/${s.percorso}`} class={s.percorso === scheda ? 'attiva' : ''} aria-current={s.percorso === scheda ? 'page' : undefined} aria-label={s.titolo}>
             <Icona nome={s.icona} />
             <span>{s.titolo}</span>
+            {s.percorso === 'classifica' && commentiNuovi && <i class="pallino" aria-label="commenti nuovi" />}
           </a>
         ))}
       </nav>}

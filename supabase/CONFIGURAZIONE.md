@@ -3,6 +3,8 @@
 Progetto: `https://ddtwgrotpeskcivkhzbx.supabase.co`
 
 1. **Database:** SQL Editor → New query → incolla `schema.sql` → Run (già fatto).
+   Per un database già creato, gli aggiornamenti si eseguono allo stesso modo uno per volta
+   (l'ultimo: `commenti.sql`, per reazioni e commenti alle catture).
 2. **Email via Gmail:** serve perché il codice di accesso arrivi agli amici. Con il server
    email predefinito di Supabase arriva solo agli indirizzi del team del progetto.
 3. **Modelli delle email:** perché nell'email ci sia il codice di 6 cifre e non un link.

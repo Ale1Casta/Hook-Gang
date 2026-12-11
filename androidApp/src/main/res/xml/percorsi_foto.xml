@@ -2,4 +2,8 @@
 <paths>
     <!-- Scatti temporanei della fotocamera, poi compressi in files/foto -->
     <cache-path name="scatti" path="scatti/" />
+    <!-- APK dell'aggiornamento, passato all'installatore di Android -->
+    <cache-path name="aggiornamento" path="aggiornamento/" />
+    <!-- Riepilogo del mese da condividere -->
+    <cache-path name="condividi" path="condividi/" />
 </paths>

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -89,6 +90,7 @@ fun DettaglioCatturaScreen(
         Column(
             Modifier
                 .fillMaxSize()
+                .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(bottom = 24.dp + spazioBarra()),
         ) {
@@ -167,6 +169,10 @@ fun DettaglioCatturaScreen(
 
                 v.specie?.let { s ->
                     OutlinedButton(onClick = { onApriSpecie(s.id) }) { Text("Scheda specie") }
+                }
+                // Reazioni e commenti del gruppo, se la cattura è già arrivata al server.
+                if (!c.senzaCatture && c.inviata != null) {
+                    it.hookgang.app.ui.gruppo.CommentiCattura(c.uuid, autore = null)
                 }
                 Spacer(Modifier.height(8.dp))
             }
