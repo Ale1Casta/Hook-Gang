@@ -112,10 +112,18 @@ val REAZIONI = listOf("🔥", "👏", "😍", "😂", "😮", "🎣")
 
 data class MetaCommento(val profiloId: String, val creato: Long)
 
-/** Per ogni cattura: le reazioni (chi → emoji) e i commenti (solo chi e quando). */
+/** Chi ha messo una reazione e quando (cambiandola la data si aggiorna, reazioni_nuove.sql). */
+data class MetaReazione(val profiloId: String, val creata: Long)
+
+/**
+ * Per ogni cattura: le reazioni (chi → emoji, e quando) e i commenti (solo chi e quando).
+ * [mie] sono le proprie catture tra queste.
+ */
 data class Interazioni(
     val reazioni: Map<String, Map<String, String>> = emptyMap(),
     val commenti: Map<String, List<MetaCommento>> = emptyMap(),
+    val quandoReazioni: Map<String, List<MetaReazione>> = emptyMap(),
+    val mie: Set<String> = emptySet(),
 )
 
 data class Commento(
@@ -276,14 +284,22 @@ class GruppoRepository(
     // ------------------------------------------------------------------ reazioni e commenti (supabase/commenti.sql)
 
     /** Tutte le reazioni e i commenti visibili (il server filtra da solo per gruppo). */
+    /**
+     * Tutte le reazioni e i commenti che si possono vedere. "catture(profilo_id)" arriva solo per le
+     * proprie catture (le altre il server non le fa leggere direttamente): così si sa quali sono [Interazioni.mie].
+     */
     suspend fun interazioni(): Interazioni {
-        val reazioni = leggiLista("/rest/v1/reazioni?select=cattura_id,profilo_id,emoji").map { it as JsonObject }
-        val commenti = leggiLista("/rest/v1/commenti?select=cattura_id,profilo_id,creato&order=creato.asc").map { it as JsonObject }
+        val reazioni = leggiLista("/rest/v1/reazioni?select=cattura_id,profilo_id,emoji,creata,catture(profilo_id)").map { it as JsonObject }
+        val commenti = leggiLista("/rest/v1/commenti?select=cattura_id,profilo_id,creato,catture(profilo_id)&order=creato.asc").map { it as JsonObject }
+        val mia = { o: JsonObject -> o["catture"] is JsonObject }
         return Interazioni(
             reazioni = reazioni.groupBy { it.testo("cattura_id").orEmpty() }
                 .mapValues { (_, l) -> l.associate { it.testo("profilo_id").orEmpty() to it.testo("emoji").orEmpty() } },
             commenti = commenti.groupBy { it.testo("cattura_id").orEmpty() }
                 .mapValues { (_, l) -> l.map { MetaCommento(it.testo("profilo_id").orEmpty(), it.istante("creato") ?: 0L) } },
+            quandoReazioni = reazioni.groupBy { it.testo("cattura_id").orEmpty() }
+                .mapValues { (_, l) -> l.map { MetaReazione(it.testo("profilo_id").orEmpty(), it.istante("creata") ?: 0L) } },
+            mie = (reazioni + commenti).filter(mia).mapNotNull { it.testo("cattura_id") }.toSet(),
         )
     }
 

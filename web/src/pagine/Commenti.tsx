@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks'
 import { linkAvatar } from '../dati/gruppo'
 import {
-  REAZIONI, commentiDi, eliminaCommento, reagisci, reazioniDi, scriviCommento, segnaVisti, vistoIl, type Commento,
+  CONTROLLO_MS, REAZIONI, aggiornaInterazioni, commentiDi, eliminaCommento, reagisci, reazioniDi, scriviCommento, segnaVisti, vistoIl, type Commento,
 } from '../dati/social'
 import { messaggio } from '../dati/supabase'
 import { Avatar, Avviso, Icona, formato } from '../ui'
@@ -31,7 +31,12 @@ export function Commenti({ catturaId, io, autore }: { catturaId: string; io: str
       setAssente(true)
     }
   }
-  useEffect(() => { carica() }, [catturaId])
+  useEffect(() => {
+    carica()
+    // Con la cattura aperta i commenti e le reazioni degli altri arrivano da soli.
+    const giro = setInterval(() => { if (document.visibilityState === 'visible') carica() }, CONTROLLO_MS)
+    return () => clearInterval(giro)
+  }, [catturaId])
   if (assente) return null
 
   const mia = reazioni?.get(io) ?? null
@@ -45,7 +50,7 @@ export function Commenti({ catturaId, io, autore }: { catturaId: string; io: str
     const dopo = new Map(reazioni)
     if (nuova) dopo.set(io, nuova); else dopo.delete(io)
     setReazioni(dopo)
-    try { await reagisci(catturaId, io, nuova) } catch (x) { setReazioni(prima); setErrore(messaggio(x)) }
+    try { await reagisci(catturaId, io, nuova); aggiornaInterazioni() } catch (x) { setReazioni(prima); setErrore(messaggio(x)) }
   }
 
   const invia = async () => {
@@ -57,6 +62,7 @@ export function Commenti({ catturaId, io, autore }: { catturaId: string; io: str
       setTesto('')
       setCommenti(await commentiDi(catturaId))
       segnaVisti(catturaId)
+      aggiornaInterazioni()
     } catch (x) {
       setErrore(messaggio(x))
     }
@@ -68,6 +74,7 @@ export function Commenti({ catturaId, io, autore }: { catturaId: string; io: str
     try {
       await eliminaCommento(c.id)
       setCommenti((l) => l?.filter((x) => x.id !== c.id) ?? null)
+      aggiornaInterazioni()
     } catch (x) {
       setErrore(messaggio(x))
     }

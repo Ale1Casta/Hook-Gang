@@ -49,6 +49,7 @@ import it.hookgang.shared.gruppo.Commento
 import it.hookgang.shared.gruppo.MetaCommento
 import it.hookgang.shared.gruppo.REAZIONI
 import kotlinx.coroutines.launch
+import androidx.lifecycle.repeatOnLifecycle
 
 /**
  * Sotto una cattura del gruppo: reazione veloce (una a testa) e commenti. Aprirla toglie il pallino
@@ -71,13 +72,24 @@ fun CommentiCattura(catturaId: String, autore: String?) {
     var daEliminare by remember { mutableStateOf<Commento?>(null) }
     val visto = remember(catturaId) { stato.vistoIl(catturaId) }
     val scope = rememberCoroutineScope()
+    val ciclo = androidx.lifecycle.compose.LocalLifecycleOwner.current
 
+    // Con la cattura aperta i commenti e le reazioni degli altri arrivano da soli (ogni 30 secondi).
     LaunchedEffect(catturaId) {
-        runCatching {
-            reazioni = repo.reazioniDi(catturaId)
-            commenti = repo.commentiDi(catturaId)
-            stato.segnaVisti(catturaId)
-        }.onFailure { assente = true }
+        ciclo.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
+            var primo = true
+            while (true) {
+                runCatching {
+                    val r = repo.reazioniDi(catturaId)
+                    val c = repo.commentiDi(catturaId)
+                    reazioni = r
+                    commenti = c
+                    stato.segnaVisti(catturaId)
+                }.onFailure { if (primo) assente = true }
+                primo = false
+                kotlinx.coroutines.delay(it.hookgang.app.dati.StatoCommenti.CONTROLLO_MS)
+            }
+        }
     }
     if (assente || reazioni == null) return
 

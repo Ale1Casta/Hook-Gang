@@ -13,6 +13,7 @@ import { memoriaCatture } from './Classifica'
 import { CondizioniDiario } from './CondizioniDiario'
 import { FiltriScelti, RicercaDiario, TendinaDiario } from './FiltriDiario'
 import { BarraUscita, FineUscita, InizioUscita } from './Uscita'
+import { useInterazioni } from '../dati/social'
 
 const giornoBreve = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short', year: 'numeric' })
 
@@ -33,6 +34,8 @@ export function Diario({ stato }: { stato: StatoGruppo }) {
   const [salvo, setSalvo] = useState(false)
   const [avviso, setAvviso] = useState(() => { const a = sessionStorage.getItem('diario-avviso'); sessionStorage.removeItem('diario-avviso'); return a })
   const gruppo = stato.tipo === 'nelGruppo' ? stato.gruppo.id : null
+  // Pallino sulle proprie catture con commenti o reazioni nuovi.
+  const { novita } = useInterazioni(stato.tipo === 'nelGruppo' ? stato.io : null)
 
   const carica = async () => {
     if (!gruppo) return
@@ -146,7 +149,7 @@ export function Diario({ stato }: { stato: StatoGruppo }) {
           </div>
         )}
         {visibili.length > 0 && vista === 'catture' && (
-          <PerGiorno catture={visibili} uscite={uscite} />
+          <PerGiorno catture={visibili} uscite={uscite} novita={novita} />
         )}
         {visibili.length > 0 && vista === 'specie' && <PerSpecie catture={visibili} tutte={catture!} />}
         {visibili.length > 0 && vista === 'condizioni' && <CondizioniDiario catture={visibili} />}
@@ -155,8 +158,12 @@ export function Diario({ stato }: { stato: StatoGruppo }) {
         <BarraUscita uscita={uscita} catture={catture} onFine={() => setFoglio('fine')} />
       ) : (
         <>
-          <button class="fab fab-sinistra" onClick={() => setFoglio('inizio')}><Icona nome="amo" /> Sono a pesca</button>
-          <a class="fab" href="#/diario/nuova"><Icona nome="piu" /> Nuova cattura</a>
+          <button class="fab fab-sinistra" aria-label="Sono a pesca" onClick={() => setFoglio('inizio')}>
+            <Icona nome="amo" /><span class="lungo">Sono a pesca</span><span class="corto">A pesca</span>
+          </button>
+          <a class="fab fab-destra" aria-label="Nuova cattura" href="#/diario/nuova">
+            <Icona nome="piu" /><span class="lungo">Nuova cattura</span><span class="corto">Cattura</span>
+          </a>
         </>
       )}
       {foglio === 'inizio' && <InizioUscita catture={catture ?? []} onInizia={inizia} onChiudi={() => setFoglio(null)} />}
@@ -169,7 +176,7 @@ export function Diario({ stato }: { stato: StatoGruppo }) {
 
 type Vista = 'catture' | 'specie' | 'condizioni'
 
-function PerGiorno({ catture, uscite }: { catture: CatturaGruppo[]; uscite: Uscita[] }) {
+function PerGiorno({ catture, uscite, novita }: { catture: CatturaGruppo[]; uscite: Uscita[]; novita: Set<string> }) {
   const giorni: { chiave: string; voci: CatturaGruppo[] }[] = []
   catture.forEach((c) => {
     const k = new Date(c.dataOra).toDateString()
@@ -205,9 +212,9 @@ function PerGiorno({ catture, uscite }: { catture: CatturaGruppo[]; uscite: Usci
                     {formato.ora(b.uscita.inizio)}{b.uscita.fine == null ? '' : `–${formato.ora(b.uscita.fine)}`} · {formato.pesci(b.voci.reduce((s, c) => s + c.numero, 0))}
                   </span>
                 </div>
-                {b.voci.map((c) => <Riga key={c.id} c={c} />)}
+                {b.voci.map((c) => <Riga key={c.id} c={c} nuova={novita.has(c.id)} />)}
               </div>
-            ) : b.voci.map((c) => <Riga key={c.id} c={c} />))}
+            ) : b.voci.map((c) => <Riga key={c.id} c={c} nuova={novita.has(c.id)} />))}
           </div>
         )
       })}
@@ -219,7 +226,7 @@ const Etichetta = ({ testo }: { testo: string }) => (
   <span class="piccolo" style={{ padding: '2px 8px', borderRadius: '999px', background: 'var(--verde-tenue)', color: 'var(--su-verde-tenue)' }}>{testo}</span>
 )
 
-function Riga({ c }: { c: CatturaGruppo }) {
+function Riga({ c, nuova }: { c: CatturaGruppo; nuova: boolean }) {
   const specie = specieDa(c.specieId)
   const nome = nomeSpecie(c.specieId, c.specieLibera, c.numero)
   const vuota = c.numero === 0
@@ -231,7 +238,10 @@ function Riga({ c }: { c: CatturaGruppo }) {
         {miniatura ? <img src={miniatura} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <Icona nome={vuota ? 'vuoto' : 'pesce'} />}
       </div>
       <div class="cresce">
-        <div class="taglia" style={{ fontWeight: 600, fontSize: '17px' }}>{nome}</div>
+        <div class="riga" style={{ gap: 0 }}>
+          <span class="taglia" style={{ fontWeight: 600, fontSize: '17px' }}>{nome}</span>
+          {nuova && <span class="pallino" aria-label="commenti o reazioni nuovi" />}
+        </div>
         <div class="piccolo tenue taglia">{[formato.ora(c.dataOra), luogo, c.esca].filter(Boolean).join(' · ')}</div>
         {((!specie && !vuota) || c.rilasciati > 0) && (
           <div class="riga" style={{ gap: '6px', marginTop: '4px' }}>

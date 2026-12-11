@@ -129,6 +129,8 @@ class GruppoViewModel(
     fun scegliSezione(s: Sezione) = _classifica.update { it.copy(sezione = s) }
     fun scegliPeriodo(p: Periodo) = _classifica.update { it.copy(selezione = Selezione.attuale(p)) }
     fun sposta(passo: Int) = _classifica.update { it.copy(selezione = it.selezione.sposta(passo)) }
+    /** Dalla riga "Novità su una cattura di…": il periodo di quella cattura, nella sezione Catture. */
+    fun vaiAlPeriodo(s: Selezione) = _classifica.update { it.copy(selezione = s, sezione = Sezione.Catture) }
 
     /** Rilegge membri, catture, reazioni e commenti; prima manda le catture in attesa. */
     fun aggiornaClassifica() {

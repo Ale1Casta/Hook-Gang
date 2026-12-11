@@ -103,14 +103,21 @@ fun HookGangApp() {
 
     // Nel modulo della cattura e sulle mappe a tutto schermo la barra si nasconde.
     val conBarra = !Rotte.eModulo(destinazione?.route)
-    // Pallino sulla scheda Classifica: commenti di altri non ancora letti. Si ricontrolla tornando nell'app.
+    // Pallini delle novità (commenti, reazioni alle proprie catture): sulla Classifica se ce n'è una
+    // qualsiasi, sul Diario se è su una propria cattura. Ad app aperta si ricontrolla ogni 30 secondi.
     val app = androidx.compose.ui.platform.LocalContext.current.applicationContext as it.hookgang.app.HookGangApplication
     val commentiNuovi by app.commenti.nuovi.collectAsStateWithLifecycle()
+    val novitaMie by app.commenti.nuoviMiei.collectAsStateWithLifecycle()
     val statoGruppo by app.gruppo.stato.collectAsStateWithLifecycle()
     val ciclo = androidx.lifecycle.compose.LocalLifecycleOwner.current
     LaunchedEffect(ciclo, statoGruppo is StatoGruppo.NelGruppo) {
         if (statoGruppo !is StatoGruppo.NelGruppo) return@LaunchedEffect
-        ciclo.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) { app.commenti.aggiorna() }
+        ciclo.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
+            while (true) {
+                app.commenti.aggiorna()
+                kotlinx.coroutines.delay(it.hookgang.app.dati.StatoCommenti.CONTROLLO_MS)
+            }
+        }
     }
     val spazio = if (conBarra) ALTEZZA_BARRA + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() else 0.dp
     SfondoVetro {
@@ -253,7 +260,7 @@ fun HookGangApp() {
                         destinazione?.hierarchy?.any { it.route == scheda.grafo } == true
                     }
                     BarraPillola(
-                        voci = Scheda.entries.map { VoceBarra(it.titolo, it.icona, pallino = it == Scheda.Classifica && commentiNuovi.isNotEmpty()) },
+                        voci = Scheda.entries.map { VoceBarra(it.titolo, it.icona, pallino = (it == Scheda.Classifica && commentiNuovi.isNotEmpty()) || (it == Scheda.Diario && novitaMie.isNotEmpty())) },
                         selezionata = attiva,
                         onSeleziona = { i ->
                             val scheda = Scheda.entries[i]

@@ -677,6 +677,21 @@ create policy reazioni_eliminazione on public.reazioni for delete to authenticat
 revoke all on public.reazioni from anon, public;
 grant select, insert, update, delete on public.reazioni to authenticated;
 
+-- Cambiando la reazione la data si aggiorna: serve al pallino delle reazioni nuove.
+create or replace function public.reazione_cambiata()
+returns trigger language plpgsql set search_path = '' as $$
+begin
+    if new.emoji is distinct from old.emoji then
+        new.creata := now();
+    end if;
+    return new;
+end;
+$$;
+
+drop trigger if exists reazioni_cambiata on public.reazioni;
+create trigger reazioni_cambiata before update on public.reazioni
+    for each row execute function public.reazione_cambiata();
+
 -- ---------------------------------------------------------------------------------------------
 -- Uscite di pesca, "Sono a pesca" (anche in uscite.sql per i database già creati)
 -- ---------------------------------------------------------------------------------------------

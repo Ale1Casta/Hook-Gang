@@ -294,6 +294,11 @@ hr.divisore { border: 0; border-top: 1px solid var(--contorno); margin: 10px 0; 
 .barra a { position: relative; }
 .barra a .pallino { position: absolute; top: 8px; left: calc(50% + 6px); margin: 0; max-width: none; opacity: 1; }
 .barra a.attiva .pallino { left: 30px; }
+.tondo.con-pallino { position: relative; }
+.tondo.con-pallino .pallino { position: absolute; top: 4px; right: 4px; margin: 0; }
+button.avviso-novita { display: flex; padding: 12px 14px; font: inherit; color: inherit; cursor: pointer; border: 1px solid var(--contorno); }
+.evidenziata { animation: evidenzia 2.4s ease-out; }
+@keyframes evidenzia { 0%, 60% { box-shadow: 0 0 0 3px #e5484d; } 100% { box-shadow: 0 0 0 3px transparent; } }
 button.carta-riepilogo { display: flex; padding: 14px; font: inherit; color: inherit; background: linear-gradient(120deg, color-mix(in srgb, var(--oro) 35%, var(--vetro-pieno)), var(--vetro-pieno)); }
 .griglia-numeri { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .barre { display: flex; align-items: flex-end; gap: 6px; }
@@ -352,6 +357,22 @@ button.carta-riepilogo { display: flex; padding: 14px; font: inherit; color: inh
 /* Diario: uscita in corso, calendario, record */
 .fab-sinistra { right: auto; left: 20px; }
 @media (min-width: 672px) { .fab-sinistra { left: calc(50% - 300px); } .fab:not(.fab-sinistra) { right: calc(50% - 300px); } }
+/* I due bottoni del diario si rimpiccioliscono con lo schermo (vw); le scritte si accorciano
+   solo sugli schermi minuscoli (in em: vale anche col testo ingrandito). */
+.fab .corto { display: none; }
+.fab-sinistra, .fab-destra {
+  height: clamp(46px, 14vw, 54px); padding: 0 clamp(12px, 5vw, 22px); gap: clamp(5px, 2vw, 8px);
+  font-size: clamp(13px, 4.1vw, 16px);
+}
+.fab-sinistra svg, .fab-destra svg { width: clamp(18px, 5.6vw, 22px); height: clamp(18px, 5.6vw, 22px); }
+@media (max-width: 420px) {
+  .fab-sinistra { left: clamp(10px, 3.6vw, 20px); }
+  .fab-destra { right: clamp(10px, 3.6vw, 20px); }
+}
+@media (max-width: 18.75em) {
+  .fab-sinistra .lungo, .fab-destra .lungo { display: none; }
+  .fab-sinistra .corto, .fab-destra .corto { display: inline; }
+}
 .barra-uscita {
   position: fixed; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 90px); z-index: 9;
   max-width: 608px; margin: 0 auto; padding: 12px; border-radius: 26px;

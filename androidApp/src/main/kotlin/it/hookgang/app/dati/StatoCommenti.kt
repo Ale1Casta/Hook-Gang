@@ -13,8 +13,10 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 
 /**
- * Reazioni e commenti del gruppo, per tutta l'app, e quali commenti sono nuovi: il pallino sulla
- * scheda Classifica e sulle catture. Quando si è aperta l'ultima volta ogni cattura lo ricorda il telefono.
+ * Reazioni e commenti del gruppo, per tutta l'app, e quali catture hanno novità: commenti degli altri
+ * (su qualsiasi cattura) e reazioni degli altri (solo sulle proprie catture). Accendono il pallino
+ * sulle schede Classifica e Diario e sulle catture. Quando si è aperta l'ultima volta ogni cattura
+ * lo ricorda il telefono. Ad app aperta si ricontrolla ogni [CONTROLLO_MS].
  */
 class StatoCommenti(context: Context, private val gruppo: GruppoRepository, scope: CoroutineScope) {
     private val prefs = context.getSharedPreferences("commenti-visti", Context.MODE_PRIVATE)
@@ -31,14 +33,20 @@ class StatoCommenti(context: Context, private val gruppo: GruppoRepository, scop
         prefs.all.filterKeys { it.startsWith(VISTO) }.mapNotNull { (k, v) -> (v as? Long)?.let { k.removePrefix(VISTO) to it } }.toMap(),
     )
 
-    /** Le catture con commenti di altri scritti dopo l'ultima volta che le si è aperte. */
+    /** Le catture con novità dall'ultima volta che le si è aperte. */
     val nuovi: StateFlow<Set<String>> = combine(_interazioni, visti) { i, v ->
         val io = gruppo.server.sessione.value?.utenteId
-        i?.commenti.orEmpty().filter { (id, l) ->
-            val visto = maxOf(base, v[id] ?: 0L)
-            l.any { it.profiloId != io && it.creato > visto }
+        fun visto(id: String) = maxOf(base, v[id] ?: 0L)
+        val commenti = i?.commenti.orEmpty().filter { (id, l) -> l.any { it.profiloId != io && it.creato > visto(id) } }.keys
+        val reazioni = i?.quandoReazioni.orEmpty().filter { (id, l) ->
+            id in i!!.mie && l.any { it.profiloId != io && it.creata > visto(id) }
         }.keys
+        commenti + reazioni
     }.stateIn(scope, SharingStarted.Eagerly, emptySet())
+
+    /** Le novità sulle proprie catture: il pallino sulla scheda Diario. */
+    val nuoviMiei: StateFlow<Set<String>> = combine(nuovi, _interazioni) { n, i -> n.filter { it in i?.mie.orEmpty() }.toSet() }
+        .stateIn(scope, SharingStarted.Eagerly, emptySet())
 
     suspend fun aggiorna() {
         runCatching { gruppo.interazioni() }.onSuccess { _interazioni.value = it }
@@ -67,8 +75,9 @@ class StatoCommenti(context: Context, private val gruppo: GruppoRepository, scop
         _interazioni.update { i -> i?.copy(commenti = i.commenti + (catturaId to commenti)) }
     }
 
-    private companion object {
-        const val BASE = "base"
-        const val VISTO = "v:"
+    companion object {
+        const val CONTROLLO_MS = 30_000L
+        private const val BASE = "base"
+        private const val VISTO = "v:"
     }
 }

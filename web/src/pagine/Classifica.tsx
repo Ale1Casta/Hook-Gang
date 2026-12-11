@@ -3,7 +3,7 @@ import {
   MESI, attuale, classificaDi, concluso, dentro, inCorso, intervallo, movimenti, numeri, posizioneIn, specieDi, sposta, titolo,
   type Numeri, type Selezione,
 } from '../dati/statistiche'
-import { ascoltaVisti, conCommentiNuovi, leggiInterazioni, riassuntoReazioni, type Interazioni } from '../dati/social'
+import { aggiornaInterazioni, riassuntoReazioni, useInterazioni } from '../dati/social'
 import { Riepilogo } from './Riepilogo'
 import { nomeSpecie, specieDa } from '../dati/catalogo'
 import {
@@ -166,8 +166,8 @@ function Vista({ stato }: { stato: Extract<StatoGruppo, { tipo: 'nelGruppo' }> }
   const [sel, setSel] = useState<Selezione>(ricordo.sel)
   const [membri, setMembri] = useState<Posto[] | null>(null)
   const [catture, setCatture] = useState<CatturaGruppo[]>([])
-  const [social, setSocial] = useState<Interazioni | null>(null)
-  const [, setVisti] = useState(0)
+  const { social, novita: nuovi } = useInterazioni(stato.io)
+  const [evidenzia, setEvidenzia] = useState<string | null>(null)
   const [errore, setErrore] = useState<string | null>(null)
   const [invito, setInvito] = useState(false)
   const [menu, setMenu] = useState(false)
@@ -187,17 +187,35 @@ function Vista({ stato }: { stato: Extract<StatoGruppo, { tipo: 'nelGruppo' }> }
       setErrore(messaggio(e))
     }
     // Senza commenti.sql eseguito sul server le reazioni semplicemente non compaiono.
-    leggiInterazioni().then(setSocial).catch(() => setSocial(null))
+    aggiornaInterazioni()
   }
   useEffect(() => { carica() }, [stato.gruppo.id])
-  useEffect(() => ascoltaVisti(() => setVisti((n) => n + 1)), [])
+  // "Vai" alla cattura con novità: cambiato il periodo, si scorre fino a lei e la si evidenzia un attimo.
+  useEffect(() => {
+    if (!evidenzia) return
+    requestAnimationFrame(() => document.getElementById(`cattura-${evidenzia}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }))
+    const via = setTimeout(() => setEvidenzia(null), 2500)
+    return () => clearTimeout(via)
+  }, [evidenzia, sel])
 
   const lista = membri ? classificaDi(membri, catture, sel) : []
   const mosse = membri ? movimenti(membri, catture, sel) : new Map<string, number>()
   const [da, a] = intervallo(sel)
   const record = piuGrande(catture.filter((c) => c.dataOra >= da && c.dataOra < a), specieDa, null)
-  const nuovi = social ? conCommentiNuovi(social, stato.io) : new Set<string>()
   const nelPeriodo = catture.filter((c) => c.numero > 0 && dentro(c, sel))
+  // Le catture con novità fuori dal periodo scelto: pallino sulla freccia verso di loro e riga "Vai".
+  const conNovita = catture.filter((c) => c.numero > 0 && nuovi.has(c.id)).sort((x, y) => y.dataOra - x.dataOra)
+  const fuori = conNovita.filter((c) => !dentro(c, sel))
+  const novitaPrima = fuori.some((c) => c.dataOra < da)
+  const novitaDopo = fuori.some((c) => c.dataOra >= a)
+  const vaiA = (c: CatturaGruppo) => {
+    if (sel.periodo !== 'sempre') {
+      const d = new Date(c.dataOra)
+      scegli(sel.periodo === 'mese' ? { periodo: 'mese', anno: d.getFullYear(), mese: d.getMonth() } : { periodo: 'anno', anno: d.getFullYear() })
+    }
+    scegliSezione('catture')
+    setEvidenzia(c.id)
+  }
   // Riepilogo: del periodo scelto se è finito; nei primi 7 giorni del mese anche quello del mese appena chiuso.
   const oggi = new Date()
   const daRiepilogare: Selezione | null = concluso(sel) ? sel
@@ -216,7 +234,7 @@ function Vista({ stato }: { stato: Extract<StatoGruppo, { tipo: 'nelGruppo' }> }
         <Selettore<Sezione> voci={[['classifica', 'Classifica'], ['catture', <>Catture{nuovi.size > 0 && <span class="pallino" aria-label="commenti nuovi" />}</>], ['numeri', 'Numeri']]}
           scelta={sezione} onScegli={scegliSezione} />
         <Selettore<Periodo> voci={PERIODI} scelta={sel.periodo} onScegli={(p) => scegli(attuale(p))} />
-        {sel.periodo !== 'sempre' && <Navigatore sel={sel} onCambia={scegli} />}
+        {sel.periodo !== 'sempre' && <Navigatore sel={sel} onCambia={scegli} prima={novitaPrima} dopo={novitaDopo} />}
         {errore && <Avviso testo={`${errore} · tocca per riprovare`} onTocco={carica} />}
         {!membri && !errore && <Giro />}
         {membri && sezione === 'classifica' && (
@@ -239,9 +257,10 @@ function Vista({ stato }: { stato: Extract<StatoGruppo, { tipo: 'nelGruppo' }> }
         )}
         {membri && sezione === 'catture' && (
           <>
+            {fuori.length > 0 && <AvvisoNovita c={fuori[0]} altre={fuori.length - 1} onVai={() => vaiA(fuori[0])} />}
             {nelPeriodo.length === 0 && <p class="tenue centro">Nessuna cattura in questo periodo. Le nuove arrivano qui da sole.</p>}
             {nelPeriodo.map((c) => <CartaCattura key={c.id} c={c} reazioni={social?.reazioni.get(c.id)}
-              commenti={social?.commenti.get(c.id)?.length ?? 0} nuovi={nuovi.has(c.id)} />)}
+              commenti={social?.commenti.get(c.id)?.length ?? 0} nuovi={nuovi.has(c.id)} evidenziata={evidenzia === c.id} />)}
           </>
         )}
         {membri && sezione === 'numeri' && <SezioneNumeri n={numeri(membri, catture, sel)} />}
@@ -265,16 +284,38 @@ function Vista({ stato }: { stato: Extract<StatoGruppo, { tipo: 'nelGruppo' }> }
   )
 }
 
-/** "‹ Novembre 2026 ›": si va indietro fino a quando si vuole, avanti fino al periodo in corso. */
-function Navigatore({ sel, onCambia }: { sel: Selezione; onCambia: (s: Selezione) => void }) {
+/**
+ * "‹ Novembre 2026 ›": si va indietro fino a quando si vuole, avanti fino al periodo in corso.
+ * Il pallino su una freccia dice che da quella parte c'è una cattura con commenti o reazioni nuovi.
+ */
+function Navigatore({ sel, onCambia, prima, dopo }: { sel: Selezione; onCambia: (s: Selezione) => void; prima: boolean; dopo: boolean }) {
   const ultimo = inCorso(sel)
   return (
     <div class="riga" style={{ justifyContent: 'space-between', padding: '0 4px' }}>
-      <button class="tondo" aria-label={sel.periodo === 'mese' ? 'Mese prima' : 'Anno prima'} onClick={() => onCambia(sposta(sel, -1))}><Icona nome="indietro" /></button>
+      <button class="tondo con-pallino" aria-label={sel.periodo === 'mese' ? 'Mese prima' : 'Anno prima'} onClick={() => onCambia(sposta(sel, -1))}>
+        <Icona nome="indietro" />{prima && <i class="pallino" aria-label="novità" />}
+      </button>
       <b style={{ fontSize: '17px' }}>{titolo(sel)}</b>
-      <button class="tondo" aria-label={sel.periodo === 'mese' ? 'Mese dopo' : 'Anno dopo'} disabled={ultimo}
-        style={{ opacity: ultimo ? 0.35 : 1 }} onClick={() => !ultimo && onCambia(sposta(sel, 1))}><Icona nome="avanti" /></button>
+      <button class="tondo con-pallino" aria-label={sel.periodo === 'mese' ? 'Mese dopo' : 'Anno dopo'} disabled={ultimo}
+        style={{ opacity: ultimo ? 0.35 : 1 }} onClick={() => !ultimo && onCambia(sposta(sel, 1))}>
+        <Icona nome="avanti" />{dopo && !ultimo && <i class="pallino" aria-label="novità" />}
+      </button>
     </div>
+  )
+}
+
+/** "Novità su una cattura di Novembre 2026 · Vai": porta al periodo giusto e alla cattura. */
+function AvvisoNovita({ c, altre, onVai }: { c: CatturaGruppo; altre: number; onVai: () => void }) {
+  const d = new Date(c.dataOra)
+  return (
+    <button class="vetro riga avviso-novita" onClick={onVai}>
+      <i class="pallino" aria-hidden="true" style={{ margin: 0 }} />
+      <div class="cresce" style={{ textAlign: 'left' }}>
+        <div style={{ fontWeight: 600 }}>Novità su una cattura di {MESI[d.getMonth()].toLowerCase()} {d.getFullYear()}</div>
+        <div class="piccolo tenue">{c.nome} · {nomeSpecie(c.specieId, c.specieLibera)}{altre === 1 ? " · e un'altra" : altre > 1 ? ` · e altre ${altre}` : ''}</div>
+      </div>
+      <b style={{ color: 'var(--verde)' }}>Vai</b>
+    </button>
   )
 }
 
@@ -499,7 +540,9 @@ function CartaRecord({ r }: { r: RecordPeso }) {
   )
 }
 
-function CartaCattura({ c, reazioni, commenti, nuovi }: { c: CatturaGruppo; reazioni?: Map<string, string>; commenti: number; nuovi: boolean }) {
+function CartaCattura({ c, reazioni, commenti, nuovi, evidenziata }: {
+  c: CatturaGruppo; reazioni?: Map<string, string>; commenti: number; nuovi: boolean; evidenziata?: boolean
+}) {
   const r = riassuntoReazioni(reazioni)
   const specie = nomeSpecie(c.specieId, c.specieLibera)
   const dettagli = [
@@ -509,7 +552,7 @@ function CartaCattura({ c, reazioni, commenti, nuovi }: { c: CatturaGruppo; reaz
     c.rilasciati <= 0 ? null : c.rilasciati >= c.numero ? (c.numero > 1 ? 'rilasciati' : 'rilasciato') : `${c.rilasciati} rilasciati`,
   ].filter(Boolean).join(' · ')
   return (
-    <a class="vetro" href={`#/classifica/cattura/${c.id}`}>
+    <a class={`vetro ${evidenziata ? 'evidenziata' : ''}`} id={`cattura-${c.id}`} href={`#/classifica/cattura/${c.id}`}>
       {c.urlFoto && <img class="foto-cattura" src={c.urlFoto} alt={specie} loading="lazy" />}
       <div class="riga" style={{ padding: '14px' }}>
         <Avatar url={c.urlAvatar} nome={c.nome} lato={36} />
@@ -524,7 +567,8 @@ function CartaCattura({ c, reazioni, commenti, nuovi }: { c: CatturaGruppo; reaz
         <div class="riga social-riga">
           {r.map(([e, n]) => <span key={e} class="reazione-chip">{e} {n}</span>)}
           <span class="cresce" />
-          {commenti > 0 && <span class="riga commenti-conto" style={{ gap: '4px' }}>💬 {commenti}{nuovi && <span class="pallino" aria-label="commenti nuovi" />}</span>}
+          {commenti > 0 && <span class="riga commenti-conto" style={{ gap: '4px' }}>💬 {commenti}</span>}
+          {nuovi && <span class="pallino" aria-label="novità" />}
         </div>
       )}
     </a>

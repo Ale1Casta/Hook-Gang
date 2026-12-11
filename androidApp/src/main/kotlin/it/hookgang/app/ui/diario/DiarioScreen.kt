@@ -22,13 +22,13 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.rememberLauncherForActivityResult
 import android.widget.Toast
 import it.hookgang.app.ui.tema.spazioBarra
-import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.foundation.shape.CircleShape
 import it.hookgang.app.ui.tema.SelettorePillola
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -51,7 +51,6 @@ import androidx.compose.material.icons.outlined.Phishing
 import it.hookgang.app.ui.tema.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -70,10 +69,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.material3.Surface
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import it.hookgang.app.ui.Formati
@@ -92,6 +98,9 @@ fun DiarioScreen(
     vm: DiarioViewModel = viewModel(factory = DiarioViewModel.Factory),
 ) {
     val ui by vm.ui.collectAsStateWithLifecycle()
+    val appNovita = LocalContext.current.applicationContext as HookGangApplication
+    // Le proprie catture con commenti o reazioni nuovi: pallino rosso nell'elenco.
+    val novita by appNovita.commenti.nuoviMiei.collectAsStateWithLifecycle()
     var scheda by rememberSaveable { mutableIntStateOf(0) }
     var tendina by rememberSaveable { mutableStateOf(false) }
     var foglio by rememberSaveable { mutableStateOf<String?>(null) }
@@ -166,7 +175,7 @@ fun DiarioScreen(
                             }
                         }
                         when (scheda) {
-                            0 -> elencoCatture(ui.catture, ui.uscite, onApriCattura)
+                            0 -> elencoCatture(ui.catture, ui.uscite, novita, onApriCattura)
                             1 -> elencoPerSpecie(ui, onApriSpecie)
                             else -> if (ui.catture.isNotEmpty()) item(key = "condizioni") { CondizioniDiario(ui.catture) }
                         }
@@ -178,10 +187,7 @@ fun DiarioScreen(
             if (uscita != null) {
                 BarraUscita(uscita, ui.tutte.map { it.cattura }, onCattura = onNuovaCattura, onFine = { foglio = "fine" }, modifier = sotto)
             } else if (ui.caricato) {
-                Row(sotto.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    BottoneDiario("Sono a pesca", Icons.Outlined.Phishing) { foglio = "inizio" }
-                    BottoneDiario("Nuova cattura", Icons.Outlined.Add, onNuovaCattura)
-                }
+                BottoniDiario(onPesca = { foglio = "inizio" }, onNuovaCattura = onNuovaCattura, modifier = sotto.fillMaxWidth())
             }
         }
     }
@@ -200,17 +206,65 @@ fun DiarioScreen(
     }
 }
 
+/** Come disegnare i due bottoni del diario: margini, icona, spazio e testo. */
+private data class FormaBottoni(
+    val inizio: Dp, val fine: Dp, val icona: Dp, val spazio: Dp,
+    val stile: TextStyle, val pesca: String?, val cattura: String?,
+)
+
+/**
+ * "Sono a pesca" e "Nuova cattura" affiancati. Si adattano allo spazio che c'è davvero (schermo
+ * e testo ingrandito): prima si stringono i margini, poi il testo, poi le scritte diventano
+ * "A pesca" e "Cattura" e, se non basta ancora, restano solo le icone.
+ */
 @Composable
-private fun BottoneDiario(testo: String, icona: ImageVector, onClick: () -> Unit) {
-    ExtendedFloatingActionButton(
+private fun BottoniDiario(onPesca: () -> Unit, onNuovaCattura: () -> Unit, modifier: Modifier = Modifier) {
+    BoxWithConstraints(modifier) {
+        val misura = rememberTextMeasurer()
+        val densita = LocalDensity.current
+        val grande = MaterialTheme.typography.labelLarge
+        val piccolo = MaterialTheme.typography.labelMedium
+        val forme = listOf(
+            FormaBottoni(16.dp, 20.dp, 24.dp, 12.dp, grande, "Sono a pesca", "Nuova cattura"),
+            FormaBottoni(12.dp, 16.dp, 22.dp, 8.dp, grande, "Sono a pesca", "Nuova cattura"),
+            FormaBottoni(10.dp, 12.dp, 20.dp, 6.dp, piccolo, "Sono a pesca", "Nuova cattura"),
+            FormaBottoni(10.dp, 12.dp, 20.dp, 6.dp, piccolo, "A pesca", "Cattura"),
+        )
+        fun larghezza(f: FormaBottoni, testo: String) =
+            f.inizio + f.icona + f.spazio + f.fine + with(densita) { misura.measure(testo, f.stile).size.width.toDp() }
+        val forma = forme.firstOrNull { f ->
+            larghezza(f, f.pesca!!) + larghezza(f, f.cattura!!) + 10.dp <= maxWidth
+        } ?: FormaBottoni(0.dp, 0.dp, 24.dp, 0.dp, grande, null, null)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            BottoneDiario(forma, forma.pesca, "Sono a pesca", Icons.Outlined.Phishing, onPesca)
+            BottoneDiario(forma, forma.cattura, "Nuova cattura", Icons.Outlined.Add, onNuovaCattura)
+        }
+    }
+}
+
+@Composable
+private fun BottoneDiario(forma: FormaBottoni, testo: String?, descrizione: String, icona: ImageVector, onClick: () -> Unit) {
+    Surface(
         onClick = onClick,
         shape = CircleShape,
-        containerColor = MaterialTheme.colorScheme.primary,
+        color = MaterialTheme.colorScheme.primary,
         contentColor = MaterialTheme.colorScheme.onPrimary,
-        elevation = FloatingActionButtonDefaults.elevation(2.dp, 2.dp, 2.dp, 2.dp),
-        icon = { Icon(icona, contentDescription = null) },
-        text = { Text(testo, maxLines = 1) },
-    )
+        shadowElevation = 2.dp,
+        modifier = Modifier.semantics { contentDescription = descrizione },
+    ) {
+        if (testo == null) {
+            Box(Modifier.size(56.dp), contentAlignment = Alignment.Center) { Icon(icona, contentDescription = null) }
+        } else {
+            Row(
+                Modifier.height(56.dp).padding(start = forma.inizio, end = forma.fine),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(icona, contentDescription = null, modifier = Modifier.size(forma.icona))
+                Spacer(Modifier.width(forma.spazio))
+                Text(testo, style = forma.stile, maxLines = 1, softWrap = false)
+            }
+        }
+    }
 }
 
 @Composable
@@ -231,7 +285,7 @@ private fun AvvisoRecord(testo: String, onChiudi: () -> Unit) {
     }
 }
 
-private fun LazyListScope.elencoCatture(catture: List<VoceCattura>, uscite: List<Uscita>, onApri: (Long) -> Unit) {
+private fun LazyListScope.elencoCatture(catture: List<VoceCattura>, uscite: List<Uscita>, novita: Set<String>, onApri: (Long) -> Unit) {
     val perGiorno = catture.groupBy { Formati.data(it.cattura.dataOra) }
     fun uscitaDi(c: Cattura) =
         if (c.senzaCatture) null else uscite.firstOrNull { c.dataOra >= it.inizio - 60_000 && c.dataOra <= (it.fine ?: (it.inizio + USCITA_DIMENTICATA_MS)) }
@@ -260,14 +314,14 @@ private fun LazyListScope.elencoCatture(catture: List<VoceCattura>, uscite: List
             if (u != null && ultimo?.first == u) ultimo.second += v else blocchi += u to mutableListOf(v)
         }
         blocchi.forEach { (u, l) ->
-            if (u == null) items(l, key = { it.cattura.id }) { voce -> RigaCattura(voce) { onApri(voce.cattura.id) } }
-            else item(key = "u-${u.id}-${l.first().cattura.id}") { RiquadroUscita(u, l, onApri) }
+            if (u == null) items(l, key = { it.cattura.id }) { voce -> RigaCattura(voce, voce.cattura.uuid in novita) { onApri(voce.cattura.id) } }
+            else item(key = "u-${u.id}-${l.first().cattura.id}") { RiquadroUscita(u, l, novita, onApri) }
         }
     }
 }
 
 @Composable
-private fun RiquadroUscita(u: Uscita, voci: List<VoceCattura>, onApri: (Long) -> Unit) {
+private fun RiquadroUscita(u: Uscita, voci: List<VoceCattura>, novita: Set<String>, onApri: (Long) -> Unit) {
     val verde = MaterialTheme.colorScheme.primary
     Column(
         Modifier
@@ -290,12 +344,12 @@ private fun RiquadroUscita(u: Uscita, voci: List<VoceCattura>, onApri: (Long) ->
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
             )
         }
-        voci.forEach { voce -> RigaCattura(voce) { onApri(voce.cattura.id) } }
+        voci.forEach { voce -> RigaCattura(voce, voce.cattura.uuid in novita) { onApri(voce.cattura.id) } }
     }
 }
 
 @Composable
-private fun RigaCattura(voce: VoceCattura, onClick: () -> Unit) {
+private fun RigaCattura(voce: VoceCattura, nuova: Boolean, onClick: () -> Unit) {
     val c = voce.cattura
     Card(
         onClick = onClick,
@@ -306,7 +360,16 @@ private fun RigaCattura(voce: VoceCattura, onClick: () -> Unit) {
             MiniaturaCattura(voce, Modifier.size(width = 72.dp, height = 56.dp).clip(RoundedCornerShape(8.dp)))
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(voce.nome, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        voce.nome, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    if (nuova) Box(
+                        Modifier.padding(start = 6.dp).size(8.dp).clip(CircleShape).background(Color(0xFFE5484D))
+                            .semantics { contentDescription = "Commenti o reazioni nuovi" },
+                    )
+                }
                 val dettagli = listOfNotNull(Formati.ora(c.dataOra), c.luogo, c.esca).joinToString(" · ")
                 Text(
                     dettagli,

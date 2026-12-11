@@ -64,6 +64,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.foundation.border
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -264,6 +266,8 @@ private fun Classifica(
     var menu by remember { mutableStateOf(false) }
     var esci by remember { mutableStateOf(false) }
     var riepilogo by remember { mutableStateOf<Selezione?>(null) }
+    val elenco = androidx.compose.foundation.lazy.rememberLazyListState()
+    var evidenzia by remember { mutableStateOf<String?>(null) }
 
     Scaffold { padding ->
         PullToRefreshBox(
@@ -274,7 +278,26 @@ private fun Classifica(
             val sel = ui.selezione
             val posti = remember(ui.membri, ui.catture, sel) { classificaDi(ui.membri, ui.catture, sel) }
             val mosse = remember(ui.membri, ui.catture, sel) { movimenti(ui.membri, ui.catture, sel) }
+            // Le catture con novità fuori dal periodo scelto: pallino sulla freccia verso di loro e riga "Vai".
+            val fuori = ui.catture.filter { it.numero > 0 && it.id in nuovi && !sel.contiene(it) }.sortedByDescending { it.dataOra }
+            val novitaPrima = fuori.any { it.dataOra < sel.intervallo.first }
+            val novitaDopo = fuori.any { it.dataOra > sel.intervallo.last }
+            val listaCatture = ui.catture.filter { it.numero > 0 && sel.contiene(it) }
+            // "Vai": cambiato il periodo si scorre fino alla cattura, che resta evidenziata un attimo.
+            LaunchedEffect(evidenzia, sel, ui.sezione) {
+                val id = evidenzia ?: return@LaunchedEffect
+                val posto = listaCatture.indexOfFirst { it.id == id }
+                if (posto < 0) return@LaunchedEffect
+                kotlinx.coroutines.delay(100)
+                val visibile = elenco.layoutInfo.visibleItemsInfo.firstOrNull { (it.key as? String)?.startsWith("c-") == true }
+                val base = visibile?.let { v -> v.index - listaCatture.indexOfFirst { "c-" + it.id == v.key } }
+                    ?: elenco.layoutInfo.visibleItemsInfo.firstOrNull { it.key == "novita" }?.let { it.index + 1 }
+                if (base != null) elenco.animateScrollToItem(maxOf(0, base + posto - 1))
+                kotlinx.coroutines.delay(2500)
+                evidenzia = null
+            }
             LazyColumn(
+                state = elenco,
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 0.dp, bottom = 16.dp + spazioBarra()),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier.fillMaxSize(),
@@ -326,7 +349,7 @@ private fun Classifica(
                         onSeleziona = { vm.scegliPeriodo(Periodo.entries[it]) },
                     )
                 }
-                if (sel != Selezione.Sempre) item { Navigatore(sel, vm::sposta) }
+                if (sel != Selezione.Sempre) item { Navigatore(sel, vm::sposta, novitaPrima, novitaDopo) }
                 ui.errore?.let { e ->
                     item { Avviso(e) }
                 }
@@ -359,7 +382,16 @@ private fun Classifica(
                         if (posti.size <= 1) item { InvitaAmici(s.gruppo) { invito = true } }
                     }
                     Sezione.Catture -> {
-                        val lista = ui.catture.filter { it.numero > 0 && sel.contiene(it) }
+                        val lista = listaCatture
+                        fuori.firstOrNull()?.let { c ->
+                            item(key = "novita") {
+                                AvvisoNovita(c, fuori.size - 1, vm) {
+                                    val d = java.time.Instant.ofEpochMilli(c.dataOra).atZone(Formati.zona()).toLocalDate()
+                                    vm.vaiAlPeriodo(if (sel is Selezione.Anno) Selezione.Anno(d.year) else Selezione.Mese(d.year, d.monthValue))
+                                    evidenzia = c.id
+                                }
+                            }
+                        }
                         if (lista.isEmpty()) item {
                             Text(
                                 "Nessuna cattura in questo periodo. Le nuove arrivano qui da sole.",
@@ -374,6 +406,7 @@ private fun Classifica(
                                 reazioni = social?.reazioni?.get(c.id).orEmpty(),
                                 commenti = social?.commenti?.get(c.id)?.size ?: 0,
                                 nuovi = c.id in nuovi,
+                                evidenziata = evidenzia == c.id,
                             ) { onApriCattura(c.id) }
                         }
                     }
@@ -485,11 +518,19 @@ private fun CartaCattura(
     reazioni: Map<String, String> = emptyMap(),
     commenti: Int = 0,
     nuovi: Boolean = false,
+    evidenziata: Boolean = false,
     onApri: () -> Unit,
 ) {
     val specie = vm.specie(c.specieId)
     val nomeSpecie = specie?.nome ?: c.specieLibera ?: "Specie da schedare"
-    Card(onClick = onApri, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
+    val bordo by androidx.compose.animation.animateColorAsState(
+        if (evidenziata) ROSSO_NOVITA else Color.Transparent, androidx.compose.animation.core.tween(600), label = "evidenzia",
+    )
+    Card(
+        onClick = onApri,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        modifier = Modifier.border(3.dp, bordo, MaterialTheme.shapes.large),
+    ) {
         Column {
             if (c.urlFoto != null) {
                 AsyncImage(
@@ -544,8 +585,8 @@ private fun CartaCattura(
                     Spacer(Modifier.weight(1f))
                     if (commenti > 0) {
                         Text("💬 $commenti", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        if (nuovi) Box(Modifier.padding(start = 6.dp).size(8.dp).clip(CircleShape).background(Color(0xFFE5484D)))
                     }
+                    if (nuovi) Box(Modifier.padding(start = 6.dp).size(8.dp).clip(CircleShape).background(ROSSO_NOVITA))
                 }
             }
         }
@@ -559,15 +600,52 @@ internal fun riassuntoReazioni(r: Map<String, String>): List<Pair<String, Int>> 
 
 /** "‹ Novembre 2026 ›": indietro fin quando si vuole, avanti fino al periodo in corso. */
 @Composable
-private fun Navigatore(sel: Selezione, onSposta: (Int) -> Unit) {
+private fun Navigatore(sel: Selezione, onSposta: (Int) -> Unit, prima: Boolean = false, dopo: Boolean = false) {
     val ultimo = sel.inCorso()
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = { onSposta(-1) }) {
-            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, if (sel is Selezione.Mese) "Mese prima" else "Anno prima")
+            Box {
+                Icon(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, if (sel is Selezione.Mese) "Mese prima" else "Anno prima")
+                if (prima) PallinoNovita(Modifier.align(Alignment.TopEnd))
+            }
         }
         Text(sel.titolo, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
         IconButton(onClick = { onSposta(1) }, enabled = !ultimo) {
-            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, if (sel is Selezione.Mese) "Mese dopo" else "Anno dopo")
+            Box {
+                Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, if (sel is Selezione.Mese) "Mese dopo" else "Anno dopo")
+                if (dopo && !ultimo) PallinoNovita(Modifier.align(Alignment.TopEnd))
+            }
+        }
+    }
+}
+
+private val ROSSO_NOVITA = Color(0xFFE5484D)
+
+@Composable
+private fun PallinoNovita(modifier: Modifier = Modifier) =
+    Box(modifier.size(8.dp).clip(CircleShape).background(ROSSO_NOVITA))
+
+/** "Novità su una cattura di novembre 2026 · Vai": porta al periodo giusto e alla cattura. */
+@Composable
+private fun AvvisoNovita(c: CatturaGruppo, altre: Int, vm: GruppoViewModel, onVai: () -> Unit) {
+    val d = java.time.Instant.ofEpochMilli(c.dataOra).atZone(Formati.zona()).toLocalDate()
+    val specie = vm.specie(c.specieId)?.nome ?: c.specieLibera ?: "Specie da schedare"
+    Card(onClick = onVai, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            PallinoNovita()
+            Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                Text(
+                    "Novità su una cattura di ${MESI[d.monthValue - 1].lowercase()} ${d.year}",
+                    style = MaterialTheme.typography.titleSmall,
+                )
+                val resto = when { altre == 1 -> " · e un'altra"; altre > 1 -> " · e altre $altre"; else -> "" }
+                Text(
+                    "${c.nome} · $specie$resto",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Text("Vai", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
         }
     }
 }

@@ -1,6 +1,8 @@
 // Reazioni e commenti alle catture del gruppo (tabelle "reazioni" e "commenti", supabase/commenti.sql),
-// e il pallino dei commenti nuovi: quali si sono già visti lo ricorda il telefono.
+// e il pallino delle novità (commenti degli altri, reazioni degli altri alle proprie catture):
+// quali si sono già viste lo ricorda il telefono. Finché l'app è aperta si ricontrolla ogni 30 secondi.
 
+import { useEffect, useState } from 'preact/hooks'
 import { supabase } from './supabase'
 
 export const REAZIONI = ['🔥', '👏', '😍', '😂', '😮', '🎣'] as const
@@ -15,19 +17,27 @@ export interface Commento {
   creato: number
 }
 
-/** Per ogni cattura: le reazioni (chi → emoji) e i commenti (solo chi e quando, il testo si legge aprendola). */
+/**
+ * Per ogni cattura: le reazioni (chi → emoji, e quando) e i commenti (solo chi e quando, il testo si
+ * legge aprendola). [mie] sono le proprie catture tra queste.
+ */
 export interface Interazioni {
   reazioni: Map<string, Map<string, string>>
+  quandoReazioni: Map<string, { profiloId: string; creata: number }[]>
   commenti: Map<string, { profiloId: string; creato: number }[]>
+  mie: Set<string>
 }
 
-export const nessunaInterazione = (): Interazioni => ({ reazioni: new Map(), commenti: new Map() })
+export const nessunaInterazione = (): Interazioni => ({ reazioni: new Map(), quandoReazioni: new Map(), commenti: new Map(), mie: new Set() })
 
-/** Tutte le reazioni e i commenti che l'utente può vedere (il server filtra da solo per gruppo). */
+/**
+ * Tutte le reazioni e i commenti che l'utente può vedere (il server filtra da solo per gruppo).
+ * "catture(profilo_id)" arriva solo per le proprie catture: le altre il server non le fa leggere direttamente.
+ */
 export async function leggiInterazioni(): Promise<Interazioni> {
   const [r, c] = await Promise.all([
-    supabase.from('reazioni').select('cattura_id,profilo_id,emoji'),
-    supabase.from('commenti').select('cattura_id,profilo_id,creato').order('creato'),
+    supabase.from('reazioni').select('cattura_id,profilo_id,emoji,creata,catture(profilo_id)'),
+    supabase.from('commenti').select('cattura_id,profilo_id,creato,catture(profilo_id)').order('creato'),
   ])
   if (r.error) throw r.error
   if (c.error) throw c.error
@@ -36,11 +46,16 @@ export async function leggiInterazioni(): Promise<Interazioni> {
     const m = esito.reazioni.get(x.cattura_id) ?? new Map<string, string>()
     m.set(x.profilo_id, x.emoji)
     esito.reazioni.set(x.cattura_id, m)
+    const q = esito.quandoReazioni.get(x.cattura_id) ?? []
+    q.push({ profiloId: x.profilo_id, creata: Date.parse(x.creata) })
+    esito.quandoReazioni.set(x.cattura_id, q)
+    if (x.catture) esito.mie.add(x.cattura_id)
   }
   for (const x of c.data ?? []) {
     const l = esito.commenti.get(x.cattura_id) ?? []
     l.push({ profiloId: x.profilo_id, creato: Date.parse(x.creato) })
     esito.commenti.set(x.cattura_id, l)
+    if (x.catture) esito.mie.add(x.cattura_id)
   }
   return esito
 }
@@ -88,7 +103,7 @@ export async function reagisci(catturaId: string, io: string, emoji: string | nu
   if (error) throw error
 }
 
-// ------------------------------------------------------------------ commenti nuovi
+// ------------------------------------------------------------------ novità
 
 const CHIAVE = 'hookgang-commenti-visti'
 interface Visti { base: number; visti: Record<string, number> }
@@ -104,13 +119,19 @@ function leggiVisti(): Visti {
   return v
 }
 
-/** Le catture con commenti di altri scritti dopo l'ultima volta che le si è aperte. */
-export function conCommentiNuovi(i: Interazioni, io: string): Set<string> {
+/**
+ * Le catture con novità dall'ultima volta che le si è aperte: commenti degli altri (su qualsiasi
+ * cattura) e reazioni degli altri (solo sulle proprie catture).
+ */
+export function conNovita(i: Interazioni, io: string): Set<string> {
   const v = leggiVisti()
   const nuove = new Set<string>()
+  const visto = (id: string) => Math.max(v.base, v.visti[id] ?? 0)
   i.commenti.forEach((l, id) => {
-    const visto = Math.max(v.base, v.visti[id] ?? 0)
-    if (l.some((c) => c.profiloId !== io && c.creato > visto)) nuove.add(id)
+    if (l.some((c) => c.profiloId !== io && c.creato > visto(id))) nuove.add(id)
+  })
+  i.quandoReazioni.forEach((l, id) => {
+    if (i.mie.has(id) && l.some((r) => r.profiloId !== io && r.creata > visto(id))) nuove.add(id)
   })
   return nuove
 }
@@ -128,7 +149,7 @@ export async function reazioniDi(catturaId: string): Promise<Map<string, string>
   return new Map((data ?? []).map((x) => [x.profilo_id, x.emoji]))
 }
 
-/** Aperta la cattura: i suoi commenti non sono più nuovi. */
+/** Aperta la cattura: le sue novità non sono più nuove. */
 export function segnaVisti(catturaId: string) {
   const v = leggiVisti()
   v.visti[catturaId] = Date.now()
@@ -136,7 +157,38 @@ export function segnaVisti(catturaId: string) {
   avvisa()
 }
 
-// Il pallino sulla scheda Classifica in basso: chi lo mostra si iscrive qui.
+// Reazioni e commenti per tutta l'app: chi li mostra si iscrive qui e viene avvisato quando
+// arrivano dal server o quando una cattura viene aperta (il pallino si spegne).
+let ultime: Interazioni | null = null
 const ascoltatori = new Set<() => void>()
-export const ascoltaVisti = (f: () => void) => { ascoltatori.add(f); return () => { ascoltatori.delete(f) } }
 const avvisa = () => ascoltatori.forEach((f) => f())
+
+/** Rilegge reazioni e commenti dal server. Senza commenti.sql eseguito restano null. */
+export async function aggiornaInterazioni() {
+  try {
+    ultime = await leggiInterazioni()
+    avvisa()
+  } catch { /* niente rete o tabelle mancanti: si riprova al prossimo giro */ }
+}
+
+export const CONTROLLO_MS = 30_000
+
+/** Ricontrolla subito e poi ogni 30 secondi finché l'app è aperta e in primo piano. */
+export function controllaInterazioni(): () => void {
+  aggiornaInterazioni()
+  const giro = setInterval(() => { if (document.visibilityState === 'visible') aggiornaInterazioni() }, CONTROLLO_MS)
+  const visibile = () => { if (document.visibilityState === 'visible') aggiornaInterazioni() }
+  document.addEventListener('visibilitychange', visibile)
+  return () => { clearInterval(giro); document.removeEventListener('visibilitychange', visibile) }
+}
+
+/** Le ultime reazioni e commenti letti, e le catture con novità; si aggiorna da solo. */
+export function useInterazioni(io: string | null): { social: Interazioni | null; novita: Set<string> } {
+  const [, setGiro] = useState(0)
+  useEffect(() => {
+    const f = () => setGiro((n) => n + 1)
+    ascoltatori.add(f)
+    return () => { ascoltatori.delete(f) }
+  }, [])
+  return { social: ultime, novita: ultime && io ? conNovita(ultime, io) : new Set() }
+}
