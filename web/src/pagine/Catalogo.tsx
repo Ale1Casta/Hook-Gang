@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks'
+import { useEffect, useState } from 'preact/hooks'
 import { mieCatture, privatiDi } from '../dati/catture'
 import {
   altriNomi, caricaCatalogo, cercaSpecie, misuraMinimaTesto, origineCatalogo, specieDa, tagliaComuneTesto, tutteLeSpecie, urlFoto,
@@ -121,11 +121,10 @@ export function Catalogo({ stato: statoGruppo }: { stato: StatoGruppo }) {
   const [filtri, setFiltri] = useState<{ f: Filtro[]; t: string | null }>(() => {
     try { return JSON.parse(sessionStorage.getItem('catalogo-filtri') ?? '') } catch { return { f: [], t: null } }
   })
-  const rigaFiltri = useRef<HTMLDivElement>(null)
+  const [tendina, setTendina] = useState(false)
   const cambiaFiltri = (n: { f: Filtro[]; t: string | null }) => {
     setFiltri(n)
     sessionStorage.setItem('catalogo-filtri', JSON.stringify(n))
-    rigaFiltri.current?.scrollTo({ left: 0, behavior: 'smooth' })
   }
   const tocca = (x: Filtro) => {
     const opposto: Partial<Record<Filtro, Filtro>> = { presa: 'maiPresa', maiPresa: 'presa' }
@@ -153,7 +152,8 @@ export function Catalogo({ stato: statoGruppo }: { stato: StatoGruppo }) {
     && (!filtri.f.includes('presa') || !!prese?.has(s.id))
     && (!filtri.f.includes('maiPresa') || (!!prese && !prese.has(s.id)))
     && (!filtri.t || !!s.tecniche?.some((t) => t === filtri.t || t.startsWith(filtri.t + ' '))))
-  const filtrato = filtri.f.length > 0 || !!filtri.t
+  const quanti = filtri.f.length + (filtri.t ? 1 : 0)
+  const filtrato = quanti > 0
 
   return (
     <main class="pagina">
@@ -171,20 +171,43 @@ export function Catalogo({ stato: statoGruppo }: { stato: StatoGruppo }) {
         <input class="cresce" style={{ border: '0', background: 'transparent', outline: 'none', fontSize: '17px', height: '50px' }}
           placeholder="Cerca per nome, tecnica o esca" value={ricerca} onInput={(e) => setRicerca(e.currentTarget.value)} />
         {ricerca && <button class="tondo" style={{ border: '0', background: 'transparent' }} aria-label="Cancella ricerca" onClick={() => setRicerca('')}><Icona nome="chiudi" dimensione={20} /></button>}
+        {tutte.length > 0 && (
+          <button class={`tondo bottone-filtri ${tendina ? 'aperta' : ''}`} aria-label="Filtri" aria-expanded={tendina} onClick={() => setTendina(!tendina)}>
+            <Icona nome="filtri" />
+            {quanti > 0 && <span class="conto-filtri">{quanti}</span>}
+          </button>
+        )}
       </div>
-      {tutte.length > 0 && (
-        /* I filtri attivi vanno in testa, così si vedono anche quando la riga è scorsa. */
-        <div class="filtri" ref={rigaFiltri} role="group" aria-label="Filtri">
-          {filtrato && <button class="filtro togli" aria-label="Togli i filtri" onClick={() => cambiaFiltri({ f: [], t: null })}><Icona nome="chiudi" dimensione={16} /></button>}
-          {[
-            ...FILTRI.filter(([f]) => filtri.f.includes(f)).map(([f, testo]) => ({ k: f, testo, on: true, fa: () => tocca(f) })),
-            ...(filtri.t ? [{ k: 't-' + filtri.t, testo: filtri.t, on: true, fa: () => cambiaFiltri({ ...filtri, t: null }) }] : []),
-            ...FILTRI.filter(([f]) => !filtri.f.includes(f) && (prese || (f !== 'presa' && f !== 'maiPresa'))).map(([f, testo]) => ({ k: f, testo, on: false, fa: () => tocca(f) })),
-            { k: '|', testo: '', on: false, fa: () => {} },
-            ...tecniche.filter((t) => t !== filtri.t).map((t) => ({ k: 't-' + t, testo: t, on: false, fa: () => cambiaFiltri({ ...filtri, t }) })),
-          ].map((x) => x.k === '|' ? <span key="|" class="filtri-divisore" /> : (
-            <button key={x.k} class={`filtro ${x.on ? 'attivo' : ''}`} aria-pressed={x.on} onClick={x.fa}>{x.testo}</button>
+      {tutte.length > 0 && tendina && (
+        <div class="vetro tendina-filtri">
+          <div class="piccolo tenue">Mostra solo</div>
+          <div class="filtri">
+            {FILTRI.filter(([f]) => prese || (f !== 'presa' && f !== 'maiPresa')).map(([f, testo]) => (
+              <button key={f} class={`filtro ${filtri.f.includes(f) ? 'attivo' : ''}`} aria-pressed={filtri.f.includes(f)} onClick={() => tocca(f)}>{testo}</button>
+            ))}
+          </div>
+          <div class="piccolo tenue">Tecnica</div>
+          <div class="filtri">
+            {tecniche.map((t) => (
+              <button key={t} class={`filtro ${filtri.t === t ? 'attivo' : ''}`} aria-pressed={filtri.t === t}
+                onClick={() => cambiaFiltri({ ...filtri, t: filtri.t === t ? null : t })}>{t}</button>
+            ))}
+          </div>
+          <div class="riga" style={{ gap: '10px', marginTop: '4px' }}>
+            {filtrato && <button class="bottone testo" style={{ flex: '1 1 0' }} onClick={() => cambiaFiltri({ f: [], t: null })}>Togli i filtri</button>}
+            <button class="bottone" style={{ flex: '1 1 0', whiteSpace: 'nowrap' }} onClick={() => setTendina(false)}>
+              {risultati.length === 1 ? 'Mostra 1 specie' : `Mostra ${risultati.length} specie`}
+            </button>
+          </div>
+        </div>
+      )}
+      {/* A tendina chiusa restano in vista i filtri scelti: la ✕ toglie quello. */}
+      {tutte.length > 0 && !tendina && filtrato && (
+        <div class="filtri" style={{ marginTop: '10px' }}>
+          {FILTRI.filter(([f]) => filtri.f.includes(f)).map(([f, testo]) => (
+            <button key={f} class="filtro attivo togli-uno" aria-label={`Togli ${testo}`} onClick={() => tocca(f)}>{testo} <Icona nome="chiudi" dimensione={14} /></button>
           ))}
+          {filtri.t && <button class="filtro attivo togli-uno" aria-label={`Togli ${filtri.t}`} onClick={() => cambiaFiltri({ ...filtri, t: null })}>{filtri.t} <Icona nome="chiudi" dimensione={14} /></button>}
         </div>
       )}
       <div class="riga piccolo tenue taglia" style={{ padding: '8px 4px', gap: '6px' }}>
