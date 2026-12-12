@@ -291,6 +291,8 @@ hr.divisore { border: 0; border-top: 1px solid var(--contorno); margin: 10px 0; 
 .mossa.su { color: #2fa36b; }
 .mossa.giu { color: #d0583a; }
 .pallino { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #e5484d; margin-left: 6px; vertical-align: middle; flex: none; }
+/* Blu: catture nuove degli altri (il rosso resta per commenti e reazioni). */
+.pallino.blu { background: #2f80ed; }
 .barra a { position: relative; }
 .barra a .pallino { position: absolute; top: 8px; left: calc(50% + 6px); margin: 0; max-width: none; opacity: 1; }
 .barra a.attiva .pallino { left: 30px; }
@@ -299,6 +301,8 @@ hr.divisore { border: 0; border-top: 1px solid var(--contorno); margin: 10px 0; 
 button.avviso-novita { display: flex; padding: 12px 14px; font: inherit; color: inherit; cursor: pointer; border: 1px solid var(--contorno); }
 .evidenziata { animation: evidenzia 2.4s ease-out; }
 @keyframes evidenzia { 0%, 60% { box-shadow: 0 0 0 3px #e5484d; } 100% { box-shadow: 0 0 0 3px transparent; } }
+.evidenziata.blu { animation-name: evidenzia-blu; }
+@keyframes evidenzia-blu { 0%, 60% { box-shadow: 0 0 0 3px #2f80ed; } 100% { box-shadow: 0 0 0 3px transparent; } }
 button.carta-riepilogo { display: flex; padding: 14px; font: inherit; color: inherit; background: linear-gradient(120deg, color-mix(in srgb, var(--oro) 35%, var(--vetro-pieno)), var(--vetro-pieno)); }
 .griglia-numeri { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .barre { display: flex; align-items: flex-end; gap: 6px; }

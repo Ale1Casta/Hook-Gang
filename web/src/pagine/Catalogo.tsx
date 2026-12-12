@@ -4,13 +4,13 @@ import {
   altriNomi, caricaCatalogo, cercaSpecie, misuraMinimaTesto, origineCatalogo, specieDa, tagliaComuneTesto, tutteLeSpecie, urlFoto,
   versioneCatalogo, type Aggiornamento, type Specie,
 } from '../dati/catalogo'
-import { leggiCatture, type CatturaGruppo, type StatoGruppo } from '../dati/gruppo'
-import { Giro, Icona, Selettore } from '../ui'
+import { type CatturaGruppo, type StatoGruppo } from '../dati/gruppo'
+import { sincronizzaGruppo } from '../dati/copiaGruppo'
+import { FotoCattura, Giro, Icona, Selettore } from '../ui'
 import { pesoScritto, pesoTipicoTesto } from '../dati/peso'
 import { MappaCatalogo } from './MappaCatalogo'
 import { conFoto, curoIlCatalogo, daSchedare, nomeZip, scarica, persone, raggruppa, ultima, type Voce } from '../dati/schedare'
 import { messaggio } from '../dati/supabase'
-import { memoriaCatture } from './Classifica'
 
 // ------------------------------------------------------------------ pezzi comuni (Componenti.kt)
 
@@ -104,9 +104,10 @@ export function Catalogo({ stato: statoGruppo }: { stato: StatoGruppo }) {
   const scegli = (v: 'specie' | 'mappa') => { setSezione(v); sessionStorage.setItem('catalogo-sezione', v) }
   const [nDaSchedare, setNDaSchedare] = useState(0)
   const gruppo = statoGruppo.tipo === 'nelGruppo' ? statoGruppo.gruppo.id : null
+  const io = statoGruppo.tipo === 'nelGruppo' ? statoGruppo.io : null
   useEffect(() => {
-    if (!gruppo) return
-    curoIlCatalogo().then((si) => { if (si) return daSchedare(gruppo).then((l) => setNDaSchedare(raggruppa(l).length)) }).catch(() => {})
+    if (!gruppo || !io) return
+    curoIlCatalogo().then((si) => { if (si) return daSchedare(io, gruppo).then((l) => setNDaSchedare(raggruppa(l).length)) }).catch(() => {})
   }, [gruppo])
   const [agg, setAgg] = useState<Aggiornamento>({ tipo: 'maiControllato' })
   const [, setGiro] = useState(0)
@@ -266,7 +267,7 @@ export function DaSchedare({ stato }: { stato: StatoGruppo }) {
     if (!gruppo) return
     curoIlCatalogo().then((si) => {
       setCuratore(si)
-      if (si) return daSchedare(gruppo.id).then((l) => setVoci(raggruppa(l)))
+      if (si && stato.tipo === 'nelGruppo') return daSchedare(stato.io, gruppo.id).then((l) => setVoci(raggruppa(l)))
     }).catch((e) => setErrore(messaggio(e)))
   }, [gruppo?.id])
   const giorno = (ms: number) => new Date(ms).toLocaleDateString('it-IT', { day: 'numeric', month: 'short' })
@@ -310,7 +311,7 @@ export function DaSchedare({ stato }: { stato: StatoGruppo }) {
                 <div class="riga" style={{ gap: '8px', overflowX: 'auto' }}>
                   {foto.map((c) => {
                     const lato = v.sconosciuta ? '160px' : '96px'
-                    return <img key={c.id} src={c.urlFoto} alt={v.nome} style={{ width: lato, height: lato, objectFit: 'cover', borderRadius: '12px', flex: 'none' }} />
+                    return <FotoCattura key={c.id} c={c} alt={v.nome} style={{ width: lato, height: lato, objectFit: 'cover', borderRadius: '12px', flex: 'none', background: 'var(--vetro-pieno)' }} />
                   })}
                 </div>
               )}
@@ -423,11 +424,8 @@ function FotoGruppoSpecie({ specieId, stato }: { specieId: string; stato: StatoG
   const [catture, setCatture] = useState<CatturaGruppo[]>([])
   useEffect(() => {
     if (stato.tipo !== 'nelGruppo') return
-    leggiCatture((q) => q.eq('gruppo_id', stato.gruppo.id).eq('specie_id', specieId).not('foto_path', 'is', null).order('data_ora', { ascending: false }).limit(60))
-      .then((l) => {
-        l.forEach((c) => memoriaCatture.set(c.id, c))
-        setCatture(l.filter((c) => c.urlFoto && (c.fotoCondivisa || c.profiloId === stato.io)))
-      })
+    sincronizzaGruppo(stato.io, stato.gruppo.id)
+      .then((l) => setCatture(l.filter((c) => c.specieId === specieId && c.fotoPath && (c.fotoCondivisa || c.profiloId === stato.io)).slice(0, 60)))
       .catch(() => setCatture([]))
   }, [specieId, stato.tipo])
   if (stato.tipo !== 'nelGruppo' || catture.length === 0) return null
@@ -438,7 +436,7 @@ function FotoGruppoSpecie({ specieId, stato }: { specieId: string; stato: StatoG
           const mia = c.profiloId === stato.io
           return (
             <a key={c.id} class="foto-galleria" href={mia ? `#/diario/cattura/${c.id}` : `#/catalogo/cattura/${c.id}`}>
-              <img src={c.urlFoto} alt="" loading="lazy" />
+              <FotoCattura c={c} alt="" loading="lazy" />
               <span>{mia ? 'Tu' : c.nome} · {new Date(c.dataOra).toLocaleDateString('it-IT', { day: 'numeric', month: 'short' })}</span>
             </a>
           )
@@ -474,8 +472,8 @@ function CattureGruppoSpecie({ specieId, stato }: { specieId: string; stato: Sta
   const [catture, setCatture] = useState<CatturaGruppo[] | null>(null)
   useEffect(() => {
     if (stato.tipo !== 'nelGruppo') return
-    leggiCatture((q) => q.eq('gruppo_id', stato.gruppo.id).eq('specie_id', specieId).neq('profilo_id', stato.io).gt('numero', 0).order('data_ora', { ascending: false }))
-      .then((l) => { l.forEach((c) => memoriaCatture.set(c.id, c)); setCatture(l) })
+    sincronizzaGruppo(stato.io, stato.gruppo.id)
+      .then((l) => setCatture(l.filter((c) => c.specieId === specieId && c.profiloId !== stato.io && c.numero > 0)))
       .catch(() => setCatture([]))
   }, [specieId, stato.tipo])
   if (stato.tipo !== 'nelGruppo') return null
@@ -508,7 +506,7 @@ function CattureSpecie({ specieId, stato }: { specieId: string; stato: StatoGrup
   useEffect(() => {
     if (stato.tipo !== 'nelGruppo') { setCatture([]); return }
     mieCatture(stato.gruppo.id)
-      .then((l) => { l.forEach((c) => memoriaCatture.set(c.id, c)); setCatture(l.filter((c) => c.specieId === specieId)) })
+      .then((l) => setCatture(l.filter((c) => c.specieId === specieId)))
       .catch(() => setCatture([]))
   }, [specieId, stato.tipo])
   const colonne = { gridTemplateColumns: '1.1fr 0.45fr 1.1fr 1fr', display: 'grid', gap: '6px', padding: '10px 12px' }

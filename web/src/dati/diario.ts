@@ -172,7 +172,7 @@ export function senzaDate(catture: CatturaGruppo[], f: FiltriDiario, ricerca: st
     && (!f.luoghi.length || f.luoghi.includes(luogoDi(c)))
     && (!f.tecniche.length || f.tecniche.includes(normale(c.tecnica)))
     && (!f.esche.length || f.esche.includes(normale(c.esca)))
-    && (!f.foto || !!c.urlFoto)
+    && (!f.foto || !!c.fotoPath)
     && (!t || [nomeSpecie(c.specieId, c.specieLibera, c.numero), luogoDi(c), c.esca, c.tecnica, c.note ?? privatiDi(c.id).note]
       .some((x) => x?.toLowerCase().includes(t))))
 }

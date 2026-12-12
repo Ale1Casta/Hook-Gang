@@ -42,6 +42,7 @@ class CattureGruppoSpecieViewModel(
     private val specieId: String,
     private val gruppo: GruppoRepository,
     private val catalogo: CatalogoRepository,
+    private val copia: it.hookgang.shared.gruppo.CopiaGruppo,
 ) : ViewModel() {
     /** null mentre carica. */
     private val _catture = MutableStateFlow<List<CatturaGruppo>?>(null)
@@ -56,7 +57,8 @@ class CattureGruppoSpecieViewModel(
     private fun carica() {
         viewModelScope.launch {
             _catture.value = try {
-                gruppo.cattureDelGruppoDiSpecie(specieId)
+                val io = gruppo.server.sessione.value?.utenteId
+                copia.catture().filter { it.specieId == specieId && it.profiloId != io && it.numero > 0 }
             } catch (e: ErroreServer) {
                 emptyList()
             }
@@ -73,7 +75,7 @@ class CattureGruppoSpecieViewModel(
         fun factory(specieId: String): ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as HookGangApplication
-                CattureGruppoSpecieViewModel(specieId, app.gruppo, app.catalogo)
+                CattureGruppoSpecieViewModel(specieId, app.gruppo, app.catalogo, app.copiaGruppo)
             }
         }
     }

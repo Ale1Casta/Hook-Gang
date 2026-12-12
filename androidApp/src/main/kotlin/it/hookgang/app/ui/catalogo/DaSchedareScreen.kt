@@ -88,7 +88,11 @@ data class DaSchedareUi(
 )
 
 /** Specie non ancora in catalogo nelle catture del gruppo: elenco e invio per aggiornare il catalogo. */
-class DaSchedareViewModel(private val gruppo: GruppoRepository, private val catalogo: CatalogoRepository) : ViewModel() {
+class DaSchedareViewModel(
+    private val gruppo: GruppoRepository,
+    private val catalogo: CatalogoRepository,
+    private val copia: it.hookgang.shared.gruppo.CopiaGruppo,
+) : ViewModel() {
     private val _ui = MutableStateFlow(DaSchedareUi())
     val ui = _ui.asStateFlow()
 
@@ -116,7 +120,7 @@ class DaSchedareViewModel(private val gruppo: GruppoRepository, private val cata
             try {
                 // Quelle che il catalogo ora riconosce si collegano subito alla scheda, per tutto il gruppo.
                 catalogo.caricaLocale()
-                val tutte = gruppo.daSchedare()
+                val tutte = gruppo.daSchedare(copia.catture())
                 val collegate = catalogo.stato.value.catalogo?.let { gruppo.collegaDaSchedare(it, tutte) }.orEmpty()
                 val voci = DaSchedare.raggruppa(tutte.filter { it.uuid !in collegate })
                 _ui.update { it.copy(caricamento = false, voci = voci) }
@@ -173,7 +177,7 @@ class DaSchedareViewModel(private val gruppo: GruppoRepository, private val cata
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as HookGangApplication
-                DaSchedareViewModel(app.gruppo, app.catalogo)
+                DaSchedareViewModel(app.gruppo, app.catalogo, app.copiaGruppo)
             }
         }
     }

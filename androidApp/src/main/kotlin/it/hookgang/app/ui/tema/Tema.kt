@@ -242,6 +242,10 @@ fun Card(
     content = content,
 )
 
+/** Pallini delle novità: rosso per commenti e reazioni, blu per le catture nuove degli altri. */
+val PALLINO_ROSSO = Color(0xFFE5484D)
+val PALLINO_BLU = Color(0xFF2F80ED)
+
 /** Selettore a pillola, come "Traduzione | Chat": la voce scelta è piena di verde. */
 @Composable
 fun SelettorePillola(
@@ -249,8 +253,8 @@ fun SelettorePillola(
     selezionata: Int,
     onSeleziona: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    /** Voci con il pallino rosso accanto (qualcosa di nuovo da vedere). */
-    pallini: Set<Int> = emptySet(),
+    /** Voci con il pallino accanto (qualcosa di nuovo da vedere), con il suo colore. */
+    pallini: Map<Int, Color> = emptyMap(),
 ) {
     val colori = MaterialTheme.colorScheme
     Row(
@@ -276,8 +280,8 @@ fun SelettorePillola(
                         fontWeight = if (scelta) FontWeight.SemiBold else FontWeight.Medium,
                         maxLines = 1,
                     )
-                    if (i in pallini) {
-                        Box(Modifier.padding(start = 6.dp).size(8.dp).clip(CircleShape).background(Color(0xFFE5484D)))
+                    pallini[i]?.let { colore ->
+                        Box(Modifier.padding(start = 6.dp).size(8.dp).clip(CircleShape).background(colore))
                     }
                 }
             }

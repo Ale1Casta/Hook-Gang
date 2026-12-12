@@ -73,7 +73,7 @@ export function TendinaDiario({ catture, base, filtri, onFiltri, risultati, onCh
           </div>
         </Fragment>
       ))}
-      {catture.some((c) => c.urlFoto) && (
+      {catture.some((c) => c.fotoPath) && (
         <div class="filtri">
           <button class={`filtro ${filtri.foto ? 'attivo' : ''}`} aria-pressed={filtri.foto} onClick={() => onFiltri({ ...filtri, foto: !filtri.foto })}>
             Solo con foto

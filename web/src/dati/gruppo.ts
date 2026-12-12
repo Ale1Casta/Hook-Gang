@@ -40,14 +40,17 @@ export interface CatturaGruppo {
   dataOra: number
   /** Quando è stata registrata (per le frecce della classifica). */
   creata: number
-  urlFoto?: string
+  /** Quando è arrivata al server la prima volta (pallino delle catture nuove); senza novita.sql = creata. */
+  arrivata: number
+  /** Ultima modifica sul server (novita.sql): cambia anche il link della foto, se la foto è stata sostituita. */
+  aggiornata: number
   lat: number | null
   lon: number | null
   tecnica: string | null
   esca: string | null
   meteo: Record<string, unknown> | null
   urlAvatar?: string
-  /** Percorso della foto sul server (per le proprie anche se non condivisa). */
+  /** Percorso della foto sul server (per le proprie anche se non condivisa); il link si chiede con linkFotoCattura. */
   fotoPath: string | null
   fotoCondivisa: boolean
   posizioneCondivisa: boolean
@@ -57,7 +60,7 @@ export interface CatturaGruppo {
 }
 
 /** Foto e posizione condivise: le altre contano nelle statistiche ma non si mostrano nel calendario. */
-export const condivisa = (c: CatturaGruppo) => (c.fotoCondivisa && !!c.urlFoto) || (c.posizioneCondivisa && c.lat != null)
+export const condivisa = (c: CatturaGruppo) => (c.fotoCondivisa && !!c.fotoPath) || (c.posizioneCondivisa && c.lat != null)
 
 /** Legge profilo e gruppo dell'utente. */
 export async function leggiStato(): Promise<StatoGruppo> {
@@ -131,42 +134,19 @@ export async function classifica(gruppo: string, periodo: Periodo): Promise<Post
 /** Posizione in classifica, con gli ex aequo allo stesso posto. */
 export const posizione = (posti: Posto[], p: Posto) => 1 + posti.filter((x) => x.totale > p.totale).length
 
-export const bacheca = (gruppo: string, quante = 30) =>
-  leggiCatture((q) => q.eq('gruppo_id', gruppo).gt('numero', 0).order('data_ora', { ascending: false }).limit(quante))
+/** Le colonne di una cattura nella vista catture_visibili (senza novita.sql mancano arrivata e aggiornata). */
+export const COLONNE_CATTURA = 'id,profilo_id,specie_id,specie_libera,numero,rilasciati,lunghezza_cm,peso_kg,data_ora,creata,foto_path,foto_condivisa,lat,lon,posizione_condivisa,tecnica,esca,meteo,luogo,note'
+export const COLONNE_NOVITA = `${COLONNE_CATTURA},arrivata,aggiornata`
 
-/** Catture di un pesce solo con peso o misura, per il record del pesce più grande. */
-export const catturePesate = (gruppo: string) =>
-  leggiCatture((q) => q.eq('gruppo_id', gruppo).eq('numero', 1).or('peso_kg.not.is.null,lunghezza_cm.not.is.null').order('data_ora'))
+/** Una riga della vista catture_visibili, senza nome e foto profilo dell'autore (li aggiunge chi la mostra). */
+export type RigaCattura = Omit<CatturaGruppo, 'nome' | 'urlAvatar'>
 
-/** Tutte le catture del gruppo (anche le uscite senza pesci): classifica, numeri e riepiloghi di ogni periodo. */
-export const tutteLeCatture = (gruppo: string) =>
-  leggiCatture((q) => q.eq('gruppo_id', gruppo).order('data_ora', { ascending: false }))
-
-export const catturePersona = (gruppo: string, profilo: string) =>
-  leggiCatture((q) => q.eq('gruppo_id', gruppo).eq('profilo_id', profilo).order('data_ora', { ascending: false }))
-
-export type Query = ReturnType<ReturnType<typeof supabase.from>['select']>
-
-export async function leggiCatture(filtro: (q: Query) => Query): Promise<CatturaGruppo[]> {
-  const q = supabase
-    .from('catture_visibili')
-    .select('id,profilo_id,specie_id,specie_libera,numero,rilasciati,lunghezza_cm,peso_kg,data_ora,creata,foto_path,foto_condivisa,lat,lon,posizione_condivisa,tecnica,esca,meteo,luogo,note')
-  const { data, error } = await filtro(q as Query)
-  if (error) throw error
-  const righe = (data ?? []) as unknown as Array<Record<string, any>>
-  const ids = [...new Set(righe.map((r) => r.profilo_id as string))]
-  const profili = new Map<string, { nome: string; avatar_path: string | null }>()
-  if (ids.length) {
-    const p = await supabase.from('profili').select('id,nome,avatar_path').in('id', ids)
-    if (p.error) throw p.error
-    p.data.forEach((x) => profili.set(x.id, x))
-  }
-  const foto = await linkFoto('foto', righe.map((r) => r.foto_path).filter(Boolean))
-  const avatar = await linkAvatar([...new Set([...profili.values()].map((p) => p.avatar_path).filter(Boolean) as string[])])
-  return righe.map((r) => ({
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function rigaCattura(r: Record<string, any>): RigaCattura {
+  const creata = r.creata ? Date.parse(r.creata) : Date.parse(r.data_ora)
+  return {
     id: r.id,
     profiloId: r.profilo_id,
-    nome: profili.get(r.profilo_id)?.nome ?? '?',
     specieId: r.specie_id,
     specieLibera: r.specie_libera,
     numero: r.numero,
@@ -174,20 +154,20 @@ export async function leggiCatture(filtro: (q: Query) => Query): Promise<Cattura
     lunghezzaCm: r.lunghezza_cm,
     pesoKg: r.peso_kg ?? null,
     dataOra: Date.parse(r.data_ora),
-    creata: r.creata ? Date.parse(r.creata) : Date.parse(r.data_ora),
-    urlFoto: r.foto_path ? foto[r.foto_path] : undefined,
+    creata,
+    arrivata: r.arrivata ? Date.parse(r.arrivata) : creata,
+    aggiornata: r.aggiornata ? Date.parse(r.aggiornata) : 0,
     lat: r.lat,
     lon: r.lon,
     tecnica: r.tecnica,
     esca: r.esca,
     meteo: r.meteo,
-    urlAvatar: profili.get(r.profilo_id)?.avatar_path ? avatar[profili.get(r.profilo_id)!.avatar_path!] : undefined,
     fotoPath: r.foto_path,
     fotoCondivisa: !!r.foto_condivisa,
     posizioneCondivisa: !!r.posizione_condivisa,
     luogo: r.luogo ?? null,
     note: r.note ?? null,
-  }))
+  }
 }
 
 /** Link temporanei (un'ora) alle foto di un archivio privato. */
@@ -196,6 +176,50 @@ async function linkFoto(bucket: string, percorsi: string[]): Promise<Record<stri
   const { data, error } = await supabase.storage.from(bucket).createSignedUrls(percorsi, 3600)
   if (error || !data) return {}
   return Object.fromEntries(data.flatMap((d) => (d.path && d.signedUrl ? [[d.path, d.signedUrl] as [string, string]] : [])))
+}
+
+/**
+ * Link alle foto delle catture: si chiedono solo per le foto che si mostrano davvero, tutte insieme
+ * (una richiesta per giro), e si tengono 50 minuti (valgono un'ora). Se la cattura cambia (foto
+ * sostituita, stesso percorso) cambia "aggiornata" e il link si richiede.
+ */
+export type FotoDi = Pick<CatturaGruppo, 'fotoPath' | 'aggiornata'>
+const cacheFoto = new Map<string, { url: string; scade: number }>()
+const fotoInAttesa = new Map<string, { percorso: string; risposte: ((u: string | undefined) => void)[] }>()
+let giroFoto: ReturnType<typeof setTimeout> | null = null
+const chiaveFoto = (c: FotoDi) => `${c.fotoPath}#${c.aggiornata}`
+
+/** Il link già pronto, se c'è (per mostrare la foto subito, senza sfarfallio). */
+export function linkInMemoria(c: FotoDi): string | undefined {
+  if (!c.fotoPath) return undefined
+  const m = cacheFoto.get(chiaveFoto(c))
+  return m && m.scade > Date.now() ? m.url : undefined
+}
+
+export function linkFotoCattura(c: FotoDi): Promise<string | undefined> {
+  if (!c.fotoPath) return Promise.resolve(undefined)
+  const pronto = linkInMemoria(c)
+  if (pronto) return Promise.resolve(pronto)
+  const k = chiaveFoto(c)
+  return new Promise((ok) => {
+    const attesa = fotoInAttesa.get(k) ?? { percorso: c.fotoPath!, risposte: [] }
+    attesa.risposte.push(ok)
+    fotoInAttesa.set(k, attesa)
+    giroFoto ??= setTimeout(firmaFotoInAttesa, 0)
+  })
+}
+
+async function firmaFotoInAttesa() {
+  giroFoto = null
+  const richieste = [...fotoInAttesa.entries()]
+  fotoInAttesa.clear()
+  const link = await linkFoto('foto', [...new Set(richieste.map(([, a]) => a.percorso))])
+  const scade = Date.now() + 50 * 60_000
+  for (const [k, a] of richieste) {
+    const url = link[a.percorso]
+    if (url) cacheFoto.set(k, { url, scade })
+    a.risposte.forEach((f) => f(url))
+  }
 }
 
 /** Le foto profilo cambiano nome a ogni modifica: il link si tiene in memoria per 50 minuti. */

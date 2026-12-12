@@ -12,6 +12,9 @@ import it.hookgang.shared.catalogo.Specie
 import it.hookgang.shared.diario.Peso
 import it.hookgang.app.ui.Formati
 import it.hookgang.shared.gruppo.CatturaGruppo
+import it.hookgang.shared.gruppo.CopiaGruppo
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
 import it.hookgang.shared.gruppo.ErroreServer
 import it.hookgang.shared.gruppo.GruppoRepository
 import it.hookgang.shared.gruppo.Periodo
@@ -52,6 +55,7 @@ class GruppoViewModel(
     private val gruppo: GruppoRepository,
     private val catalogo: CatalogoRepository,
     val commenti: it.hookgang.app.dati.StatoCommenti,
+    private val copia: CopiaGruppo,
 ) : ViewModel() {
 
     val stato: StateFlow<StatoGruppo> = gruppo.stato
@@ -71,6 +75,15 @@ class GruppoViewModel(
 
     private var caricamento: Job? = null
 
+    /** Le catture nuove degli altri, non ancora viste: il pallino blu. */
+    val nuove: StateFlow<Set<String>> = copia.stato.map { it?.nuove.orEmpty() }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
+
+    /** Mostrate in Catture o aperte: non sono più nuove. */
+    fun segnaViste(ids: Collection<String>) {
+        viewModelScope.launch { copia.segnaViste(ids) }
+    }
+
     init {
         viewModelScope.launch { catalogo.caricaLocale() }
         viewModelScope.launch {
@@ -80,6 +93,13 @@ class GruppoViewModel(
         viewModelScope.launch {
             gruppo.stato.map { (it as? StatoGruppo.NelGruppo)?.gruppo?.id }.distinctUntilChanged().collect { id ->
                 if (id != null) aggiornaClassifica() else _classifica.value = ClassificaUi()
+            }
+        }
+        // La copia delle catture sul telefono: si mostra subito e si aggiorna quando arrivano le novità.
+        viewModelScope.launch {
+            copia.stato.collect { c ->
+                val id = (gruppo.stato.value as? StatoGruppo.NelGruppo)?.gruppo?.id
+                if (c != null && c.gruppo == id) _classifica.update { it.copy(catture = c.catture) }
             }
         }
         // Una cattura salvata, modificata o cancellata è arrivata al server: classifica e bacheca si ricaricano.
@@ -132,7 +152,7 @@ class GruppoViewModel(
     /** Dalla riga "Novità su una cattura di…": il periodo di quella cattura, nella sezione Catture. */
     fun vaiAlPeriodo(s: Selezione) = _classifica.update { it.copy(selezione = s, sezione = Sezione.Catture) }
 
-    /** Rilegge membri, catture, reazioni e commenti; prima manda le catture in attesa. */
+    /** Rilegge i membri e chiede le novità di catture, reazioni e commenti; prima manda le catture in attesa. */
     fun aggiornaClassifica() {
         caricamento?.cancel()
         caricamento = viewModelScope.launch {
@@ -140,10 +160,12 @@ class GruppoViewModel(
             try {
                 runCatching { gruppo.sincronizza() }
                 val membri = async { gruppo.classifica(Periodo.Sempre) }
-                val catture = async { gruppo.tutteLeCatture() }
+                val catture = async { copia.sincronizza() }
                 launch { commenti.aggiorna() }
+                val m = membri.await()
+                val c = catture.await()
                 _classifica.update {
-                    it.copy(membri = membri.await(), catture = catture.await(), caricamento = false, caricata = true)
+                    it.copy(membri = m, catture = c?.catture ?: it.catture, caricamento = false, caricata = true)
                 }
             } catch (e: ErroreServer) {
                 _classifica.update { it.copy(caricamento = false, errore = e.message) }
@@ -172,7 +194,7 @@ class GruppoViewModel(
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as HookGangApplication
-                GruppoViewModel(app.gruppo, app.catalogo, app.commenti)
+                GruppoViewModel(app.gruppo, app.catalogo, app.commenti, app.copiaGruppo)
             }
         }
     }

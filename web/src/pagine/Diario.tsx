@@ -8,8 +8,7 @@ import {
 import { salvaCsv } from '../dati/esporta'
 import type { CatturaGruppo, StatoGruppo } from '../dati/gruppo'
 import { messaggio } from '../dati/supabase'
-import { Avviso, Giro, Icona, Selettore, Testata, formato } from '../ui'
-import { memoriaCatture } from './Classifica'
+import { Avviso, FotoCattura, Giro, Icona, Selettore, Testata, formato } from '../ui'
 import { CondizioniDiario } from './CondizioniDiario'
 import { FiltriScelti, RicercaDiario, TendinaDiario } from './FiltriDiario'
 import { BarraUscita, FineUscita, InizioUscita } from './Uscita'
@@ -43,9 +42,7 @@ export function Diario({ stato }: { stato: StatoGruppo }) {
     try {
       await svuotaCoda()
       setInAttesa((await inCoda()).length)
-      const l = await mieCatture(gruppo)
-      l.forEach((c) => memoriaCatture.set(c.id, c))
-      setCatture(l)
+      setCatture(await mieCatture(gruppo))
     } catch (e) {
       setInAttesa((await inCoda().catch(() => [])).length)
       setErrore(messaggio(e))
@@ -231,11 +228,12 @@ function Riga({ c, nuova }: { c: CatturaGruppo; nuova: boolean }) {
   const nome = nomeSpecie(c.specieId, c.specieLibera, c.numero)
   const vuota = c.numero === 0
   const luogo = privatiDi(c.id).luogo
-  const miniatura = c.urlFoto ?? urlFoto(specie)
+  const miniatura = urlFoto(specie)
   return (
     <a class="vetro riga" href={`#/diario/cattura/${c.id}`} style={{ padding: '10px' }}>
       <div style={{ width: '72px', height: '56px', borderRadius: '8px', overflow: 'hidden', background: 'var(--vetro-pieno)', display: 'grid', placeItems: 'center', flex: 'none', color: 'var(--testo-2)' }}>
-        {miniatura ? <img src={miniatura} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <Icona nome={vuota ? 'vuoto' : 'pesce'} />}
+        {c.fotoPath ? <FotoCattura c={c} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+          : miniatura ? <img src={miniatura} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <Icona nome={vuota ? 'vuoto' : 'pesce'} />}
       </div>
       <div class="cresce">
         <div class="riga" style={{ gap: 0 }}>

@@ -1,5 +1,6 @@
 import { SPECIE_SCONOSCIUTA, normalizzaNome, specieDaSchedare } from './catalogo'
-import { leggiCatture, type CatturaGruppo } from './gruppo'
+import { linkFotoCattura, type CatturaGruppo } from './gruppo'
+import { sincronizzaGruppo } from './copiaGruppo'
 import { supabase } from './supabase'
 
 /** Come DaSchedare.kt: le catture del gruppo con una specie non ancora in catalogo, raggruppate per nome. */
@@ -15,8 +16,8 @@ export async function curoIlCatalogo(): Promise<boolean> {
  * Le catture del gruppo ancora da schedare. Quelle che il catalogo ora riconosce si collegano subito alla
  * scheda per tutto il gruppo (funzione collega_da_schedare, solo per chi cura il catalogo) e non compaiono.
  */
-export async function daSchedare(gruppo: string): Promise<CatturaGruppo[]> {
-  const tutte = await leggiCatture((q) => q.eq('gruppo_id', gruppo).is('specie_id', null).gt('numero', 0).order('data_ora', { ascending: false }))
+export async function daSchedare(utente: string, gruppo: string): Promise<CatturaGruppo[]> {
+  const tutte = (await sincronizzaGruppo(utente, gruppo)).filter((c) => !c.specieId && c.numero > 0)
   const coppie = tutte.flatMap((c) => {
     const s = specieDaSchedare(c.id, c.specieLibera)
     return s ? [{ id: c.id, specie_id: s.id }] : []
@@ -30,7 +31,7 @@ export async function daSchedare(gruppo: string): Promise<CatturaGruppo[]> {
 
 export const persone = (v: Voce) => [...new Set(v.catture.map((c) => c.nome))]
 export const ultima = (v: Voce) => Math.max(...v.catture.map((c) => c.dataOra))
-export const conFoto = (v: Voce) => v.catture.filter((c) => c.urlFoto)
+export const conFoto = (v: Voce) => v.catture.filter((c) => c.fotoPath)
 
 /** Ogni "Specie sconosciuta" fa gruppo a sé: ognuna è un pesce diverso da riconoscere dalla foto. */
 export function raggruppa(catture: CatturaGruppo[]): Voce[] {
@@ -86,7 +87,7 @@ export async function scarica(voci: Voce[], gruppo: string): Promise<number> {
   for (const [i, v] of voci.entries()) {
     for (const [j, c] of conFoto(v).entries()) {
       try {
-        const dati = new Uint8Array(await (await fetch(c.urlFoto!)).arrayBuffer())
+        const dati = new Uint8Array(await (await fetch((await linkFotoCattura(c))!)).arrayBuffer())
         const nome = `${i + 1}-${j + 1}.jpg`
         file.push({ nome, dati })
         nomi.set(c.id, nome)

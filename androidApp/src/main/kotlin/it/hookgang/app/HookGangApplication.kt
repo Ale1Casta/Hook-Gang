@@ -60,6 +60,9 @@ class HookGangApplication : Application() {
         private set
     lateinit var gruppo: GruppoRepository
         private set
+    /** Le catture del gruppo, con una copia sul telefono e il pallino blu delle catture nuove. */
+    lateinit var copiaGruppo: it.hookgang.shared.gruppo.CopiaGruppo
+        private set
     /** Reazioni e commenti del gruppo, con il pallino dei commenti nuovi. */
     lateinit var commenti: it.hookgang.app.dati.StatoCommenti
         private set
@@ -103,7 +106,24 @@ class HookGangApplication : Application() {
             eliminaFotoLocale = foto::elimina,
         )
 
-        commenti = it.hookgang.app.dati.StatoCommenti(this, gruppo, scopeApp)
+        val copie = it.hookgang.app.dati.ArchivioCopieAndroid(this)
+        copiaGruppo = it.hookgang.shared.gruppo.CopiaGruppo(gruppo, copie, scopeApp)
+        commenti = it.hookgang.app.dati.StatoCommenti(
+            this, gruppo, it.hookgang.shared.gruppo.CopiaInterazioni(gruppo, copie, scopeApp), scopeApp,
+        )
+        // Fuori dall'account: via le copie del gruppo da memoria e telefono. Entrati in un gruppo: si mostra
+        // subito la copia salvata (anche senza rete), poi si chiedono le novità.
+        gruppo.stato
+            .map { s -> if (s is StatoGruppo.Ospite) "" else (s as? StatoGruppo.NelGruppo)?.gruppo?.id }
+            .distinctUntilChanged()
+            .onEach { id ->
+                when (id) {
+                    "" -> { copiaGruppo.dimentica(); commenti.dimentica() }
+                    null -> Unit
+                    else -> { copiaGruppo.caricaLocale(); commenti.caricaLocale() }
+                }
+            }
+            .launchIn(scopeApp)
         uscita = it.hookgang.app.dati.UscitaInCorso(this, gruppo)
 
         // All'avvio: catalogo aggiornato da GitHub e meteo per le catture rimaste senza.

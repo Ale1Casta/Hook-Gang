@@ -58,8 +58,8 @@ fun FotoGruppoSpecie(
     val foto = remember(mie, altre) {
         (mie.filter { it.fotoPath != null && it.numero > 0 }.map { c ->
             FotoGalleria("m-${c.id}", File(c.fotoPath!!), "Tu", c.dataOra) { onApriMia(c.id) }
-        } + altre.orEmpty().filter { it.urlFoto != null }.map { c ->
-            FotoGalleria("g-${c.id}", c.urlFoto!!, c.nome, c.dataOra) { onApriDelGruppo(c.id) }
+        } + altre.orEmpty().filter { it.fotoPath != null }.map { c ->
+            FotoGalleria("g-${c.id}", c, c.nome, c.dataOra) { onApriDelGruppo(c.id) }
         }).sortedByDescending { it.dataOra }
     }
     if (foto.isEmpty()) return
@@ -74,7 +74,9 @@ fun FotoGruppoSpecie(
                             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                             .clickable(onClick = f.apri),
                     ) {
-                        AsyncImage(model = f.modello, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                        val m = f.modello
+                        if (m is it.hookgang.shared.gruppo.CatturaGruppo) it.hookgang.app.ui.gruppo.FotoCatturaGruppo(m, null, Modifier.fillMaxSize())
+                        else AsyncImage(model = m, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                         Text(
                             "${f.chi} · ${Formati.giornoBreve(f.dataOra)}",
                             color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold,

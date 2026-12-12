@@ -3,7 +3,7 @@ import { AvvisoAggiornamento } from './AvvisoAggiornamento'
 import { caricaCatalogo } from './dati/catalogo'
 import { leggiStato, type StatoGruppo } from './dati/gruppo'
 import { messaggio, supabase } from './dati/supabase'
-import { Classifica, memoriaCatture } from './pagine/Classifica'
+import { Classifica } from './pagine/Classifica'
 import { DettaglioCattura } from './pagine/DettaglioCattura'
 import { InArrivo } from './pagine/InArrivo'
 import { Profilo } from './pagine/Profilo'
@@ -14,7 +14,9 @@ import { sincronizzaSpot } from './dati/spot'
 import { Catalogo, DaSchedare, SchedaSpecie } from './pagine/Catalogo'
 import { Meteo } from './pagine/Meteo'
 import { Icona } from './ui'
-import { controllaInterazioni, useInterazioni } from './dati/social'
+import { dimenticaInterazioni, useInterazioni } from './dati/social'
+import { catturaInMemoria, dimenticaGruppo, useCopiaGruppo } from './dati/copiaGruppo'
+import { controllaNovita } from './dati/novita'
 
 const SCHEDE = [
   { percorso: 'meteo', titolo: 'Meteo', icona: 'sole' },
@@ -61,17 +63,24 @@ export function App() {
     addEventListener('online', () => svuotaCoda().catch(() => {}))
     caricaCatalogo().then(() => setCatalogo((n) => n + 1))
     const { data } = supabase.auth.onAuthStateChange((evento) => {
+      if (evento === 'SIGNED_OUT') { dimenticaInterazioni(); dimenticaGruppo() }
       if (evento === 'SIGNED_IN' || evento === 'SIGNED_OUT') aggiorna()
     })
     return () => data.subscription.unsubscribe()
   }, [])
 
-  // Pallini delle novità (commenti, reazioni alle proprie catture): sulla Classifica se ce n'è una
-  // qualsiasi, sul Diario se è su una propria cattura. Si ricontrolla ogni 30 secondi ad app aperta.
-  useEffect(() => (stato.tipo === 'nelGruppo' ? controllaInterazioni() : undefined), [stato.tipo])
-  const { social, novita } = useInterazioni(stato.tipo === 'nelGruppo' ? stato.io : null)
+  // Pallini delle novità: rosso per commenti e reazioni alle proprie catture (sulla Classifica se ce n'è
+  // uno qualsiasi, sul Diario se è su una propria cattura), blu sulla Classifica per le catture nuove
+  // degli altri. Si ricontrolla ogni 30 secondi ad app aperta, scaricando solo le novità.
+  const nel = stato.tipo === 'nelGruppo' ? stato : null
+  useEffect(() => (nel ? controllaNovita(nel.io, nel.gruppo.id) : undefined), [nel?.io, nel?.gruppo.id])
+  const { social, novita } = useInterazioni(nel?.io ?? null)
+  const { nuove } = useCopiaGruppo(nel)
   const commentiNuovi = novita.size > 0
   const novitaMie = [...novita].some((id) => social?.mie.has(id))
+  const pallino = (percorso: string) =>
+    percorso === 'classifica' ? (commentiNuovi ? 'rosso' : nuove.size > 0 ? 'blu' : null)
+      : percorso === 'diario' && novitaMie ? 'rosso' : null
 
   const [scheda, ...resto] = percorso
   let pagina
@@ -85,7 +94,7 @@ export function App() {
   else if (scheda === 'diario' && resto[0] === 'modifica') pagina = <FormCattura key={resto[1]} stato={stato} id={resto[1]} />
   else if (scheda === 'diario') pagina = <Diario stato={stato} />
   else if (scheda === 'catalogo' && resto[0] === 'cattura') {
-    pagina = <DettaglioCattura stato={stato} id={resto[1]} diario={stato.tipo === 'nelGruppo' && memoriaCatture.get(resto[1])?.profiloId === stato.io} />
+    pagina = <DettaglioCattura stato={stato} id={resto[1]} diario={stato.tipo === 'nelGruppo' && catturaInMemoria(resto[1])?.profiloId === stato.io} />
   } else if (scheda === 'catalogo' && resto[0] === 'da-schedare') pagina = <DaSchedare stato={stato} />
   else if (scheda === 'catalogo') pagina = <Catalogo stato={stato} />
   else if (scheda === 'meteo') pagina = <Meteo />
@@ -100,7 +109,7 @@ export function App() {
           <a key={s.percorso} href={`#/${s.percorso}`} class={s.percorso === scheda ? 'attiva' : ''} aria-current={s.percorso === scheda ? 'page' : undefined} aria-label={s.titolo}>
             <Icona nome={s.icona} />
             <span>{s.titolo}</span>
-            {((s.percorso === 'classifica' && commentiNuovi) || (s.percorso === 'diario' && novitaMie)) && <i class="pallino" aria-label="novità" />}
+            {pallino(s.percorso) && <i class={`pallino ${pallino(s.percorso) === 'blu' ? 'blu' : ''}`} aria-label={pallino(s.percorso) === 'blu' ? 'catture nuove' : 'novità'} />}
           </a>
         ))}
       </nav>}

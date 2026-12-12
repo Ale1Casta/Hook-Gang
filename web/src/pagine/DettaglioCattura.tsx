@@ -1,28 +1,31 @@
 import { useEffect, useState } from 'preact/hooks'
 import { nomeSpecie, specieDa } from '../dati/catalogo'
 import { eliminaCattura, mieCatture, privatiDi } from '../dati/catture'
-import { tutteLeCatture, type CatturaGruppo, type StatoGruppo } from '../dati/gruppo'
+import { type CatturaGruppo, type StatoGruppo } from '../dati/gruppo'
+import { catturaInMemoria, segnaCattureViste, sincronizzaGruppo } from '../dati/copiaGruppo'
 import { messaggio } from '../dati/supabase'
 import { AnteprimaPunto } from '../mappa'
 import { Etichetta } from './Catalogo'
-import { Avviso, Giro, Icona, formato } from '../ui'
+import { Avviso, FotoCattura, Giro, Icona, formato } from '../ui'
 import { pesoScritto, stimaTesto } from '../dati/peso'
-import { memoriaCatture } from './Classifica'
 import { Commenti } from './Commenti'
 
 /** Una cattura del gruppo, con tutto quello che l'autore ha scelto di condividere. */
 /** [diario]: aperta dal proprio diario, con il layout di DettaglioCatturaScreen; altrimenti come DettaglioCatturaGruppoScreen. */
 export function DettaglioCattura({ stato, id, diario = false }: { stato: StatoGruppo; id?: string; diario?: boolean }) {
-  const [c, setC] = useState<CatturaGruppo | undefined>(id ? memoriaCatture.get(id) : undefined)
+  const [c, setC] = useState<CatturaGruppo | undefined>(catturaInMemoria(id))
   const [errore, setErrore] = useState<string | null>(null)
 
   useEffect(() => {
-    // Aperta da un link o dopo aver ricaricato la pagina: rilegge le ultime catture.
+    // Aperta da un link o dopo aver ricaricato la pagina: la cerca nella copia delle catture del gruppo
+    // (che scarica solo le novità), oppure tra le proprie con luogo e note.
     if (c || !id || stato.tipo !== 'nelGruppo') return
-    ;(diario ? mieCatture(stato.gruppo.id) : tutteLeCatture(stato.gruppo.id))
-      .then((l) => { l.forEach((x) => memoriaCatture.set(x.id, x)); setC(memoriaCatture.get(id)) })
+    ;(diario ? mieCatture(stato.gruppo.id) : sincronizzaGruppo(stato.io, stato.gruppo.id))
+      .then((l) => setC(l.find((x) => x.id === id)))
       .catch((e) => setErrore(messaggio(e)))
   }, [id, stato.tipo])
+  // Aperta: se era una cattura nuova di un amico, il pallino blu si spegne.
+  useEffect(() => { if (c) segnaCattureViste([c.id]) }, [c?.id])
 
   const [conferma, setConferma] = useState(false)
   const mia = !!c && stato.tipo === 'nelGruppo' && c.profiloId === stato.io
@@ -31,7 +34,6 @@ export function DettaglioCattura({ stato, id, diario = false }: { stato: StatoGr
     if (!c || stato.tipo !== 'nelGruppo') return
     try {
       await eliminaCattura(c.id, stato.gruppo.id)
-      memoriaCatture.delete(c.id)
       history.back()
     } catch (e) {
       setErrore(messaggio(e))
@@ -61,7 +63,7 @@ export function DettaglioCattura({ stato, id, diario = false }: { stato: StatoGr
       {c && (
         <div class="colonna">
           <div class="vetro" style={{ overflow: 'hidden' }}>
-            {c.urlFoto && <img class="foto-cattura" src={c.urlFoto} alt="Foto della cattura" />}
+            {c.fotoPath && <FotoCattura c={c} class="foto-cattura" alt="Foto della cattura" />}
             <div class="scheda colonna" style={{ gap: '6px' }}>
               <div class="riga">
                 <div class="cresce">

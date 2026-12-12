@@ -1,7 +1,9 @@
 import { SPECIE_SCONOSCIUTA, specieDaSchedare } from './catalogo'
-import { leggiCatture, type CatturaGruppo } from './gruppo'
+import { type CatturaGruppo } from './gruppo'
+import { sincronizzaGruppo } from './copiaGruppo'
 import { condizioniPerCattura } from './meteo'
 import { supabase } from './supabase'
+import { apriArchivio } from './archivio'
 
 /**
  * Le catture registrate dalla web app. Sul server va tutta la cattura, come dall'app Android
@@ -56,10 +58,13 @@ async function io() {
   return u.id
 }
 
-/** Tutte le proprie catture, complete (anche quelle mandate dall'app Android). */
+/**
+ * Tutte le proprie catture, complete (anche quelle mandate dall'app Android): dalla copia delle catture
+ * del gruppo, che chiede al server solo le novità.
+ */
 export async function mieCatture(gruppo: string): Promise<CatturaGruppo[]> {
   const utente = await io()
-  const l = await leggiCatture((q) => q.eq('gruppo_id', gruppo).eq('profilo_id', utente).order('data_ora', { ascending: false }))
+  const l = (await sincronizzaGruppo(utente, gruppo)).filter((c) => c.profiloId === utente)
   const locali = leggiPrivati()
   const daPortare: { id: string; luogo: string | null; note: string | null }[] = []
   l.forEach((c) => {
@@ -163,14 +168,7 @@ export async function eliminaCattura(id: string, gruppo: string) {
 // ------------------------------------------------------------------ coda senza rete
 
 /** Catture salvate senza rete: in IndexedDB perché la foto non sta nel localStorage. */
-function db(): Promise<IDBDatabase> {
-  return new Promise((ok, ko) => {
-    const r = indexedDB.open('hookgang', 1)
-    r.onupgradeneeded = () => r.result.createObjectStore('coda', { keyPath: 'bozza.id' })
-    r.onsuccess = () => ok(r.result)
-    r.onerror = () => ko(r.error)
-  })
-}
+const db = apriArchivio
 
 async function mettiInCoda(bozza: Bozza, gruppo: string) {
   const d = await db()

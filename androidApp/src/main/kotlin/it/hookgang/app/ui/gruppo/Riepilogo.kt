@@ -295,11 +295,11 @@ private fun CartaImmagine(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(cella).padding(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    r.cattura.urlFoto?.let { url ->
-                        ImmagineSoftware(url, Modifier.size(width = 76.dp, height = 50.dp).clip(RoundedCornerShape(10.dp)))
+                    if (r.cattura.fotoPath != null) {
+                        FotoCatturaGruppo(r.cattura, null, Modifier.size(width = 76.dp, height = 50.dp).clip(RoundedCornerShape(10.dp)), software = true)
                         Spacer(Modifier.width(12.dp))
                     }
-                    Column(Modifier.weight(1f).padding(start = if (r.cattura.urlFoto == null) 6.dp else 0.dp)) {
+                    Column(Modifier.weight(1f).padding(start = if (r.cattura.fotoPath == null) 6.dp else 0.dp)) {
                         Text(etichetta, color = tenue, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(
                             "${vm.nomeSpecie(r.cattura)} · ${if (r.stimato) "circa ${Peso.testo(r.kg)}" else "${Formati.peso(r.kg)} kg"}",

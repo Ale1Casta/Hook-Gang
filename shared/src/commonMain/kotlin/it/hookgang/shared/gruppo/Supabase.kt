@@ -47,7 +47,11 @@ interface ArchivioSessione {
 }
 
 /** Errore con un messaggio già pronto da mostrare. */
-class ErroreServer(messaggio: String, val codice: Int = 0) : Exception(messaggio)
+/** [codice]: lo stato HTTP; [codiceServer]: il codice di PostgreSQL o PostgREST (es. 42703 = colonna che manca). */
+class ErroreServer(messaggio: String, val codice: Int = 0, val codiceServer: String? = null) : Exception(messaggio) {
+    /** Colonna o tabella che il server non ha ancora (uno script SQL non eseguito). */
+    val mancaSulServer: Boolean get() = codiceServer in setOf("42703", "42P01", "PGRST200", "PGRST204", "PGRST205")
+}
 
 /**
  * Collegamento al progetto Supabase del gruppo, con le sole chiamate HTTP che servono:
@@ -194,7 +198,8 @@ class Supabase(
     internal suspend fun controlla(r: HttpResponse): String {
         val testo = r.bodyAsText()
         if (r.status.isSuccess()) return testo
-        throw ErroreServer(traduci(r.status.value, testo), r.status.value)
+        val codice = runCatching { (json.parseToJsonElement(testo) as? JsonObject)?.get("code")?.jsonPrimitive?.contentOrNull }.getOrNull()
+        throw ErroreServer(traduci(r.status.value, testo), r.status.value, codice)
     }
 
     internal fun traduci(stato: Int, testo: String): String {

@@ -59,6 +59,9 @@ import it.hookgang.app.ui.gruppo.ClassificaScreen
 import it.hookgang.app.ui.tema.BarraPillola
 import it.hookgang.app.ui.tema.SfondoVetro
 import it.hookgang.app.ui.tema.VoceBarra
+import it.hookgang.app.ui.tema.PALLINO_BLU
+import it.hookgang.app.ui.tema.PALLINO_ROSSO
+import kotlinx.coroutines.launch
 import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.repeatOnLifecycle
@@ -104,17 +107,25 @@ fun HookGangApp() {
     // Nel modulo della cattura e sulle mappe a tutto schermo la barra si nasconde.
     val conBarra = !Rotte.eModulo(destinazione?.route)
     // Pallini delle novità (commenti, reazioni alle proprie catture): sulla Classifica se ce n'è una
-    // qualsiasi, sul Diario se è su una propria cattura. Ad app aperta si ricontrolla ogni 30 secondi.
+    // qualsiasi, sul Diario se è su una propria cattura. Pallino blu sulla Classifica per le catture
+    // nuove degli altri (il rosso ha la precedenza). Ad app aperta si ricontrolla ogni 30 secondi.
     val app = androidx.compose.ui.platform.LocalContext.current.applicationContext as it.hookgang.app.HookGangApplication
     val commentiNuovi by app.commenti.nuovi.collectAsStateWithLifecycle()
     val novitaMie by app.commenti.nuoviMiei.collectAsStateWithLifecycle()
+    val copiaGruppo by app.copiaGruppo.stato.collectAsStateWithLifecycle()
+    val catturaNuove = copiaGruppo?.nuove.orEmpty().isNotEmpty()
     val statoGruppo by app.gruppo.stato.collectAsStateWithLifecycle()
     val ciclo = androidx.lifecycle.compose.LocalLifecycleOwner.current
     LaunchedEffect(ciclo, statoGruppo is StatoGruppo.NelGruppo) {
         if (statoGruppo !is StatoGruppo.NelGruppo) return@LaunchedEffect
         ciclo.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
             while (true) {
-                app.commenti.aggiorna()
+                kotlinx.coroutines.coroutineScope {
+                    launch { app.commenti.aggiorna() }
+                    // Senza novita.sql sul server ogni controllo riscaricherebbe tutte le catture: allora si
+                    // aggiornano solo aprendo la Classifica, come prima.
+                    if (app.copiaGruppo.serverHaNovita) launch { runCatching { app.copiaGruppo.sincronizza() } }
+                }
                 kotlinx.coroutines.delay(it.hookgang.app.dati.StatoCommenti.CONTROLLO_MS)
             }
         }
@@ -260,7 +271,16 @@ fun HookGangApp() {
                         destinazione?.hierarchy?.any { it.route == scheda.grafo } == true
                     }
                     BarraPillola(
-                        voci = Scheda.entries.map { VoceBarra(it.titolo, it.icona, pallino = (it == Scheda.Classifica && commentiNuovi.isNotEmpty()) || (it == Scheda.Diario && novitaMie.isNotEmpty())) },
+                        voci = Scheda.entries.map { VoceBarra(
+                                it.titolo, it.icona,
+                                pallino = when {
+                                    it == Scheda.Classifica && commentiNuovi.isNotEmpty() -> PALLINO_ROSSO
+                                    it == Scheda.Classifica && catturaNuove -> PALLINO_BLU
+                                    it == Scheda.Diario && novitaMie.isNotEmpty() -> PALLINO_ROSSO
+                                    else -> null
+                                },
+                            )
+                        },
                         selezionata = attiva,
                         onSeleziona = { i ->
                             val scheda = Scheda.entries[i]

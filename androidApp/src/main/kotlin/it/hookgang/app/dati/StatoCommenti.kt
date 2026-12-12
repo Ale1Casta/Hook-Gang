@@ -1,6 +1,7 @@
 package it.hookgang.app.dati
 
 import android.content.Context
+import it.hookgang.shared.gruppo.CopiaInterazioni
 import it.hookgang.shared.gruppo.GruppoRepository
 import it.hookgang.shared.gruppo.Interazioni
 import kotlinx.coroutines.CoroutineScope
@@ -16,9 +17,15 @@ import kotlinx.coroutines.flow.update
  * Reazioni e commenti del gruppo, per tutta l'app, e quali catture hanno novità: commenti degli altri
  * (su qualsiasi cattura) e reazioni degli altri (solo sulle proprie catture). Accendono il pallino
  * sulle schede Classifica e Diario e sulle catture. Quando si è aperta l'ultima volta ogni cattura
- * lo ricorda il telefono. Ad app aperta si ricontrolla ogni [CONTROLLO_MS].
+ * lo ricorda il telefono. Ad app aperta si ricontrolla ogni [CONTROLLO_MS], chiedendo al server solo
+ * le novità ([CopiaInterazioni]).
  */
-class StatoCommenti(context: Context, private val gruppo: GruppoRepository, scope: CoroutineScope) {
+class StatoCommenti(
+    context: Context,
+    private val gruppo: GruppoRepository,
+    private val copia: CopiaInterazioni,
+    scope: CoroutineScope,
+) {
     private val prefs = context.getSharedPreferences("commenti-visti", Context.MODE_PRIVATE)
 
     /** Al primo avvio i commenti già scritti non contano come nuovi. */
@@ -49,7 +56,18 @@ class StatoCommenti(context: Context, private val gruppo: GruppoRepository, scop
         .stateIn(scope, SharingStarted.Eagerly, emptySet())
 
     suspend fun aggiorna() {
-        runCatching { gruppo.interazioni() }.onSuccess { _interazioni.value = it }
+        runCatching { copia.aggiorna() }.onSuccess { i -> if (i != null) _interazioni.value = i }
+    }
+
+    /** La copia salvata sul telefono, senza aspettare il server. */
+    suspend fun caricaLocale() {
+        if (_interazioni.value == null) runCatching { copia.caricaLocale() }.getOrNull()?.let { _interazioni.value = it }
+    }
+
+    /** Uscendo dall'account. */
+    suspend fun dimentica() {
+        copia.dimentica()
+        _interazioni.value = null
     }
 
     /** Da quando i commenti di questa cattura contano come nuovi. */

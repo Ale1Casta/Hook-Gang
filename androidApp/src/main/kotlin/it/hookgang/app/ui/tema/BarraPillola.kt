@@ -42,8 +42,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
-/** [pallino]: qualcosa di nuovo da vedere nella scheda (es. commenti non letti). */
-data class VoceBarra(val titolo: String, val icona: ImageVector, val pallino: Boolean = false)
+/** [pallino]: il colore del pallino se c'è qualcosa di nuovo da vedere nella scheda ([PALLINO_ROSSO], [PALLINO_BLU]). */
+data class VoceBarra(val titolo: String, val icona: ImageVector, val pallino: Color? = null)
 
 /** Quanto spazio lascia in fondo una pagina perché l'ultimo elemento non resti sotto la barra sospesa. */
 val LocalSpazioBarra = compositionLocalOf { 0.dp }
@@ -87,14 +87,14 @@ fun BarraPillola(voci: List<VoceBarra>, selezionata: Int, onSeleziona: (Int) -> 
                 ) {
                     Box {
                         Icon(voce.icona, contentDescription = null, tint = tinta)
-                        if (voce.pallino) {
+                        if (voce.pallino != null) {
                             Box(
                                 Modifier.align(androidx.compose.ui.Alignment.TopEnd)
                                     .padding(top = 0.dp)
                                     .size(9.dp)
                                     .clip(CircleShape)
-                                    .background(Color(0xFFE5484D))
-                                    .semantics { contentDescription = "novità" },
+                                    .background(voce.pallino)
+                                    .semantics { contentDescription = if (voce.pallino == PALLINO_BLU) "catture nuove" else "novità" },
                             )
                         }
                     }

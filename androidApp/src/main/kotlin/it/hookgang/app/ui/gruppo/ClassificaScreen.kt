@@ -2,6 +2,10 @@ package it.hookgang.app.ui.gruppo
 
 import it.hookgang.app.ui.tema.spazioBarra
 import it.hookgang.app.ui.tema.SelettorePillola
+import it.hookgang.app.ui.tema.PALLINO_BLU
+import it.hookgang.app.ui.tema.PALLINO_ROSSO
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -75,7 +79,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
@@ -90,7 +93,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import coil3.compose.AsyncImage
 import it.hookgang.app.ui.Formati
 import it.hookgang.app.ui.profilo.Avatar
 import androidx.compose.foundation.clickable
@@ -262,12 +264,16 @@ private fun Classifica(
     val ui by vm.classifica.collectAsStateWithLifecycle()
     val social by vm.commenti.interazioni.collectAsStateWithLifecycle()
     val nuovi by vm.commenti.nuovi.collectAsStateWithLifecycle()
+    val nuove by vm.nuove.collectAsStateWithLifecycle()
+    // Le catture nuove già mostrate qui: tengono il pallino blu finché non si esce dalla Classifica.
+    var nuoveQui by remember { mutableStateOf(emptySet<String>()) }
     var invito by remember { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
     var esci by remember { mutableStateOf(false) }
     var riepilogo by remember { mutableStateOf<Selezione?>(null) }
     val elenco = androidx.compose.foundation.lazy.rememberLazyListState()
-    var evidenzia by remember { mutableStateOf<String?>(null) }
+    /** La cattura raggiunta con "Vai" e il colore del suo bordo (rosso: novità, blu: cattura nuova). */
+    var evidenzia by remember { mutableStateOf<Pair<String, Color>?>(null) }
 
     Scaffold { padding ->
         PullToRefreshBox(
@@ -279,13 +285,32 @@ private fun Classifica(
             val posti = remember(ui.membri, ui.catture, sel) { classificaDi(ui.membri, ui.catture, sel) }
             val mosse = remember(ui.membri, ui.catture, sel) { movimenti(ui.membri, ui.catture, sel) }
             // Le catture con novità fuori dal periodo scelto: pallino sulla freccia verso di loro e riga "Vai".
+            // Rosso: commenti o reazioni nuovi. Blu: catture nuove degli altri. Il rosso ha la precedenza.
             val fuori = ui.catture.filter { it.numero > 0 && it.id in nuovi && !sel.contiene(it) }.sortedByDescending { it.dataOra }
-            val novitaPrima = fuori.any { it.dataOra < sel.intervallo.first }
-            val novitaDopo = fuori.any { it.dataOra > sel.intervallo.last }
+            val fuoriBlu = ui.catture.filter { it.id in nuove && !sel.contiene(it) }.sortedByDescending { it.dataOra }
+            fun verso(l: List<CatturaGruppo>, prima: Boolean) =
+                l.any { if (prima) it.dataOra < sel.intervallo.first else it.dataOra > sel.intervallo.last }
+            fun freccia(prima: Boolean) = when {
+                verso(fuori, prima) -> PALLINO_ROSSO
+                verso(fuoriBlu, prima) -> PALLINO_BLU
+                else -> null
+            }
             val listaCatture = ui.catture.filter { it.numero > 0 && sel.contiene(it) }
+            fun vaiA(c: CatturaGruppo, colore: Color) {
+                val d = java.time.Instant.ofEpochMilli(c.dataOra).atZone(Formati.zona()).toLocalDate()
+                vm.vaiAlPeriodo(if (sel is Selezione.Anno) Selezione.Anno(d.year) else Selezione.Mese(d.year, d.monthValue))
+                evidenzia = c.id to colore
+            }
+            // Le catture nuove che si vedono in Catture contano come viste (il pallino resta fino all'uscita).
+            val nuoveMostrate = if (ui.sezione == Sezione.Catture) listaCatture.filter { it.id in nuove }.map { it.id } else emptyList()
+            LaunchedEffect(nuoveMostrate) {
+                if (nuoveMostrate.isEmpty()) return@LaunchedEffect
+                nuoveQui = nuoveQui + nuoveMostrate
+                vm.segnaViste(nuoveMostrate)
+            }
             // "Vai": cambiato il periodo si scorre fino alla cattura, che resta evidenziata un attimo.
             LaunchedEffect(evidenzia, sel, ui.sezione) {
-                val id = evidenzia ?: return@LaunchedEffect
+                val id = evidenzia?.first ?: return@LaunchedEffect
                 val posto = listaCatture.indexOfFirst { it.id == id }
                 if (posto < 0) return@LaunchedEffect
                 kotlinx.coroutines.delay(100)
@@ -339,7 +364,11 @@ private fun Classifica(
                         voci = Sezione.entries.map { it.titolo },
                         selezionata = Sezione.entries.indexOf(ui.sezione),
                         onSeleziona = { vm.scegliSezione(Sezione.entries[it]) },
-                        pallini = if (nuovi.isNotEmpty()) setOf(Sezione.Catture.ordinal) else emptySet(),
+                        pallini = when {
+                            nuovi.isNotEmpty() -> mapOf(Sezione.Catture.ordinal to PALLINO_ROSSO)
+                            nuove.isNotEmpty() -> mapOf(Sezione.Catture.ordinal to PALLINO_BLU)
+                            else -> emptyMap()
+                        },
                     )
                 }
                 item {
@@ -349,7 +378,7 @@ private fun Classifica(
                         onSeleziona = { vm.scegliPeriodo(Periodo.entries[it]) },
                     )
                 }
-                if (sel != Selezione.Sempre) item { Navigatore(sel, vm::sposta, novitaPrima, novitaDopo) }
+                if (sel != Selezione.Sempre) item { Navigatore(sel, vm::sposta, freccia(prima = true), freccia(prima = false)) }
                 ui.errore?.let { e ->
                     item { Avviso(e) }
                 }
@@ -384,13 +413,10 @@ private fun Classifica(
                     Sezione.Catture -> {
                         val lista = listaCatture
                         fuori.firstOrNull()?.let { c ->
-                            item(key = "novita") {
-                                AvvisoNovita(c, fuori.size - 1, vm) {
-                                    val d = java.time.Instant.ofEpochMilli(c.dataOra).atZone(Formati.zona()).toLocalDate()
-                                    vm.vaiAlPeriodo(if (sel is Selezione.Anno) Selezione.Anno(d.year) else Selezione.Mese(d.year, d.monthValue))
-                                    evidenzia = c.id
-                                }
-                            }
+                            item(key = "novita") { AvvisoNovita(c, fuori.size - 1, vm, blu = false) { vaiA(c, PALLINO_ROSSO) } }
+                        }
+                        fuoriBlu.firstOrNull()?.let { c ->
+                            item(key = "nuove") { AvvisoNovita(c, fuoriBlu.size - 1, vm, blu = true) { vaiA(c, PALLINO_BLU) } }
                         }
                         if (lista.isEmpty()) item {
                             Text(
@@ -406,7 +432,8 @@ private fun Classifica(
                                 reazioni = social?.reazioni?.get(c.id).orEmpty(),
                                 commenti = social?.commenti?.get(c.id)?.size ?: 0,
                                 nuovi = c.id in nuovi,
-                                evidenziata = evidenzia == c.id,
+                                nuova = c.id in nuove || c.id in nuoveQui,
+                                evidenziata = evidenzia?.takeIf { it.first == c.id }?.second,
                             ) { onApriCattura(c.id) }
                         }
                     }
@@ -518,13 +545,16 @@ private fun CartaCattura(
     reazioni: Map<String, String> = emptyMap(),
     commenti: Int = 0,
     nuovi: Boolean = false,
-    evidenziata: Boolean = false,
+    /** Cattura nuova di un altro: pallino blu dopo il titolo. */
+    nuova: Boolean = false,
+    /** Il colore del bordo quando ci si arriva con "Vai". */
+    evidenziata: Color? = null,
     onApri: () -> Unit,
 ) {
     val specie = vm.specie(c.specieId)
     val nomeSpecie = specie?.nome ?: c.specieLibera ?: "Specie da schedare"
     val bordo by androidx.compose.animation.animateColorAsState(
-        if (evidenziata) ROSSO_NOVITA else Color.Transparent, androidx.compose.animation.core.tween(600), label = "evidenzia",
+        evidenziata ?: Color.Transparent, androidx.compose.animation.core.tween(600), label = "evidenzia",
     )
     Card(
         onClick = onApri,
@@ -532,23 +562,22 @@ private fun CartaCattura(
         modifier = Modifier.border(3.dp, bordo, MaterialTheme.shapes.large),
     ) {
         Column {
-            if (c.urlFoto != null) {
-                AsyncImage(
-                    model = c.urlFoto,
-                    contentDescription = nomeSpecie,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxWidth().aspectRatio(4f / 3f)
-                        .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-                )
-            }
+            FotoCatturaGruppo(
+                c, nomeSpecie,
+                Modifier.fillMaxWidth().aspectRatio(4f / 3f).background(MaterialTheme.colorScheme.surfaceContainerHigh),
+            )
             Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Avatar(c.urlAvatar, c.nome, MaterialTheme.colorScheme.secondaryContainer, 36.dp)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(
-                        "${c.nome} · ${if (c.numero > 1) "${c.numero} × " else ""}$nomeSpecie",
-                        style = MaterialTheme.typography.titleSmall,
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            "${c.nome} · ${if (c.numero > 1) "${c.numero} × " else ""}$nomeSpecie",
+                            style = MaterialTheme.typography.titleSmall,
+                            modifier = Modifier.weight(1f, fill = false),
+                        )
+                        if (nuova) PallinoNovita(PALLINO_BLU, Modifier.padding(start = 6.dp).semantics { contentDescription = "cattura nuova" })
+                    }
                     val dettagli = listOfNotNull(
                         Formati.giornoBreve(c.dataOra) + " " + Formati.ora(c.dataOra),
                         c.lunghezzaCm?.let { Formati.numero(it) + " cm" },
@@ -586,7 +615,7 @@ private fun CartaCattura(
                     if (commenti > 0) {
                         Text("💬 $commenti", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    if (nuovi) Box(Modifier.padding(start = 6.dp).size(8.dp).clip(CircleShape).background(ROSSO_NOVITA))
+                    if (nuovi) PallinoNovita(PALLINO_ROSSO, Modifier.padding(start = 6.dp))
                 }
             }
         }
@@ -600,42 +629,40 @@ internal fun riassuntoReazioni(r: Map<String, String>): List<Pair<String, Int>> 
 
 /** "‹ Novembre 2026 ›": indietro fin quando si vuole, avanti fino al periodo in corso. */
 @Composable
-private fun Navigatore(sel: Selezione, onSposta: (Int) -> Unit, prima: Boolean = false, dopo: Boolean = false) {
+private fun Navigatore(sel: Selezione, onSposta: (Int) -> Unit, prima: Color? = null, dopo: Color? = null) {
     val ultimo = sel.inCorso()
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = { onSposta(-1) }) {
             Box {
                 Icon(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, if (sel is Selezione.Mese) "Mese prima" else "Anno prima")
-                if (prima) PallinoNovita(Modifier.align(Alignment.TopEnd))
+                prima?.let { PallinoNovita(it, Modifier.align(Alignment.TopEnd)) }
             }
         }
         Text(sel.titolo, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
         IconButton(onClick = { onSposta(1) }, enabled = !ultimo) {
             Box {
                 Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, if (sel is Selezione.Mese) "Mese dopo" else "Anno dopo")
-                if (dopo && !ultimo) PallinoNovita(Modifier.align(Alignment.TopEnd))
+                if (!ultimo) dopo?.let { PallinoNovita(it, Modifier.align(Alignment.TopEnd)) }
             }
         }
     }
 }
 
-private val ROSSO_NOVITA = Color(0xFFE5484D)
-
 @Composable
-private fun PallinoNovita(modifier: Modifier = Modifier) =
-    Box(modifier.size(8.dp).clip(CircleShape).background(ROSSO_NOVITA))
+private fun PallinoNovita(colore: Color, modifier: Modifier = Modifier) =
+    Box(modifier.size(8.dp).clip(CircleShape).background(colore))
 
-/** "Novità su una cattura di novembre 2026 · Vai": porta al periodo giusto e alla cattura. */
+/** "Novità su una cattura di novembre 2026 · Vai" (o in blu "Cattura nuova di…"): porta al periodo giusto e alla cattura. */
 @Composable
-private fun AvvisoNovita(c: CatturaGruppo, altre: Int, vm: GruppoViewModel, onVai: () -> Unit) {
+private fun AvvisoNovita(c: CatturaGruppo, altre: Int, vm: GruppoViewModel, blu: Boolean, onVai: () -> Unit) {
     val d = java.time.Instant.ofEpochMilli(c.dataOra).atZone(Formati.zona()).toLocalDate()
     val specie = vm.specie(c.specieId)?.nome ?: c.specieLibera ?: "Specie da schedare"
     Card(onClick = onVai, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            PallinoNovita()
+            PallinoNovita(if (blu) PALLINO_BLU else PALLINO_ROSSO)
             Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                 Text(
-                    "Novità su una cattura di ${MESI[d.monthValue - 1].lowercase()} ${d.year}",
+                    (if (blu) "Cattura nuova di " else "Novità su una cattura di ") + "${MESI[d.monthValue - 1].lowercase()} ${d.year}",
                     style = MaterialTheme.typography.titleSmall,
                 )
                 val resto = when { altre == 1 -> " · e un'altra"; altre > 1 -> " · e altre $altre"; else -> "" }

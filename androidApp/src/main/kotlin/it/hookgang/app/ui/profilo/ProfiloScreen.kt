@@ -345,7 +345,10 @@ private fun RigaCattura(v: VoceProfilo, vm: ProfiloViewModel, onApri: () -> Unit
                 Modifier.size(56.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh),
                 contentAlignment = Alignment.Center,
             ) {
-                if (v.urlFoto != null) {
+                val remota = v.remota
+                if (remota?.fotoPath != null) {
+                    it.hookgang.app.ui.gruppo.FotoCatturaGruppo(remota, nome, Modifier.fillMaxSize())
+                } else if (v.urlFoto != null) {
                     AsyncImage(model = v.urlFoto, contentDescription = nome, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 } else {
                     Icon(

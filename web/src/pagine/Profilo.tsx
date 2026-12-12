@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { nomeSpecie } from '../dati/catalogo'
 import { comprimiAvatar } from '../dati/catture'
-import { cambiaAvatar, catturePersona, condivisa, salvaNome, type CatturaGruppo, type StatoGruppo } from '../dati/gruppo'
+import { cambiaAvatar, condivisa, salvaNome, type CatturaGruppo, type StatoGruppo } from '../dati/gruppo'
+import { sincronizzaGruppo } from '../dati/copiaGruppo'
 import { messaggio, supabase } from '../dati/supabase'
-import { Avatar, Avviso, Giro, Icona, formato } from '../ui'
+import { Avatar, Avviso, FotoCattura, Giro, Icona, formato } from '../ui'
 import { pesoScritto } from '../dati/peso'
-import { memoriaCatture } from './Classifica'
 
 /** Giorno locale "2026-11-30" di un istante. */
 const chiaveGiorno = (ms: number) => {
@@ -32,9 +32,9 @@ export function Profilo({ stato, id, aggiorna }: { stato: StatoGruppo; id?: stri
 
   useEffect(() => {
     if (!nel || !id) return
-    catturePersona(nel.gruppo.id, id)
-      .then((l) => {
-        l.forEach((c) => memoriaCatture.set(c.id, c))
+    sincronizzaGruppo(nel.io, nel.gruppo.id)
+      .then((tutte) => {
+        const l = tutte.filter((c) => c.profiloId === id)
         setCatture(l)
         const ultima = l.find((c) => mio || condivisa(c))
         setMese(new Date(ultima?.dataOra ?? Date.now()))
@@ -222,7 +222,7 @@ function RigaCattura({ c }: { c: CatturaGruppo }) {
   return (
     <a class="vetro riga" href={`#/classifica/cattura/${c.id}`} style={{ padding: '10px' }}>
       <div style={{ width: '56px', height: '56px', borderRadius: '14px', overflow: 'hidden', background: 'var(--vetro-pieno)', display: 'grid', placeItems: 'center', flex: 'none', color: 'var(--testo-2)' }}>
-        {c.urlFoto ? <img src={c.urlFoto} alt={nome} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <Icona nome={c.numero === 0 ? 'vuoto' : 'pesce'} />}
+        {c.fotoPath ? <FotoCattura c={c} alt={nome} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <Icona nome={c.numero === 0 ? 'vuoto' : 'pesce'} />}
       </div>
       <div class="cresce">
         <div style={{ fontWeight: 600 }}>{c.numero > 1 ? `${c.numero} × ` : ''}{nome}</div>

@@ -99,6 +99,7 @@ class ProfiloViewModel(
     private val diario: DiarioRepository,
     private val catalogo: CatalogoRepository,
     private val foto: FotoCatture,
+    private val copia: it.hookgang.shared.gruppo.CopiaGruppo,
 ) : ViewModel() {
 
     /** Il proprio profilo si fa con tutto il diario del telefono; quello degli altri con i dati del gruppo. */
@@ -128,7 +129,8 @@ class ProfiloViewModel(
         viewModelScope.launch {
             _ui.update { it.copy(caricamento = true, errore = null) }
             try {
-                imposta(gruppo.catturePersona(profiloId).map(::daGruppo))
+                // Dalla copia delle catture del gruppo: solo le novità dal server.
+                imposta(copia.catture().filter { it.profiloId == profiloId }.map(::daGruppo))
             } catch (e: ErroreServer) {
                 _ui.update { it.copy(caricamento = false, errore = e.message) }
             }
@@ -203,7 +205,8 @@ class ProfiloViewModel(
         pesoKg = c.pesoKg,
         dataOra = c.dataOra,
         visibile = c.condivisa,
-        urlFoto = c.urlFoto,
+        // La foto la chiede FotoCatturaGruppo quando si mostra.
+        urlFoto = null,
         remota = c,
     )
 
@@ -211,7 +214,7 @@ class ProfiloViewModel(
         fun factory(profiloId: String): ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as HookGangApplication
-                ProfiloViewModel(profiloId, app.gruppo, app.diario, app.catalogo, app.foto)
+                ProfiloViewModel(profiloId, app.gruppo, app.diario, app.catalogo, app.foto, app.copiaGruppo)
             }
         }
     }

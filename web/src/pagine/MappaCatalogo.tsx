@@ -3,7 +3,8 @@ import type { ComponentChildren } from 'preact'
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { nomeSpecie } from '../dati/catalogo'
 import { mieCatture } from '../dati/catture'
-import { leggiCatture, type CatturaGruppo, type StatoGruppo } from '../dati/gruppo'
+import { type CatturaGruppo, type StatoGruppo } from '../dati/gruppo'
+import { sincronizzaGruppo } from '../dati/copiaGruppo'
 import {
   COLORI, FILTRI_INIZIALI, chiave, filtra, raggruppa, tipoDi,
   type FiltriMappa, type Luogo, type PeriodoMappa, type PuntoMappa, type TipoPunto,
@@ -12,7 +13,6 @@ import { eliminaSpot, rinominaSpot, salvaSpot, sincronizzaSpot, tuttiGliSpot } f
 import { messaggio } from '../dati/supabase'
 import { iconaSegnaposto, nuovaMappa } from '../mappa'
 import { Icona, Selettore, formato, useIndietro } from '../ui'
-import { memoriaCatture } from './Classifica'
 
 const colore = (t: TipoPunto | null) => (t ? COLORI[t] : COLORI.spot)
 
@@ -72,9 +72,9 @@ export function MappaCatalogo({ stato }: { stato: StatoGruppo }) {
     if (!nel) return
     Promise.all([
       mieCatture(nel.gruppo.id),
-      leggiCatture((q) => q.eq('gruppo_id', nel.gruppo.id).neq('profilo_id', nel.io).eq('posizione_condivisa', true).not('lat', 'is', null)),
+      sincronizzaGruppo(nel.io, nel.gruppo.id)
+        .then((l) => l.filter((c) => c.profiloId !== nel.io && c.posizioneCondivisa && c.lat != null)),
     ]).then(([mie, altrui]) => {
-      ;[...mie, ...altrui].forEach((c) => memoriaCatture.set(c.id, c))
       setPunti([
         ...mie.filter((c) => c.lat != null && c.lon != null).map((c) => puntoDa(c, true)),
         ...altrui.filter((c) => c.lat != null && c.lon != null).map((c) => puntoDa(c, false)),

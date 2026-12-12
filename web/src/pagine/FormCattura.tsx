@@ -7,7 +7,8 @@ import { avvisoLimite, pesoStimatoKg, testoPeso } from '../dati/peso'
 import { tuttiGliSpot, type Spot } from '../dati/spot'
 import { messaggio } from '../dati/supabase'
 import { Avviso, Icona, Selettore, formato } from '../ui'
-import { memoriaCatture } from './Classifica'
+import { catturaInMemoria } from '../dati/copiaGruppo'
+import { linkFotoCattura, linkInMemoria } from '../dati/gruppo'
 import { SceltaPunto, type Scelta } from './SceltaPunto'
 
 const TECNICHE_COMUNI = ['Bolentino', 'Bolognese', 'Surfcasting', 'Spinning', 'Light rockfishing']
@@ -25,7 +26,7 @@ const perOra = (ms: number) => {
 }
 
 function bozzaDa(id?: string): Bozza {
-  const c = id ? memoriaCatture.get(id) : undefined
+  const c = catturaInMemoria(id)
   if (!c) {
     // Durante un'uscita in corso la cattura parte con posto, tecnica ed esca dell'uscita.
     const u = id ? null : uscitaInCorso()
@@ -40,9 +41,12 @@ function bozzaDa(id?: string): Bozza {
     id: c.id, specieId: c.specieId, specieLibera: c.specieLibera, numero: c.numero, rilasciati: c.rilasciati > 0,
     lunghezzaCm: c.lunghezzaCm, pesoKg: c.pesoKg, dataOra: c.dataOra, tecnica: c.tecnica ?? '', esca: c.esca ?? '',
     luogo: c.luogo ?? p.luogo ?? '', note: c.note ?? p.note ?? '', lat: c.lat, lon: c.lon, posizioneCondivisa: c.posizioneCondivisa,
-    foto: null, urlFotoAttuale: c.urlFoto, fotoPathAttuale: c.fotoPath, meteoAttuale: c.meteo, fotoCondivisa: c.fotoCondivisa,
+    foto: null, urlFotoAttuale: c.fotoPath ? linkInMemoria(c) ?? FOTO_IN_ARRIVO : undefined, fotoPathAttuale: c.fotoPath, meteoAttuale: c.meteo, fotoCondivisa: c.fotoCondivisa,
   }
 }
+
+/** Segnaposto (trasparente) della foto che c'è già, mentre arriva il link dal server. */
+const FOTO_IN_ARRIVO = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
 
 /** Sul computer il clic sul testo del campo non apre il calendario: lo si apre a mano (su iPhone si apre da solo). */
 const apriSelettore = (e: Event) => { try { (e.currentTarget as HTMLInputElement).showPicker?.() } catch { /* già aperto o non permesso */ } }
@@ -81,6 +85,17 @@ export function FormCattura({ stato, id }: { stato: StatoGruppo; id?: string }) 
 
   useEffect(() => {
     if (stato.tipo === 'nelGruppo') mieCatture(stato.gruppo.id).then(setDiario).catch(() => {})
+  }, [])
+
+  // La foto che c'è già: il link arriva dal server.
+  useEffect(() => {
+    const c = catturaInMemoria(id)
+    if (!c?.fotoPath || b.urlFotoAttuale !== FOTO_IN_ARRIVO) return
+    linkFotoCattura(c).then((url) => {
+      if (!url) return
+      setAnteprima((a) => (a === FOTO_IN_ARRIVO ? url : a))
+      setB((x) => (x.urlFotoAttuale === FOTO_IN_ARRIVO ? { ...x, urlFotoAttuale: url } : x))
+    })
   }, [])
 
   // Nuova cattura: posizione subito dal GPS, come su Android.

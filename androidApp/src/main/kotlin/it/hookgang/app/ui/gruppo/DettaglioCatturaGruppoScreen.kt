@@ -30,10 +30,8 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
 import it.hookgang.app.ui.Formati
 import it.hookgang.app.ui.catalogo.Etichetta
 import it.hookgang.app.ui.diario.CondizioniCattura
@@ -52,6 +50,9 @@ fun DettaglioCatturaGruppoScreen(
     onApriSpecie: (String) -> Unit,
     onApriMappa: (lat: Double, lon: Double, titolo: String) -> Unit,
 ) {
+    // Aperta: se era una cattura nuova di un altro, il pallino blu si spegne.
+    val app = androidx.compose.ui.platform.LocalContext.current.applicationContext as it.hookgang.app.HookGangApplication
+    androidx.compose.runtime.LaunchedEffect(c?.id) { c?.id?.let { app.copiaGruppo.segnaViste(listOf(it)) } }
     val specie = specieDi(c?.specieId)
     val nome = if (c?.senzaCatture == true) "Uscita senza catture" else specie?.nome ?: c?.specieLibera ?: "Cattura"
 
@@ -67,15 +68,10 @@ fun DettaglioCatturaGruppoScreen(
             return@Column
         }
         Column(Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(bottom = 24.dp + spazioBarra())) {
-            c.urlFoto?.let {
-                AsyncImage(
-                    model = it,
-                    contentDescription = "Foto della cattura",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxWidth().aspectRatio(4f / 3f)
-                        .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-                )
-            }
+            FotoCatturaGruppo(
+                c, "Foto della cattura",
+                Modifier.fillMaxWidth().aspectRatio(4f / 3f).background(MaterialTheme.colorScheme.surfaceContainerHigh),
+            )
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {

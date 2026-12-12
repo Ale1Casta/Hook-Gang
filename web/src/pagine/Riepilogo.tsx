@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks'
 import { nomeSpecie, specieDa } from '../dati/catalogo'
-import type { CatturaGruppo, Posto } from '../dati/gruppo'
+import { linkFotoCattura, type CatturaGruppo, type Posto } from '../dati/gruppo'
 import { piuGrande, pesoScritto, testoPeso } from '../dati/peso'
 import { MESI, classificaDi, dentro, numeri, posizioneIn, specieDi, titolo, type Selezione } from '../dati/statistiche'
 import { Giro, Icona, formato } from '../ui'
@@ -146,7 +146,7 @@ async function disegna({ sel, gruppo, io, membri, catture }: Omit<Props, 'onChiu
   const medaglia = (p: number, tot: number) => (tot > 0 && p <= 3 ? [c.oro, c.argento, c.bronzo][p - 1] : undefined)
   const coloreMio = medaglia(pos, me?.totale ?? 0) ?? c.verde
 
-  const fotoRecord = await Promise.all(righeRecord.map((x) => caricaImmagine(x.r.cattura.urlFoto)))
+  const fotoRecord = await Promise.all(righeRecord.map(async (x) => caricaImmagine(await linkFotoCattura(x.r.cattura))))
   const avatar = await Promise.all(posti.map((p) => caricaImmagine(p.urlAvatar)))
 
   // Formato storia: 1080 × 1920

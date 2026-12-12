@@ -63,7 +63,7 @@ class PesoTest {
 
     private fun gruppo(id: String, numero: Int, kg: Double?, cm: Double?, data: Long = 0) = CatturaGruppo(
         id = id, profiloId = "p", nome = "Ale", specieId = "sparus-aurata", specieLibera = null, numero = numero,
-        rilasciati = 0, lunghezzaCm = cm, pesoKg = kg, dataOra = data, urlFoto = null,
+        rilasciati = 0, lunghezzaCm = cm, pesoKg = kg, dataOra = data,
     )
 
     @Test

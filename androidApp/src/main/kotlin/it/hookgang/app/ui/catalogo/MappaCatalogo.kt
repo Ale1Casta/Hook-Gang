@@ -146,6 +146,7 @@ class MappaCatalogoViewModel(
     private val gruppo: GruppoRepository,
     private val catalogo: CatalogoRepository,
     private val gps: PosizioneTelefono,
+    private val copia: it.hookgang.shared.gruppo.CopiaGruppo,
 ) : ViewModel() {
     private val filtri = MutableStateFlow(FiltriMappa())
     private val remoti = MutableStateFlow<List<CatturaGruppo>>(emptyList())
@@ -205,7 +206,9 @@ class MappaCatalogoViewModel(
     private fun caricaGruppo() {
         viewModelScope.launch {
             try {
-                remoti.value = gruppo.posizioniDelGruppo()
+                // Dalla copia delle catture del gruppo: quelle degli altri con la posizione condivisa.
+                val io = gruppo.server.sessione.value?.utenteId
+                remoti.value = copia.catture().filter { it.profiloId != io && it.lat != null && it.lon != null }
                 stato.update { it.copy(errore = null) }
             } catch (e: ErroreServer) {
                 stato.update { it.copy(errore = e.message) }
@@ -240,7 +243,7 @@ class MappaCatalogoViewModel(
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as HookGangApplication
-                MappaCatalogoViewModel(app.diario, app.spot, app.gruppo, app.catalogo, app.posizione)
+                MappaCatalogoViewModel(app.diario, app.spot, app.gruppo, app.catalogo, app.posizione, app.copiaGruppo)
             }
         }
     }

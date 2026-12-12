@@ -1,5 +1,6 @@
 import type { ComponentChildren } from 'preact'
-import { useEffect, useRef } from 'preact/hooks'
+import { useEffect, useRef, useState } from 'preact/hooks'
+import { linkFotoCattura, linkInMemoria, type FotoDi } from './dati/gruppo'
 
 /** Icone a tratto, disegnate qui per non scaricare librerie. */
 const PERCORSI: Record<string, string> = {
@@ -49,6 +50,25 @@ export function Icona({ nome, dimensione = 24 }: { nome: keyof typeof PERCORSI |
       <path d={PERCORSI[nome] ?? ''} />
     </svg>
   )
+}
+
+/**
+ * La foto di una cattura dal server: il link si chiede solo quando la foto si mostra. Finché non
+ * arriva resta lo spazio vuoto (con lo sfondo dato dalla classe o dallo stile).
+ */
+export function FotoCattura({ c, alt, class: classe, style, loading }: {
+  c: FotoDi; alt: string; class?: string; style?: Record<string, string | number>; loading?: 'lazy' | 'eager'
+}) {
+  const [url, setUrl] = useState(() => linkInMemoria(c))
+  useEffect(() => {
+    const pronto = linkInMemoria(c)
+    setUrl(pronto)
+    if (pronto) return
+    let vivo = true
+    linkFotoCattura(c).then((u) => { if (vivo) setUrl(u) })
+    return () => { vivo = false }
+  }, [c.fotoPath, c.aggiornata])
+  return <img class={classe} style={style} loading={loading} src={url} alt={url ? alt : ''} />
 }
 
 export function Avatar({ url, nome, lato, colore, bordo }: { url?: string; nome: string; lato: number; colore?: string; bordo?: string }) {

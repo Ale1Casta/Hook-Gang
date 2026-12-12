@@ -7,15 +7,13 @@ import { aggiornaInterazioni, riassuntoReazioni, useInterazioni } from '../dati/
 import { Riepilogo } from './Riepilogo'
 import { nomeSpecie, specieDa } from '../dati/catalogo'
 import {
-  classifica, tutteLeCatture, creaGruppo, entraNelGruppo, esci, inviaCodice, posizione, salvaNome, verificaCodice,
+  classifica, creaGruppo, entraNelGruppo, esci, inviaCodice, posizione, salvaNome, verificaCodice,
   type CatturaGruppo, type Gruppo, type Periodo, type Posto, type StatoGruppo,
 } from '../dati/gruppo'
+import { segnaCattureViste, useCattureGruppo } from '../dati/copiaGruppo'
 import { messaggio } from '../dati/supabase'
 import { piuGrande, pesoScritto, testoPeso, type Record as RecordPeso } from '../dati/peso'
-import { Avatar, Avviso, Giro, Icona, Selettore, Testata, formato } from '../ui'
-
-/** Catture già caricate, per aprire il dettaglio senza riscaricarle. */
-export const memoriaCatture = new Map<string, CatturaGruppo>()
+import { Avatar, Avviso, FotoCattura, Giro, Icona, Selettore, Testata, formato } from '../ui'
 
 type Props = { stato: StatoGruppo; aggiorna: () => Promise<void> }
 
@@ -165,10 +163,15 @@ function Vista({ stato }: { stato: Extract<StatoGruppo, { tipo: 'nelGruppo' }> }
   const [sezione, setSezione] = useState<Sezione>(ricordo.sezione)
   const [sel, setSel] = useState<Selezione>(ricordo.sel)
   const [membri, setMembri] = useState<Posto[] | null>(null)
-  const [catture, setCatture] = useState<CatturaGruppo[]>([])
+  // Le catture vengono dalla copia sul telefono: si vedono subito e dal server arrivano solo le novità.
+  const gruppo = useCattureGruppo(stato)
+  const catture = gruppo.catture ?? []
   const { social, novita: nuovi } = useInterazioni(stato.io)
-  const [evidenzia, setEvidenzia] = useState<string | null>(null)
-  const [errore, setErrore] = useState<string | null>(null)
+  /** Catture nuove già mostrate in questa visita: il pallino blu resta finché non si cambia scheda. */
+  const [nuoveQui, setNuoveQui] = useState<Set<string>>(new Set())
+  const [evidenzia, setEvidenzia] = useState<{ id: string; colore: 'rosso' | 'blu' } | null>(null)
+  const [erroreMembri, setErroreMembri] = useState<string | null>(null)
+  const errore = erroreMembri ?? (gruppo.catture ? null : gruppo.errore)
   const [invito, setInvito] = useState(false)
   const [menu, setMenu] = useState(false)
   const [riepilogo, setRiepilogo] = useState<Selezione | null>(null)
@@ -176,24 +179,25 @@ function Vista({ stato }: { stato: Extract<StatoGruppo, { tipo: 'nelGruppo' }> }
   const scegliSezione = (v: Sezione) => { setSezione(v); ricordo.sezione = v; sessionStorage.setItem('classifica-sezione', v) }
   const scegli = (v: Selezione) => { setSel(v); ricordo.sel = v; sessionStorage.setItem('classifica-periodo', JSON.stringify(v)) }
 
-  const carica = async () => {
-    setErrore(null)
+  const caricaMembri = async () => {
+    setErroreMembri(null)
     try {
-      const [m, c] = await Promise.all([classifica(stato.gruppo.id, 'sempre'), tutteLeCatture(stato.gruppo.id)])
-      c.forEach((x) => memoriaCatture.set(x.id, x))
-      setMembri(m)
-      setCatture(c)
+      setMembri(await classifica(stato.gruppo.id, 'sempre'))
     } catch (e) {
-      setErrore(messaggio(e))
+      setErroreMembri(messaggio(e))
     }
+  }
+  const carica = () => {
+    caricaMembri()
+    gruppo.ricarica()
     // Senza commenti.sql eseguito sul server le reazioni semplicemente non compaiono.
     aggiornaInterazioni()
   }
-  useEffect(() => { carica() }, [stato.gruppo.id])
+  useEffect(() => { caricaMembri(); aggiornaInterazioni() }, [stato.gruppo.id])
   // "Vai" alla cattura con novità: cambiato il periodo, si scorre fino a lei e la si evidenzia un attimo.
   useEffect(() => {
     if (!evidenzia) return
-    requestAnimationFrame(() => document.getElementById(`cattura-${evidenzia}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }))
+    requestAnimationFrame(() => document.getElementById(`cattura-${evidenzia.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }))
     const via = setTimeout(() => setEvidenzia(null), 2500)
     return () => clearTimeout(via)
   }, [evidenzia, sel])
@@ -204,18 +208,30 @@ function Vista({ stato }: { stato: Extract<StatoGruppo, { tipo: 'nelGruppo' }> }
   const record = piuGrande(catture.filter((c) => c.dataOra >= da && c.dataOra < a), specieDa, null)
   const nelPeriodo = catture.filter((c) => c.numero > 0 && dentro(c, sel))
   // Le catture con novità fuori dal periodo scelto: pallino sulla freccia verso di loro e riga "Vai".
-  const conNovita = catture.filter((c) => c.numero > 0 && nuovi.has(c.id)).sort((x, y) => y.dataOra - x.dataOra)
+  // Rosso: commenti o reazioni nuovi. Blu: catture nuove degli altri.
+  const conNovita = catture.filter((c) => c.numero > 0 && nuovi.has(c.id))
   const fuori = conNovita.filter((c) => !dentro(c, sel))
-  const novitaPrima = fuori.some((c) => c.dataOra < da)
-  const novitaDopo = fuori.some((c) => c.dataOra >= a)
-  const vaiA = (c: CatturaGruppo) => {
+  const fuoriBlu = catture.filter((c) => gruppo.nuove.has(c.id) && !dentro(c, sel))
+  const verso = (l: CatturaGruppo[]) => ({ prima: l.some((c) => c.dataOra < da), dopo: l.some((c) => c.dataOra >= a) })
+  const rossi = verso(fuori)
+  const blu = verso(fuoriBlu)
+  const freccia = (lato: 'prima' | 'dopo') => (rossi[lato] ? 'rosso' : blu[lato] ? 'blu' : null)
+  const pallinoCatture = nuovi.size > 0 ? 'rosso' : gruppo.nuove.size > 0 ? 'blu' : null
+  const vaiA = (c: CatturaGruppo, colore: 'rosso' | 'blu') => {
     if (sel.periodo !== 'sempre') {
       const d = new Date(c.dataOra)
       scegli(sel.periodo === 'mese' ? { periodo: 'mese', anno: d.getFullYear(), mese: d.getMonth() } : { periodo: 'anno', anno: d.getFullYear() })
     }
     scegliSezione('catture')
-    setEvidenzia(c.id)
+    setEvidenzia({ id: c.id, colore })
   }
+  // Le catture nuove che si vedono in Catture contano come viste (il pallino resta fino all'uscita).
+  const nuoveMostrate = sezione === 'catture' ? nelPeriodo.filter((c) => gruppo.nuove.has(c.id)).map((c) => c.id) : []
+  useEffect(() => {
+    if (nuoveMostrate.length === 0) return
+    setNuoveQui((s) => new Set([...s, ...nuoveMostrate]))
+    segnaCattureViste(nuoveMostrate)
+  }, [nuoveMostrate.join()])
   // Riepilogo: del periodo scelto se è finito; nei primi 7 giorni del mese anche quello del mese appena chiuso.
   const oggi = new Date()
   const daRiepilogare: Selezione | null = concluso(sel) ? sel
@@ -231,13 +247,13 @@ function Vista({ stato }: { stato: Extract<StatoGruppo, { tipo: 'nelGruppo' }> }
       </Testata>
 
       <div class="colonna">
-        <Selettore<Sezione> voci={[['classifica', 'Classifica'], ['catture', <>Catture{nuovi.size > 0 && <span class="pallino" aria-label="commenti nuovi" />}</>], ['numeri', 'Numeri']]}
+        <Selettore<Sezione> voci={[['classifica', 'Classifica'], ['catture', <>Catture{pallinoCatture && <span class={`pallino ${pallinoCatture === 'blu' ? 'blu' : ''}`} aria-label={pallinoCatture === 'blu' ? 'catture nuove' : 'commenti nuovi'} />}</>], ['numeri', 'Numeri']]}
           scelta={sezione} onScegli={scegliSezione} />
         <Selettore<Periodo> voci={PERIODI} scelta={sel.periodo} onScegli={(p) => scegli(attuale(p))} />
-        {sel.periodo !== 'sempre' && <Navigatore sel={sel} onCambia={scegli} prima={novitaPrima} dopo={novitaDopo} />}
+        {sel.periodo !== 'sempre' && <Navigatore sel={sel} onCambia={scegli} prima={freccia('prima')} dopo={freccia('dopo')} />}
         {errore && <Avviso testo={`${errore} · tocca per riprovare`} onTocco={carica} />}
-        {!membri && !errore && <Giro />}
-        {membri && sezione === 'classifica' && (
+        {(!membri || !gruppo.catture) && !errore && <Giro />}
+        {membri && gruppo.catture && sezione === 'classifica' && (
           <>
             {conRiepilogo && <CartaRiepilogo sel={conRiepilogo} posti={classificaDi(membri, catture, conRiepilogo)} io={stato.io}
               specie={specieDi(catture, stato.io, conRiepilogo)} onApri={() => setRiepilogo(conRiepilogo)} />}
@@ -255,15 +271,17 @@ function Vista({ stato }: { stato: Extract<StatoGruppo, { tipo: 'nelGruppo' }> }
             )}
           </>
         )}
-        {membri && sezione === 'catture' && (
+        {membri && gruppo.catture && sezione === 'catture' && (
           <>
-            {fuori.length > 0 && <AvvisoNovita c={fuori[0]} altre={fuori.length - 1} onVai={() => vaiA(fuori[0])} />}
+            {fuori.length > 0 && <AvvisoNovita c={recente(fuori)} altre={fuori.length - 1} onVai={() => vaiA(recente(fuori), 'rosso')} />}
+            {fuoriBlu.length > 0 && <AvvisoNovita blu c={recente(fuoriBlu)} altre={fuoriBlu.length - 1} onVai={() => vaiA(recente(fuoriBlu), 'blu')} />}
             {nelPeriodo.length === 0 && <p class="tenue centro">Nessuna cattura in questo periodo. Le nuove arrivano qui da sole.</p>}
             {nelPeriodo.map((c) => <CartaCattura key={c.id} c={c} reazioni={social?.reazioni.get(c.id)}
-              commenti={social?.commenti.get(c.id)?.length ?? 0} nuovi={nuovi.has(c.id)} evidenziata={evidenzia === c.id} />)}
+              commenti={social?.commenti.get(c.id)?.length ?? 0} nuovi={nuovi.has(c.id)}
+              nuova={nuoveQui.has(c.id) || gruppo.nuove.has(c.id)} evidenziata={evidenzia?.id === c.id ? evidenzia.colore : undefined} />)}
           </>
         )}
-        {membri && sezione === 'numeri' && <SezioneNumeri n={numeri(membri, catture, sel)} />}
+        {membri && gruppo.catture && sezione === 'numeri' && <SezioneNumeri n={numeri(membri, catture, sel)} />}
       </div>
 
       {riepilogo && membri && (
@@ -284,34 +302,46 @@ function Vista({ stato }: { stato: Extract<StatoGruppo, { tipo: 'nelGruppo' }> }
   )
 }
 
+/** La cattura più recente (per data della cattura) di un elenco non vuoto. */
+const recente = (l: CatturaGruppo[]) => l.reduce((x, y) => (y.dataOra > x.dataOra ? y : x))
+
+type Colore = 'rosso' | 'blu' | null
+const Pallino = ({ colore }: { colore: Colore }) =>
+  colore ? <i class={`pallino ${colore === 'blu' ? 'blu' : ''}`} aria-label={colore === 'blu' ? 'catture nuove' : 'novità'} /> : null
+
 /**
  * "‹ Novembre 2026 ›": si va indietro fino a quando si vuole, avanti fino al periodo in corso.
- * Il pallino su una freccia dice che da quella parte c'è una cattura con commenti o reazioni nuovi.
+ * Il pallino su una freccia dice che da quella parte c'è una cattura con commenti o reazioni nuovi
+ * (rosso) o una cattura nuova di un amico (blu).
  */
-function Navigatore({ sel, onCambia, prima, dopo }: { sel: Selezione; onCambia: (s: Selezione) => void; prima: boolean; dopo: boolean }) {
+function Navigatore({ sel, onCambia, prima, dopo }: { sel: Selezione; onCambia: (s: Selezione) => void; prima: Colore; dopo: Colore }) {
   const ultimo = inCorso(sel)
   return (
     <div class="riga" style={{ justifyContent: 'space-between', padding: '0 4px' }}>
       <button class="tondo con-pallino" aria-label={sel.periodo === 'mese' ? 'Mese prima' : 'Anno prima'} onClick={() => onCambia(sposta(sel, -1))}>
-        <Icona nome="indietro" />{prima && <i class="pallino" aria-label="novità" />}
+        <Icona nome="indietro" /><Pallino colore={prima} />
       </button>
       <b style={{ fontSize: '17px' }}>{titolo(sel)}</b>
       <button class="tondo con-pallino" aria-label={sel.periodo === 'mese' ? 'Mese dopo' : 'Anno dopo'} disabled={ultimo}
         style={{ opacity: ultimo ? 0.35 : 1 }} onClick={() => !ultimo && onCambia(sposta(sel, 1))}>
-        <Icona nome="avanti" />{dopo && !ultimo && <i class="pallino" aria-label="novità" />}
+        <Icona nome="avanti" />{!ultimo && <Pallino colore={dopo} />}
       </button>
     </div>
   )
 }
 
-/** "Novità su una cattura di Novembre 2026 · Vai": porta al periodo giusto e alla cattura. */
-function AvvisoNovita({ c, altre, onVai }: { c: CatturaGruppo; altre: number; onVai: () => void }) {
+/**
+ * "Novità su una cattura di Novembre 2026 · Vai" (rosso: commenti e reazioni) o "Cattura nuova di
+ * novembre 2026 · Vai" (blu: un amico ha registrato una cattura): porta al periodo giusto e alla cattura.
+ */
+function AvvisoNovita({ c, altre, onVai, blu = false }: { c: CatturaGruppo; altre: number; onVai: () => void; blu?: boolean }) {
   const d = new Date(c.dataOra)
+  const quando = `${MESI[d.getMonth()].toLowerCase()} ${d.getFullYear()}`
   return (
     <button class="vetro riga avviso-novita" onClick={onVai}>
-      <i class="pallino" aria-hidden="true" style={{ margin: 0 }} />
+      <i class={`pallino ${blu ? 'blu' : ''}`} aria-hidden="true" style={{ margin: 0 }} />
       <div class="cresce" style={{ textAlign: 'left' }}>
-        <div style={{ fontWeight: 600 }}>Novità su una cattura di {MESI[d.getMonth()].toLowerCase()} {d.getFullYear()}</div>
+        <div style={{ fontWeight: 600 }}>{blu ? `Cattura nuova di ${quando}` : `Novità su una cattura di ${quando}`}</div>
         <div class="piccolo tenue">{c.nome} · {nomeSpecie(c.specieId, c.specieLibera)}{altre === 1 ? " · e un'altra" : altre > 1 ? ` · e altre ${altre}` : ''}</div>
       </div>
       <b style={{ color: 'var(--verde)' }}>Vai</b>
@@ -540,8 +570,8 @@ function CartaRecord({ r }: { r: RecordPeso }) {
   )
 }
 
-function CartaCattura({ c, reazioni, commenti, nuovi, evidenziata }: {
-  c: CatturaGruppo; reazioni?: Map<string, string>; commenti: number; nuovi: boolean; evidenziata?: boolean
+function CartaCattura({ c, reazioni, commenti, nuovi, nuova, evidenziata }: {
+  c: CatturaGruppo; reazioni?: Map<string, string>; commenti: number; nuovi: boolean; nuova: boolean; evidenziata?: 'rosso' | 'blu'
 }) {
   const r = riassuntoReazioni(reazioni)
   const specie = nomeSpecie(c.specieId, c.specieLibera)
@@ -552,12 +582,12 @@ function CartaCattura({ c, reazioni, commenti, nuovi, evidenziata }: {
     c.rilasciati <= 0 ? null : c.rilasciati >= c.numero ? (c.numero > 1 ? 'rilasciati' : 'rilasciato') : `${c.rilasciati} rilasciati`,
   ].filter(Boolean).join(' · ')
   return (
-    <a class={`vetro ${evidenziata ? 'evidenziata' : ''}`} id={`cattura-${c.id}`} href={`#/classifica/cattura/${c.id}`}>
-      {c.urlFoto && <img class="foto-cattura" src={c.urlFoto} alt={specie} loading="lazy" />}
+    <a class={`vetro ${evidenziata ? `evidenziata ${evidenziata === 'blu' ? 'blu' : ''}` : ''}`} id={`cattura-${c.id}`} href={`#/classifica/cattura/${c.id}`}>
+      {c.fotoPath && <FotoCattura c={c} class="foto-cattura" alt={specie} loading="lazy" />}
       <div class="riga" style={{ padding: '14px' }}>
         <Avatar url={c.urlAvatar} nome={c.nome} lato={36} />
         <div class="cresce">
-          <div style={{ fontWeight: 600 }}>{c.nome} · {c.numero > 1 ? `${c.numero} × ` : ''}{specie}</div>
+          <div style={{ fontWeight: 600 }}>{c.nome} · {c.numero > 1 ? `${c.numero} × ` : ''}{specie}{nuova && <span class="pallino blu" aria-label="cattura nuova" />}</div>
           <div class="piccolo tenue">{dettagli}</div>
         </div>
         {c.lat != null && <span style={{ color: 'var(--verde)' }}><Icona nome="posto" dimensione={18} /></span>}
