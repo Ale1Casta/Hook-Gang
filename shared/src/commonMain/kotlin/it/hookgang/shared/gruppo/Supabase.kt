@@ -228,11 +228,3 @@ class Supabase(
         }
     }
 }
-
-/** Risposta di Storage alla richiesta di link temporanei alle foto. */
-@Serializable
-internal data class LinkFirmato(
-    val path: String? = null,
-    @SerialName("signedURL") val signedUrl: String? = null,
-    val error: String? = null,
-)

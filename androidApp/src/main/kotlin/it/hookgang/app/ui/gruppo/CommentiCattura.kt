@@ -60,6 +60,7 @@ import androidx.lifecycle.repeatOnLifecycle
 fun CommentiCattura(catturaId: String, autore: String?) {
     val app = LocalContext.current.applicationContext as HookGangApplication
     val repo = app.gruppo
+    val social = app.social
     val stato = app.commenti
     val io = repo.server.sessione.value?.utenteId ?: return
     val diChi = autore ?: io
@@ -80,8 +81,8 @@ fun CommentiCattura(catturaId: String, autore: String?) {
             var primo = true
             while (true) {
                 runCatching {
-                    val r = repo.reazioniDi(catturaId)
-                    val c = repo.commentiDi(catturaId)
+                    val r = social.reazioniDi(catturaId)
+                    val c = social.commentiDi(catturaId)
                     reazioni = r
                     commenti = c
                     stato.segnaVisti(catturaId)
@@ -114,7 +115,7 @@ fun CommentiCattura(catturaId: String, autore: String?) {
                             reazioni = reazioni.orEmpty().let { if (nuova == null) it - io else it + (io to nuova) }
                             stato.cambiaReazione(catturaId, io, nuova)
                             scope.launch {
-                                runCatching { repo.reagisci(catturaId, nuova) }.onFailure {
+                                runCatching { social.reagisci(catturaId, nuova) }.onFailure {
                                     reazioni = prima
                                     stato.cambiaReazione(catturaId, io, prima?.get(io))
                                     errore = it.message
@@ -188,9 +189,9 @@ fun CommentiCattura(catturaId: String, autore: String?) {
                     errore = null
                     scope.launch {
                         runCatching {
-                            repo.scriviCommento(catturaId, testo)
+                            social.scriviCommento(catturaId, testo)
                             testo = ""
-                            commenti = repo.commentiDi(catturaId)
+                            commenti = social.commentiDi(catturaId)
                             stato.segnaVisti(catturaId)
                             aggiornaMeta()
                         }.onFailure { errore = it.message }
@@ -209,7 +210,7 @@ fun CommentiCattura(catturaId: String, autore: String?) {
                 TextButton(onClick = {
                     daEliminare = null
                     scope.launch {
-                        runCatching { repo.eliminaCommento(c.id) }
+                        runCatching { social.eliminaCommento(c.id) }
                             .onSuccess { commenti = commenti?.filter { it.id != c.id }; aggiornaMeta() }
                             .onFailure { errore = it.message }
                     }

@@ -1,19 +1,14 @@
 package it.hookgang.shared.gruppo
 
-import androidx.room.Room
-import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
-import it.hookgang.shared.diario.DiarioDatabase
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.test.runTest
-import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -23,13 +18,6 @@ import kotlin.time.Instant
 /** La copia delle catture del gruppo: tutto la prima volta, poi solo le novità; pallino blu. */
 @OptIn(ExperimentalTime::class)
 class CopiaGruppoTest {
-    private val db = Room.inMemoryDatabaseBuilder<DiarioDatabase>()
-        .setDriver(BundledSQLiteDriver())
-        .setQueryCoroutineContext(Dispatchers.IO)
-        .build()
-
-    @AfterTest fun chiudi() = db.close()
-
     private class Riga(val id: String, val profilo: String, val arrivata: Long, var aggiornata: Long, val numero: Int = 1)
 
     private val righe = mutableListOf<Riga>()
@@ -77,23 +65,20 @@ class CopiaGruppoTest {
         respond(corpo, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
     }
 
-    private fun repo(): GruppoRepository {
+    private fun repo(): ClassificaRepository {
         val sessione = object : ArchivioSessione {
             var t: String? = null
             override fun leggi() = t
             override fun scrivi(json: String?) { t = json }
         }
-        return GruppoRepository(
-            server = Supabase("https://p.supabase.co", "chiave", sessione, HttpClient(motore)) { 1000 },
-            catture = db.catture(), eliminazioni = db.eliminazioni(), leggiFoto = { null },
-        )
+        return ClassificaRepository(GruppoRepository(Supabase("https://p.supabase.co", "chiave", sessione, HttpClient(motore)) { 1000 }))
     }
 
     @Test
     fun primaTuttoPoiSoloLeNovitaConIlPallinoBlu() = runTest {
         val g = repo()
-        g.server.verificaCodice("x@y.it", "123456")
-        g.aggiorna()
+        g.gruppo.server.verificaCodice("x@y.it", "123456")
+        g.gruppo.aggiorna()
         val scope = CoroutineScope(SupervisorJob())
         righe += Riga("a", "io", 1_000_000, 1_000_000)
         righe += Riga("b", "m2", 2_000_000, 2_000_000)

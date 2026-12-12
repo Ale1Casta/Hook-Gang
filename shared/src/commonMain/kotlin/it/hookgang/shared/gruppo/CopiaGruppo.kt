@@ -47,7 +47,7 @@ data class CattureDelGruppo(
  */
 @OptIn(ExperimentalTime::class)
 class CopiaGruppo(
-    private val gruppo: GruppoRepository,
+    private val classifica: ClassificaRepository,
     private val archivio: ArchivioCopie,
     private val scope: CoroutineScope,
     private val adesso: () -> Long = { Clock.System.now().toEpochMilliseconds() },
@@ -88,6 +88,7 @@ class CopiaGruppo(
     private fun chiave(utente: String, gruppo: String) = "catture-$utente-$gruppo"
 
     private fun chi(): Pair<String, String>? {
+        val gruppo = classifica.gruppo
         val utente = gruppo.server.sessione.value?.utenteId ?: return null
         val g = (gruppo.stato.value as? StatoGruppo.NelGruppo)?.gruppo?.id ?: return null
         return utente to g
@@ -157,7 +158,7 @@ class CopiaGruppo(
         }
         aggiornaProfili(c, ora)?.let { c = it; cambiata = true }
         val percorsi = c.profili.values.mapNotNull { it.avatarPath }.distinct()
-        urlAvatar = runCatching { gruppo.linkAvatarDi(percorsi) }.getOrDefault(urlAvatar)
+        urlAvatar = runCatching { classifica.gruppo.linkAvatar(percorsi) }.getOrDefault(urlAvatar)
         // Si salva quando cambia qualcosa (e almeno una volta al giorno, per l'ora dell'ultimo controllo).
         val salvare = cambiata || ora - (prima?.sincronizzata ?: 0L) > GIORNO_MS
         c = c.copy(sincronizzata = ora)
@@ -175,11 +176,11 @@ class CopiaGruppo(
 
     private suspend fun scaricaTutto(utente: String, g: String, prima: Copia?, ora: Long): Copia {
         val righe = try {
-            gruppo.righeCatture(g, dal = null, conNovita = serverConNovita)
+            classifica.righeCatture(g, dal = null, conNovita = serverConNovita)
         } catch (e: ErroreServer) {
             if (!e.mancaSulServer || !serverConNovita) throw e
             serverConNovita = false
-            gruppo.righeCatture(g, dal = null, conNovita = false)
+            classifica.righeCatture(g, dal = null, conNovita = false)
         }
         val catture = righe.associateBy { it.id }
         val cursore = if (serverConNovita) catture.values.maxOfOrNull { it.aggiornata } else null
@@ -200,8 +201,8 @@ class CopiaGruppo(
     /** Solo il cambiato e il cancellato dall'ultimo controllo; true se è cambiato qualcosa. */
     private suspend fun scaricaNovita(c: Copia): Pair<Copia, Boolean> {
         fun dal(t: Long?) = t?.let { it - MARGINE_MS }
-        val tolte = gruppo.cancellate(c.gruppo, dal(c.cursoreCancellate ?: c.cursore), soloCatture = true)
-        val righe = gruppo.righeCatture(c.gruppo, dal(c.cursore), conNovita = true)
+        val tolte = classifica.gruppo.cancellate(c.gruppo, dal(c.cursoreCancellate ?: c.cursore), soloCatture = true)
+        val righe = classifica.righeCatture(c.gruppo, dal(c.cursore), conNovita = true)
         val catture = c.catture.toMutableMap()
         var cambiata = false
         var cursore = c.cursore
@@ -226,7 +227,7 @@ class CopiaGruppo(
         val tutti = ora - profiliLetti > PROFILI_MS
         val daLeggere = if (tutti) ids else ids.filter { it !in c.profili }
         if (daLeggere.isEmpty()) return null
-        val letti = runCatching { gruppo.profili(daLeggere) }.getOrNull() ?: return null
+        val letti = runCatching { classifica.profili(daLeggere) }.getOrNull() ?: return null
         if (tutti) profiliLetti = ora
         val profili = c.profili + letti
         return if (profili == c.profili) null else c.copy(profili = profili)

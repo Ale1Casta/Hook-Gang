@@ -1,29 +1,19 @@
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
-import { avvisoProtetta, SPECIE_SCONOSCIUTA, specieDa, tutteLeSpecie, urlFoto, type Specie } from '../dati/catalogo'
+import { useEffect, useMemo, useState } from 'preact/hooks'
+import { SPECIE_SCONOSCIUTA, specieDa, tutteLeSpecie } from '../dati/catalogo'
 import { comprimiFoto, luoghiRecenti, mieCatture, privatiDi, salvaCattura, type Bozza } from '../dati/catture'
 import type { CatturaGruppo, StatoGruppo } from '../dati/gruppo'
 import { chiaveSpecie, recordDi, salvaUscita, uscitaInCorso } from '../dati/diario'
-import { avvisoLimite, pesoStimatoKg, testoPeso } from '../dati/peso'
+import { avvisoLimite, pesoStimatoKg } from '../dati/peso'
 import { tuttiGliSpot, type Spot } from '../dati/spot'
 import { messaggio } from '../dati/supabase'
 import { Avviso, Icona, Selettore, formato } from '../ui'
 import { catturaInMemoria } from '../dati/copiaGruppo'
 import { linkFotoCattura, linkInMemoria } from '../dati/gruppo'
 import { SceltaPunto, type Scelta } from './SceltaPunto'
-
-const TECNICHE_COMUNI = ['Bolentino', 'Bolognese', 'Surfcasting', 'Spinning', 'Light rockfishing']
-const ESCHE_COMUNI = ['Coreano', 'Gamberetto', 'Calamaro', 'Sarda', 'Artificiale']
+import { CampoFoto, Luogo, Numero, Quando, SceltaSpecie, Titolo } from './CampiCattura'
+import { Condivisione, Dettagli } from './DettagliCattura'
 
 type Origine = 'gps' | 'spot' | 'mappa' | null
-
-const perData = (ms: number) => {
-  const d = new Date(ms)
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
-const perOra = (ms: number) => {
-  const d = new Date(ms)
-  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
-}
 
 function bozzaDa(id?: string): Bozza {
   const c = catturaInMemoria(id)
@@ -48,11 +38,6 @@ function bozzaDa(id?: string): Bozza {
 /** Segnaposto (trasparente) della foto che c'è già, mentre arriva il link dal server. */
 const FOTO_IN_ARRIVO = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
 
-/** Sul computer il clic sul testo del campo non apre il calendario: lo si apre a mano (su iPhone si apre da solo). */
-const apriSelettore = (e: Event) => { try { (e.currentTarget as HTMLInputElement).showPicker?.() } catch { /* già aperto o non permesso */ } }
-
-const Titolo = ({ testo }: { testo: string }) => <div style={{ color: 'var(--verde)', fontWeight: 600, fontSize: '15px' }}>{testo}</div>
-
 /** Nuova cattura o modifica: stessi campi, stesso ordine e stessa privacy del modulo dell'app Android. */
 export function FormCattura({ stato, id }: { stato: StatoGruppo; id?: string }) {
   const [b, setB] = useState<Bozza>(() => bozzaDa(id))
@@ -69,8 +54,6 @@ export function FormCattura({ stato, id }: { stato: StatoGruppo; id?: string }) 
   /** Le proprie catture: servono a sapere quanto pesce si è già tenuto nell'uscita. */
   const [diario, setDiario] = useState<CatturaGruppo[]>([])
   const [pesoTesto, setPesoTesto] = useState(b.pesoKg != null ? String(b.pesoKg).replace('.', ',') : '')
-  const data = useRef<HTMLInputElement>(null)
-  const ora = useRef<HTMLInputElement>(null)
   const cambia = (p: Partial<Bozza>) => setB((x) => ({ ...x, ...p }))
   const spot = useMemo(tuttiGliSpot, [mappa])
   const recenti = useMemo(luoghiRecenti, [])
@@ -213,77 +196,12 @@ export function FormCattura({ stato, id }: { stato: StatoGruppo; id?: string }) 
         </section>
 
         {/* Specie */}
-        {!senza && <section class="colonna" style={{ gap: '8px' }}>
-          <Titolo testo="Specie" />
-          {haSpecie ? (
-            <div class="vetro riga" style={{ padding: '10px', background: 'var(--verde-tenue)', color: 'var(--su-verde-tenue)' }}>
-              {specie && urlFoto(specie) && <img src={urlFoto(specie)} alt="" style={{ width: '64px', height: '46px', objectFit: 'cover', borderRadius: '8px' }} />}
-              <div class="cresce">
-                <div style={{ fontWeight: 600, fontSize: '17px' }}>{specie?.nome ?? b.specieLibera}</div>
-                <div class="piccolo" style={{ fontStyle: specie ? 'italic' : 'normal' }}>{specie?.scientifico ?? (sconosciuta
-                  ? 'Aggiungi una foto: la vedrà il gruppo e servirà a riconoscerla per il catalogo'
-                  : 'Specie da schedare: la scheda arriverà nel catalogo')}</div>
-              </div>
-              <button class="bottone testo" style={{ width: 'auto' }} onClick={() => cambia({ specieId: null, specieLibera: null })}>Cambia</button>
-            </div>
-          ) : (
-            <>
-              <input class="campo" placeholder="Cerca nel catalogo o scrivi il nome" value={ricerca} onInput={(e) => setRicerca(e.currentTarget.value)} />
-              <div class="suggerimenti">
-                {suggerimenti.map((s: Specie) => (
-                  <button key={s.id} class="riga" style={{ display: 'flex' }} onClick={() => { cambia({ specieId: s.id, specieLibera: null }); setRicerca('') }}>
-                    {urlFoto(s) && <img src={urlFoto(s)} alt="" style={{ width: '56px', height: '40px', objectFit: 'cover', borderRadius: '6px' }} />}
-                    <div>
-                      <div style={{ fontWeight: 600 }}>{s.nome}</div>
-                      <div class="piccolo tenue" style={{ fontStyle: 'italic' }}>{s.scientifico}</div>
-                    </div>
-                  </button>
-                ))}
-                <button class="riga" style={{ display: 'flex' }} onClick={() => { cambia({ specieId: null, specieLibera: SPECIE_SCONOSCIUTA, fotoCondivisa: !!anteprima }); setRicerca('') }}>
-                  <span style={{ color: 'var(--verde)' }}><Icona nome="domanda" /></span>
-                  <div>
-                    <div>Non so la specie</div>
-                    <div class="piccolo tenue">Con una foto: la riconosciamo e la aggiungiamo al catalogo</div>
-                  </div>
-                </button>
-                {testoRicerca && !esatta && (
-                  <button class="riga" style={{ display: 'flex' }} onClick={() => { cambia({ specieId: null, specieLibera: testoRicerca[0].toUpperCase() + testoRicerca.slice(1) }); setRicerca('') }}>
-                    <span style={{ color: 'var(--verde)' }}><Icona nome="piu" /></span> Usa "{testoRicerca}" come specie da schedare
-                  </button>
-                )}
-              </div>
-            </>
-          )}
-        </section>}
+        {!senza && <SceltaSpecie b={b} cambia={cambia} specie={specie} haSpecie={haSpecie} sconosciuta={sconosciuta} anteprima={anteprima}
+          ricerca={ricerca} setRicerca={setRicerca} suggerimenti={suggerimenti} testoRicerca={testoRicerca} esatta={esatta} />}
 
-        {/* Numero */}
-        {!senza && <section class="riga">
-          <div class="cresce">
-            <Titolo testo="Numero" />
-            <div class="piccolo tenue">Quanti pesci di questa specie</div>
-          </div>
-          <div class="contatore" style={{ gap: '4px' }}>
-            <button aria-label="Uno in meno" disabled={b.numero <= 1} onClick={() => cambia({ numero: Math.max(1, b.numero - 1) })}>−</button>
-            <span style={{ minWidth: '56px' }}>{b.numero}</span>
-            <button aria-label="Uno in più" onClick={() => cambia({ numero: Math.min(999, b.numero + 1) })}>+</button>
-          </div>
-        </section>}
+        {!senza && <Numero numero={b.numero} cambia={cambia} />}
 
-        {/* Quando */}
-        <section class="colonna" style={{ gap: '8px' }}>
-          <Titolo testo="Quando" />
-          <div class="riga" style={{ gap: '8px' }}>
-            {/* Su iPhone il selettore si apre solo toccando il campo vero: è trasparente, sopra il bottone. */}
-            <label class="chip campo-sopra"><Icona nome="calendario" /> {formato.giorno(b.dataOra)} {new Date(b.dataOra).getFullYear()}
-              <input ref={data} type="date" aria-label="Data" value={perData(b.dataOra)} max={perData(Date.now())} onClick={apriSelettore}
-                onInput={(e) => { const v = Date.parse(`${e.currentTarget.value}T${perOra(b.dataOra)}`); if (!isNaN(v)) cambia({ dataOra: v }) }} />
-            </label>
-            <label class="chip campo-sopra"><Icona nome="orologio" /> {formato.ora(b.dataOra)}
-              <input ref={ora} type="time" aria-label="Ora" value={perOra(b.dataOra)} onClick={apriSelettore}
-                onInput={(e) => { const v = Date.parse(`${perData(b.dataOra)}T${e.currentTarget.value}`); if (!isNaN(v)) cambia({ dataOra: v }) }} />
-            </label>
-          </div>
-        </section>
+        <Quando b={b} cambia={cambia} />
 
         {/* Posizione */}
         <section class="colonna" style={{ gap: '8px' }}>
@@ -322,96 +240,15 @@ export function FormCattura({ stato, id }: { stato: StatoGruppo; id?: string }) 
           </div>
         </section>
 
-        {/* Luogo */}
-        <section class="colonna" style={{ gap: '8px' }}>
-          <label>
-            <span class="etichetta">Luogo (facoltativo)</span>
-            <input class="campo" placeholder="Es. Diga Barcola" autoCapitalize="words" value={b.luogo} onInput={(e) => cambia({ luogo: e.currentTarget.value })} />
-          </label>
-          {recenti.filter((l) => l !== b.luogo).length > 0 && (
-            <div class="riga" style={{ gap: '8px', flexWrap: 'wrap' }}>
-              {recenti.filter((l) => l !== b.luogo).map((l) => <button key={l} class="chip" onClick={() => cambia({ luogo: l })}>{l}</button>)}
-            </div>
-          )}
-        </section>
+        <Luogo b={b} cambia={cambia} recenti={recenti} />
 
-        {/* Foto */}
-        {!senza && <section class="colonna" style={{ gap: '8px' }}>
-          <Titolo testo={sconosciuta ? "Foto (obbligatoria)" : "Foto (facoltativa)"} />
-          {anteprima ? (
-            <div style={{ position: 'relative' }}>
-              <img src={anteprima} alt="Foto della cattura" style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', borderRadius: '12px', display: 'block' }} />
-              <button class="tondo" aria-label="Togli la foto" style={{ position: 'absolute', top: '8px', right: '8px', background: 'var(--verde-tenue)', color: 'var(--su-verde-tenue)', border: '0' }}
-                onClick={() => { setAnteprima(undefined); cambia({ foto: null, urlFotoAttuale: undefined, fotoCondivisa: false }) }}><Icona nome="cestino" /></button>
-            </div>
-          ) : (
-            <div class="riga" style={{ gap: '12px' }}>
-              <label class="chip cresce" style={{ justifyContent: 'center', height: '44px' }}><Icona nome="fotocamera" /> Scatta
-                <input type="file" accept="image/*" capture="environment" hidden onChange={(e) => scegliFoto(e.currentTarget.files?.[0])} /></label>
-              <label class="chip cresce" style={{ justifyContent: 'center', height: '44px' }}><Icona nome="galleria" /> Galleria
-                <input type="file" accept="image/*" hidden onChange={(e) => scegliFoto(e.currentTarget.files?.[0])} /></label>
-            </div>
-          )}
-          {erroreFoto && <span class="piccolo" style={{ color: 'var(--errore)' }}>Non riesco a leggere questa immagine.</span>}
-        </section>}
+        {!senza && <CampoFoto cambia={cambia} sconosciuta={sconosciuta} anteprima={anteprima} setAnteprima={setAnteprima}
+          scegliFoto={scegliFoto} erroreFoto={erroreFoto} />}
 
-        {/* Dettagli */}
-        <section class="colonna" style={{ gap: '12px' }}>
-          <Titolo testo="Dettagli (facoltativi)" />
-          {!senza && <label>
-            <span class="etichetta">Lunghezza del pesce più piccolo (cm)</span>
-            <input class="campo" type="number" inputMode="decimal" min="0" step="0.5" value={b.lunghezzaCm ?? ''}
-              onInput={(e) => { const v = parseFloat(e.currentTarget.value.replace(',', '.')); cambia({ lunghezzaCm: isNaN(v) || v <= 0 ? null : v }) }} />
-            {specie?.misuraMinimaCm && <span class="piccolo tenue" style={{ margin: '4px 4px 0', display: 'block' }}>Misura minima: {specie.misuraMinimaCm} cm</span>}
-          </label>}
-          {specie?.misuraMinimaCm && b.lunghezzaCm && b.lunghezzaCm < specie.misuraMinimaCm && (
-            <Avviso testo={`Sotto misura: per ${specie.nome.toLowerCase()} la minima è ${specie.misuraMinimaCm} cm. Va liberato subito.`} />
-          )}
-          {!senza && <label>
-            <span class="etichetta">{b.numero > 1 ? 'Peso totale (kg)' : 'Peso (kg)'}</span>
-            <input class="campo" type="text" inputMode="decimal" value={pesoTesto}
-              onInput={(e) => {
-                const t = e.currentTarget.value.replace(/[^0-9.,]/g, '').slice(0, 6)
-                setPesoTesto(t)
-                const v = parseFloat(t.replace(',', '.'))
-                cambia({ pesoKg: isNaN(v) || v <= 0 ? null : v })
-              }} />
-            {stima != null && <span class="piccolo tenue" style={{ margin: '4px 4px 0', display: 'block' }}>
-              {b.numero > 1 ? `Stima dalla misura: almeno ${testoPeso(stima * b.numero)} in tutto` : `Stima dalla misura: circa ${testoPeso(stima)}`}
-            </span>}
-          </label>}
-          {limite && <Avviso testo={limite} />}
-          <CampoConProposte etichetta="Tecnica" valore={b.tecnica} proposte={specie?.tecniche ?? TECNICHE_COMUNI} onCambia={(t) => cambia({ tecnica: t })} />
-          <CampoConProposte etichetta="Esca" valore={b.esca} proposte={specie?.esche ?? ESCHE_COMUNI} onCambia={(t) => cambia({ esca: t })} />
-          {!senza && <label class="interruttore" style={{ justifyContent: 'space-between' }}>
-            <div>
-              <div>Rilasciati</div>
-              <div class="piccolo tenue">Contano comunque in classifica</div>
-            </div>
-            <input type="checkbox" checked={b.rilasciati} onChange={(e) => cambia({ rilasciati: e.currentTarget.checked })} />
-          </label>}
-          {!senza && avvisoProtetta(specie, b.rilasciati) && <Avviso testo={avvisoProtetta(specie, b.rilasciati)!} />}
-          <label>
-            <span class="etichetta">Note</span>
-            <textarea class="campo" value={b.note} onInput={(e) => cambia({ note: e.currentTarget.value })} />
-          </label>
-        </section>
+        <Dettagli b={b} cambia={cambia} senza={senza} specie={specie} pesoTesto={pesoTesto} setPesoTesto={setPesoTesto}
+          stima={stima} limite={limite} />
 
-        {/* Condivisione */}
-        <section class="colonna" style={{ gap: '4px' }}>
-          <Titolo testo="Condivisione con il gruppo" />
-          <span class="piccolo tenue">{senza
-            ? "Al gruppo arrivano data, tecnica ed esca: conta nei tuoi giorni di pesca, non in classifica né in bacheca. Con la posizione condivisa anche il punto e il meteo. Luogo e note restano privati."
-            : "Al gruppo arrivano specie, numero, misura, peso, data, tecnica ed esca. Con la posizione condivisa anche il punto e il meteo. Luogo e note restano sempre privati. Tutto il resto ha comunque una copia privata sul server."}</span>
-          {!senza && <label class="interruttore" style={{ justifyContent: 'space-between' }}>
-            <div><div>Condividi foto</div>{sconosciuta ? <div class="piccolo tenue">Sempre condivisa per una specie sconosciuta</div> : !anteprima && <div class="piccolo tenue">Nessuna foto</div>}</div>
-            <input type="checkbox" disabled={!anteprima || sconosciuta} checked={(b.fotoCondivisa || sconosciuta) && !!anteprima} onChange={(e) => cambia({ fotoCondivisa: e.currentTarget.checked })} />
-          </label>}
-          <label class="interruttore" style={{ justifyContent: 'space-between' }}>
-            <div><div>Condividi posizione</div>{b.lat == null && <div class="piccolo tenue">Nessuna posizione</div>}</div>
-            <input type="checkbox" disabled={b.lat == null} checked={b.posizioneCondivisa && b.lat != null} onChange={(e) => cambia({ posizioneCondivisa: e.currentTarget.checked })} />
-          </label>
-        </section>
+        <Condivisione b={b} cambia={cambia} senza={senza} sconosciuta={sconosciuta} anteprima={anteprima} />
       </div>
 
       {/* Un solo tasto sospeso a pillola, alla stessa altezza della barra delle sezioni (come su Android). */}
@@ -432,22 +269,5 @@ export function FormCattura({ stato, id }: { stato: StatoGruppo; id?: string }) 
           }} />
       )}
     </main>
-  )
-}
-
-function CampoConProposte({ etichetta, valore, proposte, onCambia }: { etichetta: string; valore: string; proposte: string[]; onCambia: (v: string) => void }) {
-  return (
-    <div class="colonna" style={{ gap: '6px' }}>
-      <label>
-        <span class="etichetta">{etichetta}</span>
-        <input class="campo" value={valore} onInput={(e) => onCambia(e.currentTarget.value)} />
-      </label>
-      <div class="riga" style={{ gap: '8px', flexWrap: 'wrap' }}>
-        {proposte.map((p) => {
-          const scelta = valore.toLowerCase() === p.toLowerCase()
-          return <button key={p} class={`chip ${scelta ? 'scelto' : ''}`} onClick={() => onCambia(scelta ? '' : p)}>{p}</button>
-        })}
-      </div>
-    </div>
   )
 }

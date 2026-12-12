@@ -91,6 +91,7 @@ data class DaSchedareUi(
 class DaSchedareViewModel(
     private val gruppo: GruppoRepository,
     private val catalogo: CatalogoRepository,
+    private val classifica: it.hookgang.shared.gruppo.ClassificaRepository,
     private val copia: it.hookgang.shared.gruppo.CopiaGruppo,
 ) : ViewModel() {
     private val _ui = MutableStateFlow(DaSchedareUi())
@@ -115,13 +116,13 @@ class DaSchedareViewModel(
             val nel = gruppo.stato.value is StatoGruppo.NelGruppo
             _ui.update { it.copy(nelGruppo = nel, errore = null, caricamento = it.voci.isEmpty() && nel) }
             if (!nel) return@launch _ui.update { it.copy(caricamento = false, voci = emptyList()) }
-            if (!gruppo.curoIlCatalogo()) return@launch _ui.update { it.copy(caricamento = false, curatore = false, voci = emptyList()) }
+            if (!classifica.curoIlCatalogo()) return@launch _ui.update { it.copy(caricamento = false, curatore = false, voci = emptyList()) }
             _ui.update { it.copy(curatore = true) }
             try {
                 // Quelle che il catalogo ora riconosce si collegano subito alla scheda, per tutto il gruppo.
                 catalogo.caricaLocale()
-                val tutte = gruppo.daSchedare(copia.catture())
-                val collegate = catalogo.stato.value.catalogo?.let { gruppo.collegaDaSchedare(it, tutte) }.orEmpty()
+                val tutte = classifica.daSchedare(copia.catture())
+                val collegate = catalogo.stato.value.catalogo?.let { classifica.collegaDaSchedare(it, tutte) }.orEmpty()
                 val voci = DaSchedare.raggruppa(tutte.filter { it.uuid !in collegate })
                 _ui.update { it.copy(caricamento = false, voci = voci) }
             } catch (e: ErroreServer) {
@@ -177,7 +178,7 @@ class DaSchedareViewModel(
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as HookGangApplication
-                DaSchedareViewModel(app.gruppo, app.catalogo, app.copiaGruppo)
+                DaSchedareViewModel(app.gruppo, app.catalogo, app.classifica, app.copiaGruppo)
             }
         }
     }

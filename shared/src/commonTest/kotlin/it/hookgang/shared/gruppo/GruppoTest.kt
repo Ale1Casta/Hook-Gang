@@ -9,6 +9,7 @@ import io.ktor.http.headersOf
 import it.hookgang.shared.diario.Cattura
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -31,10 +32,15 @@ class GruppoTest {
         meteoJson = """{"vento":3}""", creata = 1, modificata = 2,
     )
 
+    /** La riga che va al server, come JSON. */
+    private fun riga(c: Cattura, utente: String, gruppo: String, fotoPath: String?) = righeJson.encodeToJsonElement(
+        CatturaInvio.serializer(), SincronizzazioneDiario.rigaServer(c, utente, gruppo, fotoPath),
+    ).jsonObject
+
     @Test
     fun senzaCondivisioneArrivaTuttoMaSegnatoComePrivato() {
         // Copia di sicurezza: sul server va tutto; cosa vede il gruppo lo decidono i due interruttori.
-        val r = GruppoRepository.rigaServer(cattura, "u", "g", fotoPath = "g/u/x.jpg")
+        val r = riga(cattura, "u", "g", fotoPath = "g/u/x.jpg")
         assertEquals("spicara-maena", r["specie_id"]!!.jsonPrimitive.content)
         assertEquals(3, r["rilasciati"]!!.jsonPrimitive.content.toInt())
         assertEquals(45.68, r["lat"]!!.jsonPrimitive.content.toDouble())
@@ -50,15 +56,17 @@ class GruppoTest {
     @Test
     fun laCatturaTornaUgualeDalServer() {
         val c = cattura.copy(id = 7, fotoCondivisa = true, posizioneCondivisa = true, precisioneM = 8f)
-        val riga = GruppoRepository.rigaServer(c, "u", "g", fotoPath = "g/u/x.jpg")
-        val tornata = GruppoRepository.catturaDaServer(riga, id = 7, fotoPath = "/foto/a.jpg")!!
+        val riga = riga(c, "u", "g", fotoPath = "g/u/x.jpg")
+        val tornata = SincronizzazioneDiario.catturaDaServer(
+            righeJson.decodeFromJsonElement(CatturaVisibile.serializer(), riga), id = 7, fotoPath = "/foto/a.jpg",
+        )!!
         assertEquals(c.copy(inviata = c.modificata), tornata)
     }
 
     @Test
     fun uscitaSenzaCattureArrivaConNumeroZeroESenzaSpecie() {
         val vuota = cattura.copy(specieId = null, numero = 0, rilasciati = true, posizioneCondivisa = true)
-        val r = GruppoRepository.rigaServer(vuota, "u", "g", fotoPath = null)
+        val r = riga(vuota, "u", "g", fotoPath = null)
         assertEquals(0, r["numero"]!!.jsonPrimitive.content.toInt())
         assertEquals(0, r["rilasciati"]!!.jsonPrimitive.content.toInt())
         assertEquals(JsonNull, r["specie_id"]); assertEquals(JsonNull, r["specie_libera"])
@@ -67,10 +75,44 @@ class GruppoTest {
 
     @Test
     fun conPosizioneCondivisaArrivanoCoordinateEMeteo() {
-        val r = GruppoRepository.rigaServer(cattura.copy(posizioneCondivisa = true), "u", "g", fotoPath = "g/u/x.jpg")
+        val r = riga(cattura.copy(posizioneCondivisa = true), "u", "g", fotoPath = "g/u/x.jpg")
         assertEquals(45.68, r["lat"]!!.jsonPrimitive.content.toDouble())
         assertEquals("""{"vento":3}""", r["meteo"].toString())
         assertEquals("false", r["foto_condivisa"]!!.jsonPrimitive.content) // foto caricata ma non condivisa
+    }
+
+    @Test
+    fun laRigaDelServerSiLeggeConITipiGiusti() {
+        // Come la manda PostgREST: date con fuso e microsecondi, numeri, meteo come oggetto.
+        val testo = """{"id":"a","profilo_id":"p","gruppo_id":"g","specie_id":null,"specie_libera":"Boh","numero":2,
+            "rilasciati":0,"lunghezza_cm":34.5,"peso_kg":null,"data_ora":"2026-12-01T10:15:30.123456+00:00",
+            "creata":"2026-12-01T10:16:00+00:00","modificata":"2026-12-01T10:16:00+00:00","foto_path":"g/p/a.jpg",
+            "foto_condivisa":true,"lat":45.6,"lon":13.7,"posizione_condivisa":false,"meteo":{"vento":3},
+            "tecnica":"Spinning","esca":null,"luogo":null,"arrivata":"2026-12-01T10:16:01.5+00:00",
+            "aggiornata":"2026-12-02T08:00:00+00:00","colonna_nuova":1}"""
+        val riga = righeJson.decodeFromString(CatturaVisibile.serializer(), testo)
+        val c = riga.perIlGruppo()
+        assertEquals(2, c.numero)
+        assertEquals(34.5, c.lunghezzaCm)
+        assertEquals("g/p/a.jpg", c.fotoPath)
+        assertNull(c.lat, "posizione non condivisa")
+        assertNull(c.meteoJson)
+        assertEquals(millisDa("2026-12-01T10:15:30.123Z"), c.dataOra)
+        assertEquals(millisDa("2026-12-01T10:16:01.500Z"), c.arrivata)
+        assertEquals(millisDa("2026-12-02T08:00:00Z"), c.aggiornata)
+
+        // La propria, nel diario: tutto, e il meteo anche senza posizione condivisa.
+        val mia = SincronizzazioneDiario.catturaDaServer(riga, id = 3, fotoPath = "/foto/a.jpg")!!
+        assertEquals("Boh", mia.specieLibera)
+        assertEquals(45.6, mia.lat)
+        assertEquals("""{"vento":3}""", mia.meteoJson)
+        assertTrue(mia.fotoCondivisa)
+
+        // Server senza novita.sql e numero mancante: come prima, arrivata = creata e un pesce.
+        val vecchia = righeJson.decodeFromString(CatturaVisibile.serializer(), """{"id":"b","creata":"2026-01-01T00:00:00Z","numero":null}""").perIlGruppo()
+        assertEquals(1, vecchia.numero)
+        assertEquals(vecchia.creata, vecchia.arrivata)
+        assertEquals(0L, vecchia.aggiornata)
     }
 
     @Test

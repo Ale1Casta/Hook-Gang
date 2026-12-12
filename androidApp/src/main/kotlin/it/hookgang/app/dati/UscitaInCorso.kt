@@ -2,7 +2,7 @@ package it.hookgang.app.dati
 
 import android.content.Context
 import androidx.core.content.edit
-import it.hookgang.shared.gruppo.GruppoRepository
+import it.hookgang.shared.gruppo.UsciteRepository
 import it.hookgang.shared.gruppo.UscitaServer
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -33,7 +33,10 @@ data class Uscita(
  * e cambiando telefono; qui ce n'è una copia per quando manca la rete.
  * Qui passa anche l'avviso "Nuovo record personale" da mostrare tornando al diario.
  */
-class UscitaInCorso(context: Context, private val gruppo: GruppoRepository) {
+class UscitaInCorso(
+    context: Context,
+    private val server: UsciteRepository,
+) {
     private val prefs = context.getSharedPreferences("uscite", Context.MODE_PRIVATE)
     private val blocco = Mutex()
 
@@ -96,10 +99,10 @@ class UscitaInCorso(context: Context, private val gruppo: GruppoRepository) {
     /** Unisce le uscite del server e quelle di qui (vince la modifica più recente) e manda quelle nuove. */
     suspend fun sincronizza() = blocco.withLock {
         runCatching {
-            val server = gruppo.uscite()
+            val sulServer = server.uscite()
             synchronized(this) {
                 val qui = _uscite.value.associateBy { it.id }.toMutableMap()
-                server.forEach { s ->
+                sulServer.forEach { s ->
                     val locale = qui[s.id]
                     if (locale == null || (!locale.daInviare && s.modificata >= locale.modificata) || s.modificata > locale.modificata) {
                         qui[s.id] = Uscita(
@@ -111,7 +114,7 @@ class UscitaInCorso(context: Context, private val gruppo: GruppoRepository) {
                 scrivi(qui.values.toList())
             }
             val daMandare = _uscite.value.filter { it.daInviare }
-            gruppo.inviaUscite(daMandare.map { UscitaServer(it.id, it.inizio, it.fine, it.luogo, it.lat, it.lon, it.tecnica, it.esca, it.modificata) })
+            server.inviaUscite(daMandare.map { UscitaServer(it.id, it.inizio, it.fine, it.luogo, it.lat, it.lon, it.tecnica, it.esca, it.modificata) })
             synchronized(this) {
                 val inviate = daMandare.associate { it.id to it.modificata }
                 scrivi(_uscite.value.map { if (inviate[it.id] == it.modificata) it.copy(daInviare = false) else it })

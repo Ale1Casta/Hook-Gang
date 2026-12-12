@@ -56,6 +56,8 @@ class GruppoViewModel(
     private val catalogo: CatalogoRepository,
     val commenti: it.hookgang.app.dati.StatoCommenti,
     private val copia: CopiaGruppo,
+    private val sincronizzazione: it.hookgang.shared.gruppo.SincronizzazioneDiario,
+    private val classificaServer: it.hookgang.shared.gruppo.ClassificaRepository,
 ) : ViewModel() {
 
     val stato: StateFlow<StatoGruppo> = gruppo.stato
@@ -158,8 +160,8 @@ class GruppoViewModel(
         caricamento = viewModelScope.launch {
             _classifica.update { it.copy(caricamento = true, errore = null) }
             try {
-                runCatching { gruppo.sincronizza() }
-                val membri = async { gruppo.classifica(Periodo.Sempre) }
+                runCatching { sincronizzazione.sincronizza() }
+                val membri = async { classificaServer.classifica(Periodo.Sempre) }
                 val catture = async { copia.sincronizza() }
                 launch { commenti.aggiorna() }
                 val m = membri.await()
@@ -194,7 +196,7 @@ class GruppoViewModel(
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as HookGangApplication
-                GruppoViewModel(app.gruppo, app.catalogo, app.commenti, app.copiaGruppo)
+                GruppoViewModel(app.gruppo, app.catalogo, app.commenti, app.copiaGruppo, app.sincronizzazione, app.classifica)
             }
         }
     }

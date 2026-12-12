@@ -31,10 +31,10 @@ fun FotoCatturaGruppo(
 ) {
     if (c.fotoPath == null) return
     val contesto = LocalContext.current
-    val gruppo = (contesto.applicationContext as HookGangApplication).gruppo
+    val classifica = (contesto.applicationContext as HookGangApplication).classifica
     val chiave = "${c.fotoPath}#${c.aggiornata}"
-    var url by remember(chiave) { mutableStateOf(gruppo.linkInMemoria(c)) }
-    LaunchedEffect(chiave) { if (url == null) url = gruppo.linkFoto(c) }
+    var url by remember(chiave) { mutableStateOf(classifica.linkInMemoria(c)) }
+    LaunchedEffect(chiave) { if (url == null) url = classifica.linkFoto(c) }
     val richiesta = remember(url, chiave, software) {
         url?.let {
             ImageRequest.Builder(contesto).data(it).apply {

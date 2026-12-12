@@ -16,7 +16,7 @@ import kotlin.time.ExperimentalTime
  */
 @OptIn(ExperimentalTime::class)
 class CopiaInterazioni(
-    private val gruppo: GruppoRepository,
+    private val social: SocialRepository,
     private val archivio: ArchivioCopie,
     private val scope: CoroutineScope,
     private val adesso: () -> Long = { Clock.System.now().toEpochMilliseconds() },
@@ -59,6 +59,7 @@ class CopiaInterazioni(
     }
 
     private fun chi(): Pair<String, String>? {
+        val gruppo = social.gruppo
         val utente = gruppo.server.sessione.value?.utenteId ?: return null
         val g = (gruppo.stato.value as? StatoGruppo.NelGruppo)?.gruppo?.id ?: return null
         return utente to g
@@ -106,14 +107,14 @@ class CopiaInterazioni(
         fun dal(t: Long?) = if (tutto) null else t?.let { it - CopiaGruppo.MARGINE_MS }
         // Cancellazioni: servono solo se non si sta rileggendo tutto (o se si deve scoprire se il server le ha).
         val tolte = if (tutto && !serverConNovita) emptyList() else try {
-            gruppo.cancellate(g, c.cursoreCancellate?.let { it - CopiaGruppo.MARGINE_MS }, soloCatture = false)
+            social.gruppo.cancellate(g, c.cursoreCancellate?.let { it - CopiaGruppo.MARGINE_MS }, soloCatture = false)
         } catch (e: ErroreServer) {
             if (!e.mancaSulServer) throw e
             serverConNovita = false
             emptyList()
         }
-        val reazioni = gruppo.reazioniDal(dal(c.cursoreReazioni))
-        val commenti = gruppo.commentiDal(dal(c.cursoreCommenti))
+        val reazioni = social.reazioniDal(dal(c.cursoreReazioni))
+        val commenti = social.commentiDal(dal(c.cursoreCommenti))
 
         val r = c.reazioni.mapValues { it.value.toMutableMap() }.toMutableMap()
         val k = c.commenti.mapValues { it.value.toMutableMap() }.toMutableMap()

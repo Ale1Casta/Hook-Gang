@@ -17,7 +17,11 @@ import it.hookgang.shared.meteo.MeteoRepository
 import it.hookgang.shared.meteo.OpenMeteoClient
 import it.hookgang.shared.meteo.RicercaLuoghi
 import it.hookgang.shared.indice.PesiRepository
+import it.hookgang.shared.gruppo.ClassificaRepository
 import it.hookgang.shared.gruppo.GruppoRepository
+import it.hookgang.shared.gruppo.SincronizzazioneDiario
+import it.hookgang.shared.gruppo.SocialRepository
+import it.hookgang.shared.gruppo.UsciteRepository
 import it.hookgang.shared.gruppo.StatoGruppo
 import it.hookgang.shared.gruppo.Supabase
 import kotlinx.coroutines.Dispatchers
@@ -58,7 +62,17 @@ class HookGangApplication : Application() {
         private set
     lateinit var posizione: PosizioneTelefono
         private set
+    /** Accesso, profilo e gruppo. */
     lateinit var gruppo: GruppoRepository
+        private set
+    /** Copia di sicurezza del diario sul server. */
+    lateinit var sincronizzazione: SincronizzazioneDiario
+        private set
+    /** Classifica, catture del gruppo e loro foto, specie da schedare. */
+    lateinit var classifica: ClassificaRepository
+        private set
+    /** Reazioni e commenti. */
+    lateinit var social: SocialRepository
         private set
     /** Le catture del gruppo, con una copia sul telefono e il pallino blu delle catture nuove. */
     lateinit var copiaGruppo: it.hookgang.shared.gruppo.CopiaGruppo
@@ -96,6 +110,11 @@ class HookGangApplication : Application() {
         posizione = PosizioneTelefono(this)
         gruppo = GruppoRepository(
             server = Supabase(BuildConfig.SUPABASE_URL, BuildConfig.SUPABASE_KEY, ArchivioSessioneAndroid(this)),
+            // Gruppo nuovo: tutte le catture del diario vanno mandate lì.
+            dopoNuovoGruppo = { db.catture().reimpostaInvii() },
+        )
+        sincronizzazione = SincronizzazioneDiario(
+            gruppo,
             catture = db.catture(),
             eliminazioni = db.eliminazioni(),
             leggiFoto = { percorso ->
@@ -105,11 +124,13 @@ class HookGangApplication : Application() {
             salvaFoto = foto::salva,
             eliminaFotoLocale = foto::elimina,
         )
+        classifica = ClassificaRepository(gruppo)
+        social = SocialRepository(gruppo)
 
         val copie = it.hookgang.app.dati.ArchivioCopieAndroid(this)
-        copiaGruppo = it.hookgang.shared.gruppo.CopiaGruppo(gruppo, copie, scopeApp)
+        copiaGruppo = it.hookgang.shared.gruppo.CopiaGruppo(classifica, copie, scopeApp)
         commenti = it.hookgang.app.dati.StatoCommenti(
-            this, gruppo, it.hookgang.shared.gruppo.CopiaInterazioni(gruppo, copie, scopeApp), scopeApp,
+            this, gruppo, it.hookgang.shared.gruppo.CopiaInterazioni(social, copie, scopeApp), scopeApp,
         )
         // Fuori dall'account: via le copie del gruppo da memoria e telefono. Entrati in un gruppo: si mostra
         // subito la copia salvata (anche senza rete), poi si chiedono le novità.
@@ -124,7 +145,7 @@ class HookGangApplication : Application() {
                 }
             }
             .launchIn(scopeApp)
-        uscita = it.hookgang.app.dati.UscitaInCorso(this, gruppo)
+        uscita = it.hookgang.app.dati.UscitaInCorso(this, UsciteRepository(gruppo))
 
         // All'avvio: catalogo aggiornato da GitHub e meteo per le catture rimaste senza.
         scopeApp.launch { catalogo.aggiorna() }
@@ -165,7 +186,7 @@ class HookGangApplication : Application() {
     }
 
     fun inviaAlGruppo() {
-        scopeApp.launch { runCatching { gruppo.sincronizza() } }
+        scopeApp.launch { runCatching { sincronizzazione.sincronizza() } }
     }
 
     /** Scarica in background il meteo delle catture che non lo hanno ancora. */
