@@ -20,6 +20,7 @@ import it.hookgang.shared.gruppo.CatturaGruppo
  * La foto condivisa di una cattura del gruppo. Il link si chiede al server solo quando la foto si
  * mostra (insieme alle altre che compaiono nello stesso momento) e vale 50 minuti; finché non c'è
  * resta lo sfondo di [modifier]. [software]: per le immagini da salvare o condividere come foto.
+ * [onCaricata]: appena arrivata, con le sue dimensioni.
  */
 @Composable
 fun FotoCatturaGruppo(
@@ -28,6 +29,7 @@ fun FotoCatturaGruppo(
     modifier: Modifier = Modifier,
     contentScale: ContentScale = ContentScale.Crop,
     software: Boolean = false,
+    onCaricata: ((androidx.compose.ui.geometry.Size) -> Unit)? = null,
 ) {
     if (c.fotoPath == null) return
     val contesto = LocalContext.current
@@ -46,7 +48,10 @@ fun FotoCatturaGruppo(
         }
     }
     if (richiesta != null) {
-        AsyncImage(model = richiesta, contentDescription = contentDescription, contentScale = contentScale, modifier = modifier)
+        AsyncImage(
+            model = richiesta, contentDescription = contentDescription, contentScale = contentScale, modifier = modifier,
+            onSuccess = { onCaricata?.invoke(it.painter.intrinsicSize) },
+        )
     } else {
         Box(modifier)
     }

@@ -234,6 +234,11 @@ button.vetro, a.vetro { cursor: pointer; text-align: left; width: 100%; text-dec
 .numero-grande { font-size: 24px; font-weight: 700; }
 .io { background: var(--verde-tenue); color: var(--su-verde-tenue); }
 .foto-cattura { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; border-radius: 23px 23px 0 0; background: var(--vetro-pieno); }
+.apri-foto { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+/* Foto di una cattura a tutto schermo, con lo zoom (VisoreFoto) */
+.visore { position: fixed; inset: 0; z-index: 40; background: #000; touch-action: none; overflow: hidden; overscroll-behavior: contain; user-select: none; -webkit-user-select: none; }
+.visore img { width: 100%; height: 100%; object-fit: contain; display: block; transform-origin: center; -webkit-user-drag: none; pointer-events: none; }
+.visore .chiudi { position: absolute; top: calc(env(safe-area-inset-top) + 12px); right: 16px; color: #fff; background: rgba(0,0,0,.45); border-color: rgba(255,255,255,.2); }
 
 .dialogo-fondo { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: grid; place-items: center; padding: 24px; z-index: 20; }
 .dialogo { background: var(--vetro-pieno); border-radius: 28px; padding: 24px; width: 100%; max-width: 380px; }

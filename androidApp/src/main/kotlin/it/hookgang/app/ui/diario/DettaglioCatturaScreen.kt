@@ -46,6 +46,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import it.hookgang.app.ui.Formati
+import it.hookgang.app.ui.VisoreFoto
+import androidx.compose.foundation.clickable
 import it.hookgang.app.ui.catalogo.Etichetta
 import it.hookgang.app.ui.meteo.nomeVento
 import it.hookgang.shared.diario.Peso
@@ -95,12 +97,25 @@ fun DettaglioCatturaScreen(
                 .padding(bottom = 24.dp + spazioBarra()),
         ) {
             c.fotoPath?.let {
+                var fotoIntera by remember { mutableStateOf(false) }
                 AsyncImage(
                     model = File(it),
                     contentDescription = "Foto della cattura",
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxWidth().aspectRatio(4f / 3f),
+                    modifier = Modifier.fillMaxWidth().aspectRatio(4f / 3f)
+                        .clickable(onClickLabel = "Ingrandisci la foto") { fotoIntera = true },
                 )
+                if (fotoIntera) {
+                    VisoreFoto(onChiudi = { fotoIntera = false }) { modifier, caricata ->
+                        AsyncImage(
+                            model = File(it),
+                            contentDescription = "Foto della cattura",
+                            contentScale = ContentScale.Fit,
+                            modifier = modifier,
+                            onSuccess = { s -> caricata(s.painter.intrinsicSize) },
+                        )
+                    }
+                }
             }
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

@@ -62,6 +62,8 @@ nel catalogo si scrive a mano, oppure si sceglie **"Non so la specie"** con una 
 - Tre viste: **Catture** per giorno, **Per specie** con i record personali di ognuna, **Condizioni** (quanti pesci
   per uscita con ogni mare, vento, luna e ora del giorno, uscite a vuoto comprese).
 - Un **pallino rosso** sulle proprie catture che hanno commenti o reazioni nuove.
+- Toccando la **foto** di una cattura (anche di quelle del gruppo) si apre a tutto schermo, intera: si
+  **ingrandisce** con due dita o con un doppio tocco e si sposta col dito (sul computer anche con la rotellina).
 - **Esportazione in CSV** per Excel o Fogli Google.
 
 **Catalogo** — due sezioni:

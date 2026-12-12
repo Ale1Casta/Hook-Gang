@@ -1,5 +1,9 @@
 package it.hookgang.app.ui.gruppo
 
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import it.hookgang.app.ui.tema.spazioBarra
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -68,10 +72,17 @@ fun DettaglioCatturaGruppoScreen(
             return@Column
         }
         Column(Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(bottom = 24.dp + spazioBarra())) {
+            var fotoIntera by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
             FotoCatturaGruppo(
                 c, "Foto della cattura",
-                Modifier.fillMaxWidth().aspectRatio(4f / 3f).background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                Modifier.fillMaxWidth().aspectRatio(4f / 3f).background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                    .clickable(onClickLabel = "Ingrandisci la foto") { fotoIntera = true },
             )
+            if (fotoIntera) {
+                it.hookgang.app.ui.VisoreFoto(onChiudi = { fotoIntera = false }) { modifier, caricata ->
+                    FotoCatturaGruppo(c, "Foto della cattura", modifier, ContentScale.Fit, onCaricata = caricata)
+                }
+            }
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {

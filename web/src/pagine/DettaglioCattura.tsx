@@ -9,6 +9,7 @@ import { Etichetta } from './Catalogo'
 import { Avviso, FotoCattura, Giro, Icona, formato } from '../ui'
 import { pesoScritto, stimaTesto } from '../dati/peso'
 import { Commenti } from './Commenti'
+import { VisoreFoto } from './VisoreFoto'
 
 /** Una cattura del gruppo, con tutto quello che l'autore ha scelto di condividere. */
 /** [diario]: aperta dal proprio diario, con il layout di DettaglioCatturaScreen; altrimenti come DettaglioCatturaGruppoScreen. */
@@ -28,6 +29,7 @@ export function DettaglioCattura({ stato, id, diario = false }: { stato: StatoGr
   useEffect(() => { if (c) segnaCattureViste([c.id]) }, [c?.id])
 
   const [conferma, setConferma] = useState(false)
+  const [fotoIntera, setFotoIntera] = useState(false)
   const mia = !!c && stato.tipo === 'nelGruppo' && c.profiloId === stato.io
   const privati = c && mia ? privatiDi(c.id) : {}
   const elimina = async () => {
@@ -63,7 +65,11 @@ export function DettaglioCattura({ stato, id, diario = false }: { stato: StatoGr
       {c && (
         <div class="colonna">
           <div class="vetro" style={{ overflow: 'hidden' }}>
-            {c.fotoPath && <FotoCattura c={c} class="foto-cattura" alt="Foto della cattura" />}
+            {c.fotoPath && (
+              <button class="apri-foto" aria-label="Ingrandisci la foto" onClick={() => setFotoIntera(true)}>
+                <FotoCattura c={c} class="foto-cattura" alt="Foto della cattura" />
+              </button>
+            )}
             <div class="scheda colonna" style={{ gap: '6px' }}>
               <div class="riga">
                 <div class="cresce">
@@ -125,6 +131,7 @@ export function DettaglioCattura({ stato, id, diario = false }: { stato: StatoGr
           {!vuota && stato.tipo === 'nelGruppo' && <Commenti catturaId={c.id} io={stato.io} autore={c.profiloId} />}
         </div>
       )}
+      {fotoIntera && c?.fotoPath && <VisoreFoto c={c} onChiudi={() => setFotoIntera(false)} />}
       {conferma && c && (
         <div class="dialogo-fondo" onClick={() => setConferma(false)}>
           <div class="dialogo colonna" onClick={(e) => e.stopPropagation()}>
