@@ -1,13 +1,15 @@
 // Reazioni e commenti alle catture del gruppo (tabelle "reazioni" e "commenti", supabase/commenti.sql),
 // e il pallino delle novità (commenti degli altri, reazioni degli altri alle proprie catture):
-// quali si sono già viste lo ricorda il telefono. Finché l'app è aperta si ricontrolla ogni 30 secondi.
+// quali si sono già viste lo ricorda il telefono, e il server per gli altri dispositivi (letture.ts).
+// Finché l'app è aperta si ricontrolla ogni 30 secondi.
 //
 // Come per le catture (copiaGruppo.ts) il telefono ne tiene una copia e al server chiede solo quelle
 // nuove e quelle cancellate dall'ultimo controllo (supabase/novita.sql).
 
 import { useEffect, useState } from 'preact/hooks'
 import { leggiCopia, scriviCopia } from './archivio'
-import { MARGINE_MS, TROPPO_VECCHIA_MS, mancaSulServer, tutteLePagine } from './copiaGruppo'
+import { MARGINE_MS, TROPPO_VECCHIA_MS, mancaSulServer, ricalcolaNuove, tutteLePagine } from './copiaGruppo'
+import { aggiornaLetture, apertaAltrove, dimenticaLetture, segnaApertaSulServer } from './letture'
 import { supabase } from './supabase'
 
 export const REAZIONI = ['🔥', '👏', '😍', '😂', '😮', '🎣'] as const
@@ -210,13 +212,13 @@ function leggiVisti(): Visti {
 }
 
 /**
- * Le catture con novità dall'ultima volta che le si è aperte: commenti degli altri (su qualsiasi
- * cattura) e reazioni degli altri (solo sulle proprie catture).
+ * Le catture con novità dall'ultima volta che le si è aperte (qui o su un altro dispositivo): commenti
+ * degli altri (su qualsiasi cattura) e reazioni degli altri (solo sulle proprie catture).
  */
 export function conNovita(i: Interazioni, io: string): Set<string> {
   const v = leggiVisti()
   const nuove = new Set<string>()
-  const visto = (id: string) => Math.max(v.base, v.visti[id] ?? 0)
+  const visto = (id: string) => Math.max(v.base, v.visti[id] ?? 0, apertaAltrove(io, id))
   i.commenti.forEach((l, id) => {
     if (l.some((c) => c.profiloId !== io && c.creato > visto(id))) nuove.add(id)
   })
@@ -229,7 +231,7 @@ export function conNovita(i: Interazioni, io: string): Set<string> {
 /** Da quando i commenti di questa cattura contano come nuovi. */
 export function vistoIl(catturaId: string): number {
   const v = leggiVisti()
-  return Math.max(v.base, v.visti[catturaId] ?? 0)
+  return Math.max(v.base, v.visti[catturaId] ?? 0, attivo ? apertaAltrove(attivo.utente, catturaId) : 0)
 }
 
 /** Le reazioni di una cattura: chi → emoji. */
@@ -239,11 +241,22 @@ export async function reazioniDi(catturaId: string): Promise<Map<string, string>
   return new Map((data ?? []).map((x) => [x.profilo_id, x.emoji]))
 }
 
-/** Aperta la cattura: le sue novità non sono più nuove. */
-export function segnaVisti(catturaId: string) {
+/**
+ * Aperta la cattura: le sue novità non sono più nuove, anche sugli altri dispositivi.
+ * [letti]: i commenti appena letti dal server, che le interazioni in memoria potrebbero non avere ancora.
+ */
+export function segnaVisti(catturaId: string, letti: { profiloId: string; creato: number }[] = []) {
   const v = leggiVisti()
   v.visti[catturaId] = Date.now()
   localStorage.setItem(CHIAVE, JSON.stringify(v))
+  if (attivo) {
+    const io = attivo.utente
+    const tempi = [
+      ...letti, ...(ultime?.commenti.get(catturaId) ?? []),
+    ].filter((c) => c.profiloId !== io).map((c) => c.creato)
+    ;(ultime?.quandoReazioni.get(catturaId) ?? []).forEach((r) => { if (r.profiloId !== io) tempi.push(r.creata) })
+    segnaApertaSulServer(io, catturaId, Math.max(0, ...tempi))
+  }
   avvisa()
 }
 
@@ -258,18 +271,28 @@ let attivo: { utente: string; gruppo: string } | null = null
 export const seguiInterazioni = (utente: string, gruppo: string) => { attivo = { utente, gruppo } }
 
 /**
- * Chiede al server le reazioni e i commenti nuovi. Un giro alla volta: se ce n'è già uno si aspetta
- * che finisca e se ne fa un altro (per esempio subito dopo aver messo una reazione).
+ * Chiede al server le reazioni e i commenti nuovi, e le catture viste sugli altri dispositivi. Un giro
+ * alla volta: se ce n'è già uno si aspetta che finisca e se ne fa un altro (per esempio subito dopo
+ * aver messo una reazione).
  */
 let inCorso: Promise<void> | null = null
 export function aggiornaInterazioni(): Promise<void> {
   if (!attivo) return Promise.resolve()
   if (inCorso) return inCorso.then(aggiornaInterazioni)
   const { utente, gruppo } = attivo
-  inCorso = allineaInterazioni(utente, gruppo)
-    .then((c) => { ultime = interazioniDa(c); avvisa() })
-    // Niente rete o commenti.sql non eseguito: si riprova al prossimo giro.
-    .catch(() => {})
+  const letture = aggiornaLetture(utente).then((cambiate) => {
+    if (!cambiate) return
+    ricalcolaNuove()
+    avvisa()
+  })
+  inCorso = Promise.all([
+    allineaInterazioni(utente, gruppo)
+      .then((c) => { ultime = interazioniDa(c); avvisa() })
+      // Niente rete o commenti.sql non eseguito: si riprova al prossimo giro.
+      .catch(() => {}),
+    letture,
+  ])
+    .then(() => {})
     .finally(() => { inCorso = null })
   return inCorso
 }
@@ -279,6 +302,7 @@ export function dimenticaInterazioni() {
   attivo = null
   copia = null
   ultime = null
+  dimenticaLetture()
   avvisa()
 }
 

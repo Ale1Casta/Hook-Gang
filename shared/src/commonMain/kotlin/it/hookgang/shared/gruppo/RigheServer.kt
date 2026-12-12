@@ -211,6 +211,30 @@ internal data class CommentoServer(
 @Serializable
 internal data class NuovoCommento(@SerialName("cattura_id") val catturaId: String, val testo: String)
 
+// ---------------------------------------------------------------------------------- catture già viste
+
+/** Una cattura vista (supabase/letture.sql); [aperta] null se è stata solo vista, mai aperta. */
+@Serializable
+internal data class LetturaServer(
+    @SerialName("cattura_id") val catturaId: String = "",
+    @Serializable(with = IstanteMs::class) val aperta: Long? = null,
+    @Serializable(with = IstanteMs::class) val aggiornata: Long = 0,
+)
+
+@Serializable
+internal data class LetturaVista(
+    @SerialName("profilo_id") val profiloId: String,
+    @SerialName("cattura_id") val catturaId: String,
+)
+
+/** L'ora la rimette il server: qui basta che ci sia. */
+@Serializable
+internal data class LetturaAperta(
+    @SerialName("profilo_id") val profiloId: String,
+    @SerialName("cattura_id") val catturaId: String,
+    val aperta: String,
+)
+
 // ---------------------------------------------------------------------------------- storage
 
 @Serializable
@@ -251,11 +275,16 @@ internal suspend fun <T> Supabase.leggiTutte(percorso: String, tipo: KSerializer
     }
 }
 
-/** Inserisce le righe nella [tabella], o le aggiorna se ci sono già (stessa [conflitto]). */
-internal suspend fun <T> Supabase.salvaRighe(tabella: String, righe: List<T>, tipo: KSerializer<T>, conflitto: String = "id") {
+/**
+ * Inserisce le righe nella [tabella], o le aggiorna se ci sono già (stessa [conflitto]); con
+ * [lasciaLeVecchie] quelle che ci sono già restano come sono.
+ */
+internal suspend fun <T> Supabase.salvaRighe(
+    tabella: String, righe: List<T>, tipo: KSerializer<T>, conflitto: String = "id", lasciaLeVecchie: Boolean = false,
+) {
     if (righe.isEmpty()) return
     val r = chiama(HttpMethod.Post, "/rest/v1/$tabella?on_conflict=$conflitto") {
-        header("Prefer", "resolution=merge-duplicates,return=minimal")
+        header("Prefer", "resolution=${if (lasciaLeVecchie) "ignore" else "merge"}-duplicates,return=minimal")
         corpo(righeJson.encodeToJsonElement(ListSerializer(tipo), righe))
     }
     controlla(r)

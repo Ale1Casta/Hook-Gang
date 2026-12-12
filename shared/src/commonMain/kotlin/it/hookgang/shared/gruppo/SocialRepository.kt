@@ -77,4 +77,24 @@ class SocialRepository(val gruppo: GruppoRepository) {
             CommentoServer.serializer(),
         ).filter { it.id.isNotEmpty() && it.catturaId.isNotEmpty() && it.profiloId.isNotEmpty() }
             .map { RigaCommento(it.id, it.catturaId, it.profiloId, it.creato, it.mia) }
+
+    // ------------------------------------------------------------------ catture già viste (per LettureCondivise)
+
+    /** Le proprie catture viste (supabase/letture.sql) cambiate da [dal] in poi. */
+    internal suspend fun lettureDal(io: String, dal: Long?): List<LetturaServer> =
+        server.leggiTutte(
+            "/rest/v1/letture?select=cattura_id,aperta,aggiornata&profilo_id=eq.$io" +
+                dal?.let { "&aggiornata=gte.${iso(it)}" }.orEmpty() + "&order=aggiornata.asc,cattura_id.asc",
+            LetturaServer.serializer(),
+        ).filter { it.catturaId.isNotEmpty() }
+
+    /** Catture viste: righe nuove, quelle che ci sono già restano come sono. */
+    internal suspend fun segnaViste(io: String, ids: Collection<String>) {
+        server.salvaRighe("letture", ids.map { LetturaVista(io, it) }, LetturaVista.serializer(), "profilo_id,cattura_id", lasciaLeVecchie = true)
+    }
+
+    /** Cattura aperta adesso (l'ora la mette il server). */
+    internal suspend fun segnaAperta(io: String, catturaId: String, ora: Long) {
+        server.salvaRighe("letture", listOf(LetturaAperta(io, catturaId, iso(ora))), LetturaAperta.serializer(), "profilo_id,cattura_id")
+    }
 }

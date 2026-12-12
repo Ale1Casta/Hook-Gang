@@ -6,13 +6,15 @@
 // non ha ancora novita.sql, si scarica tutto come prima.
 //
 // Qui si decide anche il pallino blu delle catture nuove degli altri: nuova = arrivata al server dopo
-// l'ultima volta che si sono guardate le catture, e non ancora vista.
+// l'ultima volta che si sono guardate le catture, e non ancora vista (qui o su un altro dispositivo,
+// letture.ts).
 
 import { useEffect, useState } from 'preact/hooks'
 import { leggiCopia, scriviCopia, svuotaCopie } from './archivio'
 import {
   COLONNE_CATTURA, COLONNE_NOVITA, linkAvatar, rigaCattura, type CatturaGruppo, type RigaCattura,
 } from './gruppo'
+import { segnaVisteSulServer, vistaAltrove } from './letture'
 import { messaggio, supabase } from './supabase'
 
 const VERSIONE = 1
@@ -84,7 +86,13 @@ function ricostruisci() {
     .sort((a, b) => b.dataOra - a.dataOra)
   perId = new Map(elenco.map((x) => [x.id, x]))
   const viste = new Set(c.viste)
-  nuove = new Set(elenco.filter((x) => èNuovaPer(c, x) && !viste.has(x.id)).map((x) => x.id))
+  nuove = new Set(elenco.filter((x) => èNuovaPer(c, x) && !viste.has(x.id) && !vistaAltrove(c.utente, x.id)).map((x) => x.id))
+}
+
+/** Cambiate le catture viste sugli altri dispositivi: si ricalcolano le nuove. */
+export function ricalcolaNuove() {
+  ricostruisci()
+  avvisa()
 }
 
 /** Di un altro, con dei pesci, arrivata dopo la base: può essere nuova (se non è già stata vista). */
@@ -238,12 +246,13 @@ export function segnaCattureViste(ids: string[]) {
   if (!c) return
   const daSegnare = ids.filter((id) => nuove.has(id))
   if (daSegnare.length === 0) return
+  segnaVisteSulServer(c.utente, daSegnare)
   const viste = new Set([...c.viste, ...daSegnare])
   const dopo = Object.values(c.catture).filter((x) => x.arrivata > c.base).sort((a, b) => a.arrivata - b.arrivata)
   let base = c.base
   for (let i = 0; i < dopo.length; i++) {
     const x = dopo[i]
-    if (èNuovaPer(c, x) && !viste.has(x.id)) break
+    if (èNuovaPer(c, x) && !viste.has(x.id) && !vistaAltrove(c.utente, x.id)) break
     // Due catture arrivate nello stesso istante: la base si sposta solo se sono viste tutte e due.
     if (i + 1 < dopo.length && dopo[i + 1].arrivata === x.arrivata) continue
     base = x.arrivata

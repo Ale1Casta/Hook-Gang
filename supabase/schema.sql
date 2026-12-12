@@ -896,3 +896,52 @@ create trigger reazioni_cancellata after delete on public.reazioni
 
 create index if not exists reazioni_creata on public.reazioni (creata);
 create index if not exists commenti_creato on public.commenti (creato);
+
+-- ---------------------------------------------------------------------------------------------
+-- Catture già viste, uguali su app e web app (anche in letture.sql per i database già creati)
+-- ---------------------------------------------------------------------------------------------
+
+create table if not exists public.letture (
+    profilo_id uuid not null default auth.uid() references public.profili (id) on delete cascade,
+    cattura_id uuid not null references public.catture (id) on delete cascade,
+    aperta     timestamptz,
+    aggiornata timestamptz not null default now(),
+    primary key (profilo_id, cattura_id)
+);
+create index if not exists letture_aggiornata on public.letture (profilo_id, aggiornata);
+
+-- Gli orari li decide il server, come quelli di commenti e reazioni: con l'ora del telefono un
+-- orologio avanti di qualche minuto farebbe sembrare letti commenti che non lo sono.
+create or replace function public.lettura_ricevuta()
+returns trigger language plpgsql set search_path = '' as $$
+begin
+    if tg_op = 'INSERT' then
+        if new.aperta is not null then
+            new.aperta := now();
+        end if;
+    elsif new.aperta is distinct from old.aperta then
+        new.aperta := case when new.aperta is null then old.aperta else now() end;
+    end if;
+    new.aggiornata := now();
+    return new;
+end;
+$$;
+
+drop trigger if exists letture_ricevuta on public.letture;
+create trigger letture_ricevuta before insert or update on public.letture
+    for each row execute function public.lettura_ricevuta();
+
+alter table public.letture enable row level security;
+
+drop policy if exists letture_lettura on public.letture;
+create policy letture_lettura on public.letture for select to authenticated
+    using (profilo_id = auth.uid());
+drop policy if exists letture_inserimento on public.letture;
+create policy letture_inserimento on public.letture for insert to authenticated
+    with check (profilo_id = auth.uid() and public.vedo_cattura(cattura_id));
+drop policy if exists letture_modifica on public.letture;
+create policy letture_modifica on public.letture for update to authenticated
+    using (profilo_id = auth.uid()) with check (profilo_id = auth.uid());
+
+revoke all on public.letture from anon, public;
+grant select, insert, update on public.letture to authenticated;

@@ -112,13 +112,15 @@ private fun Classifica(
             val sel = ui.selezione
             val posti = remember(ui.membri, ui.catture, sel) { classificaDi(ui.membri, ui.catture, sel) }
             val mosse = remember(ui.membri, ui.catture, sel) { movimenti(ui.membri, ui.catture, sel) }
-            // Le catture con novità fuori dal periodo scelto: pallino sulla freccia verso di loro e riga "Vai".
-            // Rosso: commenti o reazioni nuovi. Blu: catture nuove degli altri. Il rosso ha la precedenza.
+            // Le catture con novità fuori dal periodo scelto: in Catture pallino sulla freccia verso di loro e
+            // riga "Vai" (in Classifica e Numeri le frecce restano senza). Rosso: commenti o reazioni nuovi.
+            // Blu: catture nuove degli altri. Il rosso ha la precedenza.
             val fuori = ui.catture.filter { it.numero > 0 && it.id in nuovi && !sel.contiene(it) }.sortedByDescending { it.dataOra }
             val fuoriBlu = ui.catture.filter { it.id in nuove && !sel.contiene(it) }.sortedByDescending { it.dataOra }
             fun verso(l: List<CatturaGruppo>, prima: Boolean) =
                 l.any { if (prima) it.dataOra < sel.intervallo.first else it.dataOra > sel.intervallo.last }
             fun freccia(prima: Boolean) = when {
+                ui.sezione != Sezione.Catture -> null
                 verso(fuori, prima) -> PALLINO_ROSSO
                 verso(fuoriBlu, prima) -> PALLINO_BLU
                 else -> null

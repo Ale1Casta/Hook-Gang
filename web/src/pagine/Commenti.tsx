@@ -25,7 +25,7 @@ export function Commenti({ catturaId, io, autore }: { catturaId: string; io: str
       const [r, c] = await Promise.all([reazioniDi(catturaId), commentiDi(catturaId)])
       setReazioni(r)
       setCommenti(c)
-      segnaVisti(catturaId)
+      segnaVisti(catturaId, c)
       linkAvatar([...new Set(c.map((x) => x.avatarPath).filter(Boolean) as string[])]).then(setAvatar).catch(() => {})
     } catch {
       setAssente(true)
@@ -60,8 +60,9 @@ export function Commenti({ catturaId, io, autore }: { catturaId: string; io: str
     try {
       await scriviCommento(catturaId, testo)
       setTesto('')
-      setCommenti(await commentiDi(catturaId))
-      segnaVisti(catturaId)
+      const c = await commentiDi(catturaId)
+      setCommenti(c)
+      segnaVisti(catturaId, c)
       aggiornaInterazioni()
     } catch (x) {
       setErrore(messaggio(x))

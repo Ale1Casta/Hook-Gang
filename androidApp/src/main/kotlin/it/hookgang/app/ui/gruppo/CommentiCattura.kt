@@ -85,7 +85,7 @@ fun CommentiCattura(catturaId: String, autore: String?) {
                     val c = social.commentiDi(catturaId)
                     reazioni = r
                     commenti = c
-                    stato.segnaVisti(catturaId)
+                    stato.segnaVisti(catturaId, c)
                 }.onFailure { if (primo) assente = true }
                 primo = false
                 kotlinx.coroutines.delay(it.hookgang.app.dati.StatoCommenti.CONTROLLO_MS)
@@ -191,8 +191,9 @@ fun CommentiCattura(catturaId: String, autore: String?) {
                         runCatching {
                             social.scriviCommento(catturaId, testo)
                             testo = ""
-                            commenti = social.commentiDi(catturaId)
-                            stato.segnaVisti(catturaId)
+                            val c = social.commentiDi(catturaId)
+                            commenti = c
+                            stato.segnaVisti(catturaId, c)
                             aggiornaMeta()
                         }.onFailure { errore = it.message }
                         occupato = false

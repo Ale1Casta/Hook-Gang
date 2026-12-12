@@ -101,15 +101,16 @@ function Vista({ stato }: { stato: Extract<StatoGruppo, { tipo: 'nelGruppo' }> }
   const [da, a] = intervallo(sel)
   const record = piuGrande(catture.filter((c) => c.dataOra >= da && c.dataOra < a), specieDa, null)
   const nelPeriodo = catture.filter((c) => c.numero > 0 && dentro(c, sel))
-  // Le catture con novità fuori dal periodo scelto: pallino sulla freccia verso di loro e riga "Vai".
-  // Rosso: commenti o reazioni nuovi. Blu: catture nuove degli altri.
+  // Le catture con novità fuori dal periodo scelto: in Catture pallino sulla freccia verso di loro e
+  // riga "Vai" (in Classifica e Numeri le frecce restano senza). Rosso: commenti o reazioni nuovi.
+  // Blu: catture nuove degli altri.
   const conNovita = catture.filter((c) => c.numero > 0 && nuovi.has(c.id))
   const fuori = conNovita.filter((c) => !dentro(c, sel))
   const fuoriBlu = catture.filter((c) => gruppo.nuove.has(c.id) && !dentro(c, sel))
   const verso = (l: CatturaGruppo[]) => ({ prima: l.some((c) => c.dataOra < da), dopo: l.some((c) => c.dataOra >= a) })
   const rossi = verso(fuori)
   const blu = verso(fuoriBlu)
-  const freccia = (lato: 'prima' | 'dopo') => (rossi[lato] ? 'rosso' : blu[lato] ? 'blu' : null)
+  const freccia = (lato: 'prima' | 'dopo') => (sezione !== 'catture' ? null : rossi[lato] ? 'rosso' : blu[lato] ? 'blu' : null)
   const pallinoCatture = nuovi.size > 0 ? 'rosso' : gruppo.nuove.size > 0 ? 'blu' : null
   const vaiA = (c: CatturaGruppo, colore: 'rosso' | 'blu') => {
     if (sel.periodo !== 'sempre') {

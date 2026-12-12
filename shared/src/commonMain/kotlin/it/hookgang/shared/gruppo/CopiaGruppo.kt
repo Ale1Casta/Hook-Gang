@@ -3,6 +3,7 @@ package it.hookgang.shared.gruppo
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -43,13 +44,15 @@ data class CattureDelGruppo(
  * non ha ancora novita.sql, si scarica tutto come prima.
  *
  * Qui si decide anche il pallino blu delle catture nuove degli altri: nuova = arrivata al server dopo
- * l'ultima volta che si sono guardate le catture, e non ancora vista.
+ * l'ultima volta che si sono guardate le catture, e non ancora vista (qui o su un altro dispositivo,
+ * [letture]).
  */
 @OptIn(ExperimentalTime::class)
 class CopiaGruppo(
     private val classifica: ClassificaRepository,
     private val archivio: ArchivioCopie,
     private val scope: CoroutineScope,
+    private val letture: LettureCondivise? = null,
     private val adesso: () -> Long = { Clock.System.now().toEpochMilliseconds() },
 ) {
     @Serializable
@@ -84,6 +87,11 @@ class CopiaGruppo(
 
     private val blocco = Mutex()
     private var inCorso: Pair<String, Deferred<CattureDelGruppo?>>? = null
+
+    init {
+        // Cambiate le catture viste sugli altri dispositivi: si ricalcolano le nuove.
+        letture?.aperte?.let { f -> scope.launch { f.collect { blocco.withLock { ricostruisci() } } } }
+    }
 
     private fun chiave(utente: String, gruppo: String) = "catture-$utente-$gruppo"
 
@@ -245,7 +253,8 @@ class CopiaGruppo(
                 r.conAutore(p?.nome ?: "?", p?.avatarPath?.let(urlAvatar::get))
             }
             .sortedWith(compareByDescending<CatturaGruppo> { it.dataOra }.thenByDescending { it.id })
-        val nuove = c.catture.values.filter { nuovaPer(c, it) && it.id !in c.viste }.map { it.id }.toSet()
+        val altrove = letture?.aperte?.value.orEmpty()
+        val nuove = c.catture.values.filter { nuovaPer(c, it) && it.id !in c.viste && it.id !in altrove }.map { it.id }.toSet()
         _stato.value = CattureDelGruppo(c.utente, c.gruppo, elenco, nuove)
     }
 
@@ -260,7 +269,8 @@ class CopiaGruppo(
      * dalla base in poi spostano la base, così l'elenco delle viste resta corto.
      */
     suspend fun segnaViste(ids: Collection<String>) {
-        val salvata = blocco.withLock {
+        val altrove = letture?.aperte?.value.orEmpty()
+        val (salvata, daSegnare) = blocco.withLock {
             val c = copia ?: return
             val nuove = _stato.value?.nuove.orEmpty()
             val daSegnare = ids.filter { it in nuove }
@@ -270,7 +280,7 @@ class CopiaGruppo(
             var base = c.base
             for (i in dopo.indices) {
                 val x = dopo[i]
-                if (nuovaPer(c, x) && x.id !in viste) break
+                if (nuovaPer(c, x) && x.id !in viste && x.id !in altrove) break
                 // Due catture arrivate nello stesso istante: la base si sposta solo se sono viste tutte e due.
                 if (i + 1 < dopo.size && dopo[i + 1].arrivata == x.arrivata) continue
                 base = x.arrivata
@@ -278,9 +288,10 @@ class CopiaGruppo(
             val nuova = c.copy(base = base, viste = viste.filter { (c.catture[it]?.arrivata ?: 0L) > base }.toSet())
             copia = nuova
             ricostruisci()
-            nuova
+            nuova to daSegnare
         }
         salva(salvata)
+        letture?.viste(daSegnare)
     }
 
     /** Uscendo dall'account: via la copia, dalla memoria e dal telefono. */

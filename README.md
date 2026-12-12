@@ -82,10 +82,12 @@ Si può condividere un **riepilogo** del periodo come immagine in formato storia
 con statistiche e calendario delle uscite.
 
 **Novità** — un **pallino rosso** segnala i commenti nuovi degli altri e le reazioni nuove alle proprie catture: sulle
-schede Classifica e Diario, sulla cattura e sulle frecce del periodo in cui si trova. Se la novità è in un altro mese,
-una riga **"Vai"** porta direttamente a quella cattura. Un **pallino blu** segnala invece le **catture nuove** degli
-altri del gruppo, negli stessi posti (dove ci sono entrambi vince il rosso); si spegne quando la cattura compare in
-Catture o la si apre. Ad app aperta le novità si controllano ogni 30 secondi, senza dover ricaricare.
+schede Classifica e Diario, sulla cattura e, in Classifica › Catture, sulle frecce verso il periodo in cui si trova. Se
+la novità è in un altro mese, una riga **"Vai"** porta direttamente a quella cattura. Un **pallino blu** segnala invece
+le **catture nuove** degli altri del gruppo, negli stessi posti (dove ci sono entrambi vince il rosso); si spegne quando
+la cattura compare in Catture o la si apre. Ad app aperta le novità si controllano ogni 30 secondi, senza dover
+ricaricare. Le catture già viste e aperte sono le stesse su app e web app: aprire una cattura sul telefono spegne il
+pallino anche sul computer, e viceversa (`supabase/letture.sql`).
 
 App e web app tengono sul telefono una **copia delle catture del gruppo**, di reazioni e commenti: all'apertura si
 vedono subito e dal server arriva solo quello che è cambiato (o è stato cancellato) dall'ultima volta. Le foto delle
@@ -133,7 +135,7 @@ Per un progetto nuovo:
 2. Esegui `supabase/curatore_catalogo.sql`, mettendo nell'ultima istruzione l'email di chi cura il catalogo.
 3. Configura le email del codice seguendo `supabase/CONFIGURAZIONE.md`.
 
-Gli altri script (`peso.sql`, `commenti.sql`, `uscite.sql`, `reazioni_nuove.sql`, `novita.sql`, …) aggiornano un database già
+Gli altri script (`peso.sql`, `commenti.sql`, `uscite.sql`, `reazioni_nuove.sql`, `novita.sql`, `letture.sql`, …) aggiornano un database già
 esistente e sono già compresi in `schema.sql`; `CONFIGURAZIONE.md` dice qual è l'ultimo da eseguire. L'azione `.github/workflows/supabase-sveglia.yml` tiene sveglio il
 progetto gratuito, che altrimenti va in pausa dopo una settimana senza uso.
 

@@ -74,6 +74,9 @@ class HookGangApplication : Application() {
     /** Reazioni e commenti. */
     lateinit var social: SocialRepository
         private set
+    /** Le catture viste e aperte su qualsiasi dispositivo (app o web app). */
+    lateinit var letture: it.hookgang.shared.gruppo.LettureCondivise
+        private set
     /** Le catture del gruppo, con una copia sul telefono e il pallino blu delle catture nuove. */
     lateinit var copiaGruppo: it.hookgang.shared.gruppo.CopiaGruppo
         private set
@@ -128,9 +131,10 @@ class HookGangApplication : Application() {
         social = SocialRepository(gruppo)
 
         val copie = it.hookgang.app.dati.ArchivioCopieAndroid(this)
-        copiaGruppo = it.hookgang.shared.gruppo.CopiaGruppo(classifica, copie, scopeApp)
+        letture = it.hookgang.shared.gruppo.LettureCondivise(social, copie)
+        copiaGruppo = it.hookgang.shared.gruppo.CopiaGruppo(classifica, copie, scopeApp, letture = letture)
         commenti = it.hookgang.app.dati.StatoCommenti(
-            this, gruppo, it.hookgang.shared.gruppo.CopiaInterazioni(social, copie, scopeApp), scopeApp,
+            this, gruppo, it.hookgang.shared.gruppo.CopiaInterazioni(social, copie, scopeApp), letture, scopeApp,
         )
         // Fuori dall'account: via le copie del gruppo da memoria e telefono. Entrati in un gruppo: si mostra
         // subito la copia salvata (anche senza rete), poi si chiedono le novità.
@@ -139,9 +143,9 @@ class HookGangApplication : Application() {
             .distinctUntilChanged()
             .onEach { id ->
                 when (id) {
-                    "" -> { copiaGruppo.dimentica(); commenti.dimentica() }
+                    "" -> { letture.dimentica(); copiaGruppo.dimentica(); commenti.dimentica() }
                     null -> Unit
-                    else -> { copiaGruppo.caricaLocale(); commenti.caricaLocale() }
+                    else -> { letture.caricaLocale(); copiaGruppo.caricaLocale(); commenti.caricaLocale() }
                 }
             }
             .launchIn(scopeApp)
