@@ -1,0 +1,199 @@
+# Guida: inserire nuove specie nel catalogo
+
+Procedura da seguire ogni volta che arriva lo ZIP **"Scarica per il catalogo"**
+(`hook-gang-da-schedare-AAAA-MM-GG.zip`), scaricato dalla sezione Catalogo → "N specie da schedare"
+da chi cura il catalogo. Serve a chi aggiorna il catalogo (Claude incluso) per lavorare sempre allo stesso modo.
+
+---
+
+## 1. Aprire lo ZIP
+
+Estrarre in una cartella nuova e vuota, **fuori dal repository** (per esempio nella cartella temporanea):
+
+```
+python -I -c "import zipfile,sys; z=zipfile.ZipFile(sys.argv[1]); z.extractall(sys.argv[2]); print(open(sys.argv[2]+'/specie-da-schedare.txt',encoding='utf-8').read())" ZIP CARTELLA
+```
+
+Dentro ci sono:
+- `specie-da-schedare.txt`: una voce per specie, con
+  - il **nome scritto a mano** (fra virgolette) oppure **"Specie sconosciuta (da riconoscere dalla foto)"**;
+  - quante catture, quanti pesci, chi, ultima data;
+  - `catture:` gli **identificativi (uuid)** delle catture → servono al punto 4;
+  - `foto:` i nomi dei file allegati (`1-1.jpg`, `2-1.jpg`…) oppure `nessuna`.
+- le foto numerate: `N-M.jpg` = voce N, foto M.
+
+Le voci con lo stesso nome (anche scritto con maiuscole o spazi diversi) sono già unite in una sola.
+Ogni "Specie sconosciuta" è una voce a sé: ognuna è un pesce diverso.
+
+## 2. Riconoscere la specie
+
+- **Con foto**: riconoscerla dalla foto (forma del corpo, macchie, bande, pinne, bocca). Indicare all'utente
+  i segni su cui ci si è basati.
+- **Solo nome**: usare il nome. Se il nome è **generico** (es. "bavosa", "sarago", "ghiozzo") scegliere la
+  specie **più comune per chi pesca da riva in Alto Adriatico / golfo di Trieste**, e dirlo all'utente chiedendo
+  conferma o una foto ("bavosa" → *Parablennius gattorugine*). Se per quel nome c'è già un **gruppo** (es. "cefalo"
+  → `mugilidae`) le catture vanno nelle `catture` della scheda del gruppo, cioè "non so quale".
+- **Dubbi** (foto poco chiara, due specie possibili): non inventare. Dire quali sono le candidate e chiedere
+  un'altra foto o un dettaglio prima di scrivere la scheda.
+- **Specie già nel catalogo** con un nome diverso (es. "fragolino" scritto a mano quando la scheda è "Pagello
+  fragolino"): non creare una scheda nuova, aggiungere il nome agli `alias` della scheda esistente e gli uuid alle sue
+  `catture`.
+
+## 3. La foto della scheda
+
+1. **Se la voce ha una foto, si usa quella** (anche se non se ne conosce l'origine). Niente crediti.
+2. **Solo se non c'è nessuna foto**, cercarne una con licenza libera: pesce intero, visto di lato, ben riconoscibile.
+   Per tutte e due le fonti: User-Agent generico (per esempio `HookGangCatalogo/1.0`), anteprime scaricate in una
+   cartella nuova, guardarle e sceglierne una.
+
+   **Prima scelta: Wikimedia Commons** (licenze CC0, CC BY, CC BY-SA).
+   - Ricerca: `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=NOME%20SCIENTIFICO&gsrnamespace=6&prop=imageinfo&iiprop=url|extmetadata|size&iiurlwidth=980&format=json`
+   - Autore e licenza sono in `extmetadata` (`Artist`, `LicenseShortName`); la pagina della foto è `descriptionurl`.
+
+   **Seconda scelta: iNaturalist**, se su Commons non c'è una foto decente (molte foto di pescatori e subacquei,
+   con la specie verificata dalla comunità). Solo licenze CC0, CC BY, CC BY-NC.
+   - Trovare la specie: `https://api.inaturalist.org/v1/taxa?q=NOME%20SCIENTIFICO&rank=species&per_page=1` → `results[0].id`
+   - Foto con licenza libera, osservazioni verificate:
+     `https://api.inaturalist.org/v1/observations?taxon_id=ID&quality_grade=research&photo_license=cc0,cc-by,cc-by-nc&photos=true&order_by=votes&per_page=20`
+   - Per ogni osservazione: `photos[].url` (sostituire `square` con `large` per la foto grande), `photos[].license_code`,
+     `photos[].attribution` (autore e licenza già scritti), `uri` (pagina dell'osservazione).
+   - Scartare foto di pesci in mano con lo sfondo confuso o parziali, se ce ne sono di migliori.
+
+   Poi, per la foto scelta (da qualunque fonte):
+   - aggiungere una riga a `catalogo/CREDITI.md`: file, autore, licenza, link alla pagina della foto;
+   - **non** aggiungere crediti nella scheda: nell'app non si mostrano (l'app è privata).
+3. **Una foto per scheda, un pesce per foto.** Se la foto mostra più pesci (foto di gruppo), ritagliare solo quello
+   della scheda. Se il pesce è in verticale, ruotarlo in orizzontale e **guardare il risultato**: dorso e pinna
+   dorsale in alto, pancia in basso (la testa può stare a destra o a sinistra). Mai pubblicare una foto senza averla
+   guardata dopo la rotazione.
+4. Ridimensionare a **lato lungo 980 px**, JPEG qualità ~82, e salvare in `catalogo/img/NOME.jpg`
+   (nome in minuscolo con trattini, es. `orata.jpg`, `bavosa-gattorugine.jpg`).
+   **Per sostituire una foto già pubblicata usare un nome nuovo** (es. `salpa-2.jpg`) e aggiornare `foto` nella scheda:
+   app e web app tengono in memoria le immagini per indirizzo e con lo stesso nome mostrerebbero ancora quella vecchia.
+
+```
+python -c "from PIL import Image; im=Image.open('SORGENTE').convert('RGB'); im.thumbnail((980,980)); im.save('catalogo/img/NOME.jpg', quality=82, optimize=True)"
+```
+
+## 4. La scheda in `catalogo/specie.json`
+
+Aggiungere la scheda **in fondo** all'elenco `specie`, con l'**ordine dei campi** qui sotto e lo stesso stile delle
+altre (liste brevi su una riga, liste di frasi una per riga, indentazione di 2 spazi, UTF-8, accenti veri).
+
+| Campo | Cosa contiene | Esempio |
+|---|---|---|
+| `id` | nome scientifico in minuscolo con il trattino | `"sparus-aurata"` |
+| `nome` | nome italiano comune, con la maiuscola | `"Orata"` |
+| `scientifico` | nome scientifico (genere maiuscolo) | `"Sparus aurata"` |
+| `foto` | percorso relativo a `catalogo/` (se c'è) | `"img/orata.jpg"` |
+| `descrizione` | 1–2 frasi: che pesce è, perché interessa a chi pesca | |
+| `riconoscimento` | 3–4 segni per riconoscerla, il più distintivo per primo | |
+| `confusione` | specie simili: `"Nome: come si distingue"` | |
+| `tagliaComuneCm` | `[min, max]` della taglia che si prende di solito | `[25, 40]` |
+| `tagliaMaxCm` | taglia massima indicativa | `70` |
+| `pesoLunghezza` | coefficienti lunghezza-peso di **FishBase** (vedi sotto) | `{"a": 0.01202, "b": 3.02}` |
+| `misuraMinimaCm` | **misura minima di legge** in cm, `null` se non c'è | `20` |
+| `protetta` | `true` solo se la specie è **protetta** (non si può tenere); altrimenti ometterlo | `true` |
+| `regole` | regole speciali oltre la misura minima (protezione, limiti di numero, fermi), solo se **certe**; altrimenti ometterlo | `"Protetta dal 2026 (Convenzione di Barcellona)…"` |
+| `attenzione` | pericoli quando la si maneggia o la si mangia (spine, veleno, denti, tossine) e **cosa fare**; ometterlo se non ce ne sono di rilevanti | `"Spine velenose sulla dorsale: in caso di puntura acqua più calda possibile per 30–60 minuti"` |
+| `habitat` | fondali, profondità, dove cercarla | |
+| `periodo` | a parole, il periodo migliore | `"Ottobre–marzo"` |
+| `mesiMigliori` | numeri dei mesi migliori, 1 = gennaio | `[9, 10, 11, 12]` |
+| `riproduzione` | quando e come (in breve) | |
+| `tecniche` | 2–3 tecniche, con i nomi già usati nel catalogo | `["Surfcasting", "Bolentino"]` |
+| `consigli` | 3–4 consigli pratici: ami, terminali, esche, orari, posti | |
+| `esche` | 3–5 esche, nomi brevi con la maiuscola | `["Coreano", "Cozza"]` |
+| `cucina` | 1 frase: come si cucina, o se di solito si rilascia | |
+| `alias` | **altri nomi** con cui la si scrive nel diario (minuscolo, anche dialettali) | `["orada", "oratella"]` |
+| `gruppo` | solo per le **varianti** di un gruppo: l'`id` della scheda del gruppo (subito dopo `scientifico`) | `"mugilidae"` |
+| `segno` | solo per le varianti: il segno che la distingue dalle altre, in una frase breve minuscola (dopo `gruppo`) | `"grande macchia dorata sulla guancia"` |
+| `nomeSingolo` | solo per la scheda del **gruppo**: il nome di un pesce solo, per le catture "non so quale" (dopo `nome`) | `"Cefalo"` |
+| `catture` | **gli uuid** delle catture di questa specie presi dal testo dello ZIP | `["addf1b86-…"]` |
+
+Regole:
+- **Tono**: italiano semplice e pratico, frasi brevi, niente gergo da biologi; come le schede esistenti.
+- **`pesoLunghezza`** (obbligatorio): serve a stimare il peso dalla misura, il peso tipico della scheda, l'avviso dei
+  5 kg per uscita e il record "pesce più grande". Si prende dalla pagina della specie su FishBase,
+  `https://www.fishbase.se/summary/Genere-specie.html`, riga **"Bayesian length-weight: a=0.01202 (…), b=3.02 (…),
+  in cm total length"**: copiare `a` (5 decimali) e `b` (2 decimali), senza gli intervalli. FishBase la dà per tutte
+  le specie (se mancano studi sulla specie, la ricava dal genere e dalla forma del corpo). Controllo veloce: con la
+  taglia comune il peso deve tornare plausibile (es. orata di 30 cm ≈ 0,35 kg).
+  Per calamari, seppie e altri cefalopodi i valori sono su **SeaLifeBase** (`https://www.sealifebase.se/summary/Genere-specie.html`,
+  link "Length-weight"): scegliere una relazione del Mediterraneo; la lunghezza è quella del **mantello**, da dire nella scheda.
+- **Misura minima**: solo valori sicuri (Reg. UE 1967/2006 allegato III e norme italiane sulla pesca sportiva).
+  Se non c'è una misura di legge, `null` (l'app mostra "Nessuna"). Nel dubbio dirlo all'utente.
+- **Tecniche** già usate (riusarle se vanno bene): Bolentino, Bolentino leggero, Bolognese, Inglese, Surfcasting,
+  Beach ledgering, Pesca a fondo, Spinning, Light rockfishing, Canna fissa, Traina, Drifting, Eging.
+- **`alias` + `catture` sono obbligatori**: è così che app e web app collegano da sole le catture "da schedare" alla
+  scheda nuova (per uuid o per nome), senza che nessuno debba modificarle a mano.
+  - In `alias` mettere il nome scritto a mano nello ZIP (se diverso da `nome`) e le varianti comuni.
+  - Un alias non deve comparire in due schede diverse.
+- **Gruppi di specie simili** (cefali, saraghi, sciarrani, gallinelle, tordi, bavose, sugarelli, palombi, sogliole, pagelli, seppie, calamari, totani, menole, aguglie, dentici, spigole, triglie): quando nel catalogo ci sono più specie che chi
+  pesca chiama con lo stesso nome, si fa una **scheda del gruppo** (`id` = famiglia o genere, `nome` al plurale,
+  `nomeSingolo`, descrizione e riconoscimento comuni, "come capire quale" nel riconoscimento) e ogni specie è una
+  **variante** con `gruppo` e `segno`. Il nome generico ("cefalo", "muggine") va negli `alias` del gruppo, non delle
+  varianti; il `confusione` delle varianti non ripete le altre varianti (le mostra già "Tutte le varianti").
+  La scheda del gruppo non conta come specie e raccoglie le catture "non so quale".
+
+## 5. Il badge del titolo (specie nuove e gruppi nuovi)
+
+Ogni specie (o gruppo di specie) ha il suo **titolo**: lo tiene per un anno chi ne prende di più nel gruppo, come
+"Duca delle bavose" o "Zar delle aguglie". Quando si aggiunge una specie nuova che non rientra in un gruppo che ha
+già il suo titolo, si crea anche il badge. Le varianti di un gruppo contano nel titolo del gruppo: per esempio una
+nuova specie di cefalo va in "Imperatore dei cefali", senza badge nuovo. Si fa un titolo a parte per una variante
+solo se l'utente lo chiede, come per i fragolini.
+
+1. **Nome**: un titolo nobiliare o di comando che non sia già usato (oggi ci sono Duca, King, Barone, Principe,
+   Imperatore, Conte, Sua Maestà, Capobranco, Marchese, Zar, Signore, Visconte), seguito da "dei/delle" + la specie
+   al plurale. Niente forme al femminile.
+2. **Disegno**: in `design/badge/titoli_specie.py`, una funzione `nome_specie(anno=None)` in pixel art, nello stile
+   degli altri titoli:
+   - una **cornice** diversa da tutte le altre (oblò, mosaico, scudo, uovo Fabergé…), legata al mondo della specie;
+   - il **copricapo** del titolo (corona, berretto…), anche questo diverso dagli altri;
+   - la **specie** al centro: lo sprite va in `design/badge/specie.py`, con la sua tavolozza;
+   - alla fine, solo `if anno:`, il **nastro con l'anno** (`nastro(im, cx, y, anno, …)`): deve stare tutto dentro il
+     disegno (lo controlla il test), quindi si lascia spazio in basso.
+3. **Anteprima all'utente prima di usarlo**: aggiungere la funzione alla lista `TITOLI_SPECIE` in fondo al file, poi
+   `python design/badge/foglio.py CARTELLA titoli-nuovi titoli_specie TITOLI_SPECIE 2 6 anno` con CARTELLA la
+   cartella appunti (scratchpad), e mandare l'immagine `titoli-nuovi.png`. Si va avanti solo con l'ok.
+4. **Esportazione**: aggiungere la riga in `TITOLI` di `design/badge/esporta.py` (id del badge, funzione, nome,
+   descrizione come "Più orate prese nell'anno.", **id della specie o del gruppo** del catalogo, minimo 1), poi:
+
+```
+python design/badge/esporta.py
+```
+
+   Scrive i PNG in `catalogo/img/badge/` e la sezione `"badge"` di `catalogo/specie.json` (posizione e colori del
+   nastro compresi). Non si modifica a mano. Non serve un'app nuova: il titolo arriva con il catalogo.
+5. Il titolo compare nell'app dal primo pesce di quella specie preso nel gruppo e va a chi ne ha presi di più
+   nell'anno, senza un minimo.
+
+## 6. Versione, controllo, pubblicazione
+
+1. Aumentare di 1 `versione` **sia** in `catalogo/specie.json` **sia** in `catalogo/versione.json`
+   (le app scaricano il catalogo solo se il numero cresce).
+2. Controllare:
+
+```
+./gradlew :shared:jvmTest
+```
+
+   Verifica JSON valido (anche campi scritti male), id unici, foto presenti, mesi validi, versioni uguali,
+   alias e uuid non ripetuti tra schede, badge con l'immagine, con la specie nel catalogo e con il nastro dentro il disegno.
+3. Guardare il diff: devono cambiare solo la versione, le schede nuove (più eventuali alias/catture aggiunti) e l'eventuale titolo nuovo.
+4. Commit e push, con un messaggio come `Catalogo vN: orata e bavosa gattorugine`, poi
+   `strumenti/aggiorna-pubblico.sh "Catalogo vN: orata e bavosa gattorugine"`, che copia il catalogo nel repository
+   pubblico da cui lo scaricano app e web app.
+5. Verificare che sia online (la cache di GitHub può metterci qualche minuto):
+   `https://raw.githubusercontent.com/Ale1Casta/Hook-Gang/main/catalogo/versione.json`.
+
+Non serve un APK nuovo: app e web app scaricano il catalogo da sole alla prossima apertura, collegano le catture e la
+voce sparisce dalle "specie da schedare".
+
+## 7. Cosa dire all'utente
+
+- Quale specie è ogni voce e su che cosa ci si è basati (segni nella foto, oppure il nome).
+- Per i nomi generici: quale specie si è scelta e la richiesta di una foto per confermare.
+- Se si è usata una foto da Wikimedia Commons o iNaturalist (solo per le voci senza foto).
+- Il titolo nuovo (nome e anteprima), o in quale titolo di gruppo conta la specie.
+- La nuova versione del catalogo e che è online.
