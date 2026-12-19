@@ -1,0 +1,41 @@
+/* Pagine pubbliche di Hook Gang (informativa, termini, cancellazione dell'account): stessi colori della web app. */
+:root {
+  color-scheme: light dark;
+  --verde: #2E7D74;
+  --fondo: #f3f7f5;
+  --scheda: #ffffff;
+  --testo: #14201d;
+  --testo-2: #4f5d59;
+  --bordo: #d5e0dc;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --verde: #8FD4C9;
+    --fondo: #0b1311;
+    --scheda: #15201d;
+    --testo: #e6f0ed;
+    --testo-2: #a9b8b4;
+    --bordo: #2a3834;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--testo);
+  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+main { max-width: 760px; margin: 0 auto; padding: 28px 20px 48px; }
+header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+header img { width: 44px; height: 44px; border-radius: 12px; }
+h1 { font-size: 26px; line-height: 1.2; margin: 0; }
+h2 { font-size: 19px; margin: 28px 0 8px; }
+p, li { color: var(--testo); }
+.tenue { color: var(--testo-2); font-size: 14px; }
+ul, ol { padding-left: 22px; }
+li { margin: 4px 0; }
+a { color: var(--verde); }
+.scheda { background: var(--scheda); border: 1px solid var(--bordo); border-radius: 16px; padding: 4px 18px; margin: 16px 0; }
+nav { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 36px; font-size: 14px; }
+/* Da completare prima di pubblicare. */
+mark { background: #ffe08a; color: #3a2a00; padding: 0 4px; border-radius: 4px; }
