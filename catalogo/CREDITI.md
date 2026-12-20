@@ -1,4 +1,6 @@
-# Crediti delle foto del catalogo
+# Crediti del catalogo
+
+## Foto
 
 Le foto inviate con le catture da schedare sono del gruppo. Quelle prese da fuori (solo quando la cattura
 non ha foto) si usano secondo la loro licenza, che chiede di citare l'autore: lo si fa qui.
@@ -72,3 +74,19 @@ non ha foto) si usano secondo la loro licenza, che chiede di citare l'autore: lo
 | `img/piccione-2.png` | Hook Gang (disegno in pixel art fatto per l'app) | — | — |
 
 Le foto sono state ridimensionate (lato lungo 980 px, o meno se l'originale era più piccolo); aguglia, verdesca, totano viola, cefali bosega, calamita e volpina, saraghi e le specie nuove di sciarrani, gallinelle, tordi, bavose, sugarelli, palombi, sogliole, pagelli, seppie, calamari, totani, menole, aguglie, dentici, spigole e la triglia di fango anche ritagliate attorno al pesce. Quelle con licenza CC BY-SA restano sotto la stessa licenza.
+
+## Parametri peso-lunghezza
+
+I coefficienti `pesoLunghezza` di ogni specie (peso in grammi = a × lunghezza in cm elevata a b) vengono da:
+
+- **Pesci:** le stime bayesiane peso-lunghezza ("Bayesian length-weight") di FishBase.
+  Froese, R. e D. Pauly (a cura di), FishBase, www.fishbase.org.
+  Metodo: Froese, R., J.T. Thorson e R.B. Reyes Jr. (2014), A Bayesian approach for estimating length-weight
+  relationships in fishes, Journal of Applied Ichthyology 30(1): 78–85, https://doi.org/10.1111/jai.12299.
+- **Cefalopodi** (calamari, seppie, totani): relazioni peso-lunghezza del Mediterraneo raccolte da SeaLifeBase,
+  con la lunghezza del mantello. Palomares, M.L.D. e D. Pauly (a cura di), SeaLifeBase, www.sealifebase.org.
+
+Le pagine di FishBase e SeaLifeBase sono sotto licenza CC BY-NC 4.0, che non copre l'uso commerciale. Dal catalogo
+se ne prendono solo questi due numeri per specie, citando la fonte: sono risultati scientifici, non testi o
+immagini, e sono una parte minima di banche dati con decine di migliaia di specie. Da FishBase e SeaLifeBase non si
+copiano testi, foto, disegni, mappe o tabelle.

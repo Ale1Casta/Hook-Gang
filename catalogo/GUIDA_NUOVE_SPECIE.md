@@ -127,6 +127,8 @@ Regole:
   taglia comune il peso deve tornare plausibile (es. orata di 30 cm ≈ 0,35 kg).
   Per calamari, seppie e altri cefalopodi i valori sono su **SeaLifeBase** (`https://www.sealifebase.se/summary/Genere-specie.html`,
   link "Length-weight"): scegliere una relazione del Mediterraneo; la lunghezza è quella del **mantello**, da dire nella scheda.
+  Da FishBase e SeaLifeBase si prendono **solo** `a` e `b`: niente testi, foto o tabelle (sono CC BY-NC, non
+  commerciale). La fonte è già citata una volta per tutte in `CREDITI.md`, sezione "Parametri peso-lunghezza".
 - **Misura minima**: solo valori sicuri (Reg. UE 1967/2006 allegato III e norme italiane sulla pesca sportiva).
   Se non c'è una misura di legge, `null` (l'app mostra "Nessuna"). Nel dubbio dirlo all'utente.
 - **Tecniche** già usate (riusarle se vanno bene): Bolentino, Bolentino leggero, Bolognese, Inglese, Surfcasting,
