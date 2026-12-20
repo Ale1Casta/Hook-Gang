@@ -1,5 +1,5 @@
 {
-  "versione": 21,
+  "versione": 22,
   "badge": {
     "titoli": [
       {"id": "duca-bavose", "nome": "Duca delle bavose", "descrizione": "Più bavose prese nell'anno.", "specie": "blenniidae", "minimo": 1, "img": "img/badge/titolo-duca-bavose.png", "w": 42, "h": 56, "nastro": {"x": 10, "xt": 14, "y": 44, "colore": "#b02030", "scuro": "#6e101e", "cifre": "#ffecbe"}},
@@ -1003,7 +1003,7 @@
       "scientifico": "Todarodes sagittatus",
       "gruppo": "ommastrephidae",
       "segno": "ventose lungo quasi tutto il tentacolo, come una cerniera; grande e violaceo",
-      "foto": "img/totano-viola.jpg",
+      "foto": "img/totano-viola-2.jpg",
       "descrizione": "Il totano grande dei fondali profondi: nel Mediterraneo vive quasi sempre sotto i 100 m e di notte sale verso la superficie, dove si pesca dalla barca con le totanare. In Alto Adriatico è raro. Nell'Atlantico arriva a 75 cm di mantello, nel Mediterraneo raramente supera i 40. Nelle schede la misura è quella del mantello.",
       "riconoscimento": [
         "Tentacoli lunghi con le ventose lungo quasi tutta la loro lunghezza, come una cerniera",
@@ -1105,7 +1105,7 @@
       "scientifico": "Chelon auratus",
       "gruppo": "mugilidae",
       "segno": "grande macchia dorata sulla guancia e pinna pettorale lunga",
-      "foto": "img/cefalo-dorato.jpg",
+      "foto": "img/cefalo-dorato-2.jpg",
       "descrizione": "Il cefalo con la macchia d'oro sulla guancia. Vive in branchi lungo le spiagge e le scogliere ed entra in lagune e foci; nell'acqua dolce va di rado.",
       "riconoscimento": [
         "Macchia dorata ben visibile sulla guancia (sull'opercolo)",
@@ -1138,7 +1138,7 @@
       "scientifico": "Chelon ramada",
       "gruppo": "mugilidae",
       "segno": "pinna pettorale corta con una macchia scura alla base, niente palpebra spessa",
-      "foto": "img/cefalo-calamita.jpg",
+      "foto": "img/cefalo-calamita-2.jpg",
       "descrizione": "Il cefalo più adattabile: sopporta l'acqua dolce e anche quella sporca, risale i fiumi e vive nei canali e nei porti.",
       "riconoscimento": [
         "Macchia scura alla base della pinna pettorale, che è corta",
@@ -1508,7 +1508,7 @@
       "scientifico": "Eutrigla gurnardus",
       "gruppo": "triglidae",
       "segno": "grigio con puntini bianchi e una macchia nera sulla prima dorsale",
-      "foto": "img/capone-gorno.jpg",
+      "foto": "img/capone-gorno-2.jpg",
       "descrizione": "Gallinella grigia dei fondali sabbiosi e fangosi, comune a bolentino. Le pettorali sono corte e senza colori vivaci.",
       "riconoscimento": [
         "Macchia nera sulla prima pinna dorsale: è il segno più sicuro",
@@ -1605,7 +1605,7 @@
       "scientifico": "Labrus viridis",
       "gruppo": "labridae",
       "segno": "corpo slanciato verde brillante e testa lunga a profilo dritto",
-      "foto": "img/tordo-verde.jpg",
+      "foto": "img/tordo-verde-2.jpg",
       "descrizione": "Il tordo più slanciato e più verde, nelle praterie di posidonia e tra gli scogli. Raggiunge una bella taglia ed è prudente.",
       "riconoscimento": [
         "Corpo allungato verde brillante, a volte rosso mattone o giallastro, spesso punteggiato",
@@ -1828,7 +1828,7 @@
       "scientifico": "Parablennius tentacularis",
       "gruppo": "blenniidae",
       "segno": "tentacoli lunghissimi sopra gli occhi, come corna",
-      "foto": "img/bavosa-cornuta.jpg",
+      "foto": "img/bavosa-cornuta-2.jpg",
       "descrizione": "Bavosa dei fondali di sabbia con massi e poche alghe, riconoscibile dalle «corna» sopra gli occhi.",
       "riconoscimento": [
         "Tentacoli sopra gli occhi lunghissimi, con qualche rametto sul retro",
@@ -1993,7 +1993,7 @@
       "scientifico": "Mustelus punctulatus",
       "gruppo": "mustelus",
       "segno": "tanti piccoli puntini neri sparsi sul dorso e sui fianchi",
-      "foto": "img/palombo-punti-neri.jpg",
+      "foto": "img/palombo-punti-neri-2.jpg",
       "descrizione": "Palombo del Mediterraneo con il dorso punteggiato di nero. Vive sugli stessi fondali del palombo comune e abbocca alle stesse esche.",
       "riconoscimento": [
         "Puntini neri piccoli e numerosi sul dorso e sui fianchi",
@@ -2190,7 +2190,7 @@
       "scientifico": "Microchirus variegatus",
       "gruppo": "soleidae",
       "segno": "5 fasce scure trasversali che arrivano fin sulle pinne",
-      "foto": "img/sogliola-variegata.jpg",
+      "foto": "img/sogliola-variegata-2.jpg",
       "descrizione": "Piccola sogliola bruna a fasce dei fondali più profondi, si prende soprattutto a bolentino.",
       "riconoscimento": [
         "Cinque fasce scure trasversali che continuano sulle pinne dorsale e anale",
@@ -2254,7 +2254,7 @@
       "scientifico": "Pagellus acarne",
       "gruppo": "pagellus",
       "segno": "macchia scura alla base della pettorale e bocca arancione all'interno",
-      "foto": "img/pagello-mafrone.jpg",
+      "foto": "img/pagello-mafrone-2.jpg",
       "descrizione": "Pagello grigio-rosato dei fondali sabbiosi e delle praterie di posidonia, spesso in branchi con il fragolino.",
       "riconoscimento": [
         "Macchia rosso-scura alla base della pinna pettorale",
@@ -2350,7 +2350,7 @@
       "scientifico": "Sepia elegans",
       "gruppo": "sepia",
       "segno": "piccola (al massimo 8 cm) e allungata, con la punta del mantello senza spina",
-      "foto": "img/seppia-elegante.jpg",
+      "foto": "img/seppia-elegante-2.jpg",
       "descrizione": "Seppia piccola e slanciata dei fondali sabbiosi e fangosi, più comune intorno ai 100–150 m. Arriva spesso tra le catture del bolentino e delle reti.",
       "riconoscimento": [
         "Piccola: il mantello non supera gli 8 cm",
@@ -2383,7 +2383,7 @@
       "scientifico": "Sepia orbignyana",
       "gruppo": "sepia",
       "segno": "piccola e rosata, con una punta (spina) che sporge in fondo al mantello",
-      "foto": "img/seppia-pizzuta.jpg",
+      "foto": "img/seppia-pizzuta-2.jpg",
       "descrizione": "Piccola seppia rosata dei fondali profondi, riconoscibile dalla punta dell'osso che sporge in fondo al corpo.",
       "riconoscimento": [
         "In fondo al mantello sporge una punta, come una spina: è la punta dell'osso",
@@ -2808,7 +2808,7 @@
       "scientifico": "Dentex macrophthalmus",
       "gruppo": "dentex",
       "segno": "occhio grandissimo e corpo tutto rosso, con il bordo dell'anale e della coda bianco",
-      "foto": "img/dentice-occhione.jpg",
+      "foto": "img/dentice-occhione-2.jpg",
       "descrizione": "Dentice rosso dei fondali profondi, con l'occhio molto grande. Si prende a bolentino di profondità.",
       "riconoscimento": [
         "Occhio grandissimo rispetto alla testa",
@@ -2977,7 +2977,7 @@
       "scientifico": "Mullus barbatus",
       "gruppo": "mullus",
       "segno": "profilo della testa quasi verticale e prima pinna dorsale senza strisce",
-      "foto": "img/triglia-di-fango.jpg",
+      "foto": "img/triglia-di-fango-2.jpg",
       "descrizione": "La triglia più comune in Adriatico, sui fondali di fango e sabbia. Si prende soprattutto a bolentino, spesso più d'una nello stesso posto.",
       "riconoscimento": [
         "Profilo della testa ripido, quasi verticale davanti agli occhi",

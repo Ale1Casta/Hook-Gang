@@ -43,25 +43,32 @@ Ogni "Specie sconosciuta" è una voce a sé: ognuna è un pesce diverso.
 
 1. **Se la voce ha una foto, si usa quella** (anche se non se ne conosce l'origine). Niente crediti.
 2. **Solo se non c'è nessuna foto**, cercarne una con licenza libera: pesce intero, visto di lato, ben riconoscibile.
+   L'app va sugli store con pubblicità e abbonamenti: **solo licenze che permettono l'uso commerciale**
+   (CC0, CC BY, CC BY-SA, pubblico dominio). **Mai CC BY-NC o CC BY-ND**. Se non c'è una foto, va bene una
+   tavola antica in pubblico dominio (Bloch, Merculiano, Cunningham…).
    Per tutte e due le fonti: User-Agent generico (per esempio `HookGangCatalogo/1.0`), anteprime scaricate in una
    cartella nuova, guardarle e sceglierne una.
 
    **Prima scelta: Wikimedia Commons** (licenze CC0, CC BY, CC BY-SA).
-   - Ricerca: `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=NOME%20SCIENTIFICO&gsrnamespace=6&prop=imageinfo&iiprop=url|extmetadata|size&iiurlwidth=980&format=json`
+   - Ricerca: `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=NOME%20SCIENTIFICO&gsrnamespace=6&prop=imageinfo&iiprop=url|extmetadata|size&iiurlwidth=500&format=json`
+   - Commons limita chi scarica tanto: anteprime nelle misure standard (500, 960, 1280 px di larghezza),
+     qualche secondo fra un file e l'altro; il nome scientifico può essere cambiato (provare anche il vecchio,
+     es. *Liza ramada* per *Chelon ramada*).
    - Autore e licenza sono in `extmetadata` (`Artist`, `LicenseShortName`); la pagina della foto è `descriptionurl`.
 
    **Seconda scelta: iNaturalist**, se su Commons non c'è una foto decente (molte foto di pescatori e subacquei,
-   con la specie verificata dalla comunità). Solo licenze CC0, CC BY, CC BY-NC.
+   con la specie verificata dalla comunità). Solo licenze CC0, CC BY, CC BY-SA.
    - Trovare la specie: `https://api.inaturalist.org/v1/taxa?q=NOME%20SCIENTIFICO&rank=species&per_page=1` → `results[0].id`
    - Foto con licenza libera, osservazioni verificate:
-     `https://api.inaturalist.org/v1/observations?taxon_id=ID&quality_grade=research&photo_license=cc0,cc-by,cc-by-nc&photos=true&order_by=votes&per_page=20`
+     `https://api.inaturalist.org/v1/observations?taxon_id=ID&quality_grade=research&photo_license=cc0,cc-by,cc-by-sa&photos=true&order_by=votes&per_page=20`
    - Per ogni osservazione: `photos[].url` (sostituire `square` con `large` per la foto grande), `photos[].license_code`,
      `photos[].attribution` (autore e licenza già scritti), `uri` (pagina dell'osservazione).
    - Scartare foto di pesci in mano con lo sfondo confuso o parziali, se ce ne sono di migliori.
 
    Poi, per la foto scelta (da qualunque fonte):
    - aggiungere una riga a `catalogo/CREDITI.md`: file, autore, licenza, link alla pagina della foto;
-   - **non** aggiungere crediti nella scheda: nell'app non si mostrano (l'app è privata).
+   - **non** aggiungere crediti nella scheda: si citano tutti insieme in `CREDITI.md` (e nella schermata
+     Informazioni dell'app, quando ci sarà).
 3. **Una foto per scheda, un pesce per foto.** Se la foto mostra più pesci (foto di gruppo), ritagliare solo quello
    della scheda. Se il pesce è in verticale, ruotarlo in orizzontale e **guardare il risultato**: dorso e pinna
    dorsale in alto, pancia in basso (la testa può stare a destra o a sinistra). Mai pubblicare una foto senza averla
