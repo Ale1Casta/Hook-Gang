@@ -144,7 +144,24 @@ Regole:
   varianti; il `confusione` delle varianti non ripete le altre varianti (le mostra già "Tutte le varianti").
   La scheda del gruppo non conta come specie e raccoglie le catture "non so quale".
 
-## 5. Il badge del titolo (solo se l'utente lo chiede)
+## 5. Il badge a livelli per specie (sempre)
+
+Ogni specie o gruppo del catalogo ha il suo **badge per specie** (bronzo, argento, oro, leggendario, con le soglie
+in `SOGLIE` di `design/badge/per_specie.py`, oggi 1, 10, 30 e 50 pesci presi). Le cornici d'alloro sono quelle dei
+traguardi; cambia solo la specie al centro. Le varianti di un gruppo contano tutte nel badge del gruppo, insieme alle
+catture "non so quale": una nuova variante di un gruppo che c'è già **non** ha bisogno di niente. Il piccione no.
+
+Per una specie nuova che non è una variante (o per un gruppo nuovo):
+
+1. **Sprite**: in `design/badge/per_specie.py`, la specie di profilo verso destra in pixel art, come le altre
+   (righe di caratteri con la sua tavolozza, coda `t` a sinistra, occhio `E`/`w`), al massimo 32×19 pixel, con i segni
+   che la fanno riconoscere (bande, macchie, pinne, colori). Se è già disegnata in `specie.py`, si usa quella.
+2. **Elenco**: aggiungere la riga in `PER_SPECIE` (id della specie o del gruppo, sprite, tavolozza, nome al singolare,
+   plurale e se è femminile, per la descrizione "Orate prese").
+3. **Anteprima all'utente** del badge in oro, poi l'esportazione con `python design/badge/esporta.py`: senza la
+   riga l'esportazione si ferma e dice quale specie manca (e lo controlla anche il test). Non serve un'app nuova.
+
+## 6. Il badge del titolo (solo se l'utente lo chiede)
 
 Molte specie (o gruppi di specie) hanno il loro **titolo**: lo tiene per un anno chi ne prende di più nel gruppo, come
 "Duca delle bavose" o "Zar delle aguglie". **Per le specie nuove il titolo non si crea di propria iniziativa**: si fa
@@ -178,7 +195,7 @@ python design/badge/esporta.py
 5. Il titolo compare nell'app dal primo pesce di quella specie preso nel gruppo e va a chi ne ha presi di più
    nell'anno, senza un minimo.
 
-## 6. Versione, controllo, pubblicazione
+## 7. Versione, controllo, pubblicazione
 
 1. Aumentare di 1 `versione` **sia** in `catalogo/specie.json` **sia** in `catalogo/versione.json`
    (le app scaricano il catalogo solo se il numero cresce).
@@ -189,8 +206,10 @@ python design/badge/esporta.py
 ```
 
    Verifica JSON valido (anche campi scritti male), id unici, foto presenti, mesi validi, versioni uguali,
-   alias e uuid non ripetuti tra schede, badge con l'immagine, con la specie nel catalogo e con il nastro dentro il disegno.
-3. Guardare il diff: devono cambiare solo la versione, le schede nuove (più eventuali alias/catture aggiunti) e l'eventuale titolo nuovo.
+   alias e uuid non ripetuti tra schede, badge con l'immagine, con la specie nel catalogo e con il nastro dentro il
+   disegno, un badge per specie per ogni specie o gruppo.
+3. Guardare il diff: devono cambiare solo la versione, le schede nuove (più eventuali alias/catture aggiunti), i badge
+   per specie nuovi e l'eventuale titolo nuovo.
 4. Commit e push, con un messaggio come `Catalogo vN: orata e bavosa gattorugine`, poi
    `strumenti/aggiorna-pubblico.sh "Catalogo vN: orata e bavosa gattorugine"`, che copia il catalogo nel repository
    pubblico da cui lo scaricano app e web app.
@@ -200,10 +219,11 @@ python design/badge/esporta.py
 Non serve un APK nuovo: app e web app scaricano il catalogo da sole alla prossima apertura, collegano le catture e la
 voce sparisce dalle "specie da schedare".
 
-## 7. Cosa dire all'utente
+## 8. Cosa dire all'utente
 
 - Quale specie è ogni voce e su che cosa ci si è basati (segni nella foto, oppure il nome).
 - Per i nomi generici: quale specie si è scelta e la richiesta di una foto per confermare.
 - Se si è usata una foto da Wikimedia Commons o iNaturalist (solo per le voci senza foto).
-- In quale titolo di gruppo conta la specie, se c'è; il titolo nuovo (nome e anteprima) solo se l'utente l'ha chiesto.
+- In quale badge per specie conta (il suo, nuovo, con l'anteprima, o quello del gruppo) e in quale titolo di gruppo,
+  se c'è; il titolo nuovo (nome e anteprima) solo se l'utente l'ha chiesto.
 - La nuova versione del catalogo e che è online.
