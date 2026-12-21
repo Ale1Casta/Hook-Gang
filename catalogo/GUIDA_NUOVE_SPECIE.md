@@ -144,16 +144,17 @@ Regole:
   varianti; il `confusione` delle varianti non ripete le altre varianti (le mostra già "Tutte le varianti").
   La scheda del gruppo non conta come specie e raccoglie le catture "non so quale".
 
-## 5. Il badge del titolo (specie nuove e gruppi nuovi)
+## 5. Il badge del titolo (solo se l'utente lo chiede)
 
-Ogni specie (o gruppo di specie) ha il suo **titolo**: lo tiene per un anno chi ne prende di più nel gruppo, come
-"Duca delle bavose" o "Zar delle aguglie". Quando si aggiunge una specie nuova che non rientra in un gruppo che ha
-già il suo titolo, si crea anche il badge. Le varianti di un gruppo contano nel titolo del gruppo: per esempio una
-nuova specie di cefalo va in "Imperatore dei cefali", senza badge nuovo. Si fa un titolo a parte per una variante
-solo se l'utente lo chiede, come per i fragolini.
+Molte specie (o gruppi di specie) hanno il loro **titolo**: lo tiene per un anno chi ne prende di più nel gruppo, come
+"Duca delle bavose" o "Zar delle aguglie". **Per le specie nuove il titolo non si crea di propria iniziativa**: si fa
+solo quando l'utente lo chiede (deciso dall'utente il 21/12/2026, dopo gli 8 titoli del catalogo v23). Le varianti di
+un gruppo contano nel titolo del gruppo: per esempio una nuova specie di cefalo va in "Imperatore dei cefali".
+Quando l'utente chiede un titolo nuovo, si procede così:
 
 1. **Nome**: un titolo nobiliare o di comando che non sia già usato (oggi ci sono Duca, King, Barone, Principe,
-   Imperatore, Conte, Sua Maestà, Capobranco, Marchese, Zar, Signore, Visconte), seguito da "dei/delle" + la specie
+   Imperatore, Conte, Sua Maestà, Capobranco, Marchese, Zar, Signore, Visconte, Maharaja, Arciduca, Doge, Faraone,
+   Shogun, Khan, Ammiraglio, Gran Maestro, Sultano), seguito da "dei/delle" + la specie
    al plurale. Niente forme al femminile.
 2. **Disegno**: in `design/badge/titoli_specie.py`, una funzione `nome_specie(anno=None)` in pixel art, nello stile
    degli altri titoli:
@@ -204,5 +205,5 @@ voce sparisce dalle "specie da schedare".
 - Quale specie è ogni voce e su che cosa ci si è basati (segni nella foto, oppure il nome).
 - Per i nomi generici: quale specie si è scelta e la richiesta di una foto per confermare.
 - Se si è usata una foto da Wikimedia Commons o iNaturalist (solo per le voci senza foto).
-- Il titolo nuovo (nome e anteprima), o in quale titolo di gruppo conta la specie.
+- In quale titolo di gruppo conta la specie, se c'è; il titolo nuovo (nome e anteprima) solo se l'utente l'ha chiesto.
 - La nuova versione del catalogo e che è online.

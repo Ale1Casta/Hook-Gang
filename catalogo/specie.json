@@ -1,5 +1,5 @@
 {
-  "versione": 22,
+  "versione": 23,
   "badge": {
     "titoli": [
       {"id": "duca-bavose", "nome": "Duca delle bavose", "descrizione": "Più bavose prese nell'anno.", "specie": "blenniidae", "minimo": 1, "img": "img/badge/titolo-duca-bavose.png", "w": 42, "h": 56, "nastro": {"x": 10, "xt": 14, "y": 44, "colore": "#b02030", "scuro": "#6e101e", "cifre": "#ffecbe"}},
@@ -15,6 +15,14 @@
       {"id": "signore-sogliole", "nome": "Signore delle sogliole", "descrizione": "Più sogliole prese nell'anno.", "specie": "soleidae", "minimo": 1, "img": "img/badge/titolo-signore-sogliole.png", "w": 48, "h": 62, "nastro": {"x": 14, "xt": 16, "y": 48, "colore": "#961e2c", "scuro": "#60101c", "cifre": "#ffecbe"}},
       {"id": "visconte-fragolini", "nome": "Visconte dei fragolini", "descrizione": "Più fragolini presi nell'anno.", "specie": "pagellus-erythrinus", "minimo": 1, "img": "img/badge/titolo-visconte-fragolini.png", "w": 46, "h": 54, "nastro": {"x": 12, "xt": 16, "y": 42, "colore": "#287884", "scuro": "#144c56", "cifre": "#ffecbe"}},
       {"id": "maharaja-menole", "nome": "Maharaja delle menole", "descrizione": "Più menole prese nell'anno.", "specie": "spicara", "minimo": 1, "img": "img/badge/titolo-maharaja-menole.png", "w": 48, "h": 60, "nastro": {"x": 14, "xt": 16, "y": 46, "colore": "#288278", "scuro": "#14504a", "cifre": "#ffecbe"}},
+      {"id": "arciduca-gronghi", "nome": "Arciduca dei gronghi", "descrizione": "Più gronghi presi nell'anno.", "specie": "conger-conger", "minimo": 1, "img": "img/badge/titolo-arciduca-gronghi.png", "w": 52, "h": 62, "nastro": {"x": 16, "xt": 18, "y": 49, "colore": "#96182c", "scuro": "#600c1c", "cifre": "#ffecbe"}},
+      {"id": "doge-boghe", "nome": "Doge delle boghe", "descrizione": "Più boghe prese nell'anno.", "specie": "boops-boops", "minimo": 1, "img": "img/badge/titolo-doge-boghe.png", "w": 52, "h": 60, "nastro": {"x": 16, "xt": 18, "y": 47, "colore": "#aa2832", "scuro": "#6e141e", "cifre": "#ffecbe"}},
+      {"id": "faraone-murene", "nome": "Faraone delle murene", "descrizione": "Più murene prese nell'anno.", "specie": "muraena-helena", "minimo": 1, "img": "img/badge/titolo-faraone-murene.png", "w": 52, "h": 62, "nastro": {"x": 16, "xt": 18, "y": 50, "colore": "#283c8c", "scuro": "#141e5a", "cifre": "#ffecbe"}},
+      {"id": "shogun-razze", "nome": "Shogun delle razze", "descrizione": "Più razze prese nell'anno.", "specie": "raja-clavata", "minimo": 1, "img": "img/badge/titolo-shogun-razze.png", "w": 58, "h": 60, "nastro": {"x": 18, "xt": 22, "y": 48, "colore": "#b01a24", "scuro": "#6e0e16", "cifre": "#ffecbe"}},
+      {"id": "khan-barracuda", "nome": "Khan dei barracuda", "descrizione": "Più barracuda presi nell'anno.", "specie": "sphyraena-sphyraena", "minimo": 1, "img": "img/badge/titolo-khan-barracuda.png", "w": 56, "h": 62, "nastro": {"x": 18, "xt": 20, "y": 50, "colore": "#2864aa", "scuro": "#143c6e", "cifre": "#ffecbe"}},
+      {"id": "ammiraglio-lecce", "nome": "Ammiraglio delle lecce", "descrizione": "Più lecce prese nell'anno.", "specie": "lichia-amia", "minimo": 1, "img": "img/badge/titolo-ammiraglio-lecce.png", "w": 52, "h": 60, "nastro": {"x": 16, "xt": 18, "y": 47, "colore": "#1e3264", "scuro": "#101a40", "cifre": "#ffecbe"}},
+      {"id": "maestro-lampughe", "nome": "Gran Maestro delle lampughe", "descrizione": "Più lampughe prese nell'anno.", "specie": "coryphaena-hippurus", "minimo": 1, "img": "img/badge/titolo-maestro-lampughe.png", "w": 52, "h": 62, "nastro": {"x": 16, "xt": 18, "y": 50, "colore": "#b01a28", "scuro": "#6e0e18", "cifre": "#ffecbe"}},
+      {"id": "sultano-palamite", "nome": "Sultano delle palamite", "descrizione": "Più palamite prese nell'anno.", "specie": "sarda-sarda", "minimo": 1, "img": "img/badge/titolo-sultano-palamite.png", "w": 52, "h": 62, "nastro": {"x": 16, "xt": 18, "y": 50, "colore": "#1e6e78", "scuro": "#10424a", "cifre": "#ffecbe"}},
       {"id": "gigante", "nome": "Il Gigante", "descrizione": "Il pesce più lungo dell'anno.", "img": "img/badge/titolo-gigante.png", "w": 58, "h": 58, "nastro": {"x": 18, "xt": 21, "y": 45, "colore": "#6e4222", "scuro": "#462814", "cifre": "#ffecbe"}},
       {"id": "massiccio", "nome": "Il Massiccio", "descrizione": "Il pesce più pesante dell'anno (col peso pesato, non stimato).", "img": "img/badge/titolo-massiccio.png", "w": 46, "h": 58, "nastro": {"x": 12, "xt": 15, "y": 45, "colore": "#464a54", "scuro": "#282a32", "cifre": "#ffecbe"}},
       {"id": "stakanovista", "nome": "Lo Stakanovista", "descrizione": "Più giorni di pesca nell'anno.", "minimo": 5, "img": "img/badge/titolo-stakanovista.png", "w": 50, "h": 62, "nastro": {"x": 14, "xt": 18, "y": 49, "colore": "#b02428", "scuro": "#6e1218", "cifre": "#ffecbe"}},
@@ -3073,6 +3081,295 @@
       "esche": ["Mollica di pane", "Briciole del panino", "Patatine"],
       "cucina": "Non si mangia: si libera e si rimette in piedi la canna.",
       "alias": ["piccione", "piccioni", "colombo", "colombi", "piccione di città"]
+    },
+    {
+      "id": "conger-conger",
+      "nome": "Grongo",
+      "scientifico": "Conger conger",
+      "foto": "img/grongo.jpg",
+      "descrizione": "Grosso pesce a forma di serpente che di giorno sta nascosto nelle tane di scogli e relitti. Si cerca di notte con esche robuste: in canna tira fortissimo e prova sempre a rintanarsi.",
+      "riconoscimento": [
+        "Corpo lunghissimo a serpente, senza scaglie, grigio scuro o nerastro con il ventre chiaro",
+        "Ha le pinne pettorali, che la murena non ha",
+        "Pinna dorsale lunga che parte poco dietro le pettorali e gira intorno alla coda, con il bordo nero",
+        "Mascella superiore un po' più lunga dell'inferiore, occhi grandi"
+      ],
+      "confusione": [
+        "Murena: niente pinne pettorali e pelle marrone a macchie gialle",
+        "Anguilla: più piccola, con la mascella inferiore sporgente e la dorsale che parte molto più indietro"
+      ],
+      "tagliaComuneCm": [50, 120],
+      "tagliaMaxCm": 250,
+      "pesoLunghezza": {"a": 0.00042, "b": 3.28},
+      "misuraMinimaCm": null,
+      "attenzione": "Morso potentissimo e corpo che si attorciglia al terminale: tieni le dita lontane dalla bocca e slamalo con una pinza lunga, o taglia il filo vicino all'amo. Come per anguilla e murena il sangue crudo è tossico: lava bene mani e tagliere e cuocilo sempre bene.",
+      "habitat": "Fondali rocciosi, scogliere, moli, porti e relitti, dalla riva fino a centinaia di metri; di giorno sta nella tana ed esce a caccia di notte",
+      "periodo": "Tutto l'anno, meglio da ottobre a marzo e di notte",
+      "mesiMigliori": [10, 11, 12, 1, 2, 3],
+      "riproduzione": "Una sola volta nella vita, in acque molto profonde, poi muore; le larve sono trasparenti e piatte come foglie",
+      "tecniche": ["Pesca a fondo", "Bolentino"],
+      "consigli": [
+        "Di notte da moli, dighe e scogliere, con l'esca ferma sul fondo vicino ai massi",
+        "Canna robusta e terminale spesso (0,60–0,80 mm) o in cavetto: appena abbocca sollevalo subito, prima che si rintani",
+        "Esche grosse e fresche: trancio di sarda o sgombro, calamaro o seppia interi",
+        "Una volta fuori dall'acqua si avvolge al filo: bloccalo con uno straccio prima di slamarlo"
+      ],
+      "esche": ["Sarda", "Sgombro", "Calamaro", "Seppia"],
+      "cucina": "Carne bianca e saporita: la parte vicino alla testa a tranci al forno, la coda (piena di spine) in zuppa e brodetto.",
+      "alias": ["grongo", "gronghi", "congro", "grongo di mare"]
+    },
+    {
+      "id": "boops-boops",
+      "nome": "Boga",
+      "scientifico": "Boops boops",
+      "foto": "img/boga.jpg",
+      "descrizione": "Piccolo sparide che vive in branchi numerosi vicino alla costa e nei porti. Abbocca facilmente con la pastura, è perfetta per chi inizia ed è un'ottima esca viva per i predatori.",
+      "riconoscimento": [
+        "Occhio molto grande per la taglia",
+        "Corpo affusolato, quasi cilindrico, grigio-argento con il dorso verdastro",
+        "3–5 sottili righe dorate lungo i fianchi",
+        "Bocca piccola e una macchietta scura alla base della pinna pettorale"
+      ],
+      "confusione": [
+        "Menole: bocca che si allunga a tubo e macchia scura sul fianco",
+        "Salpa: corpo più alto e righe dorate più marcate; bruca alghe"
+      ],
+      "tagliaComuneCm": [15, 25],
+      "tagliaMaxCm": 36,
+      "pesoLunghezza": {"a": 0.00977, "b": 3.01},
+      "misuraMinimaCm": null,
+      "habitat": "Acque costiere su ogni tipo di fondo, dalla superficie a 350 m; in branchi vicino a porti, moli e scogliere, soprattutto dove si pastura",
+      "periodo": "Tutto l'anno, meglio da maggio a ottobre",
+      "mesiMigliori": [5, 6, 7, 8, 9, 10],
+      "riproduzione": "Da febbraio a maggio, con uova libere in acqua",
+      "tecniche": ["Bolognese", "Canna fissa", "Bolentino leggero"],
+      "consigli": [
+        "Pastura di pane e sarda: i branchi arrivano in fretta e salgono a mezz'acqua",
+        "Ami piccoli (n. 14–16) e terminali sottili: ha la bocca piccola",
+        "Ferrata rapida: mangia veloce e spolpa l'esca",
+        "Tenuta viva è tra le esche migliori per leccia, barracuda e dentice"
+      ],
+      "esche": ["Bigattino", "Mollica di pane", "Pastella", "Sarda a pezzetti"],
+      "cucina": "Carne delicata che si guasta presto: va pulita subito; fritta o in brodetto.",
+      "alias": ["boga", "boghe", "vopa", "bobba"]
+    },
+    {
+      "id": "muraena-helena",
+      "nome": "Murena",
+      "scientifico": "Muraena helena",
+      "foto": "img/murena.jpg",
+      "descrizione": "Predatore notturno delle scogliere, con la pelle marmorizzata e la bocca piena di denti. Si prende di notte con esche di pesce o calamaro e va maneggiata con molta attenzione.",
+      "riconoscimento": [
+        "Pelle marrone scuro con fitte macchie gialle o bianche, come un marmo",
+        "Corpo a serpente senza scaglie e senza pinne pettorali",
+        "Bocca grande, spesso aperta, con denti lunghi e appuntiti",
+        "Narici a tubicino sul muso"
+      ],
+      "confusione": [
+        "Grongo: grigio uniforme e con le pinne pettorali",
+        "Murena bruna (Gymnothorax unicolor): marrone uniforme, senza macchie"
+      ],
+      "tagliaComuneCm": [50, 100],
+      "tagliaMaxCm": 150,
+      "pesoLunghezza": {"a": 0.00055, "b": 3.27},
+      "misuraMinimaCm": null,
+      "attenzione": "Morde forte e i denti, piegati all'indietro, strappano la carne: mai le mani vicino alla testa, taglia il terminale se serve. Le ferite si infettano facilmente: disinfettale bene. Il sangue crudo è tossico (la cottura lo rende innocuo): lava bene mani e tagliere.",
+      "habitat": "Scogliere e fondali rocciosi pieni di tane, da pochi metri a 80 m; esce a caccia di notte. Comune nel Tirreno e al Sud, rara in Alto Adriatico",
+      "periodo": "Da maggio a ottobre, di notte",
+      "mesiMigliori": [5, 6, 7, 8, 9, 10],
+      "riproduzione": "In estate; le larve trasparenti vivono a lungo in mare aperto prima di tornare sulla costa",
+      "tecniche": ["Pesca a fondo", "Bolentino"],
+      "consigli": [
+        "Di notte vicino alle scogliere, con l'esca sul fondo a pochi metri dalle tane",
+        "Terminale in cavetto d'acciaio o fluorocarbon spesso: i denti tagliano il nylon",
+        "Appena abbocca forza subito e non darle filo: se si rintana è quasi impossibile tirarla fuori",
+        "Se non la tieni, taglia il terminale vicino alla bocca invece di slamarla a mano"
+      ],
+      "esche": ["Sarda", "Calamaro", "Seppia", "Pesciolino morto"],
+      "cucina": "Fritta a pezzetti o in zuppa, come si fa in Sicilia e Calabria; ha molte spine e va cotta sempre bene.",
+      "alias": ["murena", "murene", "morena", "murena mediterranea"]
+    },
+    {
+      "id": "raja-clavata",
+      "nome": "Razza chiodata",
+      "scientifico": "Raja clavata",
+      "foto": "img/razza-chiodata.jpg",
+      "descrizione": "Una delle razze più comuni nei mari italiani: piatta, a forma di rombo, con grosse spine sul dorso. Si prende a surfcasting e a fondo, soprattutto di notte e nei mesi freddi.",
+      "riconoscimento": [
+        "Grosse spine a uncino con la base a bottone (i «chiodi») sul dorso e sulla coda",
+        "Corpo piatto a rombo con il muso corto",
+        "Dorso grigio-marrone con macchiette chiare e scure, ventre bianco",
+        "Coda robusta con due piccole pinne dorsali vicino alla punta"
+      ],
+      "confusione": [
+        "Razza stellata: più piccola, dorso fitto di puntini scuri e chiari, senza grosse spine a bottone",
+        "Pastinaca: coda a frusta senza pinne, con un aculeo velenoso; maneggiala con molta attenzione"
+      ],
+      "tagliaComuneCm": [40, 80],
+      "tagliaMaxCm": 120,
+      "pesoLunghezza": {"a": 0.00204, "b": 3.25},
+      "misuraMinimaCm": null,
+      "attenzione": "Le spine sul dorso e sulla coda non sono velenose ma pungono e graffiano: prendila con guanti o uno straccio. Non confonderla con la pastinaca, che ha un aculeo velenoso sulla coda: in caso di puntura acqua più calda possibile per 30–60 minuti e pronto soccorso.",
+      "habitat": "Fondali sabbiosi e fangosi, dalla riva fino a 300 m; di notte e nei mesi freddi si avvicina a spiagge e foci",
+      "periodo": "Da novembre ad aprile, di notte",
+      "mesiMigliori": [11, 12, 1, 2, 3, 4],
+      "riproduzione": "Soprattutto in primavera ed estate: depone uova in capsule cornee scure con quattro punte, le «borsette di sirena» che si trovano sulla spiaggia",
+      "tecniche": ["Surfcasting", "Beach ledgering", "Bolentino"],
+      "consigli": [
+        "Di notte su sabbia e fango, con l'esca ferma sul fondo",
+        "Ferra con calma: prima si posa sopra l'esca, poi la mangia",
+        "Ami n. 1/0–2/0 e terminali di almeno 0,40 mm",
+        "Durante il recupero si «incolla» al fondo: pompa con la canna senza strappi"
+      ],
+      "esche": ["Sarda", "Calamaro a strisce", "Cannolicchio", "Granchio"],
+      "cucina": "Si mangiano le ali: lessate, in brodetto o con pasta e broccoli. Va pulita subito, altrimenti prende odore di ammoniaca.",
+      "alias": ["razza", "razze", "razza chiodata", "razza spinosa", "arzilla", "raza"]
+    },
+    {
+      "id": "sphyraena-sphyraena",
+      "nome": "Barracuda",
+      "scientifico": "Sphyraena sphyraena",
+      "foto": "img/barracuda.jpg",
+      "descrizione": "Predatore slanciato dai denti affilati, che caccia in branco vicino alla costa. Una delle prede più ambite a spinning da riva nei mesi freddi, soprattutto al tramonto e di notte.",
+      "riconoscimento": [
+        "Corpo lunghissimo e affusolato, come un luccio",
+        "Muso appuntito con la mascella inferiore sporgente e denti a pugnale",
+        "Due pinne dorsali piccole e ben separate",
+        "Dorso grigio-verde e fianchi argentei, senza bande scure marcate"
+      ],
+      "confusione": [
+        "Barracuda boccagialla (Sphyraena viridensis): bande scure che scendono sotto la linea laterale e punta della mascella gialla",
+        "Aguglia: muso a becco lunghissimo e sottile e una sola pinna dorsale"
+      ],
+      "tagliaComuneCm": [35, 70],
+      "tagliaMaxCm": 130,
+      "pesoLunghezza": {"a": 0.00759, "b": 2.92},
+      "misuraMinimaCm": null,
+      "attenzione": "Denti lunghissimi e taglienti come rasoi: slamalo sempre con una pinza lunga, tenendolo fermo dietro la testa.",
+      "habitat": "Acque costiere vicino a scogliere, porti, foci e praterie di posidonia, dalla superficie a 100 m; spesso in branco",
+      "periodo": "Da settembre a gennaio, al tramonto e di notte",
+      "mesiMigliori": [9, 10, 11, 12, 1],
+      "riproduzione": "In estate, da giugno a settembre",
+      "tecniche": ["Spinning", "Traina"],
+      "consigli": [
+        "Spinning al tramonto e di notte vicino a porti, foci e punti illuminati, con minnow e soft bait",
+        "Recupero lento con pause: spesso attacca quando l'esca si ferma",
+        "Terminale in fluorocarbon da 0,40 mm o più: i denti tagliano il filo sottile",
+        "Sono quasi sempre in branco: dove ne prendi uno, insisti"
+      ],
+      "esche": ["Artificiale", "Pesciolino vivo", "Calamaro vivo"],
+      "cucina": "Carne bianca e soda: a tranci alla griglia o al forno.",
+      "alias": ["barracuda", "barracuda mediterraneo", "barracuda europeo", "luccio di mare", "lucci di mare", "sfirena"]
+    },
+    {
+      "id": "lichia-amia",
+      "nome": "Leccia amia",
+      "scientifico": "Lichia amia",
+      "foto": "img/leccia-amia.jpg",
+      "descrizione": "Grosso carangide argenteo e potentissimo, che caccia cefali e boghe vicino alla costa. Una delle catture più difficili e ambite, col vivo e a spinning.",
+      "riconoscimento": [
+        "Linea laterale che fa una grande curva a S sopra la pinna pettorale",
+        "Corpo alto e compresso, argenteo con il dorso grigio-verde",
+        "Pinne dorsale e anale lunghe a falce, con brevi spine davanti",
+        "Bocca grande che arriva oltre l'occhio"
+      ],
+      "confusione": [
+        "Leccia stella: molto più piccola, con macchie scure sulla linea laterale e punte delle pinne nere",
+        "Ricciola: banda dorata lungo il fianco, banda scura sull'occhio e linea laterale quasi dritta",
+        "Pesce serra: denti a sega e macchia scura alla base della pettorale"
+      ],
+      "tagliaComuneCm": [50, 100],
+      "tagliaMaxCm": 150,
+      "pesoLunghezza": {"a": 0.01413, "b": 2.93},
+      "misuraMinimaCm": null,
+      "attenzione": "Ha spine corte e appuntite davanti alla pinna dorsale e all'anale: attenzione quando la afferri. Si dibatte con forza: tienila ferma con uno straccio bagnato.",
+      "habitat": "Acque costiere, foci, porti, scogliere e spiagge, dalla superficie a 50 m; segue i branchi di cefali e boghe",
+      "periodo": "Primavera e autunno",
+      "mesiMigliori": [5, 6, 9, 10, 11],
+      "riproduzione": "In primavera ed estate, al largo",
+      "tecniche": ["Traina", "Spinning"],
+      "consigli": [
+        "Col vivo (cefalo, boga, aguglia) innescato sul dorso, in porti, foci e punte di scogliera",
+        "Lascia mangiare il vivo qualche secondo prima di ferrare",
+        "Spinning con minnow e stickbait grandi all'alba e al tramonto",
+        "Frizione ben regolata: la prima fuga è lunghissima e cerca gli ostacoli"
+      ],
+      "esche": ["Pesciolino vivo", "Sugarello vivo", "Calamaro vivo", "Artificiale"],
+      "cucina": "Carne bianca e saporita: a tranci alla griglia o al forno; i pesci grandi vanno dissanguati subito.",
+      "alias": ["leccia", "lecce", "leccia amia", "lichia", "lecce amie"]
+    },
+    {
+      "id": "coryphaena-hippurus",
+      "nome": "Lampuga",
+      "scientifico": "Coryphaena hippurus",
+      "foto": "img/lampuga.jpg",
+      "descrizione": "Pesce di mare aperto dai colori splendidi, giallo e blu, che vive sotto tutto ciò che galleggia. In autunno si pesca a traina e a spinning, anche abbastanza vicino alla costa.",
+      "riconoscimento": [
+        "Colori vivissimi: dorso blu-verde e fianchi giallo-oro con puntini blu, che si spengono dopo la morte",
+        "Pinna dorsale lunghissima, dalla testa fino alla coda",
+        "Fronte alta e verticale nei maschi grandi",
+        "Coda profondamente forcuta"
+      ],
+      "confusione": [
+        "Lampuga minore (Coryphaena equiselis): più piccola e tozza, rara in Mediterraneo",
+        "Ricciola: dorsale corta, banda scura sull'occhio e niente giallo acceso"
+      ],
+      "tagliaComuneCm": [35, 80],
+      "tagliaMaxCm": 160,
+      "pesoLunghezza": {"a": 0.01175, "b": 2.88},
+      "misuraMinimaCm": null,
+      "attenzione": "Va messa subito in ghiaccio: se resta al caldo la carne forma istamina, che anche dopo la cottura dà arrossamenti, prurito e mal di testa.",
+      "habitat": "Mare aperto, in superficie; si raduna sotto qualsiasi cosa galleggi (tronchi, cassette, boe, cannizzi)",
+      "periodo": "Da settembre a novembre",
+      "mesiMigliori": [8, 9, 10, 11],
+      "riproduzione": "In estate, in acque calde; cresce velocissima e vive pochi anni",
+      "tecniche": ["Traina", "Spinning"],
+      "consigli": [
+        "Cerca gli oggetti galleggianti in mare aperto: le lampughe stanno sotto",
+        "Traina veloce con piccoli artificiali colorati, o spinning con metal jig e popper sotto i galleggianti",
+        "Quando ne allami una, tienila in acqua: il branco la segue e abboccano anche le altre",
+        "Ghiaccio appena catturata"
+      ],
+      "esche": ["Artificiale", "Pesciolino vivo", "Sarda"],
+      "cucina": "Carne bianca e magra: a tranci alla griglia o in padella con pomodoro e capperi.",
+      "alias": ["lampuga", "lampughe", "lampuca", "corifena", "mahi mahi", "dorado"]
+    },
+    {
+      "id": "sarda-sarda",
+      "nome": "Palamita",
+      "scientifico": "Sarda sarda",
+      "foto": "img/palamita.jpg",
+      "descrizione": "Piccolo tonnide a righe oblique, veloce e combattivo, che caccia in branco i pesci azzurri. In autunno si prende a spinning e a traina quando i branchi entrano sotto costa.",
+      "riconoscimento": [
+        "Righe scure oblique sul dorso, che salgono verso la coda",
+        "Corpo da tonnetto, affusolato e robusto, con il ventre argenteo senza macchie",
+        "Bocca grande con denti conici ben visibili",
+        "Prima pinna dorsale lunga, attaccata alla seconda"
+      ],
+      "confusione": [
+        "Tonnetto alletterato: righe a vermicelli solo sulla parte posteriore del dorso e qualche macchia scura sotto la pettorale",
+        "Tombarello: più piccolo, con le due pinne dorsali ben separate",
+        "Sgombro: più piccolo, con righe ondulate trasversali"
+      ],
+      "tagliaComuneCm": [35, 60],
+      "tagliaMaxCm": 90,
+      "pesoLunghezza": {"a": 0.00851, "b": 3.06},
+      "misuraMinimaCm": null,
+      "attenzione": "Va messa subito in ghiaccio: se resta al caldo la carne forma istamina, che anche dopo la cottura dà arrossamenti, prurito e mal di testa.",
+      "habitat": "Acque costiere e mare aperto, in superficie, in branchi che inseguono acciughe e sardine; in autunno si avvicina alla costa",
+      "periodo": "Autunno e primavera",
+      "mesiMigliori": [4, 5, 9, 10, 11],
+      "riproduzione": "Da maggio a luglio, in branco",
+      "tecniche": ["Spinning", "Traina"],
+      "consigli": [
+        "Spinning con metal jig e piccoli minnow quando i branchi cacciano in superficie (le «mangianze»)",
+        "Lanci lunghi e recupero veloce: insegue le esche rapide",
+        "Traina costiera con piumette e cucchiaini all'alba",
+        "Ghiaccio appena catturata: la carne si rovina in fretta"
+      ],
+      "esche": ["Artificiale", "Sarda", "Pesciolino vivo"],
+      "cucina": "Carne rossa e saporita: a tranci ai ferri, al forno o sott'olio come il tonno.",
+      "alias": ["palamita", "palamite", "palamida", "pelamide", "bonito"]
     }
   ]
 }
