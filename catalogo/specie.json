@@ -1,5 +1,5 @@
 {
-  "versione": 24,
+  "versione": 25,
   "badge": {
     "titoli": [
       {"id": "duca-bavose", "nome": "Duca delle bavose", "descrizione": "Più bavose prese nell'anno.", "specie": "blenniidae", "minimo": 1, "img": "img/badge/titolo-duca-bavose.png", "w": 42, "h": 56, "nastro": {"x": 10, "xt": 14, "y": 44, "colore": "#b02030", "scuro": "#6e101e", "cifre": "#ffecbe"}},
@@ -3265,7 +3265,7 @@
       "id": "sphyraena-sphyraena",
       "nome": "Barracuda",
       "scientifico": "Sphyraena sphyraena",
-      "foto": "img/barracuda.jpg",
+      "foto": "img/barracuda-2.jpg",
       "descrizione": "Predatore slanciato dai denti affilati, che caccia in branco vicino alla costa. Una delle prede più ambite a spinning da riva nei mesi freddi, soprattutto al tramonto e di notte.",
       "riconoscimento": [
         "Corpo lunghissimo e affusolato, come un luccio",

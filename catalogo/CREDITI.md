@@ -76,12 +76,12 @@ non ha foto) si usano secondo la loro licenza, che chiede di citare l'autore: lo
 | `img/boga.jpg` | Diego Delso | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Boga_(Boops_boops),_franja_marina_Teno-Rasca,_Tenerife,_Espa%C3%B1a,_2022-01-08,_DD_99.jpg |
 | `img/murena.jpg` | Diego Delso | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Morena_del_Mediterr%C3%A1neo_(Muraena_helena),_Catania,_Sicilia,_Italia,_2025-04-05,_DD_04.jpg |
 | `img/razza-chiodata.jpg` | Hans Hillewaert | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Raja_clavata_(juv).jpg |
-| `img/barracuda.jpg` | Rvalette (scansione della tavola 18 di Cuvier, Le règne animal, 1828) | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Cuvier-18-Sphyr%C3%A8ne_et_Paralepis_corregono%C3%AFders.jpg |
+| `img/barracuda-2.jpg` | Béotien lambda | Public domain | https://commons.wikimedia.org/wiki/File:Barracuda.JPG |
 | `img/leccia-amia.jpg` | NasserHalaweh | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Carangidae_Lichia_amia_1.1.jpg |
 | `img/lampuga.jpg` | Brandi Noble, NOAA/NMFS/SEFSC | Public domain | https://commons.wikimedia.org/wiki/File:Dolphinfish_(Coryphaena_hippurus).jpg |
 | `img/palamita.jpg` | ricofish | CC0 | https://commons.wikimedia.org/wiki/File:Sarda_sarda_NJ.jpg |
 
-Le foto sono state ridimensionate (lato lungo 980 px, o meno se l'originale era più piccolo); aguglia, verdesca, totano viola, cefali bosega, calamita e volpina, saraghi e le specie nuove di sciarrani, gallinelle, tordi, bavose, sugarelli, palombi, sogliole, pagelli, seppie, calamari, totani, menole, aguglie, dentici, spigole, la triglia di fango, il grongo, la boga, la murena, la razza chiodata, la leccia amia, la lampuga e la palamita anche ritagliate attorno al pesce; il barracuda è una tavola antica ritagliata attorno al primo dei due pesci. Quelle con licenza CC BY-SA restano sotto la stessa licenza.
+Le foto sono state ridimensionate (lato lungo 980 px, o meno se l'originale era più piccolo); aguglia, verdesca, totano viola, cefali bosega, calamita e volpina, saraghi e le specie nuove di sciarrani, gallinelle, tordi, bavose, sugarelli, palombi, sogliole, pagelli, seppie, calamari, totani, menole, aguglie, dentici, spigole, la triglia di fango, il grongo, la boga, la murena, la razza chiodata, la leccia amia, la lampuga e la palamita anche ritagliate attorno al pesce; al barracuda sono stati tolti gli angoli scuri del tavolo ed è stato allungato in alto e in basso il fondo chiaro. Quelle con licenza CC BY-SA restano sotto la stessa licenza.
 
 ## Parametri peso-lunghezza
 
