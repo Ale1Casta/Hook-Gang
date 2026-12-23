@@ -39,6 +39,33 @@ Ogni "Specie sconosciuta" è una voce a sé: ognuna è un pesce diverso.
   fragolino"): non creare una scheda nuova, aggiungere il nome agli `alias` della scheda esistente e gli uuid alle sue
   `catture`.
 
+### Famiglia e varietà: sempre, per ogni specie nuova
+
+**Prima di scrivere una scheda** (anche quando l'utente chiede solo "aggiungi il barracuda") si controlla se nei mari
+italiani ci sono altre specie che chi pesca chiama con lo stesso nome o che stanno nella stessa famiglia e si confondono:
+
+1. **Cercarle**: le altre specie del genere e della famiglia presenti in Italia (FishBase, liste delle specie italiane), e
+   quelle con lo stesso nome comune ("barracuda" → comune e boccagialla; "razza" → chiodata, stellata, quattrocchi;
+   "leccia" → amia e stella).
+2. **Controllare che in Italia ci siano davvero**: quante osservazioni verificate ci sono su iNaturalist
+   (`https://api.inaturalist.org/v1/observations?taxon_name=NOME%20SCIENTIFICO&quality_grade=research&place_id=6973&per_page=0`,
+   campo `total_results`; 6973 è l'Italia). Zero osservazioni e nessuna notizia di catture: non si aggiunge e non si cita
+   (è successo con la "lampuga minore" e la palamita bianca), dicendolo all'utente.
+3. **Se ce n'è almeno un'altra, si fa subito il gruppo** (punto 4, "Gruppi di specie simili") con **tutte** le varietà,
+   ognuna con la sua scheda e la sua foto: mai una varietà sola con le altre soltanto nominate.
+4. **Se è l'unica**, si scrive la scheda da sola e lo si dice all'utente.
+5. Se la specie c'era già da sola e ne arriva una sorella, quella che c'era diventa una variante: il nome si precisa
+   ("Barracuda" → "Barracuda comune"), il nome generico passa agli `alias` del gruppo, e **badge per specie e titolo si
+   spostano sull'id del gruppo** (`PER_SPECIE` e `TITOLI`, punti 5 e 6).
+
+### Specie citate in "Da non confondere con"
+
+Ogni specie nominata in `confusione` si apre con un tocco, se è nel catalogo. Quindi:
+- scrivere il nome **come nella scheda** (o come in uno dei suoi `alias`): `"Totano: ..."`, `"Aguglia: ..."`;
+- se la specie citata **non c'è**, proporre all'utente di aggiungerla. Finché non c'è, va scritta nell'elenco `fuori` del
+  test `leSpecieCitateSiAprono` (`FileCatalogoTest.kt`): così non si dimentica, e il test avvisa se un collegamento si rompe;
+- quando si aggiunge una specie, guardare in quell'elenco: se c'era, toglierla.
+
 ## 3. La foto della scheda
 
 1. **Se la voce ha una foto, si usa quella** (anche se non se ne conosce l'origine). Niente crediti.
@@ -95,7 +122,7 @@ altre (liste brevi su una riga, liste di frasi una per riga, indentazione di 2 s
 | `foto` | percorso relativo a `catalogo/` (se c'è) | `"img/orata.jpg"` |
 | `descrizione` | 1–2 frasi: che pesce è, perché interessa a chi pesca | |
 | `riconoscimento` | 3–4 segni per riconoscerla, il più distintivo per primo | |
-| `confusione` | specie simili: `"Nome: come si distingue"` | |
+| `confusione` | specie simili: `"Nome: come si distingue"`, con il nome scritto come nella sua scheda (punto 2) | `"Aguglia: muso a becco…"` |
 | `tagliaComuneCm` | `[min, max]` della taglia che si prende di solito | `[25, 40]` |
 | `tagliaMaxCm` | taglia massima indicativa | `70` |
 | `pesoLunghezza` | coefficienti lunghezza-peso di **FishBase** (vedi sotto) | `{"a": 0.01202, "b": 3.02}` |
@@ -114,7 +141,6 @@ altre (liste brevi su una riga, liste di frasi una per riga, indentazione di 2 s
 | `alias` | **altri nomi** con cui la si scrive nel diario (minuscolo, anche dialettali) | `["orada", "oratella"]` |
 | `gruppo` | solo per le **varianti** di un gruppo: l'`id` della scheda del gruppo (subito dopo `scientifico`) | `"mugilidae"` |
 | `segno` | solo per le varianti: il segno che la distingue dalle altre, in una frase breve minuscola (dopo `gruppo`) | `"grande macchia dorata sulla guancia"` |
-| `nomeSingolo` | solo per la scheda del **gruppo**: il nome di un pesce solo, per le catture "non so quale" (dopo `nome`) | `"Cefalo"` |
 | `catture` | **gli uuid** delle catture di questa specie presi dal testo dello ZIP | `["addf1b86-…"]` |
 
 Regole:
@@ -137,10 +163,10 @@ Regole:
   scheda nuova (per uuid o per nome), senza che nessuno debba modificarle a mano.
   - In `alias` mettere il nome scritto a mano nello ZIP (se diverso da `nome`) e le varianti comuni.
   - Un alias non deve comparire in due schede diverse.
-- **Gruppi di specie simili** (cefali, saraghi, sciarrani, gallinelle, tordi, bavose, sugarelli, palombi, sogliole, pagelli, seppie, calamari, totani, menole, aguglie, dentici, spigole, triglie): quando nel catalogo ci sono più specie che chi
-  pesca chiama con lo stesso nome, si fa una **scheda del gruppo** (`id` = famiglia o genere, `nome` al plurale,
-  `nomeSingolo`, descrizione e riconoscimento comuni, "come capire quale" nel riconoscimento) e ogni specie è una
-  **variante** con `gruppo` e `segno`. Il nome generico ("cefalo", "muggine") va negli `alias` del gruppo, non delle
+- **Gruppi di specie simili** (cefalo, sarago, sciarrano, gallinella, tordo, bavosa, sugarello, palombo, sogliola, pagello, seppia, calamaro, totano, menola, aguglia, dentice, spigola, triglia, barracuda, murena, razza, leccia, grongo, ombrina, scorfano, spinarolo, sgombro, rombo, cernia, gattuccio, pastinaca, tonnetto): quando nel catalogo ci sono più specie che chi
+  pesca chiama con lo stesso nome, si fa una **scheda del gruppo** (`id` = famiglia o genere, `nome` **al singolare**
+  come le altre schede: "Cefalo", non "Cefali"; descrizione e riconoscimento comuni, "come capire quale" nel riconoscimento) e ogni specie è una
+  **variante** con `gruppo` e `segno`. Il nome generico, singolare e plurale ("cefalo", "cefali", "muggine"), va negli `alias` del gruppo, non delle
   varianti; il `confusione` delle varianti non ripete le altre varianti (le mostra già "Tutte le varianti").
   La scheda del gruppo non conta come specie e raccoglie le catture "non so quale".
 
@@ -206,7 +232,7 @@ python design/badge/esporta.py
 ```
 
    Verifica JSON valido (anche campi scritti male), id unici, foto presenti, mesi validi, versioni uguali,
-   alias e uuid non ripetuti tra schede, badge con l'immagine, con la specie nel catalogo e con il nastro dentro il
+   alias e uuid non ripetuti tra schede, specie citate che si aprono (punto 2), badge con l'immagine, con la specie nel catalogo e con il nastro dentro il
    disegno, un badge per specie per ogni specie o gruppo.
 3. Guardare il diff: devono cambiare solo la versione, le schede nuove (più eventuali alias/catture aggiunti), i badge
    per specie nuovi e l'eventuale titolo nuovo.
@@ -222,6 +248,8 @@ voce sparisce dalle "specie da schedare".
 ## 8. Cosa dire all'utente
 
 - Quale specie è ogni voce e su che cosa ci si è basati (segni nella foto, oppure il nome).
+- **Quali varietà ci sono** e quali si sono lasciate fuori, con il motivo (punto 2).
+- **Quali specie citate non sono nel catalogo**, chiedendo se aggiungerle.
 - Per i nomi generici: quale specie si è scelta e la richiesta di una foto per confermare.
 - Se si è usata una foto da Wikimedia Commons o iNaturalist (solo per le voci senza foto).
 - In quale badge per specie conta (il suo, nuovo, con l'anteprima, o quello del gruppo) e in quale titolo di gruppo,

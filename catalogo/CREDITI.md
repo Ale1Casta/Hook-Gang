@@ -80,8 +80,47 @@ non ha foto) si usano secondo la loro licenza, che chiede di citare l'autore: lo
 | `img/leccia-amia.jpg` | NasserHalaweh | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Carangidae_Lichia_amia_1.1.jpg |
 | `img/lampuga.jpg` | Brandi Noble, NOAA/NMFS/SEFSC | Public domain | https://commons.wikimedia.org/wiki/File:Dolphinfish_(Coryphaena_hippurus).jpg |
 | `img/palamita.jpg` | ricofish | CC0 | https://commons.wikimedia.org/wiki/File:Sarda_sarda_NJ.jpg |
+| `img/barracuda-boccagialla.jpg` | Diego Delso | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Bicuda_(Sphyraena_viridensis),_franja_marina_Teno-Rasca,_Tenerife,_Espa%C3%B1a,_2022-01-08,_DD_40_(cropped).jpg |
+| `img/murena-bruna.jpg` | Tony Gilbert | CC BY-SA 4.0 | https://www.inaturalist.org/observations/261326141 |
+| `img/razza-stellata.jpg` | Ben Jobson | CC BY 4.0 | https://www.inaturalist.org/observations/234710144 |
+| `img/razza-quattrocchi.jpg` | vtzanatos | CC BY-SA 4.0 | https://www.inaturalist.org/observations/15384985 |
+| `img/leccia-stella.jpg` | Albert Cardona | CC BY 4.0 | https://www.inaturalist.org/observations/305321482 |
+| `img/grongo-delle-baleari.jpg` | Julien Renoult | CC BY 4.0 | https://www.inaturalist.org/observations/73990569 |
+| `img/ombrina-comune.jpg` | Julien Renoult | CC BY 4.0 | https://www.inaturalist.org/observations/74772565 |
+| `img/ombrina-bocca-d-oro.jpg` | Vsevolod Rudyi | CC BY 4.0 | https://www.inaturalist.org/observations/397961016 |
+| `img/scorfano-nero.jpg` | Nicola Faulks | CC BY 4.0 | https://www.inaturalist.org/observations/195066298 |
+| `img/scorfano-rosso.jpg` | Biray Pinar | CC BY 4.0 | https://www.inaturalist.org/observations/315272561 |
+| `img/scorfanotto.jpg` | Julien Renoult | CC BY 4.0 | https://www.inaturalist.org/observations/3942632 |
+| `img/scorfano-di-madera.jpg` | Falk Viczian Solarboot-Projekte gGmbH | CC BY 4.0 | https://www.inaturalist.org/observations/258040150 |
+| `img/spinarolo-comune.jpg` | Samuel Paul Galick | CC0 | https://www.inaturalist.org/observations/109252158 |
+| `img/spinarolo-bruno.jpg` | Duarte Frade | CC BY 4.0 | https://www.inaturalist.org/observations/2707296 |
+| `img/squalo-mako.jpg` | Fábio Olmos | CC BY 4.0 | https://www.inaturalist.org/observations/47062579 |
+| `img/sgombro-comune.jpg` | Ludovic Trochadero | CC BY 4.0 | https://www.inaturalist.org/observations/243665861 |
+| `img/lanzardo.jpg` | vtzanatos | CC BY-SA 4.0 | https://www.inaturalist.org/observations/131064540 |
+| `img/rombo-chiodato.jpg` | Sylvain Montagner | CC BY 4.0 | https://www.inaturalist.org/observations/170310241 |
+| `img/rombo-liscio.jpg` | Tina Ellegaard Poulsen | CC BY 4.0 | https://www.inaturalist.org/observations/80276346 |
+| `img/rombo-di-rena.jpg` | jeyre | CC BY 4.0 | https://www.inaturalist.org/observations/82676283 |
+| `img/passera.jpg` | Ella McCausland | CC BY 4.0 | https://www.inaturalist.org/observations/213236425 |
+| `img/aguglia-imperiale.jpg` | Iconographia Zoologica, Special Collections University of Amsterdam | Public domain | https://commons.wikimedia.org/wiki/File:Histiophorus_belone_-_1700-1880_-_Print_-_Iconographia_Zoologica_-_Special_Collections_University_of_Amsterdam_-_UBA01_IZ13600017.tif |
+| `img/pagro.jpg` | shahar chaikin | CC BY 4.0 | https://www.inaturalist.org/observations/387679340 |
+| `img/seppiola.jpg` | Julien Renoult | CC BY 4.0 | https://www.inaturalist.org/observations/224735758 |
+| `img/cernia-bruna.jpg` | Sarah Faulwetter | CC BY 4.0 | https://www.inaturalist.org/observations/130796312 |
+| `img/cernia-dorata.jpg` | Julien Renoult | CC BY 4.0 | https://www.inaturalist.org/observations/321293796 |
+| `img/cernia-bianca.jpg` | Roberto Pillon | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Epinephelus_aeneus_Greece.jpg |
+| `img/cernia-nera.jpg` | Xavier Mas | CC BY 4.0 | https://www.inaturalist.org/observations/418912634 |
+| `img/cernia-rossa.jpg` | Karim Haddad | CC BY 4.0 | https://www.inaturalist.org/observations/313804884 |
+| `img/cernia-di-fondale.jpg` | Aiken Lau | CC0 | https://www.inaturalist.org/observations/295162538 |
+| `img/gattuccio-comune.jpg` | Simon Colenutt | CC BY 4.0 | https://www.inaturalist.org/observations/236124309 |
+| `img/gattopardo.jpg` | Biray Pinar | CC BY 4.0 | https://www.inaturalist.org/observations/74856282 |
+| `img/boccanera.jpg` | Pål A. Olsvik | CC BY 4.0 | https://www.inaturalist.org/observations/122930218 |
+| `img/anguilla.jpg` | Olly Morgan | CC0 | https://www.inaturalist.org/observations/90244265 |
+| `img/pastinaca-comune.jpg` | Falk Viczian Solarboot-Projekte gGmbH | CC BY 4.0 | https://www.inaturalist.org/observations/105003729 |
+| `img/pastinaca-viola.jpg` | Xavier Mas | CC BY 4.0 | https://www.inaturalist.org/observations/377515956 |
+| `img/ricciola.jpg` | Falk Viczian Solarboot-Projekte gGmbH | CC BY 4.0 | https://www.inaturalist.org/observations/105394440 |
+| `img/tonnetto-alletterato.jpg` | Ryan Watson | CC BY 4.0 | https://www.inaturalist.org/observations/118853087 |
+| `img/tombarello.jpg` | vtzanatos | CC BY-SA 4.0 | https://www.inaturalist.org/observations/15386475 |
 
-Le foto sono state ridimensionate (lato lungo 980 px, o meno se l'originale era più piccolo); aguglia, verdesca, totano viola, cefali bosega, calamita e volpina, saraghi e le specie nuove di sciarrani, gallinelle, tordi, bavose, sugarelli, palombi, sogliole, pagelli, seppie, calamari, totani, menole, aguglie, dentici, spigole, la triglia di fango, il grongo, la boga, la murena, la razza chiodata, la leccia amia, la lampuga e la palamita anche ritagliate attorno al pesce; al barracuda sono stati tolti gli angoli scuri del tavolo ed è stato allungato in alto e in basso il fondo chiaro. Quelle con licenza CC BY-SA restano sotto la stessa licenza.
+Le foto sono state ridimensionate (lato lungo 980 px, o meno se l'originale era più piccolo); aguglia, verdesca, totano viola, cefali bosega, calamita e volpina, saraghi e le specie nuove di sciarrani, gallinelle, tordi, bavose, sugarelli, palombi, sogliole, pagelli, seppie, calamari, totani, menole, aguglie, dentici, spigole, la triglia di fango, il grongo, la boga, la murena, la razza chiodata, la leccia amia, la lampuga, la palamita, le ombrine, gli scorfani, gli spinaroli, lo squalo mako, gli sgombri, i rombi, la passera, l'aguglia imperiale, il pagro, la seppiola, le cernie, i gattucci, l'anguilla, le pastinache, la ricciola e i tonnetti anche ritagliate attorno al pesce; al barracuda sono stati tolti gli angoli scuri del tavolo ed è stato allungato in alto e in basso il fondo chiaro. Quelle con licenza CC BY-SA restano sotto la stessa licenza.
 
 ## Parametri peso-lunghezza
 
@@ -93,6 +132,8 @@ I coefficienti `pesoLunghezza` di ogni specie (peso in grammi = a × lunghezza i
   relationships in fishes, Journal of Applied Ichthyology 30(1): 78–85, https://doi.org/10.1111/jai.12299.
 - **Cefalopodi** (calamari, seppie, totani): relazioni peso-lunghezza del Mediterraneo raccolte da SeaLifeBase,
   con la lunghezza del mantello. Palomares, M.L.D. e D. Pauly (a cura di), SeaLifeBase, www.sealifebase.org.
+  La seppiola (Sepiola rondeletii) non ne ha una sua: si usa quella della seppiola atlantica (Sepiola atlantica,
+  Mare del Nord), dello stesso genere e di forma molto simile.
 
 Le pagine di FishBase e SeaLifeBase sono sotto licenza CC BY-NC 4.0, che non copre l'uso commerciale. Dal catalogo
 se ne prendono solo questi due numeri per specie, citando la fonte: sono risultati scientifici, non testi o

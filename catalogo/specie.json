@@ -1,5 +1,5 @@
 {
-  "versione": 25,
+  "versione": 26,
   "badge": {
     "titoli": [
       {"id": "duca-bavose", "nome": "Duca delle bavose", "descrizione": "Più bavose prese nell'anno.", "specie": "blenniidae", "minimo": 1, "img": "img/badge/titolo-duca-bavose.png", "w": 42, "h": 56, "nastro": {"x": 10, "xt": 14, "y": 44, "colore": "#b02030", "scuro": "#6e101e", "cifre": "#ffecbe"}},
@@ -15,12 +15,12 @@
       {"id": "signore-sogliole", "nome": "Signore delle sogliole", "descrizione": "Più sogliole prese nell'anno.", "specie": "soleidae", "minimo": 1, "img": "img/badge/titolo-signore-sogliole.png", "w": 48, "h": 62, "nastro": {"x": 14, "xt": 16, "y": 48, "colore": "#961e2c", "scuro": "#60101c", "cifre": "#ffecbe"}},
       {"id": "visconte-fragolini", "nome": "Visconte dei fragolini", "descrizione": "Più fragolini presi nell'anno.", "specie": "pagellus-erythrinus", "minimo": 1, "img": "img/badge/titolo-visconte-fragolini.png", "w": 46, "h": 54, "nastro": {"x": 12, "xt": 16, "y": 42, "colore": "#287884", "scuro": "#144c56", "cifre": "#ffecbe"}},
       {"id": "maharaja-menole", "nome": "Maharaja delle menole", "descrizione": "Più menole prese nell'anno.", "specie": "spicara", "minimo": 1, "img": "img/badge/titolo-maharaja-menole.png", "w": 48, "h": 60, "nastro": {"x": 14, "xt": 16, "y": 46, "colore": "#288278", "scuro": "#14504a", "cifre": "#ffecbe"}},
-      {"id": "arciduca-gronghi", "nome": "Arciduca dei gronghi", "descrizione": "Più gronghi presi nell'anno.", "specie": "conger-conger", "minimo": 1, "img": "img/badge/titolo-arciduca-gronghi.png", "w": 52, "h": 62, "nastro": {"x": 16, "xt": 18, "y": 49, "colore": "#96182c", "scuro": "#600c1c", "cifre": "#ffecbe"}},
+      {"id": "arciduca-gronghi", "nome": "Arciduca dei gronghi", "descrizione": "Più gronghi presi nell'anno.", "specie": "congridae", "minimo": 1, "img": "img/badge/titolo-arciduca-gronghi.png", "w": 52, "h": 62, "nastro": {"x": 16, "xt": 18, "y": 49, "colore": "#96182c", "scuro": "#600c1c", "cifre": "#ffecbe"}},
       {"id": "doge-boghe", "nome": "Doge delle boghe", "descrizione": "Più boghe prese nell'anno.", "specie": "boops-boops", "minimo": 1, "img": "img/badge/titolo-doge-boghe.png", "w": 52, "h": 60, "nastro": {"x": 16, "xt": 18, "y": 47, "colore": "#aa2832", "scuro": "#6e141e", "cifre": "#ffecbe"}},
-      {"id": "faraone-murene", "nome": "Faraone delle murene", "descrizione": "Più murene prese nell'anno.", "specie": "muraena-helena", "minimo": 1, "img": "img/badge/titolo-faraone-murene.png", "w": 52, "h": 62, "nastro": {"x": 16, "xt": 18, "y": 50, "colore": "#283c8c", "scuro": "#141e5a", "cifre": "#ffecbe"}},
-      {"id": "shogun-razze", "nome": "Shogun delle razze", "descrizione": "Più razze prese nell'anno.", "specie": "raja-clavata", "minimo": 1, "img": "img/badge/titolo-shogun-razze.png", "w": 58, "h": 60, "nastro": {"x": 18, "xt": 22, "y": 48, "colore": "#b01a24", "scuro": "#6e0e16", "cifre": "#ffecbe"}},
-      {"id": "khan-barracuda", "nome": "Khan dei barracuda", "descrizione": "Più barracuda presi nell'anno.", "specie": "sphyraena-sphyraena", "minimo": 1, "img": "img/badge/titolo-khan-barracuda.png", "w": 56, "h": 62, "nastro": {"x": 18, "xt": 20, "y": 50, "colore": "#2864aa", "scuro": "#143c6e", "cifre": "#ffecbe"}},
-      {"id": "ammiraglio-lecce", "nome": "Ammiraglio delle lecce", "descrizione": "Più lecce prese nell'anno.", "specie": "lichia-amia", "minimo": 1, "img": "img/badge/titolo-ammiraglio-lecce.png", "w": 52, "h": 60, "nastro": {"x": 16, "xt": 18, "y": 47, "colore": "#1e3264", "scuro": "#101a40", "cifre": "#ffecbe"}},
+      {"id": "faraone-murene", "nome": "Faraone delle murene", "descrizione": "Più murene prese nell'anno.", "specie": "muraenidae", "minimo": 1, "img": "img/badge/titolo-faraone-murene.png", "w": 52, "h": 62, "nastro": {"x": 16, "xt": 18, "y": 50, "colore": "#283c8c", "scuro": "#141e5a", "cifre": "#ffecbe"}},
+      {"id": "shogun-razze", "nome": "Shogun delle razze", "descrizione": "Più razze prese nell'anno.", "specie": "raja", "minimo": 1, "img": "img/badge/titolo-shogun-razze.png", "w": 58, "h": 60, "nastro": {"x": 18, "xt": 22, "y": 48, "colore": "#b01a24", "scuro": "#6e0e16", "cifre": "#ffecbe"}},
+      {"id": "khan-barracuda", "nome": "Khan dei barracuda", "descrizione": "Più barracuda presi nell'anno.", "specie": "sphyraena", "minimo": 1, "img": "img/badge/titolo-khan-barracuda.png", "w": 56, "h": 62, "nastro": {"x": 18, "xt": 20, "y": 50, "colore": "#2864aa", "scuro": "#143c6e", "cifre": "#ffecbe"}},
+      {"id": "ammiraglio-lecce", "nome": "Ammiraglio delle lecce", "descrizione": "Più lecce prese nell'anno.", "specie": "trachinotinae", "minimo": 1, "img": "img/badge/titolo-ammiraglio-lecce.png", "w": 52, "h": 60, "nastro": {"x": 16, "xt": 18, "y": 47, "colore": "#1e3264", "scuro": "#101a40", "cifre": "#ffecbe"}},
       {"id": "maestro-lampughe", "nome": "Gran Maestro delle lampughe", "descrizione": "Più lampughe prese nell'anno.", "specie": "coryphaena-hippurus", "minimo": 1, "img": "img/badge/titolo-maestro-lampughe.png", "w": 52, "h": 62, "nastro": {"x": 16, "xt": 18, "y": 50, "colore": "#b01a28", "scuro": "#6e0e18", "cifre": "#ffecbe"}},
       {"id": "sultano-palamite", "nome": "Sultano delle palamite", "descrizione": "Più palamite prese nell'anno.", "specie": "sarda-sarda", "minimo": 1, "img": "img/badge/titolo-sultano-palamite.png", "w": 52, "h": 62, "nastro": {"x": 16, "xt": 18, "y": 50, "colore": "#1e6e78", "scuro": "#10424a", "cifre": "#ffecbe"}},
       {"id": "gigante", "nome": "Il Gigante", "descrizione": "Il pesce più lungo dell'anno.", "img": "img/badge/titolo-gigante.png", "w": 58, "h": 58, "nastro": {"x": 18, "xt": 21, "y": 45, "colore": "#6e4222", "scuro": "#462814", "cifre": "#ffecbe"}},
@@ -105,14 +105,30 @@
       {"id": "prionace-glauca", "nome": "Verdesca", "descrizione": "Verdesche prese", "soglie": [1, 10, 30, 50], "img": ["img/badge/specie-prionace-glauca-1.png", "img/badge/specie-prionace-glauca-2.png", "img/badge/specie-prionace-glauca-3.png", "img/badge/specie-prionace-glauca-4.png"], "w": 44, "h": 50},
       {"id": "oblada-melanura", "nome": "Occhiata", "descrizione": "Occhiate prese", "soglie": [1, 10, 30, 50], "img": ["img/badge/specie-oblada-melanura-1.png", "img/badge/specie-oblada-melanura-2.png", "img/badge/specie-oblada-melanura-3.png", "img/badge/specie-oblada-melanura-4.png"], "w": 44, "h": 50},
       {"id": "pomatomus-saltatrix", "nome": "Pesce serra", "descrizione": "Pesci serra presi", "soglie": [1, 10, 30, 50], "img": ["img/badge/specie-pomatomus-saltatrix-1.png", "img/badge/specie-pomatomus-saltatrix-2.png", "img/badge/specie-pomatomus-saltatrix-3.png", "img/badge/specie-pomatomus-saltatrix-4.png"], "w": 44, "h": 50},
-      {"id": "conger-conger", "nome": "Grongo", "descrizione": "Gronghi presi", "soglie": [1, 10, 30, 50], "img": ["img/badge/specie-conger-conger-1.png", "img/badge/specie-conger-conger-2.png", "img/badge/specie-conger-conger-3.png", "img/badge/specie-conger-conger-4.png"], "w": 44, "h": 50},
+      {"id": "congridae", "nome": "Grongo", "descrizione": "Gronghi presi, di tutti i tipi", "soglie": [1, 10, 30, 50], "img": ["img/badge/specie-congridae-1.png", "img/badge/specie-congridae-2.png", "img/badge/specie-congridae-3.png", "img/badge/specie-congridae-4.png"], "w": 44, "h": 50},
       {"id": "boops-boops", "nome": "Boga", "descrizione": "Boghe prese", "soglie": [1, 10, 30, 50], "img": ["img/badge/specie-boops-boops-1.png", "img/badge/specie-boops-boops-2.png", "img/badge/specie-boops-boops-3.png", "img/badge/specie-boops-boops-4.png"], "w": 44, "h": 50},
-      {"id": "muraena-helena", "nome": "Murena", "descrizione": "Murene prese", "soglie": [1, 10, 30, 50], "img": ["img/badge/specie-muraena-helena-1.png", "img/badge/specie-muraena-helena-2.png", "img/badge/specie-muraena-helena-3.png", "img/badge/specie-muraena-helena-4.png"], "w": 44, "h": 50},
-      {"id": "raja-clavata", "nome": "Razza chiodata", "descrizione": "Razze chiodate prese", "soglie": [1, 10, 30, 50], "img": ["img/badge/specie-raja-clavata-1.png", "img/badge/specie-raja-clavata-2.png", "img/badge/specie-raja-clavata-3.png", "img/badge/specie-raja-clavata-4.png"], "w": 44, "h": 50},
-      {"id": "sphyraena-sphyraena", "nome": "Barracuda", "descrizione": "Barracuda presi", "soglie": [1, 10, 30, 50], "img": ["img/badge/specie-sphyraena-sphyraena-1.png", "img/badge/specie-sphyraena-sphyraena-2.png", "img/badge/specie-sphyraena-sphyraena-3.png", "img/badge/specie-sphyraena-sphyraena-4.png"], "w": 44, "h": 50},
-      {"id": "lichia-amia", "nome": "Leccia amia", "descrizione": "Lecce amia prese", "soglie": [1, 10, 30, 50], "img": ["img/badge/specie-lichia-amia-1.png", "img/badge/specie-lichia-amia-2.png", "img/badge/specie-lichia-amia-3.png", "img/badge/specie-lichia-amia-4.png"], "w": 44, "h": 50},
+      {"id": "muraenidae", "nome": "Murena", "descrizione": "Murene prese, di tutti i tipi", "soglie": [1, 10, 30, 50], "img": ["img/badge/specie-muraenidae-1.png", "img/badge/specie-muraenidae-2.png", "img/badge/specie-muraenidae-3.png", "img/badge/specie-muraenidae-4.png"], "w": 44, "h": 50},
+      {"id": "raja", "nome": "Razza", "descrizione": "Razze prese, di tutti i tipi", "soglie": [1, 10, 30, 50], "img": ["img/badge/specie-raja-1.png", "img/badge/specie-raja-2.png", "img/badge/specie-raja-3.png", "img/badge/specie-raja-4.png"], "w": 44, "h": 50},
+      {"id": "sphyraena", "nome": "Barracuda", "descrizione": "Barracuda presi, di tutti i tipi", "soglie": [1, 10, 30, 50], "img": ["img/badge/specie-sphyraena-1.png", "img/badge/specie-sphyraena-2.png", "img/badge/specie-sphyraena-3.png", "img/badge/specie-sphyraena-4.png"], "w": 44, "h": 50},
+      {"id": "trachinotinae", "nome": "Leccia", "descrizione": "Lecce prese, di tutti i tipi", "soglie": [1, 10, 30, 50], "img": ["img/badge/specie-trachinotinae-1.png", "img/badge/specie-trachinotinae-2.png", "img/badge/specie-trachinotinae-3.png", "img/badge/specie-trachinotinae-4.png"], "w": 44, "h": 50},
       {"id": "coryphaena-hippurus", "nome": "Lampuga", "descrizione": "Lampughe prese", "soglie": [1, 10, 30, 50], "img": ["img/badge/specie-coryphaena-hippurus-1.png", "img/badge/specie-coryphaena-hippurus-2.png", "img/badge/specie-coryphaena-hippurus-3.png", "img/badge/specie-coryphaena-hippurus-4.png"], "w": 44, "h": 50},
-      {"id": "sarda-sarda", "nome": "Palamita", "descrizione": "Palamite prese", "soglie": [1, 10, 30, 50], "img": ["img/badge/specie-sarda-sarda-1.png", "img/badge/specie-sarda-sarda-2.png", "img/badge/specie-sarda-sarda-3.png", "img/badge/specie-sarda-sarda-4.png"], "w": 44, "h": 50}
+      {"id": "sarda-sarda", "nome": "Palamita", "descrizione": "Palamite prese", "soglie": [1, 10, 30, 50], "img": ["img/badge/specie-sarda-sarda-1.png", "img/badge/specie-sarda-sarda-2.png", "img/badge/specie-sarda-sarda-3.png", "img/badge/specie-sarda-sarda-4.png"], "w": 44, "h": 50},
+      {"id": "sciaenidae", "nome": "Ombrina", "descrizione": "Ombrine prese, di tutti i tipi", "soglie": [1, 10, 30, 50], "img": ["img/badge/specie-sciaenidae-1.png", "img/badge/specie-sciaenidae-2.png", "img/badge/specie-sciaenidae-3.png", "img/badge/specie-sciaenidae-4.png"], "w": 44, "h": 50},
+      {"id": "scorpaena", "nome": "Scorfano", "descrizione": "Scorfani presi, di tutti i tipi", "soglie": [1, 10, 30, 50], "img": ["img/badge/specie-scorpaena-1.png", "img/badge/specie-scorpaena-2.png", "img/badge/specie-scorpaena-3.png", "img/badge/specie-scorpaena-4.png"], "w": 44, "h": 50},
+      {"id": "squalus", "nome": "Spinarolo", "descrizione": "Spinaroli presi, di tutti i tipi", "soglie": [1, 10, 30, 50], "img": ["img/badge/specie-squalus-1.png", "img/badge/specie-squalus-2.png", "img/badge/specie-squalus-3.png", "img/badge/specie-squalus-4.png"], "w": 44, "h": 50},
+      {"id": "isurus-oxyrinchus", "nome": "Squalo mako", "descrizione": "Squali mako presi", "soglie": [1, 10, 30, 50], "img": ["img/badge/specie-isurus-oxyrinchus-1.png", "img/badge/specie-isurus-oxyrinchus-2.png", "img/badge/specie-isurus-oxyrinchus-3.png", "img/badge/specie-isurus-oxyrinchus-4.png"], "w": 44, "h": 50},
+      {"id": "scomber", "nome": "Sgombro", "descrizione": "Sgombri presi, di tutti i tipi", "soglie": [1, 10, 30, 50], "img": ["img/badge/specie-scomber-1.png", "img/badge/specie-scomber-2.png", "img/badge/specie-scomber-3.png", "img/badge/specie-scomber-4.png"], "w": 44, "h": 50},
+      {"id": "scophthalmidae", "nome": "Rombo", "descrizione": "Rombi presi, di tutti i tipi", "soglie": [1, 10, 30, 50], "img": ["img/badge/specie-scophthalmidae-1.png", "img/badge/specie-scophthalmidae-2.png", "img/badge/specie-scophthalmidae-3.png", "img/badge/specie-scophthalmidae-4.png"], "w": 44, "h": 50},
+      {"id": "platichthys-flesus", "nome": "Passera", "descrizione": "Passere prese", "soglie": [1, 10, 30, 50], "img": ["img/badge/specie-platichthys-flesus-1.png", "img/badge/specie-platichthys-flesus-2.png", "img/badge/specie-platichthys-flesus-3.png", "img/badge/specie-platichthys-flesus-4.png"], "w": 44, "h": 50},
+      {"id": "tetrapturus-belone", "nome": "Aguglia imperiale", "descrizione": "Aguglie imperiali prese", "soglie": [1, 10, 30, 50], "img": ["img/badge/specie-tetrapturus-belone-1.png", "img/badge/specie-tetrapturus-belone-2.png", "img/badge/specie-tetrapturus-belone-3.png", "img/badge/specie-tetrapturus-belone-4.png"], "w": 44, "h": 50},
+      {"id": "pagrus-pagrus", "nome": "Pagro", "descrizione": "Pagri presi", "soglie": [1, 10, 30, 50], "img": ["img/badge/specie-pagrus-pagrus-1.png", "img/badge/specie-pagrus-pagrus-2.png", "img/badge/specie-pagrus-pagrus-3.png", "img/badge/specie-pagrus-pagrus-4.png"], "w": 44, "h": 50},
+      {"id": "sepiola-rondeletii", "nome": "Seppiola", "descrizione": "Seppiole prese", "soglie": [1, 10, 30, 50], "img": ["img/badge/specie-sepiola-rondeletii-1.png", "img/badge/specie-sepiola-rondeletii-2.png", "img/badge/specie-sepiola-rondeletii-3.png", "img/badge/specie-sepiola-rondeletii-4.png"], "w": 44, "h": 50},
+      {"id": "epinephelidae", "nome": "Cernia", "descrizione": "Cernie prese, di tutti i tipi", "soglie": [1, 10, 30, 50], "img": ["img/badge/specie-epinephelidae-1.png", "img/badge/specie-epinephelidae-2.png", "img/badge/specie-epinephelidae-3.png", "img/badge/specie-epinephelidae-4.png"], "w": 44, "h": 50},
+      {"id": "scyliorhinidae", "nome": "Gattuccio", "descrizione": "Gattucci presi, di tutti i tipi", "soglie": [1, 10, 30, 50], "img": ["img/badge/specie-scyliorhinidae-1.png", "img/badge/specie-scyliorhinidae-2.png", "img/badge/specie-scyliorhinidae-3.png", "img/badge/specie-scyliorhinidae-4.png"], "w": 44, "h": 50},
+      {"id": "anguilla-anguilla", "nome": "Anguilla", "descrizione": "Anguille prese", "soglie": [1, 10, 30, 50], "img": ["img/badge/specie-anguilla-anguilla-1.png", "img/badge/specie-anguilla-anguilla-2.png", "img/badge/specie-anguilla-anguilla-3.png", "img/badge/specie-anguilla-anguilla-4.png"], "w": 44, "h": 50},
+      {"id": "dasyatidae", "nome": "Pastinaca", "descrizione": "Pastinache prese, di tutti i tipi", "soglie": [1, 10, 30, 50], "img": ["img/badge/specie-dasyatidae-1.png", "img/badge/specie-dasyatidae-2.png", "img/badge/specie-dasyatidae-3.png", "img/badge/specie-dasyatidae-4.png"], "w": 44, "h": 50},
+      {"id": "seriola-dumerili", "nome": "Ricciola", "descrizione": "Ricciole prese", "soglie": [1, 10, 30, 50], "img": ["img/badge/specie-seriola-dumerili-1.png", "img/badge/specie-seriola-dumerili-2.png", "img/badge/specie-seriola-dumerili-3.png", "img/badge/specie-seriola-dumerili-4.png"], "w": 44, "h": 50},
+      {"id": "thunnini", "nome": "Tonnetto", "descrizione": "Tonnetti presi, di tutti i tipi", "soglie": [1, 10, 30, 50], "img": ["img/badge/specie-thunnini-1.png", "img/badge/specie-thunnini-2.png", "img/badge/specie-thunnini-3.png", "img/badge/specie-thunnini-4.png"], "w": 44, "h": 50}
     ]
   },
   "specie": [
@@ -688,7 +704,8 @@
         "Pinne dorsale e anale lunghissime, unite quasi fino alla coda"
       ],
       "confusione": [
-        "Rombo e passera: corpo più largo e romboidale, bocca più grande"
+        "Rombo: corpo largo, quasi tondo, con gli occhi sul lato sinistro e la bocca grande",
+        "Passera: corpo ovale più largo, con tubercoli ruvidi lungo le pinne e la linea laterale"
       ],
       "tagliaComuneCm": [20, 35],
       "tagliaMaxCm": 60,
@@ -944,7 +961,8 @@
       ],
       "confusione": [
         "Pesce serra: denti a sega e macchia scura alla base della pettorale",
-        "Ombrina e corvina: corpo più alto, senza la macchia sull'opercolo"
+        "Ombrina: corpo più alto, senza la macchia sull'opercolo e con un barbiglio sotto il mento",
+        "Corvina: corpo più alto e scuro, senza la macchia sull'opercolo e con le pinne ventrali nere"
       ],
       "tagliaComuneCm": [30, 50],
       "tagliaMaxCm": 100,
@@ -981,7 +999,7 @@
         "Labbra grosse e carnose, muso appuntito e coda arrotondata"
       ],
       "confusione": [
-        "Cernia giovane: bocca molto più grande e due pinne dorsali poco distinte, senza bordo blu"
+        "Cernia (da giovane): bocca molto più grande con la mascella inferiore sporgente, e pinne senza il bordo blu"
       ],
       "tagliaComuneCm": [20, 35],
       "tagliaMaxCm": 45,
@@ -1080,8 +1098,7 @@
     },
     {
       "id": "mugilidae",
-      "nome": "Cefali",
-      "nomeSingolo": "Cefalo",
+      "nome": "Cefalo",
       "scientifico": "Mugilidae",
       "foto": "img/cefalo.jpg",
       "descrizione": "Con «cefalo» si indicano almeno cinque specie molto simili, che nei porti, nei canali e alle foci nuotano spesso nello stesso branco. Se non sai quale hai preso, registrala come «non so quale»: la puoi precisare dopo.",
@@ -1243,8 +1260,7 @@
     },
     {
       "id": "diplodus",
-      "nome": "Saraghi",
-      "nomeSingolo": "Sarago",
+      "nome": "Sarago",
       "scientifico": "Diplodus",
       "foto": "img/saraghi.jpg",
       "descrizione": "Con «sarago» si indicano cinque specie parenti, che vivono negli stessi scogli e spesso nuotano insieme. Se non sai quale hai preso, registrala come «non so quale»: la puoi precisare dopo.",
@@ -1418,8 +1434,7 @@
     },
     {
       "id": "serranus",
-      "nome": "Sciarrani",
-      "nomeSingolo": "Sciarrano",
+      "nome": "Sciarrano",
       "scientifico": "Serranus",
       "foto": "img/sciarrano.jpg",
       "descrizione": "Con «sciarrano» si indicano tre piccoli predatori parenti della cernia: lo scriba, la perchia e il sacchetto. Vivono tra scogli, posidonia e sabbia e abboccano facilmente. Se non sai quale hai preso, registralo come «non so quale»: lo puoi precisare dopo.",
@@ -1483,8 +1498,7 @@
     },
     {
       "id": "triglidae",
-      "nome": "Gallinelle",
-      "nomeSingolo": "Gallinella",
+      "nome": "Gallinella",
       "scientifico": "Triglidae",
       "foto": "img/gallinella.jpg",
       "descrizione": "Con «gallinella» o «capone» si indicano diversi pesci di fondo con la testa corazzata e le grandi pinne pettorali, che camminano sul fondo con le «dita». Se non sai quale hai preso, registrala come «non so quale»: la puoi precisare dopo.",
@@ -1614,8 +1628,7 @@
     },
     {
       "id": "labridae",
-      "nome": "Tordi",
-      "nomeSingolo": "Tordo",
+      "nome": "Tordo",
       "scientifico": "Labridae",
       "foto": "img/tordo-nero.jpg",
       "descrizione": "Con «tordo» si indicano i labridi degli scogli e della posidonia: pesci dalle labbra grosse, spesso coloratissimi, che cambiano colore con l'età e tra maschi e femmine. Se non sai quale hai preso, registralo come «non so quale»: lo puoi precisare dopo.",
@@ -1773,8 +1786,7 @@
     },
     {
       "id": "blenniidae",
-      "nome": "Bavose",
-      "nomeSingolo": "Bavosa",
+      "nome": "Bavosa",
       "scientifico": "Blenniidae",
       "foto": "img/bavosa-gattorugine.jpg",
       "descrizione": "Con «bavosa» si indicano i piccoli pesci senza scaglie delle fessure degli scogli, coperti di muco. Ne vivono molte specie insieme; se non sai quale hai preso, registrala come «non so quale»: la puoi precisare dopo.",
@@ -1932,8 +1944,7 @@
     },
     {
       "id": "trachurus",
-      "nome": "Sugarelli",
-      "nomeSingolo": "Sugarello",
+      "nome": "Sugarello",
       "scientifico": "Trachurus",
       "foto": "img/sugarello-maggiore.jpg",
       "descrizione": "Con «sugarello» o «suro» si indicano due pesci azzurri quasi identici, il comune e il maggiore. Si distinguono dalla linea laterale accessoria sul dorso e dalla macchia sull'opercolo; se non sai quale hai preso, registralo come «non so quale»: lo puoi precisare dopo.",
@@ -2000,8 +2011,7 @@
     },
     {
       "id": "mustelus",
-      "nome": "Palombi",
-      "nomeSingolo": "Palombo",
+      "nome": "Palombo",
       "scientifico": "Mustelus",
       "foto": "img/palombo.jpg",
       "descrizione": "Con «palombo» si indicano tre piccoli squali innocui dei fondali sabbiosi, quasi uguali nella forma: si distinguono dalle macchie sul dorso. Se non sai quale hai preso, registralo come «non so quale»: lo puoi precisare dopo.",
@@ -2102,8 +2112,7 @@
     },
     {
       "id": "soleidae",
-      "nome": "Sogliole",
-      "nomeSingolo": "Sogliola",
+      "nome": "Sogliola",
       "scientifico": "Soleidae",
       "foto": "img/sogliola.jpg",
       "descrizione": "Con «sogliola» si indicano diversi pesci piatti ovali con gli occhi sul lato destro, che di giorno restano sepolti nella sabbia. Se non sai quale hai preso, registrala come «non so quale»: la puoi precisare dopo.",
@@ -2262,8 +2271,7 @@
     },
     {
       "id": "pagellus",
-      "nome": "Pagelli",
-      "nomeSingolo": "Pagello",
+      "nome": "Pagello",
       "scientifico": "Pagellus",
       "foto": "img/fragolino.jpg",
       "descrizione": "Con «pagello» si indicano tre pesci rosati dal muso appuntito, parenti dell'orata: il fragolino, il mafrone e l'occhialone. Si distinguono dalla macchia vicino alla pettorale e dall'occhio. Se non sai quale hai preso, registralo come «non so quale»: lo puoi precisare dopo.",
@@ -2358,8 +2366,7 @@
     },
     {
       "id": "sepia",
-      "nome": "Seppie",
-      "nomeSingolo": "Seppia",
+      "nome": "Seppia",
       "scientifico": "Sepia",
       "foto": "img/seppia.jpg",
       "descrizione": "Con «seppia» si indicano la seppia comune e due seppie piccole dei fondali più profondi. Si distinguono dalla taglia e dalla punta del mantello. Se non sai quale hai preso, registrala come «non so quale»: la puoi precisare dopo. Nelle schede la misura è quella del mantello.",
@@ -2456,8 +2463,7 @@
     },
     {
       "id": "loliginidae",
-      "nome": "Calamari",
-      "nomeSingolo": "Calamaro",
+      "nome": "Calamaro",
       "scientifico": "Loliginidae",
       "foto": "img/calamaro.jpg",
       "descrizione": "Con «calamaro» si indicano il calamaro comune, il calamaro venato dei fondali più profondi e il piccolo calamaretto. Se non sai quale hai preso, registralo come «non so quale»: lo puoi precisare dopo. Nelle schede la misura è quella del mantello.",
@@ -2554,8 +2560,7 @@
     },
     {
       "id": "ommastrephidae",
-      "nome": "Totani",
-      "nomeSingolo": "Totano",
+      "nome": "Totano",
       "scientifico": "Ommastrephidae",
       "foto": "img/totano.jpg",
       "descrizione": "Con «totano» si indicano tre cefalopodi robusti del largo, simili al calamaro ma con le pinne corte solo in fondo al mantello. Se non sai quale hai preso, registralo come «non so quale»: lo puoi precisare dopo. Nelle schede la misura è quella del mantello.",
@@ -2619,8 +2624,7 @@
     },
     {
       "id": "spicara",
-      "nome": "Menole",
-      "nomeSingolo": "Menola",
+      "nome": "Menola",
       "scientifico": "Spicara",
       "foto": "img/menola.jpg",
       "descrizione": "Con «menola» si indicano due piccoli pesci di branco quasi uguali, la menola e lo zerro, che si prendono spesso insieme. Hanno tutti e due la macchia nera sul fianco: cambia la forma del corpo. Se non sai quale hai preso, registrala come «non so quale»: la puoi precisare dopo.",
@@ -2685,8 +2689,7 @@
     },
     {
       "id": "beloniformes",
-      "nome": "Aguglie",
-      "nomeSingolo": "Aguglia",
+      "nome": "Aguglia",
       "scientifico": "Beloniformes",
       "foto": "img/aguglia.jpg",
       "descrizione": "Con «aguglia» si indicano i pesci a forma di ago con il becco lungo che cacciano in superficie: l'aguglia comune, la grande aguglia maggiore e la costardella. Se non sai quale hai preso, registrala come «non so quale»: la puoi precisare dopo.",
@@ -2783,8 +2786,7 @@
     },
     {
       "id": "dentex",
-      "nome": "Dentici",
-      "nomeSingolo": "Dentice",
+      "nome": "Dentice",
       "scientifico": "Dentex",
       "foto": "img/dentice.jpg",
       "descrizione": "Con «dentice» si indicano quattro sparidi predatori con grandi denti a canino: il comune e tre dentici rosati dei fondali più profondi. Se non sai quale hai preso, registralo come «non so quale»: lo puoi precisare dopo.",
@@ -2914,8 +2916,7 @@
     },
     {
       "id": "dicentrarchus",
-      "nome": "Spigole",
-      "nomeSingolo": "Spigola",
+      "nome": "Spigola",
       "scientifico": "Dicentrarchus",
       "foto": "img/spigola.jpg",
       "descrizione": "Con «spigola» si indicano la spigola comune (il branzino) e la spigola puntata, coperta di puntini neri. Se non sai quale hai preso, registrala come «non so quale»: la puoi precisare dopo.",
@@ -2983,8 +2984,7 @@
     },
     {
       "id": "mullus",
-      "nome": "Triglie",
-      "nomeSingolo": "Triglia",
+      "nome": "Triglia",
       "scientifico": "Mullus",
       "foto": "img/triglia-di-scoglio.jpg",
       "descrizione": "Con «triglia» si indicano la triglia di fango e la triglia di scoglio: pesci rosati di fondo che frugano nella sabbia con i due barbigli sotto il mento. Se non sai quale hai preso, registrala come «non so quale»: la puoi precisare dopo.",
@@ -2995,7 +2995,7 @@
         "Per capire quale triglia guarda il profilo della testa e la prima pinna dorsale: a strisce scure solo nella triglia di scoglio"
       ],
       "confusione": [
-        "Gallinelle: testa corazzata, pettorali enormi con le «dita» e niente barbigli"
+        "Gallinella: testa corazzata, pettorali enormi con le «dita» e niente barbigli"
       ],
       "tagliaComuneCm": [12, 22],
       "tagliaMaxCm": 40,
@@ -3030,7 +3030,7 @@
         "Due barbigli lunghi sotto il mento"
       ],
       "confusione": [
-        "Gallinelle: testa corazzata, pettorali enormi con le «dita» e niente barbigli"
+        "Gallinella: testa corazzata, pettorali enormi con le «dita» e niente barbigli"
       ],
       "tagliaComuneCm": [12, 20],
       "tagliaMaxCm": 35,
@@ -3065,7 +3065,7 @@
         "Due barbigli lunghi sotto il mento"
       ],
       "confusione": [
-        "Gallinelle: testa corazzata, pettorali enormi con le «dita» e niente barbigli"
+        "Gallinella: testa corazzata, pettorali enormi con le «dita» e niente barbigli"
       ],
       "tagliaComuneCm": [15, 25],
       "tagliaMaxCm": 40,
@@ -3120,8 +3120,10 @@
     },
     {
       "id": "conger-conger",
-      "nome": "Grongo",
+      "nome": "Grongo comune",
       "scientifico": "Conger conger",
+      "gruppo": "congridae",
+      "segno": "grigio scuro o nerastro e grande, vive fra massi, moli e relitti",
       "foto": "img/grongo.jpg",
       "descrizione": "Grosso pesce a forma di serpente che di giorno sta nascosto nelle tane di scogli e relitti. Si cerca di notte con esche robuste: in canna tira fortissimo e prova sempre a rintanarsi.",
       "riconoscimento": [
@@ -3152,7 +3154,7 @@
       ],
       "esche": ["Sarda", "Sgombro", "Calamaro", "Seppia"],
       "cucina": "Carne bianca e saporita: la parte vicino alla testa a tranci al forno, la coda (piena di spine) in zuppa e brodetto.",
-      "alias": ["grongo", "gronghi", "congro", "grongo di mare"]
+      "alias": ["grongo comune", "grongo di mare"]
     },
     {
       "id": "boops-boops",
@@ -3167,7 +3169,7 @@
         "Bocca piccola e una macchietta scura alla base della pinna pettorale"
       ],
       "confusione": [
-        "Menole: bocca che si allunga a tubo e macchia scura sul fianco",
+        "Menola: bocca che si allunga a tubo e macchia scura sul fianco",
         "Salpa: corpo più alto e righe dorate più marcate; bruca alghe"
       ],
       "tagliaComuneCm": [15, 25],
@@ -3191,8 +3193,10 @@
     },
     {
       "id": "muraena-helena",
-      "nome": "Murena",
+      "nome": "Murena comune",
       "scientifico": "Muraena helena",
+      "gruppo": "muraenidae",
+      "segno": "pelle marrone scuro con fitte macchie gialle o bianche, come un marmo",
       "foto": "img/murena.jpg",
       "descrizione": "Predatore notturno delle scogliere, con la pelle marmorizzata e la bocca piena di denti. Si prende di notte con esche di pesce o calamaro e va maneggiata con molta attenzione.",
       "riconoscimento": [
@@ -3202,8 +3206,7 @@
         "Narici a tubicino sul muso"
       ],
       "confusione": [
-        "Grongo: grigio uniforme e con le pinne pettorali",
-        "Murena bruna (Gymnothorax unicolor): marrone uniforme, senza macchie"
+        "Grongo: grigio uniforme e con le pinne pettorali"
       ],
       "tagliaComuneCm": [50, 100],
       "tagliaMaxCm": 150,
@@ -3223,12 +3226,14 @@
       ],
       "esche": ["Sarda", "Calamaro", "Seppia", "Pesciolino morto"],
       "cucina": "Fritta a pezzetti o in zuppa, come si fa in Sicilia e Calabria; ha molte spine e va cotta sempre bene.",
-      "alias": ["murena", "murene", "morena", "murena mediterranea"]
+      "alias": ["murena comune", "murena mediterranea"]
     },
     {
       "id": "raja-clavata",
       "nome": "Razza chiodata",
       "scientifico": "Raja clavata",
+      "gruppo": "raja",
+      "segno": "grosse spine a uncino con la base a bottone sul dorso e sulla coda",
       "foto": "img/razza-chiodata.jpg",
       "descrizione": "Una delle razze più comuni nei mari italiani: piatta, a forma di rombo, con grosse spine sul dorso. Si prende a surfcasting e a fondo, soprattutto di notte e nei mesi freddi.",
       "riconoscimento": [
@@ -3238,7 +3243,6 @@
         "Coda robusta con due piccole pinne dorsali vicino alla punta"
       ],
       "confusione": [
-        "Razza stellata: più piccola, dorso fitto di puntini scuri e chiari, senza grosse spine a bottone",
         "Pastinaca: coda a frusta senza pinne, con un aculeo velenoso; maneggiala con molta attenzione"
       ],
       "tagliaComuneCm": [40, 80],
@@ -3259,12 +3263,14 @@
       ],
       "esche": ["Sarda", "Calamaro a strisce", "Cannolicchio", "Granchio"],
       "cucina": "Si mangiano le ali: lessate, in brodetto o con pasta e broccoli. Va pulita subito, altrimenti prende odore di ammoniaca.",
-      "alias": ["razza", "razze", "razza chiodata", "razza spinosa", "arzilla", "raza"]
+      "alias": ["razza chiodata", "razza spinosa"]
     },
     {
       "id": "sphyraena-sphyraena",
-      "nome": "Barracuda",
+      "nome": "Barracuda comune",
       "scientifico": "Sphyraena sphyraena",
+      "gruppo": "sphyraena",
+      "segno": "fianchi argentei puliti, senza bande scure marcate",
       "foto": "img/barracuda-2.jpg",
       "descrizione": "Predatore slanciato dai denti affilati, che caccia in branco vicino alla costa. Una delle prede più ambite a spinning da riva nei mesi freddi, soprattutto al tramonto e di notte.",
       "riconoscimento": [
@@ -3274,7 +3280,6 @@
         "Dorso grigio-verde e fianchi argentei, senza bande scure marcate"
       ],
       "confusione": [
-        "Barracuda boccagialla (Sphyraena viridensis): bande scure che scendono sotto la linea laterale e punta della mascella gialla",
         "Aguglia: muso a becco lunghissimo e sottile e una sola pinna dorsale"
       ],
       "tagliaComuneCm": [35, 70],
@@ -3295,12 +3300,14 @@
       ],
       "esche": ["Artificiale", "Pesciolino vivo", "Calamaro vivo"],
       "cucina": "Carne bianca e soda: a tranci alla griglia o al forno.",
-      "alias": ["barracuda", "barracuda mediterraneo", "barracuda europeo", "luccio di mare", "lucci di mare", "sfirena"]
+      "alias": ["barracuda comune", "barracuda mediterraneo", "barracuda europeo"]
     },
     {
       "id": "lichia-amia",
       "nome": "Leccia amia",
       "scientifico": "Lichia amia",
+      "gruppo": "trachinotinae",
+      "segno": "grande, con la linea laterale che fa una curva a S e la bocca che arriva oltre l'occhio",
       "foto": "img/leccia-amia.jpg",
       "descrizione": "Grosso carangide argenteo e potentissimo, che caccia cefali e boghe vicino alla costa. Una delle catture più difficili e ambite, col vivo e a spinning.",
       "riconoscimento": [
@@ -3310,7 +3317,6 @@
         "Bocca grande che arriva oltre l'occhio"
       ],
       "confusione": [
-        "Leccia stella: molto più piccola, con macchie scure sulla linea laterale e punte delle pinne nere",
         "Ricciola: banda dorata lungo il fianco, banda scura sull'occhio e linea laterale quasi dritta",
         "Pesce serra: denti a sega e macchia scura alla base della pettorale"
       ],
@@ -3332,7 +3338,7 @@
       ],
       "esche": ["Pesciolino vivo", "Sugarello vivo", "Calamaro vivo", "Artificiale"],
       "cucina": "Carne bianca e saporita: a tranci alla griglia o al forno; i pesci grandi vanno dissanguati subito.",
-      "alias": ["leccia", "lecce", "leccia amia", "lichia", "lecce amie"]
+      "alias": ["leccia amia", "lecce amie", "lichia"]
     },
     {
       "id": "coryphaena-hippurus",
@@ -3347,7 +3353,6 @@
         "Coda profondamente forcuta"
       ],
       "confusione": [
-        "Lampuga minore (Coryphaena equiselis): più piccola e tozza, rara in Mediterraneo",
         "Ricciola: dorsale corta, banda scura sull'occhio e niente giallo acceso"
       ],
       "tagliaComuneCm": [35, 80],
@@ -3406,6 +3411,1907 @@
       "esche": ["Artificiale", "Sarda", "Pesciolino vivo"],
       "cucina": "Carne rossa e saporita: a tranci ai ferri, al forno o sott'olio come il tonno.",
       "alias": ["palamita", "palamite", "palamida", "pelamide", "bonito"]
+    },
+    {
+      "id": "sphyraena-viridensis",
+      "nome": "Barracuda boccagialla",
+      "scientifico": "Sphyraena viridensis",
+      "gruppo": "sphyraena",
+      "segno": "tante bande scure verticali che scendono sotto la linea laterale e bocca giallastra",
+      "foto": "img/barracuda-boccagialla.jpg",
+      "descrizione": "Il barracuda delle acque più calde, sempre più comune anche da noi. Di giorno sta in grandi branchi vicino a secche e scogliere, al tramonto si sparge a caccia.",
+      "riconoscimento": [
+        "Una ventina di bande scure verticali sul dorso, che scendono sotto la linea laterale",
+        "Punta e angolo della bocca giallastri",
+        "Corpo lunghissimo e affusolato, mascella inferiore sporgente e denti a pugnale",
+        "Il bordo dell'opercolo davanti (il preopercolo) è liscio, senza scaglie: nel comune le ha"
+      ],
+      "confusione": [
+        "Aguglia: muso a becco lunghissimo e sottile e una sola pinna dorsale"
+      ],
+      "tagliaComuneCm": [40, 80],
+      "tagliaMaxCm": 128,
+      "pesoLunghezza": {"a": 0.00708, "b": 2.92},
+      "misuraMinimaCm": null,
+      "attenzione": "Denti lunghissimi e taglienti come rasoi: slamalo sempre con una pinza lunga, tenendolo fermo dietro la testa.",
+      "habitat": "Scogliere, secche, punte e porti, dalla superficie a 100 m; più comune al Sud e nel Tirreno",
+      "periodo": "Dall'estate all'autunno, al tramonto e di notte",
+      "mesiMigliori": [7, 8, 9, 10, 11],
+      "riproduzione": "Tra la fine della primavera e l'estate, in più volte",
+      "tecniche": ["Spinning", "Traina"],
+      "consigli": [
+        "Spinning al tramonto e di notte da punte rocciose, porti e luci, con minnow e soft bait",
+        "Recupero lento con pause: spesso attacca quando l'esca si ferma",
+        "Terminale in fluorocarbon da 0,40 mm o più: i denti tagliano il filo sottile"
+      ],
+      "esche": ["Artificiale", "Pesciolino vivo", "Calamaro vivo"],
+      "cucina": "Come il barracuda comune: a tranci alla griglia o al forno.",
+      "alias": ["barracuda boccagialla", "barracuda bocca gialla", "boccagialla"]
+    },
+    {
+      "id": "gymnothorax-unicolor",
+      "nome": "Murena bruna",
+      "scientifico": "Gymnothorax unicolor",
+      "gruppo": "muraenidae",
+      "segno": "marrone uniforme, senza macchie",
+      "foto": "img/murena-bruna.jpg",
+      "descrizione": "La cugina meno comune della murena, tutta marrone. Vive negli stessi scogli, soprattutto nei mari del Sud, ed esce a caccia di notte.",
+      "riconoscimento": [
+        "Pelle marrone tutta uguale, senza le macchie gialle della murena comune",
+        "Bordo delle pinne più chiaro, giallastro o verdastro",
+        "Corpo a serpente senza scaglie e senza pinne pettorali",
+        "Bocca grande con denti lunghi e appuntiti"
+      ],
+      "confusione": [
+        "Grongo: grigio, con le pinne pettorali e denti piccoli"
+      ],
+      "tagliaComuneCm": [40, 80],
+      "tagliaMaxCm": 100,
+      "pesoLunghezza": {"a": 0.00047, "b": 3.28},
+      "misuraMinimaCm": null,
+      "attenzione": "Morde forte e i denti, piegati all'indietro, strappano la carne: mai le mani vicino alla testa, taglia il terminale se serve. Le ferite si infettano facilmente: disinfettale bene. Il sangue crudo è tossico (la cottura lo rende innocuo): lava bene mani e tagliere.",
+      "habitat": "Scogliere, ghiaia e piccole grotte in ombra, da pochi metri a 20 m; più facile al Sud, assente in Alto Adriatico",
+      "periodo": "Da giugno a ottobre, di notte",
+      "mesiMigliori": [6, 7, 8, 9, 10],
+      "riproduzione": "Poco conosciuta; come per la murena comune, le larve vivono a lungo in mare aperto",
+      "tecniche": ["Pesca a fondo", "Bolentino"],
+      "consigli": [
+        "Di notte vicino alle scogliere, con l'esca sul fondo a pochi metri dalle tane",
+        "Terminale in cavetto d'acciaio o fluorocarbon spesso: i denti tagliano il nylon",
+        "Se non la tieni, taglia il terminale vicino alla bocca invece di slamarla a mano"
+      ],
+      "esche": ["Sarda", "Calamaro", "Granchio"],
+      "cucina": "Come la murena comune, fritta a pezzetti o in zuppa: ha molte spine e va cotta sempre bene.",
+      "alias": ["murena bruna", "murena nera", "murena monaca"]
+    },
+    {
+      "id": "raja-asterias",
+      "nome": "Razza stellata",
+      "scientifico": "Raja asterias",
+      "gruppo": "raja",
+      "segno": "dorso fitto di puntini scuri e macchiette gialle, senza grosse spine a bottone",
+      "foto": "img/razza-stellata.jpg",
+      "descrizione": "Razza piccola e comune sulle coste sabbiose italiane, spesso a pochi metri dalla riva. È quella che si prende più facilmente a surfcasting.",
+      "riconoscimento": [
+        "Dorso marrone-giallastro fitto di puntini scuri",
+        "Macchiette gialle chiare contornate di puntini, sparse sulle ali",
+        "Una fila di spine piccole al centro del dorso e della coda, senza i «chiodi» della chiodata",
+        "Corpo piatto a rombo con il muso corto"
+      ],
+      "confusione": [
+        "Pastinaca: coda a frusta senza pinne, con un aculeo velenoso; maneggiala con molta attenzione"
+      ],
+      "tagliaComuneCm": [30, 60],
+      "tagliaMaxCm": 75,
+      "pesoLunghezza": {"a": 0.00263, "b": 3.24},
+      "misuraMinimaCm": null,
+      "attenzione": "Le spine sul dorso e sulla coda non sono velenose ma pungono e graffiano: prendila con guanti o uno straccio. Non confonderla con la pastinaca, che ha un aculeo velenoso sulla coda: in caso di puntura acqua più calda possibile per 30–60 minuti e pronto soccorso.",
+      "habitat": "Fondali di sabbia e fango, di solito fra 20 e 50 m ma anche a pochi metri dalla spiaggia, soprattutto di notte",
+      "periodo": "Dall'autunno alla primavera, di notte",
+      "mesiMigliori": [10, 11, 12, 1, 2, 3, 4],
+      "riproduzione": "Soprattutto fra l'estate e l'inizio dell'autunno: depone uova in capsule cornee con quattro punte, le «borsette di sirena»",
+      "tecniche": ["Surfcasting", "Beach ledgering", "Bolentino"],
+      "consigli": [
+        "Di notte da spiagge di sabbia, con l'esca ferma sul fondo",
+        "Ferra con calma: prima si posa sopra l'esca, poi la mangia",
+        "Ami n. 1–1/0 e terminali da 0,30–0,40 mm",
+        "Le piccole si rilasciano bene: in acqua subito, tenendole per i bordi delle ali"
+      ],
+      "esche": ["Sarda", "Calamaro a strisce", "Cannolicchio", "Granchio"],
+      "cucina": "Si mangiano le ali: lessate, in brodetto o con pasta e broccoli. Va pulita subito, altrimenti prende odore di ammoniaca.",
+      "alias": ["razza stellata"]
+    },
+    {
+      "id": "raja-miraletus",
+      "nome": "Razza quattrocchi",
+      "scientifico": "Raja miraletus",
+      "gruppo": "raja",
+      "segno": "due grandi occhi blu bordati di nero e giallo, uno per ala",
+      "foto": "img/razza-quattrocchi.jpg",
+      "descrizione": "Piccola razza inconfondibile per i due «occhi» blu disegnati sulle ali. Vive più al largo delle altre e si prende soprattutto a bolentino.",
+      "riconoscimento": [
+        "Un «occhio» blu bordato di nero e giallo-arancio al centro di ogni ala: è il segno distintivo",
+        "Dorso marrone-ocra con puntini scuri, ventre bianco",
+        "File di spine sulla coda, dorso quasi liscio",
+        "Piccola: di solito non arriva a 50 cm"
+      ],
+      "confusione": [
+        "Pastinaca: coda a frusta senza pinne, con un aculeo velenoso; maneggiala con molta attenzione"
+      ],
+      "tagliaComuneCm": [25, 45],
+      "tagliaMaxCm": 63,
+      "pesoLunghezza": {"a": 0.00195, "b": 3.26},
+      "misuraMinimaCm": null,
+      "attenzione": "Le spine sul dorso e sulla coda non sono velenose ma pungono e graffiano: prendila con guanti o uno straccio. Non confonderla con la pastinaca, che ha un aculeo velenoso sulla coda: in caso di puntura acqua più calda possibile per 30–60 minuti e pronto soccorso.",
+      "habitat": "Fondali sabbiosi e fangosi, di solito fra 50 e 150 m; raramente vicino a riva",
+      "periodo": "Dall'autunno alla primavera",
+      "mesiMigliori": [10, 11, 12, 1, 2, 3, 4],
+      "riproduzione": "Dalla primavera all'estate: 40–70 uova l'anno, in capsule cornee con quattro punte",
+      "tecniche": ["Bolentino"],
+      "consigli": [
+        "Bolentino su sabbia e fango al largo, con l'esca ferma sul fondo",
+        "Ferra con calma: prima si posa sopra l'esca, poi la mangia",
+        "Ami n. 2–1 e terminali da 0,30 mm"
+      ],
+      "esche": ["Sarda", "Calamaro a strisce", "Gamberetto"],
+      "cucina": "Si mangiano le ali: lessate, in brodetto o con pasta e broccoli. Va pulita subito, altrimenti prende odore di ammoniaca.",
+      "alias": ["razza quattrocchi", "razza quattro occhi", "quattrocchi"]
+    },
+    {
+      "id": "trachinotus-ovatus",
+      "nome": "Leccia stella",
+      "scientifico": "Trachinotus ovatus",
+      "gruppo": "trachinotinae",
+      "segno": "piccola, con 3–5 macchie scure sulla linea laterale e le punte delle pinne nere",
+      "foto": "img/leccia-stella.jpg",
+      "descrizione": "Piccolo carangide argenteo che nuota in branco nella schiuma, vicino a spiagge e scogliere. A spinning leggero tira molto più di quanto faccia pensare la taglia.",
+      "riconoscimento": [
+        "Da 3 a 5 macchie scure in fila sulla prima metà della linea laterale",
+        "Punte nere della pinna dorsale, dell'anale e della coda, che è molto forcuta",
+        "Linea laterale quasi dritta e bocca piccola",
+        "Corpo ovale e compresso, argento lucido con il dorso verde-azzurro"
+      ],
+      "confusione": [
+        "Pesce serra: denti a sega e macchia scura alla base della pettorale"
+      ],
+      "tagliaComuneCm": [20, 35],
+      "tagliaMaxCm": 70,
+      "pesoLunghezza": {"a": 0.01122, "b": 2.89},
+      "misuraMinimaCm": null,
+      "attenzione": "Ha spine corte e appuntite davanti alla pinna dorsale e all'anale: attenzione quando la afferri.",
+      "habitat": "Spiagge e scogliere battute dall'onda, in acqua limpida e bassa, sopra sabbia e fango; entra anche in lagune e foci",
+      "periodo": "Dall'estate all'autunno",
+      "mesiMigliori": [7, 8, 9, 10],
+      "riproduzione": "In estate, con uova che galleggiano in mare aperto",
+      "tecniche": ["Spinning", "Light rockfishing", "Bolognese"],
+      "consigli": [
+        "Spinning leggero con piccoli metal jig e minnow, dove l'onda fa schiuma",
+        "Recupero veloce: segue le esche e attacca spesso vicino a riva",
+        "Sta in branco: dove ne prendi una, lancia ancora",
+        "Terminale sottile (0,18–0,22 mm) e ami piccoli: ha la bocca piccola"
+      ],
+      "esche": ["Artificiale", "Coreano", "Gamberetto", "Sarda a pezzetti"],
+      "cucina": "Carne bianca e delicata: al forno, alla griglia o in padella.",
+      "alias": ["leccia stella", "lecce stella", "leccia bastarda"]
+    },
+    {
+      "id": "ariosoma-balearicum",
+      "nome": "Grongo delle Baleari",
+      "scientifico": "Ariosoma balearicum",
+      "gruppo": "congridae",
+      "segno": "piccolo e chiaro, con riflessi dorati e l'occhio grande, vive infilato nella sabbia",
+      "foto": "img/grongo-delle-baleari.jpg",
+      "descrizione": "Grongo in miniatura che di giorno sta nascosto sotto la sabbia ed esce la notte. Capita per caso, pescando a fondo con esche piccole.",
+      "riconoscimento": [
+        "Piccolo: di solito 20–30 cm, il comune adulto è molto più grande",
+        "Colore chiaro, marrone-dorato con riflessi argentei",
+        "Occhio grande e muso corto",
+        "Ha le pinne pettorali, come tutti i gronghi"
+      ],
+      "confusione": [
+        "Anguilla: dorsale che parte molto più indietro e mascella inferiore sporgente"
+      ],
+      "tagliaComuneCm": [20, 30],
+      "tagliaMaxCm": 35,
+      "pesoLunghezza": {"a": 0.0012, "b": 3.05},
+      "misuraMinimaCm": null,
+      "attenzione": "È innocuo ma si attorciglia al terminale: bloccalo con uno straccio per slamarlo. Come per grongo comune e murena, meglio non toccarsi occhi e bocca dopo averlo maneggiato: il sangue crudo di questi pesci è tossico.",
+      "habitat": "Sabbia e fango vicino alle praterie, da pochi metri a 100 m; di giorno sta infilato nel fondo",
+      "periodo": "Nei mesi caldi, di notte",
+      "mesiMigliori": [6, 7, 8, 9],
+      "riproduzione": "Nella stagione calda; la larva trasparente vive quasi due anni in mare aperto",
+      "tecniche": ["Pesca a fondo", "Bolentino"],
+      "consigli": [
+        "Di notte su fondo di sabbia, con ami piccoli (n. 8–10) ed esche sottili",
+        "Non lo si cerca apposta: se ne prendi uno, bagnati le mani e rilascialo"
+      ],
+      "esche": ["Coreano", "Gamberetto", "Sarda a pezzetti"],
+      "cucina": "Piccolo e pieno di spine: di solito si rilascia.",
+      "alias": ["grongo delle baleari"]
+    },
+    {
+      "id": "sphyraena",
+      "nome": "Barracuda",
+      "scientifico": "Sphyraena",
+      "foto": "img/barracuda-2.jpg",
+      "descrizione": "Con «barracuda» si indicano due predatori quasi uguali, il comune e il boccagialla, che cacciano negli stessi posti. Se non sai quale hai preso, registralo come «non so quale»: lo puoi precisare dopo.",
+      "riconoscimento": [
+        "Corpo lunghissimo e affusolato, come un luccio",
+        "Muso appuntito con la mascella inferiore sporgente e denti a pugnale",
+        "Due pinne dorsali piccole e ben separate",
+        "Per capire quale barracuda guarda i fianchi: con tante bande scure è il boccagialla, puliti è il comune"
+      ],
+      "confusione": [
+        "Aguglia: muso a becco lunghissimo e sottile e una sola pinna dorsale"
+      ],
+      "tagliaComuneCm": [35, 80],
+      "tagliaMaxCm": 130,
+      "pesoLunghezza": {"a": 0.00759, "b": 2.92},
+      "misuraMinimaCm": null,
+      "attenzione": "Denti lunghissimi e taglienti come rasoi: slamalo sempre con una pinza lunga, tenendolo fermo dietro la testa.",
+      "habitat": "Acque costiere vicino a scogliere, secche, porti, foci e praterie di posidonia, dalla superficie a 100 m; quasi sempre in branco",
+      "periodo": "Dalla fine dell'estate all'inverno, al tramonto e di notte",
+      "mesiMigliori": [8, 9, 10, 11, 12, 1],
+      "riproduzione": "In estate",
+      "tecniche": ["Spinning", "Traina"],
+      "consigli": [
+        "Spinning al tramonto e di notte vicino a porti, foci e punti illuminati, con minnow e soft bait",
+        "Recupero lento con pause: spesso attacca quando l'esca si ferma",
+        "Terminale in fluorocarbon da 0,40 mm o più: i denti tagliano il filo sottile"
+      ],
+      "esche": ["Artificiale", "Pesciolino vivo", "Calamaro vivo"],
+      "cucina": "Carne bianca e soda: a tranci alla griglia o al forno.",
+      "alias": ["barracuda", "luccio di mare", "lucci di mare", "sfirena"]
+    },
+    {
+      "id": "muraenidae",
+      "nome": "Murena",
+      "scientifico": "Muraenidae",
+      "foto": "img/murena.jpg",
+      "descrizione": "Con «murena» si indicano la murena comune, marmorizzata di giallo, e la più rara murena bruna, tutta di un colore. Se non sai quale hai preso, registrala come «non so quale»: la puoi precisare dopo.",
+      "riconoscimento": [
+        "Corpo a serpente senza scaglie e senza pinne pettorali",
+        "Bocca grande, spesso aperta, con denti lunghi e appuntiti",
+        "Pelle marrone, liscia e coperta di muco",
+        "Per capire quale murena guarda le macchie: con le macchie gialle è la comune, senza è la bruna"
+      ],
+      "confusione": [
+        "Grongo: grigio uniforme e con le pinne pettorali"
+      ],
+      "tagliaComuneCm": [40, 100],
+      "tagliaMaxCm": 150,
+      "pesoLunghezza": {"a": 0.00055, "b": 3.27},
+      "misuraMinimaCm": null,
+      "attenzione": "Morde forte e i denti, piegati all'indietro, strappano la carne: mai le mani vicino alla testa, taglia il terminale se serve. Le ferite si infettano facilmente: disinfettale bene. Il sangue crudo è tossico (la cottura lo rende innocuo): lava bene mani e tagliere.",
+      "habitat": "Scogliere e fondali rocciosi pieni di tane, da pochi metri a 80 m; esce a caccia di notte. Comune nel Tirreno e al Sud, rara in Alto Adriatico",
+      "periodo": "Da maggio a ottobre, di notte",
+      "mesiMigliori": [5, 6, 7, 8, 9, 10],
+      "riproduzione": "In estate; le larve trasparenti vivono a lungo in mare aperto prima di tornare sulla costa",
+      "tecniche": ["Pesca a fondo", "Bolentino"],
+      "consigli": [
+        "Di notte vicino alle scogliere, con l'esca sul fondo a pochi metri dalle tane",
+        "Terminale in cavetto d'acciaio o fluorocarbon spesso: i denti tagliano il nylon",
+        "Appena abbocca forza subito e non darle filo: se si rintana è quasi impossibile tirarla fuori"
+      ],
+      "esche": ["Sarda", "Calamaro", "Seppia", "Pesciolino morto"],
+      "cucina": "Fritta a pezzetti o in zuppa; ha molte spine e va cotta sempre bene.",
+      "alias": ["murena", "murene", "morena"]
+    },
+    {
+      "id": "raja",
+      "nome": "Razza",
+      "scientifico": "Raja",
+      "foto": "img/razza-chiodata.jpg",
+      "descrizione": "Con «razza» si indicano la chiodata, la stellata e la quattrocchi: pesci piatti a forma di rombo che vivono posati sulla sabbia. Se non sai quale hai preso, registrala come «non so quale»: la puoi precisare dopo.",
+      "riconoscimento": [
+        "Corpo piatto a rombo, con gli occhi sul dorso e la bocca sotto",
+        "Coda sottile con due piccole pinne vicino alla punta, senza aculeo velenoso",
+        "Spine sul dorso o sulla coda",
+        "Per capire quale razza guarda il dorso: spine grosse a bottone, puntini fitti o due «occhi» blu"
+      ],
+      "confusione": [
+        "Pastinaca: coda a frusta senza pinne, con un aculeo velenoso; maneggiala con molta attenzione"
+      ],
+      "tagliaComuneCm": [30, 80],
+      "tagliaMaxCm": 120,
+      "pesoLunghezza": {"a": 0.00204, "b": 3.25},
+      "misuraMinimaCm": null,
+      "attenzione": "Le spine sul dorso e sulla coda non sono velenose ma pungono e graffiano: prendila con guanti o uno straccio. Non confonderla con la pastinaca, che ha un aculeo velenoso sulla coda: in caso di puntura acqua più calda possibile per 30–60 minuti e pronto soccorso.",
+      "habitat": "Fondali sabbiosi e fangosi, dalla riva al largo; di notte e nei mesi freddi si avvicina a spiagge e foci",
+      "periodo": "Dall'autunno alla primavera, di notte",
+      "mesiMigliori": [10, 11, 12, 1, 2, 3, 4],
+      "riproduzione": "Depone uova in capsule cornee scure con quattro punte, le «borsette di sirena» che si trovano sulla spiaggia",
+      "tecniche": ["Surfcasting", "Beach ledgering", "Bolentino"],
+      "consigli": [
+        "Di notte su sabbia e fango, con l'esca ferma sul fondo",
+        "Ferra con calma: prima si posa sopra l'esca, poi la mangia",
+        "Durante il recupero si «incolla» al fondo: pompa con la canna senza strappi"
+      ],
+      "esche": ["Sarda", "Calamaro a strisce", "Cannolicchio", "Granchio"],
+      "cucina": "Si mangiano le ali: lessate, in brodetto o con pasta e broccoli. Va pulita subito, altrimenti prende odore di ammoniaca.",
+      "alias": ["razza", "razze", "arzilla", "raza"]
+    },
+    {
+      "id": "trachinotinae",
+      "nome": "Leccia",
+      "scientifico": "Trachinotinae",
+      "foto": "img/leccia-amia.jpg",
+      "descrizione": "Con «leccia» si indicano due pesci argentei parenti: la leccia amia, grossa e potente, e la piccola leccia stella, che sta in branco nella schiuma. Se non sai quale hai preso, registrala come «non so quale»: la puoi precisare dopo.",
+      "riconoscimento": [
+        "Corpo compresso e argenteo con il dorso verde-azzurro",
+        "Pinne dorsale e anale a falce, una sopra e una sotto, con brevi spine davanti",
+        "Coda molto forcuta",
+        "Per capire quale leccia guarda la linea laterale: con una fila di macchie scure è la stella, con una curva a S è la amia"
+      ],
+      "confusione": [
+        "Ricciola: banda dorata lungo il fianco, banda scura sull'occhio e linea laterale quasi dritta",
+        "Pesce serra: denti a sega e macchia scura alla base della pettorale"
+      ],
+      "tagliaComuneCm": [20, 100],
+      "tagliaMaxCm": 150,
+      "pesoLunghezza": {"a": 0.01413, "b": 2.93},
+      "misuraMinimaCm": null,
+      "attenzione": "Ha spine corte e appuntite davanti alla pinna dorsale e all'anale: attenzione quando la afferri.",
+      "habitat": "Spiagge, scogliere, foci e porti, dalla superficie a 50 m",
+      "periodo": "Dalla primavera all'autunno",
+      "mesiMigliori": [5, 6, 7, 8, 9, 10, 11],
+      "riproduzione": "In primavera ed estate, al largo",
+      "tecniche": ["Spinning", "Traina", "Light rockfishing"],
+      "consigli": [
+        "Per la amia il vivo o grossi artificiali vicino a foci e porti; per la stella piccoli metal jig nella schiuma",
+        "All'alba e al tramonto, quando cacciano i pesciolini vicino a riva",
+        "Frizione ben regolata: tirano tutte e due molto per la loro taglia"
+      ],
+      "esche": ["Artificiale", "Pesciolino vivo", "Gamberetto"],
+      "cucina": "Carne bianca e saporita: alla griglia, al forno o in padella.",
+      "alias": ["leccia", "lecce"]
+    },
+    {
+      "id": "congridae",
+      "nome": "Grongo",
+      "scientifico": "Congridae",
+      "foto": "img/grongo.jpg",
+      "descrizione": "Con «grongo» si indicano il grongo comune, che diventa enorme e sta fra i massi, e il piccolo grongo delle Baleari, che vive sotto la sabbia. Se non sai quale hai preso, registralo come «non so quale»: lo puoi precisare dopo.",
+      "riconoscimento": [
+        "Corpo a serpente, senza scaglie",
+        "Ha le pinne pettorali, che la murena non ha",
+        "Pinna dorsale lunga che gira intorno alla coda",
+        "Per capire quale grongo guarda taglia e colore: piccolo e dorato è quello delle Baleari, grigio scuro è il comune"
+      ],
+      "confusione": [
+        "Murena: niente pinne pettorali e pelle marrone a macchie gialle",
+        "Anguilla: più piccola, con la mascella inferiore sporgente e la dorsale che parte molto più indietro"
+      ],
+      "tagliaComuneCm": [20, 120],
+      "tagliaMaxCm": 250,
+      "pesoLunghezza": {"a": 0.00042, "b": 3.28},
+      "misuraMinimaCm": null,
+      "attenzione": "Il comune ha un morso potentissimo e si attorciglia al terminale: tieni le dita lontane dalla bocca e slamalo con una pinza lunga, o taglia il filo. Il sangue crudo è tossico: lava bene mani e tagliere e cuocilo sempre bene.",
+      "habitat": "Il comune fra massi, moli e relitti; quello delle Baleari su sabbia e fango. Escono tutti e due di notte",
+      "periodo": "Tutto l'anno, meglio da ottobre a marzo e di notte",
+      "mesiMigliori": [10, 11, 12, 1, 2, 3],
+      "riproduzione": "In mare aperto; le larve sono trasparenti e piatte come foglie",
+      "tecniche": ["Pesca a fondo", "Bolentino"],
+      "consigli": [
+        "Di notte da moli, dighe e scogliere, con l'esca ferma sul fondo vicino ai massi",
+        "Canna robusta e terminale spesso (0,60–0,80 mm): appena abbocca sollevalo subito, prima che si rintani",
+        "Una volta fuori dall'acqua si avvolge al filo: bloccalo con uno straccio prima di slamarlo"
+      ],
+      "esche": ["Sarda", "Sgombro", "Calamaro", "Seppia"],
+      "cucina": "Il comune a tranci al forno (la parte vicino alla testa) o in zuppa; quello delle Baleari si rilascia.",
+      "alias": ["grongo", "gronghi", "congro"]
+    },
+    {
+      "id": "umbrina-cirrosa",
+      "nome": "Ombrina comune",
+      "scientifico": "Umbrina cirrosa",
+      "gruppo": "sciaenidae",
+      "segno": "barbiglio corto sotto il mento e righe oblique dorate sui fianchi",
+      "foto": "img/ombrina-comune.jpg",
+      "descrizione": "Il pesce di sabbia più ambito dal surfcasting: vive vicino alla riva, dove l'onda rompe e smuove il fondo. Mangia di notte e con il mare mosso.",
+      "riconoscimento": [
+        "Un barbiglio corto e rigido sotto il mento",
+        "Fianchi argentati con tante righe oblique ondulate, dorate e azzurre, che salgono verso il dorso",
+        "Bordo dell'opercolo nero",
+        "Ventre piatto, dorso arcuato e coda dritta"
+      ],
+      "confusione": [
+        "Corvina: più scura, color bronzo, senza barbiglio e con le pinne ventrali nere bordate di bianco",
+        "Spigola: niente barbiglio né righe oblique, coda forcuta"
+      ],
+      "tagliaComuneCm": [30, 50],
+      "tagliaMaxCm": 75,
+      "pesoLunghezza": {"a": 0.00891, "b": 3.05},
+      "misuraMinimaCm": null,
+      "attenzione": "Spine robuste davanti alla dorsale e all'anale e opercolo appuntito: prendila con uno straccio.",
+      "habitat": "Spiagge di sabbia e ghiaia, foci, scogliere e porti, da pochi metri a 100 m; ama l'acqua mossa sotto riva",
+      "periodo": "Da maggio a novembre, di notte e con la scaduta di una mareggiata",
+      "mesiMigliori": [5, 6, 7, 8, 9, 10, 11],
+      "riproduzione": "Da aprile ad agosto, vicino alla costa",
+      "tecniche": ["Surfcasting", "Beach ledgering", "Pesca a fondo"],
+      "consigli": [
+        "Il momento migliore è la scaduta di una mareggiata, con l'acqua ancora un po' torbida",
+        "Lanci corti: spesso mangia nella prima o nella seconda buca, a pochi metri dalla battigia",
+        "Ami n. 2–1/0, terminale lungo da 0,25–0,30 mm ed esca ben voluminosa",
+        "Dopo qualche tocco abbocca con decisione: aspetta che la canna si pieghi prima di ferrare"
+      ],
+      "esche": ["Coreano", "Cannolicchio", "Arenicola", "Granchio", "Bibi"],
+      "cucina": "Una delle carni migliori del mare: al forno, al sale o alla griglia.",
+      "alias": ["ombrina comune"]
+    },
+    {
+      "id": "argyrosomus-regius",
+      "nome": "Ombrina bocca d'oro",
+      "scientifico": "Argyrosomus regius",
+      "gruppo": "sciaenidae",
+      "segno": "grande e argentata, senza barbiglio, con l'interno della bocca giallo oro",
+      "foto": "img/ombrina-bocca-d-oro.jpg",
+      "descrizione": "Il gigante della famiglia: può superare il metro e mezzo e i 30 kg. Vive vicino alle foci e nelle lagune, dove crescono i giovani, ed è una cattura rara e preziosa.",
+      "riconoscimento": [
+        "Interno della bocca giallo oro, da cui il nome",
+        "Corpo lungo e argentato, con il dorso grigio-bronzo e sottili righe oblique brune",
+        "Linea laterale molto evidente: ogni sua scaglia ha un puntino nero",
+        "Niente barbiglio sotto il mento; coda larga a bordo dritto"
+      ],
+      "confusione": [
+        "Corvina: molto più piccola e scura, con le pinne ventrali nere",
+        "Spigola: niente bocca gialla, coda forcuta e una macchia scura sull'opercolo"
+      ],
+      "tagliaComuneCm": [50, 120],
+      "tagliaMaxCm": 230,
+      "pesoLunghezza": {"a": 0.00832, "b": 3.06},
+      "misuraMinimaCm": null,
+      "attenzione": "Spine robuste davanti alla dorsale e opercolo tagliente: per le grandi serve un guadino largo o un raffio, e uno straccio per tenerle.",
+      "habitat": "Fondali di sabbia e fango vicino a foci e lagune, dalla riva a 200 m; le grandi anche sotto scogliere e porti",
+      "periodo": "Dalla primavera all'autunno, di notte",
+      "mesiMigliori": [4, 5, 6, 7, 8, 9, 10],
+      "riproduzione": "In primavera ed estate, vicino alle foci; i giovani crescono nelle lagune",
+      "tecniche": ["Surfcasting", "Pesca a fondo", "Spinning"],
+      "consigli": [
+        "Di notte vicino alle foci, nei canali delle lagune e sulle spiagge lì intorno",
+        "Attrezzatura robusta: terminale da 0,40–0,50 mm e ami 2/0–4/0, perché può essere enorme",
+        "Ottimi il vivo (cefalo, sugarello) o un grosso calamaro; a spinning minnow e soft bait lenti vicino al fondo"
+      ],
+      "esche": ["Pesciolino vivo", "Calamaro", "Seppia", "Granchio", "Artificiale"],
+      "cucina": "Carne bianca e soda: a tranci alla griglia o al forno.",
+      "alias": ["ombrina bocca d'oro", "bocca d'oro", "boccadoro", "ombrina boccadoro"]
+    },
+    {
+      "id": "sciaenidae",
+      "nome": "Ombrina",
+      "scientifico": "Sciaenidae",
+      "foto": "img/ombrina-comune.jpg",
+      "descrizione": "Con «ombrina» si indicano l'ombrina comune, pesce di sabbia vicino a riva, e la grande ombrina bocca d'oro, che supera il metro. Se non sai quale hai preso, registrala come «non so quale»: la puoi precisare dopo.",
+      "riconoscimento": [
+        "Corpo allungato con il dorso arcuato e due pinne dorsali attaccate, la seconda lunga",
+        "Coda dritta, mai forcuta",
+        "Quando la tiri fuori spesso «gracida» con la vescica natatoria",
+        "Per capire quale ombrina guarda mento e bocca: con il barbiglio è la comune, senza barbiglio e con la bocca gialla dentro è la bocca d'oro"
+      ],
+      "confusione": [
+        "Corvina: più scura, color bronzo, con le pinne ventrali nere bordate di bianco",
+        "Spigola: corpo più slanciato, coda forcuta e una macchia scura sull'opercolo"
+      ],
+      "tagliaComuneCm": [30, 70],
+      "tagliaMaxCm": 230,
+      "pesoLunghezza": {"a": 0.00891, "b": 3.05},
+      "misuraMinimaCm": null,
+      "attenzione": "Spine robuste davanti alla dorsale e all'anale e opercolo appuntito: prendila con uno straccio.",
+      "habitat": "Spiagge di sabbia, foci, lagune, scogliere e porti, dalla riva a 200 m",
+      "periodo": "Dalla primavera all'autunno, di notte",
+      "mesiMigliori": [5, 6, 7, 8, 9, 10],
+      "riproduzione": "In primavera ed estate; i maschi richiamano le femmine con suoni sordi",
+      "tecniche": ["Surfcasting", "Beach ledgering", "Pesca a fondo"],
+      "consigli": [
+        "Di notte e con il mare appena mosso, quando l'acqua è un po' torbida",
+        "Esche vive o freschissime ferme sul fondo",
+        "Lascia mangiare: ferra quando la canna si piega con decisione"
+      ],
+      "esche": ["Coreano", "Cannolicchio", "Granchio", "Gamberetto", "Arenicola"],
+      "cucina": "Carne bianca, soda e molto buona: al forno, alla griglia o in guazzetto.",
+      "alias": ["ombrina", "ombrine", "umbrina"]
+    },
+    {
+      "id": "scorpaena-porcus",
+      "nome": "Scorfano nero",
+      "scientifico": "Scorpaena porcus",
+      "gruppo": "scorpaena",
+      "segno": "bruno, con un grande lembo di pelle sopra l'occhio e niente lembi sotto il mento",
+      "foto": "img/scorfano-nero.jpg",
+      "descrizione": "Lo scorfano più comune sotto costa: sta immobile fra gli scogli e i moli, mimetizzato, e aspetta che la preda gli passi davanti. Si prende di notte da riva.",
+      "riconoscimento": [
+        "Sopra ogni occhio un lembo di pelle grande, spesso frangiato",
+        "Colore bruno con marmorizzature chiare e scure, più di rado rossastro",
+        "Niente lembi di pelle sotto il mento",
+        "Bande scure sulla coda e sulle pinne pettorali"
+      ],
+      "confusione": [
+        "Gallinella: testa a scatola senza lembi di pelle, pettorali larghe come ali e tre «dita» per camminare sul fondo"
+      ],
+      "tagliaComuneCm": [15, 25],
+      "tagliaMaxCm": 37,
+      "pesoLunghezza": {"a": 0.01349, "b": 3.02},
+      "misuraMinimaCm": null,
+      "attenzione": "Le spine della dorsale, delle pinne ventrali, dell'anale e della testa sono velenose: prendilo con una pinza o uno straccio spesso e slamalo senza fretta; in caso di puntura immergi la parte in acqua più calda possibile (senza scottarti) per 30–60 minuti e, se il dolore non passa, vai al pronto soccorso.",
+      "habitat": "Scogliere, moli e praterie di posidonia, da pochi metri a 50 m; di giorno sta fermo nelle tane",
+      "periodo": "Tutto l'anno, meglio da ottobre a marzo e di notte",
+      "mesiMigliori": [10, 11, 12, 1, 2, 3],
+      "riproduzione": "Tra la primavera e l'estate; le uova sono avvolte in una massa gelatinosa che galleggia",
+      "tecniche": ["Bolentino", "Light rockfishing", "Pesca a fondo"],
+      "consigli": [
+        "Di notte da moli e scogliere, con l'esca ferma vicino ai massi",
+        "Abbocca di colpo e cerca subito la tana: tienilo sollevato dal fondo",
+        "A light rockfishing piccoli soft bait trascinati piano fra i sassi",
+        "Ami n. 4–1 con il gambo lungo: ha la bocca grande e ingoia tutto"
+      ],
+      "esche": ["Gamberetto", "Sarda", "Calamaro", "Granchio", "Artificiale"],
+      "cucina": "Il re del brodetto e della zuppa di pesce; ottimo anche al forno o nel sugo per la pasta.",
+      "alias": ["scorfano nero", "scorfano bruno", "scarpena nera"]
+    },
+    {
+      "id": "scorpaena-scrofa",
+      "nome": "Scorfano rosso",
+      "scientifico": "Scorpaena scrofa",
+      "gruppo": "scorpaena",
+      "segno": "grande e rosso, con tanti lembi di pelle sotto il mento",
+      "foto": "img/scorfano-rosso.jpg",
+      "descrizione": "Lo scorfano grande e pregiato dei fondali più profondi: supera il chilo e mezzo ed è la cattura più bella del bolentino sulle secche.",
+      "riconoscimento": [
+        "Tanti lembi di pelle sotto la mandibola, e due grandi sopra gli occhi",
+        "Colore rosso, arancio o rosa, con macchie e bande scure",
+        "Spesso una macchia nera sulla pinna dorsale",
+        "Testa massiccia piena di spine e corpo più grande degli altri scorfani"
+      ],
+      "confusione": [
+        "Gallinella: testa a scatola senza lembi di pelle e pettorali larghe come ali",
+        "Pagello occhialone: corpo liscio senza spine sulla testa e una macchia scura dietro la testa"
+      ],
+      "tagliaComuneCm": [25, 40],
+      "tagliaMaxCm": 50,
+      "pesoLunghezza": {"a": 0.01349, "b": 3.0},
+      "misuraMinimaCm": null,
+      "attenzione": "Le spine della dorsale, delle pinne ventrali, dell'anale e della testa sono velenose: prendilo con una pinza o uno straccio spesso e slamalo senza fretta; in caso di puntura immergi la parte in acqua più calda possibile (senza scottarti) per 30–60 minuti e, se il dolore non passa, vai al pronto soccorso.",
+      "habitat": "Fondali rocciosi e di coralligeno, da 20 a 200 m; i più grandi su secche e relitti",
+      "periodo": "Tutto l'anno, meglio da ottobre ad aprile",
+      "mesiMigliori": [10, 11, 12, 1, 2, 3, 4],
+      "riproduzione": "In estate; le uova sono avvolte in una massa gelatinosa che galleggia",
+      "tecniche": ["Bolentino"],
+      "consigli": [
+        "A bolentino su secche, relitti e scogli profondi, con l'esca appena staccata dal fondo",
+        "Esche grosse e ami 1/0–2/0: i grandi scorfani vogliono boccone pieno",
+        "Appena abbocca recupera subito qualche metro, prima che si incastri fra le rocce"
+      ],
+      "esche": ["Calamaro a strisce", "Sarda", "Seppia", "Gamberetto"],
+      "cucina": "Pregiatissimo: al forno, in guazzetto o nel brodetto.",
+      "alias": ["scorfano rosso", "scarpena rossa"]
+    },
+    {
+      "id": "scorpaena-notata",
+      "nome": "Scorfanotto",
+      "scientifico": "Scorpaena notata",
+      "gruppo": "scorpaena",
+      "segno": "piccolo e rossastro, con le scaglie grandi e il lembo sopra l'occhio piccolissimo o assente",
+      "foto": "img/scorfanotto.jpg",
+      "descrizione": "Il più piccolo e rosso degli scorfani: sta nelle grotte e fra gli scogli e abbocca spesso al bolentino leggero.",
+      "riconoscimento": [
+        "Lembo di pelle sopra l'occhio molto piccolo o assente",
+        "Colore rosso chiaro con marmorizzature brune e tante macchiette",
+        "Scaglie grandi e poche, ben visibili",
+        "Spesso una macchia scura nella parte posteriore della pinna dorsale"
+      ],
+      "confusione": [
+        "Gallinella: testa a scatola senza lembi di pelle e pettorali larghe come ali"
+      ],
+      "tagliaComuneCm": [10, 15],
+      "tagliaMaxCm": 20,
+      "pesoLunghezza": {"a": 0.01318, "b": 3.01},
+      "misuraMinimaCm": null,
+      "attenzione": "Le spine della dorsale, delle pinne ventrali, dell'anale e della testa sono velenose: prendilo con una pinza o uno straccio spesso e slamalo senza fretta; in caso di puntura immergi la parte in acqua più calda possibile (senza scottarti) per 30–60 minuti e, se il dolore non passa, vai al pronto soccorso.",
+      "habitat": "Scogli, grotte e coralligeno, da 5 a 100 m",
+      "periodo": "Tutto l'anno, meglio dall'autunno alla primavera",
+      "mesiMigliori": [9, 10, 11, 12, 1, 2, 3],
+      "riproduzione": "Tra la primavera e l'estate",
+      "tecniche": ["Bolentino leggero", "Light rockfishing"],
+      "consigli": [
+        "A bolentino leggero vicino agli scogli, con ami piccoli (n. 6–8)",
+        "A light rockfishing piccoli soft bait trascinati sul fondo roccioso",
+        "Si prende spesso insieme a sciarrani e perchie"
+      ],
+      "esche": ["Gamberetto", "Coreano", "Calamaro a strisce"],
+      "cucina": "Piccolo ma saporito: perfetto per il brodetto e la zuppa.",
+      "alias": ["scorfanotto", "scorfanotti"]
+    },
+    {
+      "id": "scorpaena-maderensis",
+      "nome": "Scorfano di Madera",
+      "scientifico": "Scorpaena maderensis",
+      "gruppo": "scorpaena",
+      "segno": "piccolo e slanciato, con due paia di lembi bianchi sotto il mento",
+      "foto": "img/scorfano-di-madera.jpg",
+      "descrizione": "Scorfano piccolo degli scogli bassi, più comune al Sud e nelle isole. Si vede spesso facendo snorkeling e abbocca ai piccoli artificiali.",
+      "riconoscimento": [
+        "Due paia di piccoli lembi di pelle bianca sotto il mento",
+        "Sagoma più slanciata degli altri scorfani, senza la fossetta sulla nuca",
+        "Ventre coperto di scaglie",
+        "Colore molto vario, bruno, beige o rossastro, punteggiato di chiaro"
+      ],
+      "confusione": [
+        "Bavosa: corpo lungo senza spine sulla testa e senza scaglie"
+      ],
+      "tagliaComuneCm": [8, 12],
+      "tagliaMaxCm": 15,
+      "pesoLunghezza": {"a": 0.01175, "b": 2.99},
+      "misuraMinimaCm": null,
+      "attenzione": "Le spine della dorsale, delle pinne ventrali, dell'anale e della testa sono velenose: prendilo con una pinza o uno straccio spesso e slamalo senza fretta; in caso di puntura immergi la parte in acqua più calda possibile (senza scottarti) per 30–60 minuti e, se il dolore non passa, vai al pronto soccorso.",
+      "habitat": "Scogli bassi e massi, da pochi metri a 40 m; più comune al Sud e nelle isole",
+      "periodo": "Dalla tarda primavera all'autunno",
+      "mesiMigliori": [6, 7, 8, 9, 10],
+      "riproduzione": "Tra la primavera e l'estate",
+      "tecniche": ["Light rockfishing", "Canna fissa"],
+      "consigli": [
+        "Minuscoli soft bait o gamberetti trascinati piano fra i sassi bassi",
+        "Ami piccoli (n. 8–10): ha la bocca grande ma è un pesce minuscolo",
+        "Rilascialo: è troppo piccolo per la cucina"
+      ],
+      "esche": ["Gamberetto", "Coreano", "Artificiale"],
+      "cucina": "Troppo piccolo: di solito si rilascia.",
+      "alias": ["scorfano di madera", "scorfano di madeira"]
+    },
+    {
+      "id": "scorpaena",
+      "nome": "Scorfano",
+      "scientifico": "Scorpaena",
+      "foto": "img/scorfano-nero.jpg",
+      "descrizione": "Con «scorfano» si indicano quattro pesci di scoglio con la testa piena di spine: il nero, il rosso, lo scorfanotto e lo scorfano di Madera. Hanno tutti spine velenose. Se non sai quale hai preso, registralo come «non so quale»: lo puoi precisare dopo.",
+      "riconoscimento": [
+        "Testa grande piena di spine, creste e lembi di pelle",
+        "Bocca enorme, occhi in alto e corpo tozzo, con colori a macchie che lo mimetizzano fra gli scogli",
+        "Una sola pinna dorsale lunga, con spine robuste davanti",
+        "Per capire quale scorfano guarda mento e occhio: lembi sotto il mento ed è grande e rosso, il rosso; lembo grande sopra l'occhio e niente sotto il mento, il nero; lembi bianchi sotto il mento e piccolo, quello di Madera; piccolo con il lembo sull'occhio quasi assente, lo scorfanotto"
+      ],
+      "confusione": [
+        "Gallinella: testa a scatola senza lembi di pelle, pettorali larghe come ali e tre «dita» per camminare sul fondo"
+      ],
+      "tagliaComuneCm": [10, 35],
+      "tagliaMaxCm": 50,
+      "pesoLunghezza": {"a": 0.01349, "b": 3.02},
+      "misuraMinimaCm": null,
+      "attenzione": "Le spine della dorsale, delle pinne ventrali, dell'anale e della testa sono velenose: prendilo con una pinza o uno straccio spesso e slamalo senza fretta; in caso di puntura immergi la parte in acqua più calda possibile (senza scottarti) per 30–60 minuti e, se il dolore non passa, vai al pronto soccorso.",
+      "habitat": "Scogliere, moli, grotte e secche, dalla riva a 200 m",
+      "periodo": "Tutto l'anno, meglio da ottobre a marzo e di notte",
+      "mesiMigliori": [10, 11, 12, 1, 2, 3],
+      "riproduzione": "Tra la primavera e l'estate; le uova sono avvolte in una massa gelatinosa che galleggia",
+      "tecniche": ["Bolentino", "Light rockfishing", "Pesca a fondo"],
+      "consigli": [
+        "Esca ferma vicino ai massi, di notte da riva o di giorno a bolentino",
+        "Appena abbocca alzalo dal fondo, prima che si incastri nella tana",
+        "Slamalo sempre con la pinza: le spine pungono anche da morto"
+      ],
+      "esche": ["Gamberetto", "Sarda", "Calamaro", "Granchio"],
+      "cucina": "Il re del brodetto e della zuppa di pesce; ottimo anche al forno.",
+      "alias": ["scorfano", "scorfani", "scorpena", "scarpena", "scrofano"]
+    },
+    {
+      "id": "squalus-acanthias",
+      "nome": "Spinarolo comune",
+      "scientifico": "Squalus acanthias",
+      "gruppo": "squalus",
+      "segno": "grigio con piccole macchie bianche sui fianchi",
+      "foto": "img/spinarolo-comune.jpg",
+      "descrizione": "Piccolo squalo di fondale che va in branco. Un tempo comunissimo, oggi è in forte calo nel Mediterraneo: meglio rilasciarlo.",
+      "riconoscimento": [
+        "Una spina robusta davanti a ognuna delle due pinne dorsali",
+        "Piccole macchie bianche sparse sui fianchi",
+        "Niente pinna anale",
+        "Corpo grigio, slanciato, con il muso appuntito e gli occhi grandi"
+      ],
+      "confusione": [
+        "Palombo: niente spine davanti alle pinne dorsali e ha la pinna anale",
+        "Gattuccio: pieno di macchie scure e con le pinne dorsali molto arretrate"
+      ],
+      "tagliaComuneCm": [60, 100],
+      "tagliaMaxCm": 160,
+      "pesoLunghezza": {"a": 0.00288, "b": 3.07},
+      "misuraMinimaCm": null,
+      "attenzione": "Ha una spina velenosa davanti a ognuna delle due pinne dorsali: tienilo fermo dietro la testa, lontano dalle spine. In caso di puntura immergi la parte in acqua più calda possibile (senza scottarti) per 30–60 minuti e, se il dolore non passa, vai al pronto soccorso. La pelle è ruvida come carta vetrata.",
+      "habitat": "Fondali di sabbia e fango, da 10 a 500 m; d'inverno si avvicina alla costa",
+      "periodo": "Dall'autunno alla primavera",
+      "mesiMigliori": [11, 12, 1, 2, 3, 4],
+      "riproduzione": "Partorisce piccoli già formati dopo una gestazione lunghissima, quasi due anni",
+      "tecniche": ["Bolentino", "Pesca a fondo"],
+      "consigli": [
+        "A bolentino su fondali di fango e sabbia, con esche di pesce o calamaro",
+        "Spesso abboccano in tanti uno dopo l'altro: è un pesce di branco",
+        "Specie in calo: rilascialo in acqua, slamandolo con una pinza"
+      ],
+      "esche": ["Sarda", "Calamaro", "Seppia"],
+      "cucina": "Si mangia come il palombo, spellato, in umido o alla griglia; essendo in calo, meglio rilasciarlo.",
+      "alias": ["spinarolo comune", "spinarolo maculato"]
+    },
+    {
+      "id": "squalus-blainville",
+      "nome": "Spinarolo bruno",
+      "scientifico": "Squalus blainville",
+      "gruppo": "squalus",
+      "segno": "grigio-bruno uniforme, senza macchie bianche",
+      "foto": "img/spinarolo-bruno.jpg",
+      "descrizione": "Il cugino dei fondali profondi dello spinarolo comune, tutto grigio-bruno. Arriva a volte con il bolentino di profondità, soprattutto al Sud.",
+      "riconoscimento": [
+        "Una spina robusta davanti a ognuna delle due pinne dorsali, quella della prima lunga quasi come la pinna",
+        "Grigio-bruno uniforme, senza macchie bianche",
+        "Niente pinna anale",
+        "Muso corto e largo, occhi grandi"
+      ],
+      "confusione": [
+        "Palombo: niente spine davanti alle pinne dorsali e ha la pinna anale"
+      ],
+      "tagliaComuneCm": [50, 80],
+      "tagliaMaxCm": 110,
+      "pesoLunghezza": {"a": 0.00331, "b": 3.06},
+      "misuraMinimaCm": null,
+      "attenzione": "Ha una spina velenosa davanti a ognuna delle due pinne dorsali: tienilo fermo dietro la testa, lontano dalle spine. In caso di puntura immergi la parte in acqua più calda possibile (senza scottarti) per 30–60 minuti e, se il dolore non passa, vai al pronto soccorso. La pelle è ruvida come carta vetrata.",
+      "habitat": "Fondali di fango e sabbia profondi, da 50 a 700 m",
+      "periodo": "Tutto l'anno",
+      "mesiMigliori": [10, 11, 12, 1, 2, 3, 4],
+      "riproduzione": "Partorisce pochi piccoli già formati",
+      "tecniche": ["Bolentino"],
+      "consigli": [
+        "A bolentino di profondità, con piombi pesanti e terminali robusti",
+        "Esche di pesce o calamaro ben fresche",
+        "Rilascialo in acqua, slamandolo con una pinza"
+      ],
+      "esche": ["Sarda", "Calamaro", "Seppia"],
+      "cucina": "Come il palombo, spellato, in umido; di solito si rilascia.",
+      "alias": ["spinarolo bruno"]
+    },
+    {
+      "id": "squalus",
+      "nome": "Spinarolo",
+      "scientifico": "Squalus",
+      "foto": "img/spinarolo-comune.jpg",
+      "descrizione": "Con «spinarolo» si indicano due piccoli squali di fondale con una spina davanti a ogni pinna dorsale: il comune, a macchie bianche, e il bruno dei fondali più profondi. Se non sai quale hai preso, registralo come «non so quale»: lo puoi precisare dopo.",
+      "riconoscimento": [
+        "Una spina robusta davanti a ognuna delle due pinne dorsali",
+        "Niente pinna anale",
+        "Corpo grigio e slanciato, muso appuntito e occhi grandi",
+        "Per capire quale spinarolo guarda i fianchi: con le macchie bianche è il comune, tutto grigio-bruno è il bruno"
+      ],
+      "confusione": [
+        "Palombo: niente spine davanti alle pinne dorsali e ha la pinna anale",
+        "Gattuccio: pieno di macchie scure e con le pinne dorsali molto arretrate"
+      ],
+      "tagliaComuneCm": [50, 100],
+      "tagliaMaxCm": 160,
+      "pesoLunghezza": {"a": 0.00288, "b": 3.07},
+      "misuraMinimaCm": null,
+      "attenzione": "Ha una spina velenosa davanti a ognuna delle due pinne dorsali: tienilo fermo dietro la testa, lontano dalle spine. In caso di puntura immergi la parte in acqua più calda possibile (senza scottarti) per 30–60 minuti e, se il dolore non passa, vai al pronto soccorso. La pelle è ruvida come carta vetrata.",
+      "habitat": "Fondali di sabbia e fango, da 10 a 700 m",
+      "periodo": "Dall'autunno alla primavera",
+      "mesiMigliori": [11, 12, 1, 2, 3, 4],
+      "riproduzione": "Partorisce piccoli già formati dopo una gestazione molto lunga",
+      "tecniche": ["Bolentino", "Pesca a fondo"],
+      "consigli": [
+        "A bolentino su fango e sabbia, con esche di pesce o calamaro",
+        "Slamalo con la pinza tenendolo dietro la testa",
+        "Sono specie in calo: rilasciali in acqua"
+      ],
+      "esche": ["Sarda", "Calamaro", "Seppia"],
+      "cucina": "Come il palombo, spellato, in umido o alla griglia; essendo in calo, meglio rilasciarlo.",
+      "alias": ["spinarolo", "spinaroli", "asià"]
+    },
+    {
+      "id": "isurus-oxyrinchus",
+      "nome": "Squalo mako",
+      "scientifico": "Isurus oxyrinchus",
+      "foto": "img/squalo-mako.jpg",
+      "descrizione": "Lo squalo più veloce del mare, che salta fuori dall'acqua quando è allamato. È specie protetta nel Mediterraneo: se abbocca va liberato subito.",
+      "riconoscimento": [
+        "Muso conico e appuntito, occhi grandi e neri",
+        "Coda a mezzaluna con i due lobi quasi uguali e una carena sul peduncolo",
+        "Dorso blu scuro brillante e ventre bianco, ben separati",
+        "Denti lunghi e sottili a uncino, che si vedono anche a bocca chiusa"
+      ],
+      "confusione": [
+        "Verdesca: più slanciata, blu acceso sui fianchi, con il muso lungo e le pinne pettorali lunghissime"
+      ],
+      "tagliaComuneCm": [150, 250],
+      "tagliaMaxCm": 400,
+      "pesoLunghezza": {"a": 0.00646, "b": 3.03},
+      "misuraMinimaCm": null,
+      "protetta": true,
+      "regole": "Protetto nel Mediterraneo (Convenzione di Barcellona e GFCM): non si può tenere né portare a terra. Va liberato subito, possibilmente senza tirarlo fuori dall'acqua.",
+      "attenzione": "Morde con denti lunghi e affilati e salta con forza: non tirarlo a bordo, slamalo in acqua con una pinza lunga o taglia il terminale vicino all'amo.",
+      "habitat": "Mare aperto, dalla superficie a 500 m",
+      "periodo": "Estate",
+      "mesiMigliori": [6, 7, 8, 9],
+      "riproduzione": "Partorisce pochi piccoli già formati dopo una gestazione di 15–18 mesi; cresce lentamente",
+      "tecniche": ["Drifting"],
+      "consigli": [
+        "Specie protetta: non si può tenere, va sempre rilasciata",
+        "Se abbocca a drifting, slamalo in acqua o taglia il terminale vicino all'amo",
+        "Ami circle senza ardiglione e cavetto d'acciaio: il rilascio è più rapido e sicuro"
+      ],
+      "esche": ["Sarda", "Sgombro", "Calamaro"],
+      "cucina": "Non si tiene: è specie protetta e va rilasciata viva.",
+      "alias": ["mako", "ossirina", "squalo ossirina"]
+    },
+    {
+      "id": "scomber-scombrus",
+      "nome": "Sgombro comune",
+      "scientifico": "Scomber scombrus",
+      "gruppo": "scomber",
+      "segno": "ventre argenteo pulito, senza macchie, e pinne dorsali molto distanziate",
+      "foto": "img/sgombro-comune.jpg",
+      "descrizione": "Pesce azzurro di branco, velocissimo, che in primavera e autunno arriva vicino a moli e scogliere. Si prende anche più di uno alla volta.",
+      "riconoscimento": [
+        "Dorso blu-verde con bande scure ondulate quasi verticali",
+        "Ventre argenteo e bianco, senza macchie",
+        "Due pinne dorsali molto distanziate e cinque pinnule fra la dorsale e la coda",
+        "Occhio piccolo"
+      ],
+      "confusione": [
+        "Sugarello: ha una fila di scudetti ossei lungo la linea laterale e niente bande ondulate",
+        "Palamita: più grande e alta, con righe scure oblique sul dorso"
+      ],
+      "tagliaComuneCm": [20, 35],
+      "tagliaMaxCm": 50,
+      "pesoLunghezza": {"a": 0.00631, "b": 3.07},
+      "misuraMinimaCm": 18,
+      "attenzione": "Va messo subito in ghiaccio: se resta al caldo la carne forma istamina, che anche dopo la cottura dà arrossamenti, prurito e mal di testa.",
+      "habitat": "In branchi lungo la costa e in mare aperto, dalla superficie a 200 m; in primavera e autunno vicino a moli e scogliere",
+      "periodo": "Primavera e autunno",
+      "mesiMigliori": [3, 4, 5, 9, 10, 11],
+      "riproduzione": "In primavera, in mare aperto",
+      "tecniche": ["Bolognese", "Spinning", "Bolentino leggero"],
+      "consigli": [
+        "Con la pastura di sarda il branco arriva e resta: tieni sempre un filo di pastura",
+        "Sabiki e piccoli metal jig recuperati veloci a mezz'acqua",
+        "A bolognese esca a pochi metri di profondità, vicino a moli e scogliere"
+      ],
+      "esche": ["Sarda a striscia", "Gamberetto", "Artificiale", "Calamaro a strisce"],
+      "cucina": "Alla griglia, al forno o marinato; va mangiato freschissimo.",
+      "alias": ["sgombro comune", "sgombro atlantico"]
+    },
+    {
+      "id": "scomber-colias",
+      "nome": "Lanzardo",
+      "scientifico": "Scomber colias",
+      "gruppo": "scomber",
+      "segno": "puntini e righine scure anche sul ventre e occhio più grande",
+      "foto": "img/lanzardo.jpg",
+      "descrizione": "Il cugino dello sgombro che ama le acque calde: più comune al Sud e in estate, va in branchi enormi vicino alla costa.",
+      "riconoscimento": [
+        "Puntini e righine scure ondulate anche sul ventre argenteo",
+        "Dorso blu-verde con righe scure ondulate, più sottili e oblique di quelle dello sgombro",
+        "Occhio grande",
+        "Due pinne dorsali distanziate e cinque pinnule prima della coda"
+      ],
+      "confusione": [
+        "Sugarello: ha una fila di scudetti ossei lungo la linea laterale e niente righe ondulate",
+        "Palamita: più grande e alta, con righe scure oblique sul dorso"
+      ],
+      "tagliaComuneCm": [20, 35],
+      "tagliaMaxCm": 50,
+      "pesoLunghezza": {"a": 0.00724, "b": 3.04},
+      "misuraMinimaCm": 18,
+      "attenzione": "Va messo subito in ghiaccio: se resta al caldo la carne forma istamina, che anche dopo la cottura dà arrossamenti, prurito e mal di testa.",
+      "habitat": "In branchi lungo la costa e in mare aperto, dalla superficie a 250 m; ama le acque calde",
+      "periodo": "Dall'estate all'autunno",
+      "mesiMigliori": [6, 7, 8, 9, 10, 11],
+      "riproduzione": "In primavera ed estate",
+      "tecniche": ["Bolognese", "Spinning", "Bolentino leggero"],
+      "consigli": [
+        "Con un filo di pastura di sarda il branco resta sotto la barca o sotto il molo",
+        "Sabiki e piccoli metal jig a mezz'acqua, recupero veloce",
+        "Ottimo come esca viva per ricciole, dentici e lecce"
+      ],
+      "esche": ["Sarda a striscia", "Gamberetto", "Artificiale"],
+      "cucina": "Come lo sgombro: alla griglia, al forno o marinato.",
+      "alias": ["lanzardo", "lanzardi", "sgombro cavallo"]
+    },
+    {
+      "id": "scomber",
+      "nome": "Sgombro",
+      "scientifico": "Scomber",
+      "foto": "img/sgombro-comune.jpg",
+      "descrizione": "Con «sgombro» si indicano lo sgombro comune e il lanzardo, due pesci azzurri di branco quasi uguali. Se non sai quale hai preso, registralo come «non so quale»: lo puoi precisare dopo.",
+      "riconoscimento": [
+        "Corpo affusolato, dorso blu-verde con righe scure ondulate",
+        "Due pinne dorsali distanziate e cinque pinnule fra la dorsale e la coda",
+        "Coda molto forcuta e niente scudetti lungo la linea laterale",
+        "Per capire quale sgombro guarda il ventre: pulito è il comune, con puntini e righine scure è il lanzardo"
+      ],
+      "confusione": [
+        "Sugarello: ha una fila di scudetti ossei lungo la linea laterale",
+        "Palamita: più grande e alta, con righe scure oblique sul dorso"
+      ],
+      "tagliaComuneCm": [20, 35],
+      "tagliaMaxCm": 50,
+      "pesoLunghezza": {"a": 0.00631, "b": 3.07},
+      "misuraMinimaCm": 18,
+      "attenzione": "Va messo subito in ghiaccio: se resta al caldo la carne forma istamina, che anche dopo la cottura dà arrossamenti, prurito e mal di testa.",
+      "habitat": "In branchi lungo la costa e in mare aperto, dalla superficie a 250 m",
+      "periodo": "Dalla primavera all'autunno",
+      "mesiMigliori": [4, 5, 6, 9, 10, 11],
+      "riproduzione": "In primavera, in mare aperto",
+      "tecniche": ["Bolognese", "Spinning", "Bolentino leggero"],
+      "consigli": [
+        "Un filo di pastura di sarda fa arrivare e restare il branco",
+        "Sabiki e piccoli metal jig recuperati veloci a mezz'acqua",
+        "Mettili subito in ghiaccio"
+      ],
+      "esche": ["Sarda a striscia", "Gamberetto", "Artificiale"],
+      "cucina": "Alla griglia, al forno o marinato; va mangiato freschissimo.",
+      "alias": ["sgombro", "sgombri", "scombro", "maccarello", "lacerto"]
+    },
+    {
+      "id": "scophthalmus-maximus",
+      "nome": "Rombo chiodato",
+      "scientifico": "Scophthalmus maximus",
+      "gruppo": "scophthalmidae",
+      "segno": "quasi tondo, con «chiodi» ossei sparsi sul lato con gli occhi",
+      "foto": "img/rombo-chiodato.jpg",
+      "descrizione": "Il pesce piatto più grande e pregiato dei nostri mari, più comune in Alto Adriatico. È un predatore: caccia pesciolini posato sulla sabbia.",
+      "riconoscimento": [
+        "Tubercoli ossei a forma di chiodo sparsi sul lato con gli occhi",
+        "Corpo quasi tondo, largo quanto è lungo",
+        "Occhi sul lato sinistro e bocca grande",
+        "Colore bruno-grigio con macchiette, che cambia come il fondo"
+      ],
+      "confusione": [
+        "Sogliola: corpo ovale e allungato, occhi sul lato destro e bocca piccola e storta",
+        "Passera: occhi di solito sul lato destro e tubercoli solo lungo le pinne e la linea laterale"
+      ],
+      "tagliaComuneCm": [35, 60],
+      "tagliaMaxCm": 100,
+      "pesoLunghezza": {"a": 0.01122, "b": 3.06},
+      "misuraMinimaCm": null,
+      "habitat": "Fondali di sabbia, ghiaia e fango, da 5 a 80 m; più comune in Alto Adriatico",
+      "periodo": "Dall'autunno alla primavera",
+      "mesiMigliori": [11, 12, 1, 2, 3, 4, 5],
+      "riproduzione": "In primavera e all'inizio dell'estate",
+      "tecniche": ["Surfcasting", "Pesca a fondo", "Bolentino"],
+      "consigli": [
+        "È un predatore: meglio il pesciolino vivo o morto, ben fermo sul fondo",
+        "Su sabbia e ghiaia vicino a foci e secche, dall'autunno alla primavera",
+        "Ami 1/0–3/0 e terminale robusto: in recupero si mette di piatto e resiste"
+      ],
+      "esche": ["Pesciolino vivo", "Pesciolino morto", "Sarda", "Calamaro"],
+      "cucina": "Fra i pesci più pregiati: al forno con le patate o in padella.",
+      "alias": ["rombo chiodato", "chiodato", "rombo maggiore"]
+    },
+    {
+      "id": "scophthalmus-rhombus",
+      "nome": "Rombo liscio",
+      "scientifico": "Scophthalmus rhombus",
+      "gruppo": "scophthalmidae",
+      "segno": "ovale e liscio, senza chiodi, con i primi raggi della dorsale sfrangiati",
+      "foto": "img/rombo-liscio.jpg",
+      "descrizione": "Il parente del rombo chiodato più ovale e senza chiodi, comune su sabbia e fango. In Veneto è il «soaso».",
+      "riconoscimento": [
+        "Pelle liscia con piccole scaglie, senza tubercoli",
+        "Corpo ovale, più lungo che largo",
+        "Occhi sul lato sinistro e bocca grande",
+        "I primi raggi della pinna dorsale sono liberi e sfrangiati, come una frangia davanti agli occhi"
+      ],
+      "confusione": [
+        "Sogliola: occhi sul lato destro e bocca piccola e storta",
+        "Passera: occhi di solito sul lato destro e tubercoli ruvidi lungo le pinne"
+      ],
+      "tagliaComuneCm": [30, 50],
+      "tagliaMaxCm": 75,
+      "pesoLunghezza": {"a": 0.01096, "b": 3.01},
+      "misuraMinimaCm": null,
+      "habitat": "Fondali di sabbia e fango, da 5 a 70 m",
+      "periodo": "Dall'autunno alla primavera",
+      "mesiMigliori": [11, 12, 1, 2, 3, 4, 5],
+      "riproduzione": "In primavera",
+      "tecniche": ["Surfcasting", "Pesca a fondo", "Bolentino"],
+      "consigli": [
+        "Pesciolino o striscia di pesce ben fermi sul fondo di sabbia",
+        "Recupera lento e costante: si mette di piatto e sembra un peso morto",
+        "Guadino pronto: sotto riva dà le ultime testate"
+      ],
+      "esche": ["Pesciolino morto", "Sarda a striscia", "Calamaro a strisce", "Coreano"],
+      "cucina": "Carne fine e delicata: al forno o in padella.",
+      "alias": ["rombo liscio", "soaso"]
+    },
+    {
+      "id": "bothus-podas",
+      "nome": "Rombo di rena",
+      "scientifico": "Bothus podas",
+      "gruppo": "scophthalmidae",
+      "segno": "piccolo, color sabbia con anelli azzurri e occhi molto distanziati",
+      "foto": "img/rombo-di-rena.jpg",
+      "descrizione": "Il piccolo rombo delle spiagge, comunissimo sulla sabbia a pochi metri dalla riva. Si mimetizza così bene che si vede solo quando si muove.",
+      "riconoscimento": [
+        "Color sabbia con tanti anelli e puntini azzurri",
+        "Occhi sul lato sinistro, molto distanziati nei maschi",
+        "Due macchie scure sulla linea laterale, una a metà corpo e una verso la coda",
+        "Piccolo, di solito sotto i 25 cm"
+      ],
+      "confusione": [
+        "Sogliola: occhi sul lato destro, corpo allungato e bocca piccola e storta"
+      ],
+      "tagliaComuneCm": [12, 25],
+      "tagliaMaxCm": 45,
+      "pesoLunghezza": {"a": 0.00891, "b": 3.05},
+      "misuraMinimaCm": null,
+      "habitat": "Sabbia vicino alla riva e intorno agli scogli, da 1 a 50 m",
+      "periodo": "Dalla primavera all'autunno",
+      "mesiMigliori": [5, 6, 7, 8, 9, 10],
+      "riproduzione": "In estate",
+      "tecniche": ["Beach ledgering", "Light rockfishing", "Surfcasting"],
+      "consigli": [
+        "Lanci corti sulla sabbia vicino a riva, con esche piccole",
+        "A light rockfishing piccoli soft bait trascinati sul fondo sabbioso",
+        "Ami piccoli (n. 8–10): ha la bocca piccola rispetto al rombo chiodato"
+      ],
+      "esche": ["Coreano", "Gamberetto", "Arenicola", "Artificiale"],
+      "cucina": "Fritto o in padella; i piccoli meglio rilasciarli.",
+      "alias": ["rombo di rena", "rombo di sabbia", "rombo occhiuto", "rombo bastardo"]
+    },
+    {
+      "id": "scophthalmidae",
+      "nome": "Rombo",
+      "scientifico": "Scophthalmidae e Bothus",
+      "foto": "img/rombo-chiodato.jpg",
+      "descrizione": "Con «rombo» si indicano tre pesci piatti con gli occhi sul lato sinistro: il grande rombo chiodato, il rombo liscio e il piccolo rombo di rena delle spiagge. Se non sai quale hai preso, registralo come «non so quale»: lo puoi precisare dopo.",
+      "riconoscimento": [
+        "Pesce piatto con tutti e due gli occhi sul lato sinistro",
+        "Corpo largo, ovale o quasi tondo",
+        "Bocca grande rispetto a quella della sogliola",
+        "Per capire quale rombo guarda la pelle: con i chiodi ossei è il chiodato, liscia e con la dorsale sfrangiata è il liscio, color sabbia con anelli azzurri è il rombo di rena"
+      ],
+      "confusione": [
+        "Sogliola: corpo ovale e allungato, occhi sul lato destro e bocca piccola e storta",
+        "Passera: occhi di solito sul lato destro e tubercoli ruvidi lungo le pinne"
+      ],
+      "tagliaComuneCm": [15, 60],
+      "tagliaMaxCm": 100,
+      "pesoLunghezza": {"a": 0.01122, "b": 3.06},
+      "misuraMinimaCm": null,
+      "habitat": "Fondali di sabbia, ghiaia e fango, dalla riva a 80 m",
+      "periodo": "Dall'autunno alla primavera",
+      "mesiMigliori": [10, 11, 12, 1, 2, 3, 4, 5],
+      "riproduzione": "In primavera ed estate",
+      "tecniche": ["Surfcasting", "Beach ledgering", "Pesca a fondo"],
+      "consigli": [
+        "Esca ferma sul fondo di sabbia: pesciolino o striscia di pesce per i grandi, coreano per il rombo di rena",
+        "In recupero si mettono di piatto: pompa con calma, senza strappi",
+        "Guadino pronto sotto riva"
+      ],
+      "esche": ["Pesciolino morto", "Sarda a striscia", "Coreano", "Calamaro a strisce"],
+      "cucina": "Il rombo chiodato è fra i pesci più pregiati: al forno con le patate o in padella.",
+      "alias": ["rombo", "rombi", "rombetto"]
+    },
+    {
+      "id": "platichthys-flesus",
+      "nome": "Passera",
+      "scientifico": "Platichthys flesus",
+      "foto": "img/passera.jpg",
+      "descrizione": "Pesce piatto delle lagune e delle foci, comune in Alto Adriatico. Sopporta l'acqua salmastra e risale anche nei fiumi.",
+      "riconoscimento": [
+        "Tubercoli ruvidi lungo la base delle pinne dorsale e anale e lungo la linea laterale",
+        "Occhi di solito sul lato destro, ma non di rado sul sinistro",
+        "Corpo ovale, bruno-verdastro con macchie più chiare o arancio sbiadite",
+        "Bocca piccola"
+      ],
+      "confusione": [
+        "Sogliola: corpo più allungato, bocca storta e tondeggiante e niente tubercoli",
+        "Rombo: occhi sempre sul lato sinistro e bocca grande"
+      ],
+      "tagliaComuneCm": [20, 35],
+      "tagliaMaxCm": 60,
+      "pesoLunghezza": {"a": 0.00759, "b": 3.07},
+      "misuraMinimaCm": null,
+      "habitat": "Fondali di fango e sabbia vicino alla costa, lagune, foci, canali e porti; entra anche in acqua dolce",
+      "periodo": "Dall'autunno alla primavera",
+      "mesiMigliori": [10, 11, 12, 1, 2, 3, 4],
+      "riproduzione": "Tra l'inverno e la primavera, in mare; poi i giovani risalgono foci e lagune",
+      "tecniche": ["Pesca a fondo", "Beach ledgering", "Canna fissa"],
+      "consigli": [
+        "Nei canali delle lagune e alle foci, con l'esca ferma sul fondo di fango",
+        "Ami n. 4–8 e terminale sottile: ha la bocca piccola",
+        "Meglio con la marea che entra o che cala, quando l'acqua si muove"
+      ],
+      "esche": ["Coreano", "Arenicola", "Gamberetto", "Cozza"],
+      "cucina": "Carne delicata: in padella, al forno o fritta.",
+      "alias": ["passere", "passera pianuzza", "pianuzza"]
+    },
+    {
+      "id": "tetrapturus-belone",
+      "nome": "Aguglia imperiale",
+      "scientifico": "Tetrapturus belone",
+      "foto": "img/aguglia-imperiale.jpg",
+      "descrizione": "Il piccolo marlin che vive solo nel Mediterraneo: un pesce di mare aperto con il rostro, cugino del pesce spada. Si prende di rado, a traina d'altura.",
+      "riconoscimento": [
+        "Mascella superiore allungata in un rostro tondo e appuntito",
+        "Prima pinna dorsale lunga, alta davanti e poi bassa fino a metà del dorso",
+        "Corpo lungo e compresso, dorso blu-nero e fianchi argentati",
+        "Due piccole carene ai lati della coda, che è a falce"
+      ],
+      "confusione": [
+        "Aguglia: è lunga e sottile ma piccola, con tutte e due le mascelle a becco e la pinna dorsale piccola e arretrata"
+      ],
+      "tagliaComuneCm": [120, 180],
+      "tagliaMaxCm": 240,
+      "pesoLunghezza": {"a": 0.00447, "b": 3.14},
+      "misuraMinimaCm": null,
+      "attenzione": "Il rostro è duro e appuntito e si dimena con forza: tienilo lontano dal corpo e dalle gambe quando è vicino alla barca.",
+      "habitat": "Mare aperto, vicino alla superficie; più comune nel Tirreno meridionale, nello Ionio e intorno alla Sicilia",
+      "periodo": "Dall'estate all'autunno",
+      "mesiMigliori": [7, 8, 9, 10],
+      "riproduzione": "In mare aperto; vive solo nel Mediterraneo",
+      "tecniche": ["Traina"],
+      "consigli": [
+        "A traina d'altura con kona e piccoli pesci finti, a velocità sostenuta",
+        "Dove ci sono branchi di pesce azzurro in superficie, lontano dalla costa",
+        "Ferrata decisa: il rostro è duro e l'amo fa fatica a entrare"
+      ],
+      "esche": ["Artificiale", "Calamaro", "Sgombro"],
+      "cucina": "A tranci alla griglia, come il pesce spada.",
+      "alias": ["aguglia imperiale", "acula imperiale", "pesce lancia", "marlin del mediterraneo"]
+    },
+    {
+      "id": "pagrus-pagrus",
+      "nome": "Pagro",
+      "scientifico": "Pagrus pagrus",
+      "foto": "img/pagro.jpg",
+      "descrizione": "Sparide rosato dei fondali rocciosi, parente di orata e dentice. È una delle prede più belle del bolentino.",
+      "riconoscimento": [
+        "Colore rosa-argento con tanti puntini azzurri sul dorso",
+        "Punte della coda bianche",
+        "Fronte tonda e alta, occhio grande",
+        "Niente macchia scura alla base della pinna pettorale"
+      ],
+      "confusione": [
+        "Dentice: denti a canino ben sporgenti e niente punte bianche sulla coda",
+        "Pagello fragolino: più piccolo e slanciato, con il muso più appuntito"
+      ],
+      "tagliaComuneCm": [25, 45],
+      "tagliaMaxCm": 75,
+      "pesoLunghezza": {"a": 0.01318, "b": 3.02},
+      "misuraMinimaCm": 18,
+      "attenzione": "Spine dorsali robuste: prendilo passando la mano dalla testa verso la coda, con la pinna abbassata.",
+      "habitat": "Fondali rocciosi, di detriti e sabbia, da 20 a 200 m; i giovani anche più vicino alla costa",
+      "periodo": "Primavera e autunno",
+      "mesiMigliori": [4, 5, 6, 9, 10, 11],
+      "riproduzione": "In primavera; nasce femmina e una parte diventa maschio crescendo",
+      "tecniche": ["Bolentino", "Bolentino leggero", "Spinning"],
+      "consigli": [
+        "A bolentino sui fondali misti di roccia e sabbia, con esche dure che resistono ai pesci piccoli",
+        "Ami n. 1–2/0 e terminale da 0,30–0,40 mm: ha denti forti",
+        "Aspetta la seconda tocca prima di ferrare: prima prova l'esca"
+      ],
+      "esche": ["Calamaro a strisce", "Gamberetto", "Seppia", "Granchio"],
+      "cucina": "Ottimo al forno, al sale o in crosta.",
+      "alias": ["pagro", "pagri", "pagaro", "pagro comune"]
+    },
+    {
+      "id": "sepiola-rondeletii",
+      "nome": "Seppiola",
+      "scientifico": "Sepiola rondeletii",
+      "foto": "img/seppiola.jpg",
+      "descrizione": "Minuscolo cefalopode parente della seppia: il mantello arriva a pochi centimetri. Ci sono diverse seppiole quasi identiche, che distinguono solo gli esperti. Nelle schede la misura è quella del mantello.",
+      "riconoscimento": [
+        "Due pinne tonde a metà del mantello, come due orecchie",
+        "Mantello corto e tondo, lungo pochi centimetri",
+        "Otto braccia e due tentacoli, come la seppia, ma senza osso interno duro",
+        "Colore che cambia in un attimo, da trasparente a marrone puntinato"
+      ],
+      "confusione": [
+        "Seppia: molto più grande, con una pinna sottile lungo tutto il mantello e l'osso interno",
+        "Calamaretto: mantello lungo e appuntito con le pinne in fondo"
+      ],
+      "tagliaComuneCm": [2, 4],
+      "tagliaMaxCm": 6,
+      "pesoLunghezza": {"a": 0.55718, "b": 2.302},
+      "misuraMinimaCm": null,
+      "habitat": "Fondali di sabbia e fango vicino alla costa, da pochi metri a 100 m; di giorno sta sotto la sabbia",
+      "periodo": "Primavera e autunno, di notte",
+      "mesiMigliori": [3, 4, 5, 9, 10, 11],
+      "riproduzione": "In primavera ed estate depone poche uova attaccate a conchiglie e sassi; vive circa un anno",
+      "tecniche": ["Eging", "Bolentino leggero"],
+      "consigli": [
+        "Di notte sotto le luci dei porti, con totanare minuscole",
+        "Si prende spesso per caso, attaccata a esche e totanare destinate alle seppie",
+        "Recupero lentissimo vicino al fondo di sabbia"
+      ],
+      "esche": ["Totanara", "Gamberetto"],
+      "cucina": "Fritte intere o in umido: piccole e tenere.",
+      "alias": ["seppiola", "seppiole", "seppiolina", "seppioline", "sepiola", "cappuccetti", "sepolina"]
+    },
+    {
+      "id": "epinephelus-marginatus",
+      "nome": "Cernia bruna",
+      "scientifico": "Epinephelus marginatus",
+      "gruppo": "epinephelidae",
+      "segno": "bruna con macchie chiare irregolari e coda tonda",
+      "foto": "img/cernia-bruna.jpg",
+      "descrizione": "La cernia per eccellenza: vive nelle tane fra le rocce, cresce lentissima e può superare il metro. Grazie alle aree protette sta tornando anche sotto costa.",
+      "riconoscimento": [
+        "Bruna scura con grandi macchie chiare irregolari, come un marmo",
+        "Coda tonda e pinne con il bordo chiaro o arancio",
+        "Bocca enorme con la mascella inferiore sporgente",
+        "Corpo massiccio con una sola pinna dorsale lunga"
+      ],
+      "confusione": [
+        "Tordo nero: bocca piccola con le labbra carnose e pinne dorsale e anale bordate di blu",
+        "Corvina: due pinne dorsali, colore bronzo e pinne ventrali nere"
+      ],
+      "tagliaComuneCm": [40, 80],
+      "tagliaMaxCm": 150,
+      "pesoLunghezza": {"a": 0.01023, "b": 3.07},
+      "misuraMinimaCm": 45,
+      "regole": "Al massimo una cernia al giorno per pescatore, di qualunque tipo.",
+      "attenzione": "Opercoli con punte taglienti e spine dorsali robuste: usa guanti e una pinza lunga. Presa oltre i 20–30 m la vescica natatoria si gonfia e da rilasciata fatica a tornare giù: se vuoi liberarla, fallo subito e calandola piano.",
+      "habitat": "Scogliere, tane e secche rocciose, da 5 a 200 m; le giovani anche vicino a riva",
+      "periodo": "Dall'estate all'autunno",
+      "mesiMigliori": [6, 7, 8, 9, 10],
+      "riproduzione": "In estate; nasce femmina e diventa maschio verso i 10–15 anni",
+      "tecniche": ["Bolentino", "Traina", "Spinning"],
+      "consigli": [
+        "Il vivo (sugarello, boga, calamaro) calato vicino a secche e franate di massi",
+        "Appena abbocca tira forte e subito: se raggiunge la tana non esce più",
+        "Terminale robusto da 0,60 mm in su e frizione quasi chiusa",
+        "Le grandi sono le riproduttrici: meglio rilasciarle"
+      ],
+      "esche": ["Pesciolino vivo", "Calamaro vivo", "Seppia", "Sugarello vivo"],
+      "cucina": "Carne bianca pregiata: al forno, in brodetto o a tranci.",
+      "alias": ["cernia bruna", "cernia nostrana", "cernia comune"]
+    },
+    {
+      "id": "epinephelus-costae",
+      "nome": "Cernia dorata",
+      "scientifico": "Epinephelus costae",
+      "gruppo": "epinephelidae",
+      "segno": "più slanciata, con la coda dritta e righe scure lungo il corpo o fianchi dorati",
+      "foto": "img/cernia-dorata.jpg",
+      "descrizione": "Cernia più slanciata della bruna, che si muove di più fuori dalle tane. È più comune al Sud e si sta diffondendo con il mare più caldo.",
+      "riconoscimento": [
+        "Da giovane quattro o cinque righe scure lungo il corpo",
+        "Da adulta bruno-dorata, spesso con una macchia gialla dorata sul fianco",
+        "Coda dritta, non tonda come quella della bruna",
+        "Corpo più slanciato delle altre cernie"
+      ],
+      "confusione": [
+        "Tordo nero: bocca piccola con le labbra carnose e pinne bordate di blu"
+      ],
+      "tagliaComuneCm": [35, 60],
+      "tagliaMaxCm": 140,
+      "pesoLunghezza": {"a": 0.00832, "b": 3.02},
+      "misuraMinimaCm": 45,
+      "regole": "Al massimo una cernia al giorno per pescatore, di qualunque tipo.",
+      "attenzione": "Opercoli con punte taglienti e spine dorsali robuste: usa guanti e una pinza lunga. Presa oltre i 20–30 m la vescica natatoria si gonfia e da rilasciata fatica a tornare giù: se vuoi liberarla, fallo subito e calandola piano.",
+      "habitat": "Fondali rocciosi e di detriti, anche vicino alla sabbia, da 20 a 200 m; più comune al Sud",
+      "periodo": "Dall'estate all'autunno",
+      "mesiMigliori": [6, 7, 8, 9, 10],
+      "riproduzione": "In estate; nasce femmina e le più grandi diventano maschi",
+      "tecniche": ["Bolentino", "Spinning", "Traina"],
+      "consigli": [
+        "Il vivo o un calamaro intero vicino a fondali misti di roccia e sabbia",
+        "Esce dalla tana più della bruna: abbocca anche a jig e soft bait lenti sul fondo",
+        "Recupera subito i primi metri, prima che si infili fra i sassi"
+      ],
+      "esche": ["Pesciolino vivo", "Calamaro", "Seppia", "Artificiale"],
+      "cucina": "Come la cernia bruna: al forno, in brodetto o a tranci.",
+      "alias": ["cernia dorata", "cernia striata"]
+    },
+    {
+      "id": "epinephelus-aeneus",
+      "nome": "Cernia bianca",
+      "scientifico": "Epinephelus aeneus",
+      "gruppo": "epinephelidae",
+      "segno": "grigio-verdastra, con due o tre righe chiare oblique sulla guancia",
+      "foto": "img/cernia-bianca.jpg",
+      "descrizione": "La cernia dei fondali di sabbia e fango vicino agli scogli, più chiara delle altre. È più comune nei mari del Sud.",
+      "riconoscimento": [
+        "Due o tre righe chiare oblique sulla guancia, dall'occhio verso l'opercolo",
+        "Colore grigio-verdastro o bronzo chiaro, più chiaro delle altre cernie",
+        "Da giovane fasce scure verticali sul corpo",
+        "Coda tonda e bocca grande"
+      ],
+      "confusione": [
+        "Corvina: due pinne dorsali, colore bronzo scuro e pinne ventrali nere"
+      ],
+      "tagliaComuneCm": [40, 80],
+      "tagliaMaxCm": 120,
+      "pesoLunghezza": {"a": 0.01148, "b": 3.04},
+      "misuraMinimaCm": 45,
+      "regole": "Al massimo una cernia al giorno per pescatore, di qualunque tipo.",
+      "attenzione": "Opercoli con punte taglienti e spine dorsali robuste: usa guanti e una pinza lunga. Presa oltre i 20–30 m la vescica natatoria si gonfia e da rilasciata fatica a tornare giù: se vuoi liberarla, fallo subito e calandola piano.",
+      "habitat": "Fondali di sabbia e fango vicino agli scogli, da 20 a 200 m; più comune al Sud e nelle isole",
+      "periodo": "Dall'estate all'autunno",
+      "mesiMigliori": [6, 7, 8, 9, 10],
+      "riproduzione": "In estate; nasce femmina e le più grandi diventano maschi",
+      "tecniche": ["Bolentino", "Traina"],
+      "consigli": [
+        "Il vivo o un grosso calamaro sul fondo di sabbia vicino agli scogli isolati",
+        "A traina lenta con il vivo, radente al fondo",
+        "Terminale robusto: tira meno verso la tana ma è molto forte"
+      ],
+      "esche": ["Pesciolino vivo", "Calamaro", "Seppia"],
+      "cucina": "Come la cernia bruna: al forno, in brodetto o a tranci.",
+      "alias": ["cernia bianca"]
+    },
+    {
+      "id": "epinephelus-caninus",
+      "nome": "Cernia nera",
+      "scientifico": "Epinephelus caninus",
+      "gruppo": "epinephelidae",
+      "segno": "scura e uniforme, con righe nere che partono dall'occhio",
+      "foto": "img/cernia-nera.jpg",
+      "descrizione": "Cernia scura dei fondali rocciosi profondi, rara e grande. Si prende quasi solo con il bolentino di profondità.",
+      "riconoscimento": [
+        "Righe scure che partono dall'occhio e scendono verso l'opercolo",
+        "Colore grigio scuro o bruno-violaceo uniforme, senza macchie chiare",
+        "Coda dritta o appena incavata",
+        "Corpo massiccio e bocca enorme"
+      ],
+      "confusione": [
+        "Corvina: due pinne dorsali, colore bronzo e pinne ventrali nere"
+      ],
+      "tagliaComuneCm": [40, 80],
+      "tagliaMaxCm": 150,
+      "pesoLunghezza": {"a": 0.01148, "b": 3.04},
+      "misuraMinimaCm": 45,
+      "regole": "Al massimo una cernia al giorno per pescatore, di qualunque tipo.",
+      "attenzione": "Opercoli con punte taglienti e spine dorsali robuste: usa guanti e una pinza lunga. Presa oltre i 20–30 m la vescica natatoria si gonfia e da rilasciata fatica a tornare giù: se vuoi liberarla, fallo subito e calandola piano.",
+      "habitat": "Fondali rocciosi profondi, da 50 a 300 m",
+      "periodo": "Dalla primavera all'autunno",
+      "mesiMigliori": [5, 6, 7, 8, 9, 10],
+      "riproduzione": "In estate; nasce femmina e le più grandi diventano maschi",
+      "tecniche": ["Bolentino"],
+      "consigli": [
+        "A bolentino di profondità su secche e franate di roccia",
+        "Esche grosse: calamaro intero, seppia o pesce vivo",
+        "Recupero continuo e deciso dopo l'abboccata"
+      ],
+      "esche": ["Calamaro", "Seppia", "Pesciolino vivo"],
+      "cucina": "Come la cernia bruna: al forno, in brodetto o a tranci.",
+      "alias": ["cernia nera", "cernia canina"]
+    },
+    {
+      "id": "mycteroperca-rubra",
+      "nome": "Cernia rossa",
+      "scientifico": "Mycteroperca rubra",
+      "gruppo": "epinephelidae",
+      "segno": "rossastra con macchie chiare e coda con gli angoli appuntiti",
+      "foto": "img/cernia-rossa.jpg",
+      "descrizione": "Cernia rossastra che nuota spesso in gruppo fuori dalle tane, a mezz'acqua sopra le secche. Un tempo rara, oggi è sempre più comune.",
+      "riconoscimento": [
+        "Colore bruno-rossastro con macchie chiare e scure",
+        "Coda dritta o incavata, con gli angoli appuntiti",
+        "Corpo più slanciato della cernia bruna",
+        "Spesso nuota a mezz'acqua, in piccoli gruppi"
+      ],
+      "confusione": [
+        "Tordo nero: bocca piccola con le labbra carnose e pinne bordate di blu"
+      ],
+      "tagliaComuneCm": [40, 70],
+      "tagliaMaxCm": 140,
+      "pesoLunghezza": {"a": 0.01047, "b": 3.01},
+      "misuraMinimaCm": null,
+      "regole": "Al massimo una cernia al giorno per pescatore, di qualunque tipo.",
+      "attenzione": "Opercoli con punte taglienti e spine dorsali robuste: usa guanti e una pinza lunga. Presa oltre i 20–30 m la vescica natatoria si gonfia e da rilasciata fatica a tornare giù: se vuoi liberarla, fallo subito e calandola piano.",
+      "habitat": "Scogliere e secche, da 5 a 100 m; si sta diffondendo verso nord con il mare più caldo",
+      "periodo": "Dall'estate all'autunno",
+      "mesiMigliori": [6, 7, 8, 9, 10],
+      "riproduzione": "In estate, in gruppo sopra le secche; nasce femmina e le più grandi diventano maschi",
+      "tecniche": ["Spinning", "Bolentino", "Traina"],
+      "consigli": [
+        "Jig e soft bait a mezz'acqua sopra le secche: caccia fuori dalla tana",
+        "Il vivo calato vicino ai branchi di castagnole e boghe",
+        "Recupera subito i primi metri"
+      ],
+      "esche": ["Artificiale", "Pesciolino vivo", "Calamaro"],
+      "cucina": "Come la cernia bruna: al forno, in brodetto o a tranci.",
+      "alias": ["cernia rossa"]
+    },
+    {
+      "id": "polyprion-americanus",
+      "nome": "Cernia di fondale",
+      "scientifico": "Polyprion americanus",
+      "gruppo": "epinephelidae",
+      "segno": "grigia uniforme, con una cresta ossea ruvida sull'opercolo; vive a grande profondità",
+      "foto": "img/cernia-di-fondale.jpg",
+      "descrizione": "La cernia degli abissi, parente lontana delle altre: vive fra 100 e 600 m e diventa enorme. È la cattura più ambita del bolentino di profondità.",
+      "riconoscimento": [
+        "Una cresta ossea ruvida e sporgente sull'opercolo",
+        "Colore grigio-bruno uniforme, più chiaro sul ventre",
+        "Mascella inferiore sporgente e coda dritta con il bordo chiaro",
+        "Da giovane è marmorizzata e vive in superficie, sotto tronchi e oggetti galleggianti"
+      ],
+      "confusione": [
+        "Corvina: due pinne dorsali, colore bronzo e pinne ventrali nere"
+      ],
+      "tagliaComuneCm": [50, 100],
+      "tagliaMaxCm": 210,
+      "pesoLunghezza": {"a": 0.01318, "b": 3.0},
+      "misuraMinimaCm": 45,
+      "regole": "Al massimo una cernia al giorno per pescatore, di qualunque tipo.",
+      "attenzione": "Opercoli con creste ruvide e spine dorsali robuste: usa guanti. Salendo da così in basso la vescica natatoria si gonfia: rilasciarla è quasi impossibile, quindi se non la vuoi tenere cambia posto.",
+      "habitat": "Fondali rocciosi profondi, da 100 a 600 m; le giovani sotto gli oggetti galleggianti in superficie",
+      "periodo": "Tutto l'anno, con il mare calmo",
+      "mesiMigliori": [4, 5, 6, 9, 10, 11],
+      "riproduzione": "Tra l'inverno e la primavera, in profondità",
+      "tecniche": ["Bolentino"],
+      "consigli": [
+        "Bolentino di profondità su secche e scarpate fra 150 e 500 m, con mulinello elettrico o canne molto robuste",
+        "Esche grosse: calamaro intero, sgombro o seppia",
+        "Terminali da 0,80–1 mm e ami grandi: abbocca di colpo e pesa molto"
+      ],
+      "esche": ["Calamaro", "Sgombro", "Seppia"],
+      "cucina": "Carne bianca ottima: a tranci al forno o in guazzetto.",
+      "alias": ["cernia di fondale", "cernia di fondo", "dotto"]
+    },
+    {
+      "id": "epinephelidae",
+      "nome": "Cernia",
+      "scientifico": "Epinephelidae e Polyprion",
+      "foto": "img/cernia-bruna.jpg",
+      "descrizione": "Con «cernia» si indicano la cernia bruna, quella dorata, la bianca, la nera, la rossa e la cernia di fondale degli abissi: pesci massicci con la bocca enorme che vivono vicino alle rocce. Se non sai quale hai preso, registrala come «non so quale»: la puoi precisare dopo.",
+      "riconoscimento": [
+        "Corpo massiccio con la testa grande e la bocca enorme, mascella inferiore sporgente",
+        "Una sola pinna dorsale lunga, con spine davanti",
+        "Opercolo con punte o creste",
+        "Per capire quale cernia guarda colore e coda: la bruna è a macchie chiare con la coda tonda, i segni delle altre sono in «Tutte le varianti»"
+      ],
+      "confusione": [
+        "Tordo nero: bocca piccola con le labbra carnose e pinne bordate di blu",
+        "Corvina: due pinne dorsali, colore bronzo e pinne ventrali nere"
+      ],
+      "tagliaComuneCm": [40, 90],
+      "tagliaMaxCm": 210,
+      "pesoLunghezza": {"a": 0.01023, "b": 3.07},
+      "misuraMinimaCm": 45,
+      "regole": "Al massimo una cernia al giorno per pescatore, di qualunque tipo. Misura minima 45 cm per tutte tranne la cernia rossa, che non ne ha: se non sai quale è, tienila solo da 45 cm in su.",
+      "attenzione": "Opercoli con punte taglienti e spine dorsali robuste: usa guanti e una pinza lunga. Presa oltre i 20–30 m la vescica natatoria si gonfia e da rilasciata fatica a tornare giù: se vuoi liberarla, fallo subito e calandola piano.",
+      "habitat": "Scogliere, tane e secche rocciose, dalla riva a 600 m",
+      "periodo": "Dall'estate all'autunno",
+      "mesiMigliori": [6, 7, 8, 9, 10],
+      "riproduzione": "In estate; nascono femmine e le più grandi diventano maschi",
+      "tecniche": ["Bolentino", "Traina", "Spinning"],
+      "consigli": [
+        "Il vivo o un calamaro intero vicino a secche e franate di massi",
+        "Appena abbocca tira subito: se raggiunge la tana non esce più",
+        "Terminale robusto e frizione quasi chiusa"
+      ],
+      "esche": ["Pesciolino vivo", "Calamaro", "Seppia"],
+      "cucina": "Carne bianca pregiata: al forno, in brodetto o a tranci; le grandi meglio rilasciarle.",
+      "alias": ["cernia", "cernie", "cerna"]
+    },
+    {
+      "id": "scyliorhinus-canicula",
+      "nome": "Gattuccio comune",
+      "scientifico": "Scyliorhinus canicula",
+      "gruppo": "scyliorhinidae",
+      "segno": "piccolo, fitto di macchioline scure; i lembi del naso arrivano alla bocca",
+      "foto": "img/gattuccio-comune.jpg",
+      "descrizione": "Il piccolo squalo più comune dei nostri fondali: abbocca spesso di notte a bolentino e a surfcasting, e si slama facilmente.",
+      "riconoscimento": [
+        "Color sabbia fitto di piccole macchie scure, spesso anche chiare",
+        "Due pinne dorsali molto arretrate, verso la coda",
+        "Lembi di pelle del naso grandi, che arrivano fino alla bocca",
+        "Corpo sottile e occhi a fessura come quelli di un gatto"
+      ],
+      "confusione": [
+        "Palombo: grigio, con le pinne dorsali più avanti e una pinna caudale più grande",
+        "Spinarolo: una spina davanti a ogni pinna dorsale e macchie bianche"
+      ],
+      "tagliaComuneCm": [40, 60],
+      "tagliaMaxCm": 80,
+      "pesoLunghezza": {"a": 0.00145, "b": 3.21},
+      "misuraMinimaCm": null,
+      "attenzione": "Pelle ruvidissima come carta vetrata: si attorciglia al braccio e graffia. Tienilo con uno straccio dietro la testa e slamalo con la pinza.",
+      "habitat": "Fondali di sabbia e fango, da 10 a 400 m; di notte si avvicina alla costa",
+      "periodo": "Tutto l'anno, meglio dall'autunno alla primavera e di notte",
+      "mesiMigliori": [10, 11, 12, 1, 2, 3, 4],
+      "riproduzione": "Depone capsule cornee con lunghi filamenti che si attaccano alle alghe, le «borse di sirena»",
+      "tecniche": ["Bolentino", "Surfcasting", "Pesca a fondo"],
+      "consigli": [
+        "Di notte con l'esca ferma sul fondo di sabbia e fango",
+        "Abbocca con decisione: spesso si allama da solo",
+        "Si rilascia facilmente: resiste bene fuori dall'acqua per poco"
+      ],
+      "esche": ["Sarda", "Calamaro", "Seppia", "Cozza"],
+      "cucina": "Spellato, in umido o fritto a tocchetti; si vende spesso come «palombo».",
+      "alias": ["gattuccio comune", "gattuccio minore"]
+    },
+    {
+      "id": "scyliorhinus-stellaris",
+      "nome": "Gattopardo",
+      "scientifico": "Scyliorhinus stellaris",
+      "gruppo": "scyliorhinidae",
+      "segno": "più grande, con macchie scure grosse e rade; i lembi del naso non arrivano alla bocca",
+      "foto": "img/gattopardo.jpg",
+      "descrizione": "Il fratello grande del gattuccio, con macchie più grosse: vive sui fondali rocciosi e può superare il metro.",
+      "riconoscimento": [
+        "Macchie scure grosse e rade, a volte con puntini bianchi",
+        "Lembi di pelle del naso piccoli, che non arrivano alla bocca",
+        "Due pinne dorsali molto arretrate",
+        "Corpo più grosso e testa più larga di quella del gattuccio comune"
+      ],
+      "confusione": [
+        "Palombo: grigio, con le pinne dorsali più avanti"
+      ],
+      "tagliaComuneCm": [60, 100],
+      "tagliaMaxCm": 160,
+      "pesoLunghezza": {"a": 0.00195, "b": 3.17},
+      "misuraMinimaCm": null,
+      "attenzione": "Pelle ruvidissima come carta vetrata: si attorciglia al braccio e graffia. Tienilo con uno straccio dietro la testa e slamalo con la pinza.",
+      "habitat": "Fondali rocciosi e di coralligeno, da 20 a 100 m",
+      "periodo": "Tutto l'anno, meglio dall'autunno alla primavera",
+      "mesiMigliori": [10, 11, 12, 1, 2, 3, 4],
+      "riproduzione": "Depone capsule cornee con lunghi filamenti, attaccate alle alghe e alle gorgonie",
+      "tecniche": ["Bolentino", "Pesca a fondo"],
+      "consigli": [
+        "A bolentino vicino ai fondali rocciosi, con esche grosse di pesce o calamaro",
+        "Terminale robusto: i denti piccoli consumano il filo sottile",
+        "Rilascialo: è meno comune del gattuccio"
+      ],
+      "esche": ["Sarda", "Calamaro", "Seppia"],
+      "cucina": "Come il gattuccio, spellato e in umido; meglio rilasciarlo.",
+      "alias": ["gattopardo", "gattopardi", "gattuccio maggiore", "gattuccio stellato"]
+    },
+    {
+      "id": "galeus-melastomus",
+      "nome": "Boccanera",
+      "scientifico": "Galeus melastomus",
+      "gruppo": "scyliorhinidae",
+      "segno": "interno della bocca nero e macchie scure bordate di chiaro sul dorso",
+      "foto": "img/boccanera.jpg",
+      "descrizione": "Il gattuccio delle grandi profondità, che deve il nome all'interno della bocca tutto nero. Arriva con il bolentino di profondità.",
+      "riconoscimento": [
+        "Interno della bocca nero",
+        "Macchie scure tonde bordate di chiaro sul dorso e sui fianchi",
+        "Una cresta di dentelli sul bordo superiore della coda",
+        "Corpo sottile e muso lungo"
+      ],
+      "confusione": [
+        "Palombo: grigio senza macchie, con le pinne dorsali più avanti"
+      ],
+      "tagliaComuneCm": [35, 55],
+      "tagliaMaxCm": 90,
+      "pesoLunghezza": {"a": 0.00269, "b": 3.01},
+      "misuraMinimaCm": null,
+      "attenzione": "Pelle ruvidissima come carta vetrata: si attorciglia al braccio e graffia. Tienilo con uno straccio dietro la testa e slamalo con la pinza.",
+      "habitat": "Fondali di fango profondi, da 200 a 1000 m",
+      "periodo": "Tutto l'anno",
+      "mesiMigliori": [10, 11, 12, 1, 2, 3, 4],
+      "riproduzione": "Depone capsule cornee a grande profondità",
+      "tecniche": ["Bolentino"],
+      "consigli": [
+        "Arriva con il bolentino di profondità, oltre i 200 m",
+        "Esche di pesce o calamaro su ami medi",
+        "Di solito si rilascia"
+      ],
+      "esche": ["Sarda", "Calamaro"],
+      "cucina": "Come il gattuccio, spellato e in umido; di solito si rilascia.",
+      "alias": ["boccanera", "gattuccio boccanera"]
+    },
+    {
+      "id": "scyliorhinidae",
+      "nome": "Gattuccio",
+      "scientifico": "Scyliorhinidae",
+      "foto": "img/gattuccio-comune.jpg",
+      "descrizione": "Con «gattuccio» si indicano i piccoli squali a macchie dei fondali: il gattuccio comune, il gattopardo più grande e la boccanera delle grandi profondità. Se non sai quale hai preso, registralo come «non so quale»: lo puoi precisare dopo.",
+      "riconoscimento": [
+        "Corpo sottile color sabbia pieno di macchie scure",
+        "Due pinne dorsali molto arretrate, verso la coda",
+        "Occhi a fessura come quelli di un gatto e pelle ruvidissima",
+        "Per capire quale gattuccio guarda macchie e bocca: tante macchioline fitte è il comune, macchie grosse e rade il gattopardo, interno della bocca nero la boccanera"
+      ],
+      "confusione": [
+        "Palombo: grigio, con le pinne dorsali più avanti e una pinna caudale più grande",
+        "Spinarolo: una spina davanti a ogni pinna dorsale"
+      ],
+      "tagliaComuneCm": [40, 80],
+      "tagliaMaxCm": 160,
+      "pesoLunghezza": {"a": 0.00145, "b": 3.21},
+      "misuraMinimaCm": null,
+      "attenzione": "Pelle ruvidissima come carta vetrata: si attorciglia al braccio e graffia. Tienilo con uno straccio dietro la testa e slamalo con la pinza.",
+      "habitat": "Fondali di sabbia, fango e roccia, da 10 a 1000 m",
+      "periodo": "Tutto l'anno, meglio dall'autunno alla primavera e di notte",
+      "mesiMigliori": [10, 11, 12, 1, 2, 3, 4],
+      "riproduzione": "Depongono capsule cornee, le «borse di sirena»",
+      "tecniche": ["Bolentino", "Surfcasting", "Pesca a fondo"],
+      "consigli": [
+        "Di notte con l'esca ferma sul fondo",
+        "Abbocca con decisione e spesso si allama da solo",
+        "Si slama e si rilascia facilmente"
+      ],
+      "esche": ["Sarda", "Calamaro", "Seppia", "Cozza"],
+      "cucina": "Spellato, in umido o fritto a tocchetti.",
+      "alias": ["gattuccio", "gattucci", "gatto di mare"]
+    },
+    {
+      "id": "anguilla-anguilla",
+      "nome": "Anguilla",
+      "scientifico": "Anguilla anguilla",
+      "foto": "img/anguilla.jpg",
+      "descrizione": "Pesce a serpente di lagune, foci e fiumi, che nasce nell'Atlantico e torna a riprodursi laggiù. Oggi è in pericolo critico: meglio rilasciarla.",
+      "riconoscimento": [
+        "Corpo a serpente, liscio e viscido, con scaglie piccolissime nascoste nella pelle",
+        "Pinna dorsale che parte molto indietro, ben dopo le pettorali, e gira intorno alla coda",
+        "Mascella inferiore sporgente",
+        "Dorso verde-bruno e ventre giallo; quelle pronte a partire per il mare sono argentate"
+      ],
+      "confusione": [
+        "Grongo: molto più grande, di mare, con la pinna dorsale che parte appena dopo le pettorali",
+        "Murena: niente pinne pettorali e pelle a macchie"
+      ],
+      "tagliaComuneCm": [40, 70],
+      "tagliaMaxCm": 130,
+      "pesoLunghezza": {"a": 0.00095, "b": 3.17},
+      "misuraMinimaCm": null,
+      "regole": "Specie in pericolo critico: ogni anno l'UE, il Ministero e le Regioni fissano chiusure e divieti, e in alcune Regioni la pesca ricreativa è vietata tutto l'anno. Controlla le regole della tua zona prima di tenerla.",
+      "attenzione": "Si attorciglia e scivola: bloccala con uno straccio. Il sangue crudo è tossico: lava bene mani e tagliere e cuocila sempre bene.",
+      "habitat": "Lagune, foci, canali, porti e fiumi; di giorno sta nel fango ed esce di notte",
+      "periodo": "Dalla primavera all'autunno, di notte",
+      "mesiMigliori": [4, 5, 6, 7, 8, 9, 10],
+      "riproduzione": "Va a riprodursi nel Mar dei Sargassi, nell'Atlantico; le larve tornano in Europa e risalgono i fiumi come «ceche»",
+      "tecniche": ["Pesca a fondo", "Canna fissa"],
+      "consigli": [
+        "Di notte nei canali, alle foci e nei porti, con l'esca ferma sul fondo",
+        "Ami a gambo lungo: ingoia l'esca in fondo",
+        "Se la rilasci, taglia il filo vicino alla bocca invece di strappare l'amo"
+      ],
+      "esche": ["Coreano", "Arenicola", "Sarda a pezzetti", "Gamberetto"],
+      "cucina": "Alla griglia, in umido o marinata; essendo in pericolo critico, meglio rilasciarla.",
+      "alias": ["anguilla", "anguille", "bisato", "capitone", "buratello", "ciriola"]
+    },
+    {
+      "id": "dasyatis-pastinaca",
+      "nome": "Pastinaca comune",
+      "scientifico": "Dasyatis pastinaca",
+      "gruppo": "dasyatidae",
+      "segno": "bruno-olivastra sopra e bianca sotto",
+      "foto": "img/pastinaca-comune.jpg",
+      "descrizione": "Pesce piatto a rombo con la coda a frusta e un aculeo velenoso. D'estate arriva a pochi metri dalla riva, sotto la sabbia.",
+      "riconoscimento": [
+        "Coda lunga e sottile a frusta, senza pinne, con un aculeo seghettato",
+        "Corpo a rombo liscio, senza spine sul dorso",
+        "Dorso bruno-olivastro o grigio, ventre bianco",
+        "Muso appuntito"
+      ],
+      "confusione": [
+        "Razza: coda con due piccole pinne vicino alla punta, senza aculeo, e spine sul dorso"
+      ],
+      "tagliaComuneCm": [50, 100],
+      "tagliaMaxCm": 250,
+      "pesoLunghezza": {"a": 0.00355, "b": 3.11},
+      "misuraMinimaCm": null,
+      "attenzione": "Ha uno o due aculei velenosi e seghettati sulla coda, che colpisce frustando: non toccarla a mani nude, tienila lontana da piedi e gambe e taglia il terminale se serve. In caso di puntura immergi la parte in acqua più calda possibile (senza scottarti) per 30–60 minuti e vai subito al pronto soccorso.",
+      "habitat": "Fondali di sabbia e fango, anche a un metro dalla riva, fino a 200 m",
+      "periodo": "Dalla tarda primavera all'autunno",
+      "mesiMigliori": [5, 6, 7, 8, 9],
+      "riproduzione": "Partorisce in estate da 4 a 9 piccoli già formati",
+      "tecniche": ["Surfcasting", "Pesca a fondo"],
+      "consigli": [
+        "Abbocca a surfcasting soprattutto di notte, a esche di pesce o calamaro",
+        "Tira fortissimo e si «incolla» al fondo: pompa con calma",
+        "Non tirarla a riva sulla spiaggia: slamala in acqua bassa con una pinza lunga o taglia il terminale"
+      ],
+      "esche": ["Sarda", "Calamaro a strisce", "Cannolicchio", "Granchio"],
+      "cucina": "Si mangiano le ali come quelle della razza, ma di solito si rilascia.",
+      "alias": ["pastinaca comune", "trigone comune"]
+    },
+    {
+      "id": "pteroplatytrygon-violacea",
+      "nome": "Pastinaca viola",
+      "scientifico": "Pteroplatytrygon violacea",
+      "gruppo": "dasyatidae",
+      "segno": "viola scuro sia sopra sia sotto, con il muso tondo",
+      "foto": "img/pastinaca-viola.jpg",
+      "descrizione": "L'unica pastinaca di mare aperto: nuota in superficie lontano dalla costa e abbocca spesso a chi pesca tonni e squali a drifting.",
+      "riconoscimento": [
+        "Viola scuro o blu-nero sia sul dorso sia sul ventre",
+        "Disco tondo con il muso corto e arrotondato",
+        "Coda a frusta con uno o due aculei seghettati",
+        "Pelle liscia senza spine"
+      ],
+      "confusione": [
+        "Razza: coda con due piccole pinne vicino alla punta, senza aculeo, e ventre bianco"
+      ],
+      "tagliaComuneCm": [60, 120],
+      "tagliaMaxCm": 160,
+      "pesoLunghezza": {"a": 0.00447, "b": 3.12},
+      "misuraMinimaCm": null,
+      "attenzione": "Ha uno o due aculei velenosi e seghettati sulla coda, che colpisce frustando: non toccarla a mani nude, tienila lontana da piedi e gambe e taglia il terminale se serve. In caso di puntura immergi la parte in acqua più calda possibile (senza scottarti) per 30–60 minuti e vai subito al pronto soccorso.",
+      "habitat": "Mare aperto, dalla superficie a 300 m",
+      "periodo": "Dall'estate all'autunno",
+      "mesiMigliori": [6, 7, 8, 9, 10],
+      "riproduzione": "Partorisce pochi piccoli già formati, in mare aperto",
+      "tecniche": ["Drifting", "Traina"],
+      "consigli": [
+        "Abbocca a drifting e a traina, alle esche per tonni e squali",
+        "Non tirarla a bordo: slamala in acqua con una pinza lunga o taglia il terminale",
+        "Attenzione alla coda quando è vicino alla barca"
+      ],
+      "esche": ["Sarda", "Calamaro", "Sgombro"],
+      "cucina": "Di solito si rilascia.",
+      "alias": ["pastinaca viola", "trigone viola", "pastinaca violacea"]
+    },
+    {
+      "id": "dasyatidae",
+      "nome": "Pastinaca",
+      "scientifico": "Dasyatidae",
+      "foto": "img/pastinaca-comune.jpg",
+      "descrizione": "Con «pastinaca» si indicano i pesci piatti con la coda a frusta e l'aculeo velenoso: la pastinaca comune delle spiagge e la pastinaca viola del mare aperto. Se non sai quale hai preso, registrala come «non so quale»: la puoi precisare dopo.",
+      "riconoscimento": [
+        "Coda lunga e sottile a frusta, senza pinne, con uno o due aculei seghettati",
+        "Corpo piatto a rombo o tondo, liscio, senza spine sul dorso",
+        "Occhi sul dorso e bocca sotto",
+        "Per capire quale pastinaca guarda il ventre: bianco è la comune, viola scuro è la viola"
+      ],
+      "confusione": [
+        "Razza: coda con due piccole pinne vicino alla punta, senza aculeo, e spine sul dorso"
+      ],
+      "tagliaComuneCm": [50, 120],
+      "tagliaMaxCm": 250,
+      "pesoLunghezza": {"a": 0.00355, "b": 3.11},
+      "misuraMinimaCm": null,
+      "attenzione": "Ha uno o due aculei velenosi e seghettati sulla coda, che colpisce frustando: non toccarla a mani nude, tienila lontana da piedi e gambe e taglia il terminale se serve. In caso di puntura immergi la parte in acqua più calda possibile (senza scottarti) per 30–60 minuti e vai subito al pronto soccorso.",
+      "habitat": "La comune su sabbia e fango, anche a un metro dalla riva; la viola in mare aperto",
+      "periodo": "Dalla tarda primavera all'autunno",
+      "mesiMigliori": [5, 6, 7, 8, 9, 10],
+      "riproduzione": "Partoriscono piccoli già formati",
+      "tecniche": ["Surfcasting", "Pesca a fondo", "Drifting"],
+      "consigli": [
+        "Slamala sempre in acqua con una pinza lunga, o taglia il terminale",
+        "Non metterla mai sulla spiaggia o in barca vicino ai piedi",
+        "Tira forte e si «incolla» al fondo: pompa con calma"
+      ],
+      "esche": ["Sarda", "Calamaro a strisce", "Granchio"],
+      "cucina": "Si mangiano le ali come quelle della razza, ma di solito si rilascia.",
+      "alias": ["pastinaca", "pastinache", "trigone", "ferraccia"]
+    },
+    {
+      "id": "seriola-dumerili",
+      "nome": "Ricciola",
+      "scientifico": "Seriola dumerili",
+      "foto": "img/ricciola.jpg",
+      "descrizione": "Il grande predatore delle secche, potentissimo: supera i 50 kg e tira come nessun altro pesce del Mediterraneo. Le giovani seguono i galleggianti alla deriva.",
+      "riconoscimento": [
+        "Banda scura obliqua dal muso all'occhio fino all'inizio della dorsale",
+        "Una banda dorata o ambrata lungo il fianco",
+        "Corpo affusolato, dorso blu-violaceo o oliva e ventre argenteo",
+        "Da giovane cinque o sei fasce scure verticali sul corpo"
+      ],
+      "confusione": [
+        "Leccia: niente banda sull'occhio, linea laterale a S o con una fila di macchie scure",
+        "Lampuga: fronte alta e dritta, colori giallo-verdi accesi e una pinna dorsale lunghissima"
+      ],
+      "tagliaComuneCm": [50, 100],
+      "tagliaMaxCm": 190,
+      "pesoLunghezza": {"a": 0.01778, "b": 2.91},
+      "misuraMinimaCm": null,
+      "attenzione": "Tira fortissimo verso il fondo: non avvolgerti mai il filo intorno alle mani e tieni la frizione ben regolata.",
+      "habitat": "Secche, scogliere, relitti e boe, da pochi metri a 200 m; le giovani sotto gli oggetti galleggianti",
+      "periodo": "Dalla tarda primavera all'autunno",
+      "mesiMigliori": [5, 6, 7, 8, 9, 10, 11],
+      "riproduzione": "In estate, in mare aperto; le giovani seguono alghe e oggetti alla deriva",
+      "tecniche": ["Traina", "Spinning", "Bolentino"],
+      "consigli": [
+        "Traina col vivo (sugarello, boga, calamaro) intorno alle secche",
+        "Jig pesanti recuperati veloci dal fondo a metà acqua",
+        "Appena abbocca allontanala dal fondo: punta subito a rocce e relitti per tagliare il filo",
+        "Le giovani a spinning sotto le boe e i galleggianti, con piccoli artificiali"
+      ],
+      "esche": ["Sugarello vivo", "Calamaro vivo", "Pesciolino vivo", "Artificiale"],
+      "cucina": "Carne ottima: a tranci alla griglia, al forno o cruda dopo l'abbattimento.",
+      "alias": ["ricciola", "ricciole", "ricciolina", "riccioline", "seriola", "aricciola"]
+    },
+    {
+      "id": "euthynnus-alletteratus",
+      "nome": "Tonnetto alletterato",
+      "scientifico": "Euthynnus alletteratus",
+      "gruppo": "thunnini",
+      "segno": "righe ondulate solo sulla parte posteriore del dorso e qualche macchia scura sotto la pettorale",
+      "foto": "img/tonnetto-alletterato.jpg",
+      "descrizione": "Il piccolo tonno che si avvicina alla costa in estate e in autunno, cacciando i pesciolini in superficie. Velocissimo e combattivo.",
+      "riconoscimento": [
+        "Righe scure ondulate solo nella parte posteriore del dorso, dietro la metà della prima dorsale",
+        "Da tre a sette macchie scure sotto la pinna pettorale",
+        "Corpo a siluro, blu-acciaio sul dorso e argenteo sotto",
+        "Le due pinne dorsali sono vicine"
+      ],
+      "confusione": [
+        "Palamita: righe scure oblique su tutto il dorso e niente macchie sotto la pettorale",
+        "Sgombro: più snello e piccolo, con bande ondulate fitte su tutto il dorso"
+      ],
+      "tagliaComuneCm": [45, 80],
+      "tagliaMaxCm": 120,
+      "pesoLunghezza": {"a": 0.01, "b": 3.06},
+      "misuraMinimaCm": null,
+      "attenzione": "Va dissanguato e messo subito in ghiaccio: se resta al caldo la carne forma istamina, che anche dopo la cottura dà arrossamenti, prurito e mal di testa.",
+      "habitat": "In branchi lungo la costa e in mare aperto; in estate e autunno vicino a riva, dove caccia i pesciolini",
+      "periodo": "Dall'estate all'autunno",
+      "mesiMigliori": [7, 8, 9, 10, 11],
+      "riproduzione": "In estate",
+      "tecniche": ["Spinning", "Traina"],
+      "consigli": [
+        "Quando si vedono le mangianze in superficie, metal jig lanciati lontano e recuperati velocissimi",
+        "A traina costiera con piccole kona e minnow, a velocità sostenuta",
+        "Frizione morbida: le prime fughe sono violente"
+      ],
+      "esche": ["Artificiale", "Sarda", "Pesciolino vivo"],
+      "cucina": "Carne scura e saporita: alla griglia, in umido o sott'olio.",
+      "alias": ["alletterato", "alletterati", "letterato", "tunnina", "tonno alletterato"]
+    },
+    {
+      "id": "auxis-rochei",
+      "nome": "Tombarello",
+      "scientifico": "Auxis rochei",
+      "gruppo": "thunnini",
+      "segno": "piccolo, con le due pinne dorsali molto distanziate",
+      "foto": "img/tombarello.jpg",
+      "descrizione": "Il più piccolo dei tonnetti, in branchi enormi in superficie. Abbocca agli artificiali piccoli ed è un'ottima esca viva per i grandi predatori.",
+      "riconoscimento": [
+        "Le due pinne dorsali sono molto distanziate",
+        "Righe scure ondulate e oblique sul dorso, nella parte senza scaglie",
+        "Ventre argenteo senza macchie",
+        "Piccolo, di solito sotto i 40 cm, con il corpo tondo a siluro"
+      ],
+      "confusione": [
+        "Palamita: più grande, con righe scure oblique su tutto il dorso e le dorsali vicine",
+        "Sgombro: corpo più snello e bande ondulate fitte su tutto il dorso"
+      ],
+      "tagliaComuneCm": [25, 40],
+      "tagliaMaxCm": 50,
+      "pesoLunghezza": {"a": 0.00933, "b": 3.06},
+      "misuraMinimaCm": null,
+      "attenzione": "Va messo subito in ghiaccio: se resta al caldo la carne forma istamina, che anche dopo la cottura dà arrossamenti, prurito e mal di testa.",
+      "habitat": "In branchi in mare aperto e lungo la costa, vicino alla superficie",
+      "periodo": "Dall'estate all'autunno",
+      "mesiMigliori": [6, 7, 8, 9, 10],
+      "riproduzione": "In estate",
+      "tecniche": ["Spinning", "Traina"],
+      "consigli": [
+        "Piccoli metal jig e ondulanti lanciati sulle mangianze",
+        "A traina con piccole piume e kona, vicino alla superficie",
+        "Ottima esca viva per ricciole, dentici e lecce"
+      ],
+      "esche": ["Artificiale", "Sarda a striscia"],
+      "cucina": "Come il tonnetto: in umido, alla griglia o sott'olio.",
+      "alias": ["tombarelli", "biso"]
+    },
+    {
+      "id": "thunnini",
+      "nome": "Tonnetto",
+      "scientifico": "Thunnini",
+      "foto": "img/tonnetto-alletterato.jpg",
+      "descrizione": "Con «tonnetto» si indicano i piccoli tonni che arrivano sotto costa: il tonnetto alletterato e il più piccolo tombarello. Se non sai quale hai preso, registralo come «non so quale»: lo puoi precisare dopo.",
+      "riconoscimento": [
+        "Corpo a siluro, dorso blu-acciaio con righe scure ondulate e ventre argenteo",
+        "Pinnule gialle o grigie fra le pinne e la coda a mezzaluna",
+        "Pelle quasi senza scaglie, tranne una fascia dietro la testa",
+        "Per capire quale tonnetto guarda le dorsali e la pettorale: vicine e con le macchie scure sotto la pettorale è l'alletterato, molto distanziate è il tombarello"
+      ],
+      "confusione": [
+        "Palamita: righe scure oblique su tutto il dorso",
+        "Sgombro: più snello e piccolo, con bande ondulate fitte su tutto il dorso"
+      ],
+      "tagliaComuneCm": [25, 80],
+      "tagliaMaxCm": 120,
+      "pesoLunghezza": {"a": 0.01, "b": 3.06},
+      "misuraMinimaCm": null,
+      "attenzione": "Va messo subito in ghiaccio: se resta al caldo la carne forma istamina, che anche dopo la cottura dà arrossamenti, prurito e mal di testa.",
+      "habitat": "In branchi lungo la costa e in mare aperto, vicino alla superficie",
+      "periodo": "Dall'estate all'autunno",
+      "mesiMigliori": [7, 8, 9, 10, 11],
+      "riproduzione": "In estate",
+      "tecniche": ["Spinning", "Traina"],
+      "consigli": [
+        "Metal jig lanciati sulle mangianze e recuperati velocissimi",
+        "A traina costiera con kona e piccoli minnow",
+        "Dissanguali subito e mettili in ghiaccio"
+      ],
+      "esche": ["Artificiale", "Sarda", "Pesciolino vivo"],
+      "cucina": "Carne scura e saporita: alla griglia, in umido o sott'olio.",
+      "alias": ["tonnetto", "tonnetti"]
     }
   ]
 }
