@@ -1,5 +1,5 @@
 {
-  "versione": 26,
+  "versione": 27,
   "badge": {
     "titoli": [
       {"id": "duca-bavose", "nome": "Duca delle bavose", "descrizione": "Più bavose prese nell'anno.", "specie": "blenniidae", "minimo": 1, "img": "img/badge/titolo-duca-bavose.png", "w": 42, "h": 56, "nastro": {"x": 10, "xt": 14, "y": 44, "colore": "#b02030", "scuro": "#6e101e", "cifre": "#ffecbe"}},
@@ -305,6 +305,7 @@
       "gruppo": "blenniidae",
       "segno": "grande, con tentacoli ramificati come un alberello sopra gli occhi",
       "foto": "img/bavosa-gattorugine.jpg",
+      "credito": {"autore": "Diego Delso", "licenza": "CC BY-SA 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Cabruza_(Parablennius_gattorugine),_Parque_natural_de_la_Arr%C3%A1bida,_Portugal,_2023-07-27,_DD_64.jpg"},
       "descrizione": "La bavosa più grande del Mediterraneo: vive nelle fessure di scogli e moli e abbocca spesso pescando sotto riva.",
       "riconoscimento": [
         "Corpo allungato senza scaglie, coperto di muco (da qui il nome)",
@@ -412,6 +413,7 @@
       "gruppo": "triglidae",
       "segno": "pettorali grandi blu-verdi con il bordo azzurro: aperte sembrano ali",
       "foto": "img/gallinella.jpg",
+      "credito": {"autore": "Julien Renoult", "licenza": "CC BY 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Tub_gurnard.jpg"},
       "descrizione": "Pesce di fondo dalla testa corazzata e dalle grandi pinne pettorali colorate. Abbocca bene a bolentino sui fondali sabbiosi e fangosi ed è ottima in cucina.",
       "riconoscimento": [
         "Pinne pettorali enormi, blu-verdi con il bordo azzurro e macchie: aperte sembrano ali",
@@ -449,6 +451,7 @@
       "gruppo": "serranus",
       "segno": "piccolo, con una macchia nera tonda sulla pinna dorsale",
       "foto": "img/sacchetto.jpg",
+      "credito": {"autore": "Roberto Pillon", "licenza": "CC BY 3.0", "fonte": "https://commons.wikimedia.org/wiki/File:Serranus_hepatus_Trieste.jpg"},
       "descrizione": "Piccolo serranide dei fondali sabbiosi e fangosi, comunissimo a bolentino in Adriatico. Vorace, abbocca a qualunque esca.",
       "riconoscimento": [
         "Macchia nera tonda sulla pinna dorsale, all'altezza dove la parte spinosa diventa morbida",
@@ -482,6 +485,7 @@
       "gruppo": "mustelus",
       "segno": "grigio uniforme, senza macchie sul dorso",
       "foto": "img/palombo.jpg",
+      "credito": {"autore": "Fernando Losada Rodríguez", "licenza": "CC BY-SA 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Mustelus_mustelus.001_-_Aquarium_Finisterrae.jpg"},
       "descrizione": "Piccolo squalo dei fondali sabbiosi e fangosi, innocuo per l'uomo. Da riva e dalla barca regala combattimenti lunghi, soprattutto di notte.",
       "riconoscimento": [
         "Forma da squalo: due pinne dorsali senza spine e coda asimmetrica",
@@ -517,6 +521,7 @@
       "nome": "Verdesca",
       "scientifico": "Prionace glauca",
       "foto": "img/verdesca.jpg",
+      "credito": {"autore": "Diego Delso", "licenza": "CC BY-SA 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Tibur%C3%B3n_azul_(Prionace_glauca),_canal_Fayal-Pico,_islas_Azores,_Portugal,_2020-07-27,_DD_31.jpg"},
       "descrizione": "Squalo di mare aperto, slanciato e blu intenso. Dal 2026 è specie protetta nel Mediterraneo: se abbocca va liberata subito, senza tirarla a bordo.",
       "riconoscimento": [
         "Dorso blu cobalto acceso, fianchi azzurri e ventre bianco",
@@ -557,6 +562,7 @@
       "gruppo": "mugilidae",
       "segno": "palpebra trasparente spessa che copre quasi tutto l'occhio",
       "foto": "img/cefalo-volpina.jpg",
+      "credito": {"autore": "Gihan Jayaweera", "licenza": "CC BY-SA 3.0", "fonte": "https://commons.wikimedia.org/wiki/File:A_preserved_mullet.jpg"},
       "descrizione": "Il cefalo più grande e comune nei porti, nei canali e alle foci. Sospettoso e combattivo, è il pesce ideale per la bolognese e la canna fissa.",
       "riconoscimento": [
         "Palpebra adiposa (una pellicola trasparente) che copre gran parte dell'occhio",
@@ -590,6 +596,7 @@
       "gruppo": "trachurus",
       "segno": "linea laterale accessoria corta e macchia sull'opercolo allungata in verticale",
       "foto": "img/sugarello-maggiore.jpg",
+      "credito": {"autore": "Foundling", "licenza": "CC BY 3.0", "fonte": "https://commons.wikimedia.org/wiki/File:Trachurus_mediterraneus_2.jpg"},
       "descrizione": "Pesce azzurro di branco, il sugarello più comune in Alto Adriatico. Si prende in quantità da moli e barca, soprattutto la sera, ed è ottimo anche come esca.",
       "riconoscimento": [
         "Linea laterale accessoria (la riga sottile in alto sul dorso) corta: finisce sotto l'inizio della seconda pinna dorsale",
@@ -625,6 +632,7 @@
       "nome": "Occhiata",
       "scientifico": "Oblada melanura",
       "foto": "img/occhiata.jpg",
+      "credito": {"autore": "Diego Delso", "licenza": "CC BY-SA 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Oblada_(Oblada_melanura),_%C4%8Airkewwa,_Malta,_Malta,_2021-08-24,_DD_26.jpg"},
       "descrizione": "Sparide argenteo che nuota a mezz'acqua vicino alle scogliere. Diffidente e veloce, dà soddisfazione con la bolognese e la pastura.",
       "riconoscimento": [
         "Grossa macchia nera sul peduncolo della coda, bordata di bianco: è il segno distintivo",
@@ -662,6 +670,7 @@
       "gruppo": "diplodus",
       "segno": "macchia nera a sella sulla coda e tante fasce scure sottili",
       "foto": "img/sarago-maggiore.jpg",
+      "credito": {"autore": "Diego Delso", "licenza": "CC BY-SA 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Sargo_com%C3%BAn_(Diplodus_sargus),_Madeira,_Portugal,_2019-05-31,_DD_29.jpg"},
       "descrizione": "Il sarago più grande e più cercato. Vive tra gli scogli e si avvicina a riva con il mare mosso: forte, furbo e ottimo in cucina.",
       "riconoscimento": [
         "Macchia nera a sella sul peduncolo della coda",
@@ -696,6 +705,7 @@
       "gruppo": "soleidae",
       "segno": "macchia nera sulla punta della pinna pettorale del lato scuro",
       "foto": "img/sogliola.jpg",
+      "credito": {"autore": "Hans Hillewaert", "licenza": "CC BY-SA 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Solea_solea_1.jpg"},
       "descrizione": "Pesce piatto dei fondali sabbiosi e fangosi, che di giorno resta sepolto. Si prende soprattutto di notte, a fondo o a surfcasting.",
       "riconoscimento": [
         "Corpo piatto e ovale con tutti e due gli occhi sul lato destro (quello scuro)",
@@ -733,6 +743,7 @@
       "gruppo": "beloniformes",
       "segno": "becco lunghissimo e sottile, niente pinnule e niente chiglia nera sulla coda",
       "foto": "img/aguglia.jpg",
+      "credito": {"autore": "oggioniale", "licenza": "CC BY-SA 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Belone_belone_Italy.jpg"},
       "descrizione": "Pesce lungo e sottile con il becco pieno di denti, che caccia in superficie. Salta e si dibatte con energia: divertente a spinning e bolognese.",
       "riconoscimento": [
         "Becco lunghissimo e sottile, con le due mascelle piene di dentini",
@@ -769,6 +780,7 @@
       "gruppo": "serranus",
       "segno": "linee come scarabocchi sulla testa e macchia blu-viola sul ventre",
       "foto": "img/sciarrano.jpg",
+      "credito": {"autore": "Hectonichus", "licenza": "CC BY-SA 3.0", "fonte": "https://commons.wikimedia.org/wiki/File:Serranidae_-_Serranus_scriba.JPG"},
       "descrizione": "Piccolo predatore degli scogli e della posidonia, coloratissimo. Curioso e vorace, abbocca facilmente con esche e piccoli artificiali.",
       "riconoscimento": [
         "Testa con linee azzurre e rosse sinuose, come scarabocchi (da cui 'scriba')",
@@ -801,6 +813,7 @@
       "nome": "Pesce serra",
       "scientifico": "Pomatomus saltatrix",
       "foto": "img/pesce-serra.jpg",
+      "credito": {"autore": "SEFSC Pascagoula Laboratory; Collection of Brandi Noble, NOAA/NMFS/SEFSC.", "licenza": "Pubblico dominio", "fonte": "https://commons.wikimedia.org/wiki/File:Fish4397_-_Flickr_-_NOAA_Photo_Library.jpg"},
       "descrizione": "Predatore velocissimo dai denti taglienti, che caccia in branco i pesci azzurri. Uno dei combattenti più duri a spinning da riva.",
       "riconoscimento": [
         "Bocca grande con denti triangolari taglienti come una sega (da cui il nome)",
@@ -839,6 +852,7 @@
       "gruppo": "dentex",
       "segno": "grigio-argento con riflessi blu e puntini scuri sul dorso, occhio piccolo e fronte arrotondata",
       "foto": "img/dentice.jpg",
+      "credito": {"autore": "juan_vi", "licenza": "CC BY-SA 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Dentex_dentex_Spain_02.jpg"},
       "descrizione": "Il re degli sparidi predatori: grosso, potente e sospettoso. Si cerca dalla barca con il vivo o a jigging sui fondali rocciosi.",
       "riconoscimento": [
         "Grandi denti a canino davanti, in entrambe le mascelle",
@@ -876,6 +890,7 @@
       "gruppo": "loliginidae",
       "segno": "grande, con le pinne a rombo lunghe circa due terzi del mantello e senza codina",
       "foto": "img/calamaro.jpg",
+      "credito": {"autore": "Hans Hillewaert", "licenza": "CC BY-SA 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Loligo_vulgaris.jpg"},
       "descrizione": "Il cefalopode più cercato con l'eging: si prende di sera e di notte da moli e barca con le totanare (egi). Nelle schede la misura è quella del mantello.",
       "riconoscimento": [
         "Corpo (mantello) lungo e affusolato, con due pinne a rombo che arrivano a metà o più del mantello",
@@ -914,6 +929,7 @@
       "gruppo": "sepia",
       "segno": "grande, con il dorso zebrato e la punta del mantello arrotondata",
       "foto": "img/seppia.jpg",
+      "credito": {"autore": "Diego Delso", "licenza": "CC BY-SA 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Sepia_com%C3%BAn_(Sepia_officinalis),_franja_marina_Teno-Rasca,_Tenerife,_Espa%C3%B1a,_2022-01-09,_DD_24.jpg"},
       "descrizione": "Il cefalopode simbolo dell'Adriatico: in primavera si avvicina a riva per deporre le uova ed è il momento migliore per pescarla. Nelle schede la misura è quella del mantello.",
       "riconoscimento": [
         "Corpo (mantello) largo e appiattito con una pinna stretta lungo tutto il bordo",
@@ -952,6 +968,7 @@
       "gruppo": "dicentrarchus",
       "segno": "argentea e da adulta senza puntini neri sul corpo",
       "foto": "img/spigola.jpg",
+      "credito": {"autore": "Bjoertvedt", "licenza": "CC BY-SA 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Dicentrarchus_labrax_LoroParqueTenerife_seabass_IMG_4959.JPG"},
       "descrizione": "Il predatore più ambito da riva: furba, potente e buonissima. Caccia vicino a scogliere, foci e frangiflutti, soprattutto con il mare mosso e di notte.",
       "riconoscimento": [
         "Macchia scura sul bordo dell'opercolo, in alto",
@@ -1028,6 +1045,7 @@
       "gruppo": "ommastrephidae",
       "segno": "ventose solo in punta ai tentacoli lunghi",
       "foto": "img/totano.jpg",
+      "credito": {"autore": "Isabelle Cheret (IFREMER, Laboratoire Halieutique Méditerranée, Sète)", "licenza": "CC BY 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Encornet_rouge_(Illex_coindetii)_(Ifremer_00710-82219_-_35062).jpg"},
       "descrizione": "Cugino del calamaro, più robusto e muscoloso: vive al largo su fondali profondi e di notte sale verso la superficie, dove si pesca dalla barca con le totanare. Nelle schede la misura è quella del mantello.",
       "riconoscimento": [
         "Pinne corte a forma di freccia solo in fondo al mantello (meno di metà della sua lunghezza)",
@@ -1066,6 +1084,7 @@
       "gruppo": "ommastrephidae",
       "segno": "ventose lungo quasi tutto il tentacolo, come una cerniera; grande e violaceo",
       "foto": "img/totano-viola-2.jpg",
+      "credito": {"autore": "Dariozo at Italian Wikipedia", "licenza": "CC BY-SA 3.0", "fonte": "https://commons.wikimedia.org/wiki/File:Todarodes_sagittatus.jpg"},
       "descrizione": "Il totano grande dei fondali profondi: nel Mediterraneo vive quasi sempre sotto i 100 m e di notte sale verso la superficie, dove si pesca dalla barca con le totanare. In Alto Adriatico è raro. Nell'Atlantico arriva a 75 cm di mantello, nel Mediterraneo raramente supera i 40. Nelle schede la misura è quella del mantello.",
       "riconoscimento": [
         "Tentacoli lunghi con le ventose lungo quasi tutta la loro lunghezza, come una cerniera",
@@ -1101,6 +1120,7 @@
       "nome": "Cefalo",
       "scientifico": "Mugilidae",
       "foto": "img/cefalo.jpg",
+      "credito": {"autore": "Diego Delso", "licenza": "CC BY-SA 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:M%C3%BAjol_(Mugil_cephalus),_Parque_natural_de_la_Arr%C3%A1bida,_Portugal,_2021-09-09,_DD_25.jpg"},
       "descrizione": "Con «cefalo» si indicano almeno cinque specie molto simili, che nei porti, nei canali e alle foci nuotano spesso nello stesso branco. Se non sai quale hai preso, registrala come «non so quale»: la puoi precisare dopo.",
       "riconoscimento": [
         "Corpo cilindrico grigio-argento con strisce scure lungo i fianchi",
@@ -1134,6 +1154,7 @@
       "gruppo": "mugilidae",
       "segno": "labbro superiore molto grosso, alto più di metà dell'occhio",
       "foto": "img/cefalo-bosega.jpg",
+      "credito": {"autore": "Amada44", "licenza": "CC BY-SA 3.0", "fonte": "https://commons.wikimedia.org/wiki/File:Chelon_labrosus_-_dicklippige_meer%C3%A4sche_-_5377_(cropped).jpg"},
       "descrizione": "Il cefalo delle scogliere e dei moli con l'acqua pulita, dove bruca le alghe sui sassi. Robusto e molto diffidente.",
       "riconoscimento": [
         "Labbro superiore molto grosso, alto più di metà dell'occhio",
@@ -1167,6 +1188,7 @@
       "gruppo": "mugilidae",
       "segno": "grande macchia dorata sulla guancia e pinna pettorale lunga",
       "foto": "img/cefalo-dorato-2.jpg",
+      "credito": {"autore": "Diego Delso", "licenza": "CC BY-SA 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Galupe_(Chelon_auratus),_Parque_natural_de_la_Arr%C3%A1bida,_Portugal,_2020-07-23,_DD_19_(cropped).jpg"},
       "descrizione": "Il cefalo con la macchia d'oro sulla guancia. Vive in branchi lungo le spiagge e le scogliere ed entra in lagune e foci; nell'acqua dolce va di rado.",
       "riconoscimento": [
         "Macchia dorata ben visibile sulla guancia (sull'opercolo)",
@@ -1200,6 +1222,7 @@
       "gruppo": "mugilidae",
       "segno": "pinna pettorale corta con una macchia scura alla base, niente palpebra spessa",
       "foto": "img/cefalo-calamita-2.jpg",
+      "credito": {"autore": "Axel Amendolara", "licenza": "CC BY 4.0", "fonte": "https://www.inaturalist.org/observations/385662727"},
       "descrizione": "Il cefalo più adattabile: sopporta l'acqua dolce e anche quella sporca, risale i fiumi e vive nei canali e nei porti.",
       "riconoscimento": [
         "Macchia scura alla base della pinna pettorale, che è corta",
@@ -1233,6 +1256,7 @@
       "gruppo": "mugilidae",
       "segno": "corpo snello, piccola macchia dorata sulla guancia e pinna pettorale corta",
       "foto": "img/cefalo-verzelata.jpg",
+      "credito": {"autore": "Citron", "licenza": "CC BY-SA 3.0", "fonte": "https://commons.wikimedia.org/wiki/File:Liza_saliens.jpg"},
       "descrizione": "Il cefalo più piccolo e snello: branchi lungo la costa e nelle lagune, spesso insieme agli altri cefali.",
       "riconoscimento": [
         "Corpo snello e allungato, più degli altri cefali",
@@ -1263,6 +1287,7 @@
       "nome": "Sarago",
       "scientifico": "Diplodus",
       "foto": "img/saraghi.jpg",
+      "credito": {"autore": "Nanosanchez", "licenza": "Pubblico dominio", "fonte": "https://commons.wikimedia.org/wiki/File:El_Portus100.jpg"},
       "descrizione": "Con «sarago» si indicano cinque specie parenti, che vivono negli stessi scogli e spesso nuotano insieme. Se non sai quale hai preso, registrala come «non so quale»: la puoi precisare dopo.",
       "riconoscimento": [
         "Corpo alto e schiacciato ai lati, argenteo, con fasce o macchie scure",
@@ -1298,6 +1323,7 @@
       "gruppo": "diplodus",
       "segno": "due sole fasce nere larghe, una sulla nuca e una sulla coda",
       "foto": "img/sarago-fasciato.jpg",
+      "credito": {"autore": "Diego Delso", "licenza": "CC BY-SA 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Mojarra_(Diplodus_vulgaris),_Cabo_de_Palos,_Espa%C3%B1a,_2022-07-15,_DD_27.jpg"},
       "descrizione": "Il sarago più comune vicino a riva, in branchi tra scogli, moli e porti. Si riconosce subito dalle due fasce nere.",
       "riconoscimento": [
         "Due fasce nere larghe: una dietro la testa, sulla nuca, e una sul peduncolo della coda",
@@ -1335,6 +1361,7 @@
       "gruppo": "diplodus",
       "segno": "muso appuntito, fasce scure larghe e coda bordata di nero",
       "foto": "img/sarago-pizzuto.jpg",
+      "credito": {"autore": "Diego Delso", "licenza": "CC BY-SA 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Sargo_picudo_(Diplodus_puntazzo),_Cabo_de_Palos,_Espa%C3%B1a,_2022-07-14,_DD_07.jpg"},
       "descrizione": "Il sarago dal muso a punta, che bruca alghe e piccoli animali attaccati agli scogli. Cresce più degli altri e tira forte.",
       "riconoscimento": [
         "Muso appuntito, con la bocca spinta in avanti",
@@ -1369,6 +1396,7 @@
       "gruppo": "diplodus",
       "segno": "piccolo, anello scuro sulla coda e pinne ventrali gialle",
       "foto": "img/sarago-sparaglione.jpg",
+      "credito": {"autore": "jujurenoult", "licenza": "CC BY 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Diplodus_annularis_Spain.jpg"},
       "descrizione": "Il sarago più piccolo, comunissimo nelle praterie di posidonia e vicino ai moli. Ruba le esche ed è spesso la prima cattura di chi inizia.",
       "riconoscimento": [
         "Anello scuro tutto intorno al peduncolo della coda",
@@ -1406,6 +1434,7 @@
       "gruppo": "diplodus",
       "segno": "5 fasce scure molto larghe e labbra grosse",
       "foto": "img/sarago-faraone.jpg",
+      "credito": {"autore": "Diego Delso", "licenza": "CC BY-SA 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Sargo_real_(Diplodus_cervinus),_Cabo_de_Palos,_Espa%C3%B1a,_2022-07-15,_DD_40.jpg"},
       "descrizione": "Il sarago più vistoso, con larghe fasce scure come una zebra. Vive su fondali rocciosi più profondi ed è più comune nel sud del Mediterraneo; in Alto Adriatico è raro.",
       "riconoscimento": [
         "5 fasce verticali scure molto larghe, separate da fasce chiare strette",
@@ -1437,6 +1466,7 @@
       "nome": "Sciarrano",
       "scientifico": "Serranus",
       "foto": "img/sciarrano.jpg",
+      "credito": {"autore": "Hectonichus", "licenza": "CC BY-SA 3.0", "fonte": "https://commons.wikimedia.org/wiki/File:Serranidae_-_Serranus_scriba.JPG"},
       "descrizione": "Con «sciarrano» si indicano tre piccoli predatori parenti della cernia: lo scriba, la perchia e il sacchetto. Vivono tra scogli, posidonia e sabbia e abboccano facilmente. Se non sai quale hai preso, registralo come «non so quale»: lo puoi precisare dopo.",
       "riconoscimento": [
         "Bocca grande e muso appuntito, come una piccola cernia",
@@ -1470,6 +1500,7 @@
       "gruppo": "serranus",
       "segno": "righe arancioni oblique sulla testa e una fascia chiara lungo il fianco",
       "foto": "img/sciarrano-perchia.jpg",
+      "credito": {"autore": "Diego Delso", "licenza": "CC BY-SA 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Pez_cabra_(Serranus_cabrilla),_Parque_natural_de_la_Arr%C3%A1bida,_Portugal,_2021-09-09,_DD_52.jpg"},
       "descrizione": "Lo sciarrano più slanciato, dei fondali di sabbia, fango e posidonia anche più profondi. Comune a bolentino, spesso insieme al sacchetto.",
       "riconoscimento": [
         "1–3 righe arancioni o dorate lungo il corpo, che scendono oblique sulla testa",
@@ -1501,6 +1532,7 @@
       "nome": "Gallinella",
       "scientifico": "Triglidae",
       "foto": "img/gallinella.jpg",
+      "credito": {"autore": "Julien Renoult", "licenza": "CC BY 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Tub_gurnard.jpg"},
       "descrizione": "Con «gallinella» o «capone» si indicano diversi pesci di fondo con la testa corazzata e le grandi pinne pettorali, che camminano sul fondo con le «dita». Se non sai quale hai preso, registrala come «non so quale»: la puoi precisare dopo.",
       "riconoscimento": [
         "Testa grossa e ossuta, a forma di elmo",
@@ -1534,6 +1566,7 @@
       "gruppo": "triglidae",
       "segno": "fianchi segnati da pieghe trasversali, come costole, e corpo chiazzato di rosso",
       "foto": "img/capone-ubriaco.jpg",
+      "credito": {"autore": "jujurenoult", "licenza": "CC BY 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Trigloporus_lastoviza_France.jpg"},
       "descrizione": "Gallinella rossastra e chiazzata dei fondali di sabbia e roccia, anche vicino alla costa.",
       "riconoscimento": [
         "Fianchi segnati da pieghe di pelle trasversali, come costole",
@@ -1567,6 +1600,7 @@
       "gruppo": "triglidae",
       "segno": "grigio con puntini bianchi e una macchia nera sulla prima dorsale",
       "foto": "img/capone-gorno-2.jpg",
+      "credito": {"autore": "Tony Gilbert", "licenza": "CC BY-SA 4.0", "fonte": "https://www.inaturalist.org/observations/287876191"},
       "descrizione": "Gallinella grigia dei fondali sabbiosi e fangosi, comune a bolentino. Le pettorali sono corte e senza colori vivaci.",
       "riconoscimento": [
         "Macchia nera sulla prima pinna dorsale: è il segno più sicuro",
@@ -1600,6 +1634,7 @@
       "gruppo": "triglidae",
       "segno": "tutto rosso vivo, pettorali corte e linea laterale a placchette alte",
       "foto": "img/capone-coccio.jpg",
+      "credito": {"autore": "Isabelle Cheret", "licenza": "CC BY 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Grondin_rouge_(Chelidonichthys_cuculus)_(Ifremer_00634-74591).jpg"},
       "descrizione": "Gallinella rosso vivo dei fondali più profondi, a volte in piccoli branchi.",
       "riconoscimento": [
         "Corpo tutto rosso o arancio, anche le pettorali",
@@ -1663,6 +1698,7 @@
       "gruppo": "labridae",
       "segno": "corpo slanciato verde brillante e testa lunga a profilo dritto",
       "foto": "img/tordo-verde-2.jpg",
+      "credito": {"autore": "donalddavesne", "licenza": "CC BY 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Labrus_viridis_France_(cropped).jpg"},
       "descrizione": "Il tordo più slanciato e più verde, nelle praterie di posidonia e tra gli scogli. Raggiunge una bella taglia ed è prudente.",
       "riconoscimento": [
         "Corpo allungato verde brillante, a volte rosso mattone o giallastro, spesso punteggiato",
@@ -1695,6 +1731,7 @@
       "gruppo": "labridae",
       "segno": "muso appuntito, fasce scure lungo il corpo e macchia scura sulla coda",
       "foto": "img/tordo-pavone.jpg",
+      "credito": {"autore": "Tylwyth Eldar", "licenza": "CC BY-SA 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Oniria_-_Poisson_07.jpg"},
       "descrizione": "Il tordo più comune vicino a riva e il più grande del suo genere. Il maschio in amore è giallo con puntini rossi e blu.",
       "riconoscimento": [
         "Labbra sporgenti e muso appuntito, con una fascia scura a V sul muso",
@@ -1727,6 +1764,7 @@
       "gruppo": "labridae",
       "segno": "macchia scura in alto sul peduncolo della coda e un'altra alla base della pettorale",
       "foto": "img/tordo-rosso.jpg",
+      "credito": {"autore": "Diego Delso", "licenza": "CC BY-SA 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Vagueta_(Symphodus_mediterraneus),_Parque_natural_de_la_Arr%C3%A1bida,_Portugal,_2022-07-19,_DD_60.jpg"},
       "descrizione": "Piccolo tordo tozzo delle praterie di posidonia, spesso in coppia. Il maschio ha righe e puntini blu.",
       "riconoscimento": [
         "Macchia scura alla base della pinna pettorale",
@@ -1759,6 +1797,7 @@
       "gruppo": "labridae",
       "segno": "piccolo, con una grande macchia a occhio sull'opercolo",
       "foto": "img/tordo-ocellato.jpg",
+      "credito": {"autore": "Emanuele Santarelli", "licenza": "CC BY-SA 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Symphodus_ocellatus,_Oristano,_Sardegna,_IT_imported_from_iNaturalist_photo_44233430.jpg"},
       "descrizione": "Piccolo tordo degli scogli bassi e della posidonia, riconoscibile dall'«occhio» colorato sull'opercolo.",
       "riconoscimento": [
         "Grande macchia ovale a occhio sull'opercolo: verde bordata di rosso nel maschio, scura nella femmina",
@@ -1789,6 +1828,7 @@
       "nome": "Bavosa",
       "scientifico": "Blenniidae",
       "foto": "img/bavosa-gattorugine.jpg",
+      "credito": {"autore": "Diego Delso", "licenza": "CC BY-SA 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Cabruza_(Parablennius_gattorugine),_Parque_natural_de_la_Arr%C3%A1bida,_Portugal,_2023-07-27,_DD_64.jpg"},
       "descrizione": "Con «bavosa» si indicano i piccoli pesci senza scaglie delle fessure degli scogli, coperti di muco. Ne vivono molte specie insieme; se non sai quale hai preso, registrala come «non so quale»: la puoi precisare dopo.",
       "riconoscimento": [
         "Corpo allungato senza scaglie, coperto di muco",
@@ -1821,6 +1861,7 @@
       "gruppo": "blenniidae",
       "segno": "tentacoli cortissimi sopra gli occhi e corpo beige fitto di puntini scuri",
       "foto": "img/bavosa-sanguigna.jpg",
+      "credito": {"autore": "jujurenoult", "licenza": "CC BY 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Parablennius_sanguinolentus.jpg"},
       "descrizione": "Bavosa comune nelle pozze e sugli scogli a pelo d'acqua, sempre vicinissima alla superficie.",
       "riconoscimento": [
         "Tentacoli sopra gli occhi cortissimi, a ventaglio",
@@ -1853,6 +1894,7 @@
       "gruppo": "blenniidae",
       "segno": "righe azzurre, macchia scura bordata di blu dietro l'occhio e gobba sulla testa del maschio",
       "foto": "img/bavosa-pavone.jpg",
+      "credito": {"autore": "Etrusko25", "licenza": "Pubblico dominio", "fonte": "https://commons.wikimedia.org/wiki/File:Salaria_pavo_DSCF9189.jpg"},
       "descrizione": "Bavosa verde-gialla con le righe azzurre, comune nelle lagune, nei porti e sugli scogli bassi. Sopporta bene l'acqua salmastra.",
       "riconoscimento": [
         "Macchia scura bordata di blu dietro l'occhio",
@@ -1885,6 +1927,7 @@
       "gruppo": "blenniidae",
       "segno": "tentacoli lunghissimi sopra gli occhi, come corna",
       "foto": "img/bavosa-cornuta-2.jpg",
+      "credito": {"autore": "Cos", "licenza": "CC BY-SA 4.0", "fonte": "https://www.inaturalist.org/observations/244226604"},
       "descrizione": "Bavosa dei fondali di sabbia con massi e poche alghe, riconoscibile dalle «corna» sopra gli occhi.",
       "riconoscimento": [
         "Tentacoli sopra gli occhi lunghissimi, con qualche rametto sul retro",
@@ -1917,6 +1960,7 @@
       "gruppo": "blenniidae",
       "segno": "piccolissima, profilo della testa verticale e fasce scure bordate di blu",
       "foto": "img/bavosa-sfinge.jpg",
+      "credito": {"autore": "Holger Krisp", "licenza": "CC BY 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Aidablennius_sphynx_Sphinx-Schleimfisch.jpg"},
       "descrizione": "Bavosa piccolissima degli scogli battuti dal sole e dalle onde, a pelo d'acqua.",
       "riconoscimento": [
         "Profilo della testa quasi verticale",
@@ -1947,6 +1991,7 @@
       "nome": "Sugarello",
       "scientifico": "Trachurus",
       "foto": "img/sugarello-maggiore.jpg",
+      "credito": {"autore": "Foundling", "licenza": "CC BY 3.0", "fonte": "https://commons.wikimedia.org/wiki/File:Trachurus_mediterraneus_2.jpg"},
       "descrizione": "Con «sugarello» o «suro» si indicano due pesci azzurri quasi identici, il comune e il maggiore. Si distinguono dalla linea laterale accessoria sul dorso e dalla macchia sull'opercolo; se non sai quale hai preso, registralo come «non so quale»: lo puoi precisare dopo.",
       "riconoscimento": [
         "Fila di placche ossee (scudetti) lungo tutta la linea laterale",
@@ -1980,6 +2025,7 @@
       "gruppo": "trachurus",
       "segno": "linea laterale accessoria lunga, fin sotto la seconda metà della seconda dorsale, e macchia tonda sull'opercolo",
       "foto": "img/sugarello-comune.jpg",
+      "credito": {"autore": "Diego Delso", "licenza": "CC BY-SA 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Jurel_(Trachurus_trachurus),_Parque_natural_de_la_Arr%C3%A1bida,_Portugal,_2023-07-28,_DD_42.jpg"},
       "descrizione": "Il sugarello dell'Atlantico e di tutto il Mediterraneo, quasi identico al maggiore. Vive in grandi branchi sui fondali sabbiosi.",
       "riconoscimento": [
         "Linea laterale accessoria (la riga sottile in alto sul dorso) lunga: arriva sotto la seconda metà della seconda pinna dorsale",
@@ -2014,6 +2060,7 @@
       "nome": "Palombo",
       "scientifico": "Mustelus",
       "foto": "img/palombo.jpg",
+      "credito": {"autore": "Fernando Losada Rodríguez", "licenza": "CC BY-SA 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Mustelus_mustelus.001_-_Aquarium_Finisterrae.jpg"},
       "descrizione": "Con «palombo» si indicano tre piccoli squali innocui dei fondali sabbiosi, quasi uguali nella forma: si distinguono dalle macchie sul dorso. Se non sai quale hai preso, registralo come «non so quale»: lo puoi precisare dopo.",
       "riconoscimento": [
         "Forma da squalo: due pinne dorsali senza spine e coda asimmetrica",
@@ -2048,6 +2095,7 @@
       "gruppo": "mustelus",
       "segno": "tanti piccoli puntini neri sparsi sul dorso e sui fianchi",
       "foto": "img/palombo-punti-neri-2.jpg",
+      "credito": {"autore": "Muséum national d'histoire naturelle", "licenza": "CC BY 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Mustelus_punctulatus_Risso,_1827_583413867.jpg"},
       "descrizione": "Palombo del Mediterraneo con il dorso punteggiato di nero. Vive sugli stessi fondali del palombo comune e abbocca alle stesse esche.",
       "riconoscimento": [
         "Puntini neri piccoli e numerosi sul dorso e sui fianchi",
@@ -2084,6 +2132,7 @@
       "gruppo": "mustelus",
       "segno": "puntini bianchi sparsi sul dorso, come stelle",
       "foto": "img/palombo-stellato.jpg",
+      "credito": {"autore": "Bene Riobó", "licenza": "CC BY-SA 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Caz%C3%B3n_branco.jpg"},
       "descrizione": "Palombo dei fondali sabbiosi e ghiaiosi, più comune nell'Atlantico. I puntini bianchi a volte sono sbiaditi.",
       "riconoscimento": [
         "Piccoli puntini bianchi sparsi sul dorso e lungo i fianchi",
@@ -2115,6 +2164,7 @@
       "nome": "Sogliola",
       "scientifico": "Soleidae",
       "foto": "img/sogliola.jpg",
+      "credito": {"autore": "Hans Hillewaert", "licenza": "CC BY-SA 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Solea_solea_1.jpg"},
       "descrizione": "Con «sogliola» si indicano diversi pesci piatti ovali con gli occhi sul lato destro, che di giorno restano sepolti nella sabbia. Se non sai quale hai preso, registrala come «non so quale»: la puoi precisare dopo.",
       "riconoscimento": [
         "Corpo piatto e ovale con tutti e due gli occhi sul lato destro (quello scuro)",
@@ -2148,6 +2198,7 @@
       "gruppo": "soleidae",
       "segno": "lato scuro giallastro con macchie scure e tanti puntini bianchi; sul lato bianco una narice gonfia a rosetta (il «porro»)",
       "foto": "img/sogliola-porro.jpg",
+      "credito": {"autore": "Yuriy Kvach", "licenza": "CC BY-SA 3.0", "fonte": "https://commons.wikimedia.org/wiki/File:Pegusa_lascaris_04.jpg"},
       "descrizione": "Sogliola dei fondali sabbiosi molto simile alla comune, un po' più chiara e giallastra. Il nome viene dalla narice a forma di rosetta sul lato bianco.",
       "riconoscimento": [
         "Sul lato bianco, vicino alla bocca, una narice gonfia a rosetta (il «porro»)",
@@ -2180,6 +2231,7 @@
       "gruppo": "soleidae",
       "segno": "piccolissima, con un raggio scuro ogni 5–6 nelle pinne dorsale e anale",
       "foto": "img/sogliola-gialla.jpg",
+      "credito": {"autore": "Hans Hillewaert", "licenza": "CC BY-SA 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Buglossidium_luteum.jpg"},
       "descrizione": "La sogliola più piccola: raramente supera i 13 cm. Si prende per caso pescando sogliole e pesci di sabbia.",
       "riconoscimento": [
         "Nelle pinne dorsale e anale un raggio scuro ogni 5–6, come righe",
@@ -2212,6 +2264,7 @@
       "gruppo": "soleidae",
       "segno": "macchie tonde ad anello con il centro chiaro, anche sulle pinne",
       "foto": "img/sogliola-turca.jpg",
+      "credito": {"autore": "jujurenoult", "licenza": "CC BY 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Synapturichthys_kleinii.jpg"},
       "descrizione": "Sogliola chiara con un disegno ad anelli, dei fondali sabbiosi e fangosi un po' al largo.",
       "riconoscimento": [
         "Macchie scure tonde unite tra loro, che formano anelli con il centro chiaro",
@@ -2244,6 +2297,7 @@
       "gruppo": "soleidae",
       "segno": "5 fasce scure trasversali che arrivano fin sulle pinne",
       "foto": "img/sogliola-variegata-2.jpg",
+      "credito": {"autore": "Joseph Thomas Cunningham", "licenza": "Pubblico dominio", "fonte": "https://commons.wikimedia.org/wiki/File:FMIB_43992_Solea_variegata,_the_Thickback_(Solea_variegata)_(1);_Solea_variegata,_lower_hside_of_the_same_(2);_Solea_lutea,_the_Solenette.jpeg"},
       "descrizione": "Piccola sogliola bruna a fasce dei fondali più profondi, si prende soprattutto a bolentino.",
       "riconoscimento": [
         "Cinque fasce scure trasversali che continuano sulle pinne dorsale e anale",
@@ -2307,6 +2361,7 @@
       "gruppo": "pagellus",
       "segno": "macchia scura alla base della pettorale e bocca arancione all'interno",
       "foto": "img/pagello-mafrone-2.jpg",
+      "credito": {"autore": "Julien Renoult", "licenza": "CC BY 4.0", "fonte": "https://www.inaturalist.org/observations/218749191"},
       "descrizione": "Pagello grigio-rosato dei fondali sabbiosi e delle praterie di posidonia, spesso in branchi con il fragolino.",
       "riconoscimento": [
         "Macchia rosso-scura alla base della pinna pettorale",
@@ -2339,6 +2394,7 @@
       "gruppo": "pagellus",
       "segno": "occhio grandissimo e macchia nera sopra la pettorale, all'inizio della linea laterale",
       "foto": "img/pagello-occhialone.jpg",
+      "credito": {"autore": "Isabelle Cheret", "licenza": "CC BY 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Dorade_rose_(Pagellus_bogaraveo)_(Ifremer_00710-82225).jpg"},
       "descrizione": "Il pagello più grande e pregiato: da adulto vive in profondità, i giovani stanno più sotto costa.",
       "riconoscimento": [
         "Grande macchia nera sopra l'attacco della pettorale, all'inizio della linea laterale",
@@ -2369,6 +2425,7 @@
       "nome": "Seppia",
       "scientifico": "Sepia",
       "foto": "img/seppia.jpg",
+      "credito": {"autore": "Diego Delso", "licenza": "CC BY-SA 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Sepia_com%C3%BAn_(Sepia_officinalis),_franja_marina_Teno-Rasca,_Tenerife,_Espa%C3%B1a,_2022-01-09,_DD_24.jpg"},
       "descrizione": "Con «seppia» si indicano la seppia comune e due seppie piccole dei fondali più profondi. Si distinguono dalla taglia e dalla punta del mantello. Se non sai quale hai preso, registrala come «non so quale»: la puoi precisare dopo. Nelle schede la misura è quella del mantello.",
       "riconoscimento": [
         "Corpo (mantello) largo e appiattito con una pinna stretta lungo tutto il bordo",
@@ -2402,6 +2459,7 @@
       "gruppo": "sepia",
       "segno": "piccola (al massimo 8 cm) e allungata, con la punta del mantello senza spina",
       "foto": "img/seppia-elegante-2.jpg",
+      "credito": {"autore": "Nanosanchez", "licenza": "Pubblico dominio", "fonte": "https://commons.wikimedia.org/wiki/File:Sepia_elegans_2.jpg"},
       "descrizione": "Seppia piccola e slanciata dei fondali sabbiosi e fangosi, più comune intorno ai 100–150 m. Arriva spesso tra le catture del bolentino e delle reti.",
       "riconoscimento": [
         "Piccola: il mantello non supera gli 8 cm",
@@ -2435,6 +2493,7 @@
       "gruppo": "sepia",
       "segno": "piccola e rosata, con una punta (spina) che sporge in fondo al mantello",
       "foto": "img/seppia-pizzuta-2.jpg",
+      "credito": {"autore": "Comingio Merculiano (in Giuseppe Jatta, I cefalopodi viventi nel Golfo di Napoli, 1896)", "licenza": "Pubblico dominio", "fonte": "https://commons.wikimedia.org/wiki/File:Sepia_orbignyana.jpg"},
       "descrizione": "Piccola seppia rosata dei fondali profondi, riconoscibile dalla punta dell'osso che sporge in fondo al corpo.",
       "riconoscimento": [
         "In fondo al mantello sporge una punta, come una spina: è la punta dell'osso",
@@ -2466,6 +2525,7 @@
       "nome": "Calamaro",
       "scientifico": "Loliginidae",
       "foto": "img/calamaro.jpg",
+      "credito": {"autore": "Hans Hillewaert", "licenza": "CC BY-SA 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Loligo_vulgaris.jpg"},
       "descrizione": "Con «calamaro» si indicano il calamaro comune, il calamaro venato dei fondali più profondi e il piccolo calamaretto. Se non sai quale hai preso, registralo come «non so quale»: lo puoi precisare dopo. Nelle schede la misura è quella del mantello.",
       "riconoscimento": [
         "Mantello lungo e affusolato, con due pinne a rombo o a cuore in fondo",
@@ -2499,6 +2559,7 @@
       "gruppo": "loliginidae",
       "segno": "quasi identico al comune: più rosso-violaceo, più grande e dei fondali più profondi",
       "foto": "img/calamaro-venato.jpg",
+      "credito": {"autore": "Gordon Shepherd", "licenza": "CC0", "fonte": "https://www.inaturalist.org/observations/329695383"},
       "descrizione": "Calamaro grande, quasi identico al comune, che nel Mediterraneo vive soprattutto su fondali profondi. A colpo d'occhio si distinguono a fatica.",
       "riconoscimento": [
         "Pinne a rombo lunghe circa due terzi del mantello, come il comune",
@@ -2532,6 +2593,7 @@
       "gruppo": "loliginidae",
       "segno": "piccolo, con pinne corte a cuore e il mantello che finisce in una codina appuntita",
       "foto": "img/calamaretto.jpg",
+      "credito": {"autore": "Amgueddfa Cymru – Museum Wales", "licenza": "CC BY-SA 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Amgueddfa_Cymru_-_Alloteuthis_media_(model)_-_211557.jpeg"},
       "descrizione": "Il calamaro piccolo dei fondali sabbiosi: il mantello raramente supera i 10 cm. È il calamaretto da frittura.",
       "riconoscimento": [
         "Piccolo: il mantello raramente supera i 10–12 cm",
@@ -2563,6 +2625,7 @@
       "nome": "Totano",
       "scientifico": "Ommastrephidae",
       "foto": "img/totano.jpg",
+      "credito": {"autore": "Isabelle Cheret (IFREMER, Laboratoire Halieutique Méditerranée, Sète)", "licenza": "CC BY 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Encornet_rouge_(Illex_coindetii)_(Ifremer_00710-82219_-_35062).jpg"},
       "descrizione": "Con «totano» si indicano tre cefalopodi robusti del largo, simili al calamaro ma con le pinne corte solo in fondo al mantello. Se non sai quale hai preso, registralo come «non so quale»: lo puoi precisare dopo. Nelle schede la misura è quella del mantello.",
       "riconoscimento": [
         "Pinne corte a freccia o a rombo solo in fondo al mantello",
@@ -2596,6 +2659,7 @@
       "gruppo": "ommastrephidae",
       "segno": "testa grande e larga, braccia robuste e pinne più larghe che lunghe, arrotondate dietro",
       "foto": "img/totano-tozzo.jpg",
+      "credito": {"autore": "Comingio Merculiano (in Jatta, 1896)", "licenza": "Pubblico dominio", "fonte": "https://commons.wikimedia.org/wiki/File:Todaropsis_eblanae_3.jpg"},
       "descrizione": "Totano piccolo e tozzo dei fondali fangosi e sabbiosi del largo, spesso insieme al totano comune.",
       "riconoscimento": [
         "Testa grande e larga, braccia robuste lunghe più del doppio della testa",
@@ -2659,6 +2723,7 @@
       "gruppo": "spicara",
       "segno": "più snello e più piccolo della menola, con la stessa macchia nera sul fianco",
       "foto": "img/zerro.jpg",
+      "credito": {"autore": "Julien Renoult", "licenza": "CC BY 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Spicara_smaris_166033799.jpg"},
       "descrizione": "Parente snello della menola, in grandi branchi sopra la sabbia e la posidonia. Si prende con le stesse tecniche.",
       "riconoscimento": [
         "Corpo slanciato, meno alto di quello della menola",
@@ -2692,6 +2757,7 @@
       "nome": "Aguglia",
       "scientifico": "Beloniformes",
       "foto": "img/aguglia.jpg",
+      "credito": {"autore": "oggioniale", "licenza": "CC BY-SA 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Belone_belone_Italy.jpg"},
       "descrizione": "Con «aguglia» si indicano i pesci a forma di ago con il becco lungo che cacciano in superficie: l'aguglia comune, la grande aguglia maggiore e la costardella. Se non sai quale hai preso, registrala come «non so quale»: la puoi precisare dopo.",
       "riconoscimento": [
         "Corpo lunghissimo e sottile, a forma di ago",
@@ -2725,6 +2791,7 @@
       "gruppo": "beloniformes",
       "segno": "molto grande, becco robusto e una piccola chiglia nera ai lati della coda",
       "foto": "img/aguglia-maggiore.jpg",
+      "credito": {"autore": "filipeprates", "licenza": "CC BY 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Tylosurus_acus_461676834.jpg"},
       "descrizione": "La più grande delle aguglie: supera il metro e dà combattimenti spettacolari con salti fuori dall'acqua.",
       "riconoscimento": [
         "Piccola chiglia nera su ciascun lato del peduncolo della coda",
@@ -2758,6 +2825,7 @@
       "gruppo": "beloniformes",
       "segno": "fila di piccole pinnule dietro la dorsale e l'anale, come lo sgombro",
       "foto": "img/costardella.jpg",
+      "credito": {"autore": "Foundling", "licenza": "CC BY-SA 3.0", "fonte": "https://commons.wikimedia.org/wiki/File:Scomberesox_saurus_1.jpg"},
       "descrizione": "Pesce ago del mare aperto, in grandi branchi in superficie. Si avvicina alla costa solo a volte, in massa.",
       "riconoscimento": [
         "Dietro la pinna dorsale e l'anale una fila di pinnule piccole, come nello sgombro",
@@ -2789,6 +2857,7 @@
       "nome": "Dentice",
       "scientifico": "Dentex",
       "foto": "img/dentice.jpg",
+      "credito": {"autore": "juan_vi", "licenza": "CC BY-SA 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Dentex_dentex_Spain_02.jpg"},
       "descrizione": "Con «dentice» si indicano quattro sparidi predatori con grandi denti a canino: il comune e tre dentici rosati dei fondali più profondi. Se non sai quale hai preso, registralo come «non so quale»: lo puoi precisare dopo.",
       "riconoscimento": [
         "Grandi denti a canino davanti, in entrambe le mascelle",
@@ -2822,6 +2891,7 @@
       "gruppo": "dentex",
       "segno": "da adulto una gobba evidente sulla fronte; rosso-argento con la coda bordata di nero",
       "foto": "img/dentice-gibboso.jpg",
+      "credito": {"autore": "karimhaddad", "licenza": "CC BY 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Dentex_gibbosus_Algeria_4.jpg"},
       "descrizione": "Dentice rosato che da adulto sviluppa una gobba sulla fronte. Vive su fondali più profondi del dentice comune.",
       "riconoscimento": [
         "Gobba sulla fronte che cresce con l'età",
@@ -2855,6 +2925,7 @@
       "gruppo": "dentex",
       "segno": "occhio grandissimo e corpo tutto rosso, con il bordo dell'anale e della coda bianco",
       "foto": "img/dentice-occhione-2.jpg",
+      "credito": {"autore": "Marcus Elieser Bloch (Oeconomische Naturgeschichte der Fische Deutschlands, 1782-1795)", "licenza": "Pubblico dominio", "fonte": "https://commons.wikimedia.org/wiki/File:D._Marcus_Elieser_Bloch%27s,_aus%C3%BCbenden_Arztes_zu_Berlin_..._Oeconomische_Naturgeschichte_der_Fische_Deutschlands_(20850876026).jpg"},
       "descrizione": "Dentice rosso dei fondali profondi, con l'occhio molto grande. Si prende a bolentino di profondità.",
       "riconoscimento": [
         "Occhio grandissimo rispetto alla testa",
@@ -2888,6 +2959,7 @@
       "gruppo": "dentex",
       "segno": "corpo alto rosato senza fasce, piccola macchia nera alla base della pettorale; piccolo",
       "foto": "img/dentice-marocchino.jpg",
+      "credito": {"autore": "Okan Akyol", "licenza": "CC BY 3.0", "fonte": "https://commons.wikimedia.org/wiki/File:Dentex_maroccanus.jpg"},
       "descrizione": "Il dentice più piccolo, rosato e dal corpo alto, dei fondali profondi.",
       "riconoscimento": [
         "Corpo alto, rosato, senza fasce né strisce",
@@ -2919,6 +2991,7 @@
       "nome": "Spigola",
       "scientifico": "Dicentrarchus",
       "foto": "img/spigola.jpg",
+      "credito": {"autore": "Bjoertvedt", "licenza": "CC BY-SA 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Dicentrarchus_labrax_LoroParqueTenerife_seabass_IMG_4959.JPG"},
       "descrizione": "Con «spigola» si indicano la spigola comune (il branzino) e la spigola puntata, coperta di puntini neri. Se non sai quale hai preso, registrala come «non so quale»: la puoi precisare dopo.",
       "riconoscimento": [
         "Corpo affusolato argenteo, dorso grigio o blu",
@@ -2953,6 +3026,7 @@
       "gruppo": "dicentrarchus",
       "segno": "corpo coperto di puntini neri, su dorso e fianchi, e grande macchia nera sull'opercolo",
       "foto": "img/spigola-puntata.jpg",
+      "credito": {"autore": "Anatolij Michailov", "licenza": "CC BY-SA 3.0", "fonte": "https://commons.wikimedia.org/wiki/File:Dicentrarchus_punctatus_1_(cropped).jpg"},
       "descrizione": "Spigola più piccola, argentea e coperta di puntini neri. Vive negli stessi posti della comune, soprattutto nel sud del Mediterraneo.",
       "riconoscimento": [
         "Tanti puntini neri sparsi su dorso e fianchi",
@@ -2987,6 +3061,7 @@
       "nome": "Triglia",
       "scientifico": "Mullus",
       "foto": "img/triglia-di-scoglio.jpg",
+      "credito": {"autore": "Luisa Metral, Isabelle Cheret (Ifremer)", "licenza": "CC BY 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Rouget_de_roche_(Mullus_Surmuletus)_(Ifremer_00682-79418_-_32194).jpg"},
       "descrizione": "Con «triglia» si indicano la triglia di fango e la triglia di scoglio: pesci rosati di fondo che frugano nella sabbia con i due barbigli sotto il mento. Se non sai quale hai preso, registrala come «non so quale»: la puoi precisare dopo.",
       "riconoscimento": [
         "Due barbigli lunghi sotto il mento, per cercare il cibo nella sabbia",
@@ -3022,6 +3097,7 @@
       "gruppo": "mullus",
       "segno": "profilo della testa quasi verticale e prima pinna dorsale senza strisce",
       "foto": "img/triglia-di-fango-2.jpg",
+      "credito": {"autore": "Julien Renoult", "licenza": "CC BY 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Mullus_barbatus,_34250_Palavas-les-Flots,_France_imported_from_iNaturalist_photo_80627847.jpg"},
       "descrizione": "La triglia più comune in Adriatico, sui fondali di fango e sabbia. Si prende soprattutto a bolentino, spesso più d'una nello stesso posto.",
       "riconoscimento": [
         "Profilo della testa ripido, quasi verticale davanti agli occhi",
@@ -3057,6 +3133,7 @@
       "gruppo": "mullus",
       "segno": "prima pinna dorsale a strisce scure e profilo della testa poco inclinato",
       "foto": "img/triglia-di-scoglio.jpg",
+      "credito": {"autore": "Luisa Metral, Isabelle Cheret (Ifremer)", "licenza": "CC BY 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Rouget_de_roche_(Mullus_Surmuletus)_(Ifremer_00682-79418_-_32194).jpg"},
       "descrizione": "La triglia più bella e più pregiata. Vive vicino alla riva sui fondali misti di sabbia e scogli, dove si prende anche da riva con esche piccole.",
       "riconoscimento": [
         "Prima pinna dorsale con strisce scure",
@@ -3125,6 +3202,7 @@
       "gruppo": "congridae",
       "segno": "grigio scuro o nerastro e grande, vive fra massi, moli e relitti",
       "foto": "img/grongo.jpg",
+      "credito": {"autore": "vtzanatos", "licenza": "CC BY-SA 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Conger_conger_222980675.jpg"},
       "descrizione": "Grosso pesce a forma di serpente che di giorno sta nascosto nelle tane di scogli e relitti. Si cerca di notte con esche robuste: in canna tira fortissimo e prova sempre a rintanarsi.",
       "riconoscimento": [
         "Corpo lunghissimo a serpente, senza scaglie, grigio scuro o nerastro con il ventre chiaro",
@@ -3161,6 +3239,7 @@
       "nome": "Boga",
       "scientifico": "Boops boops",
       "foto": "img/boga.jpg",
+      "credito": {"autore": "Diego Delso", "licenza": "CC BY-SA 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Boga_(Boops_boops),_franja_marina_Teno-Rasca,_Tenerife,_Espa%C3%B1a,_2022-01-08,_DD_99.jpg"},
       "descrizione": "Piccolo sparide che vive in branchi numerosi vicino alla costa e nei porti. Abbocca facilmente con la pastura, è perfetta per chi inizia ed è un'ottima esca viva per i predatori.",
       "riconoscimento": [
         "Occhio molto grande per la taglia",
@@ -3198,6 +3277,7 @@
       "gruppo": "muraenidae",
       "segno": "pelle marrone scuro con fitte macchie gialle o bianche, come un marmo",
       "foto": "img/murena.jpg",
+      "credito": {"autore": "Diego Delso", "licenza": "CC BY-SA 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Morena_del_Mediterr%C3%A1neo_(Muraena_helena),_Catania,_Sicilia,_Italia,_2025-04-05,_DD_04.jpg"},
       "descrizione": "Predatore notturno delle scogliere, con la pelle marmorizzata e la bocca piena di denti. Si prende di notte con esche di pesce o calamaro e va maneggiata con molta attenzione.",
       "riconoscimento": [
         "Pelle marrone scuro con fitte macchie gialle o bianche, come un marmo",
@@ -3235,6 +3315,7 @@
       "gruppo": "raja",
       "segno": "grosse spine a uncino con la base a bottone sul dorso e sulla coda",
       "foto": "img/razza-chiodata.jpg",
+      "credito": {"autore": "Hans Hillewaert", "licenza": "CC BY-SA 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Raja_clavata_(juv).jpg"},
       "descrizione": "Una delle razze più comuni nei mari italiani: piatta, a forma di rombo, con grosse spine sul dorso. Si prende a surfcasting e a fondo, soprattutto di notte e nei mesi freddi.",
       "riconoscimento": [
         "Grosse spine a uncino con la base a bottone (i «chiodi») sul dorso e sulla coda",
@@ -3272,6 +3353,7 @@
       "gruppo": "sphyraena",
       "segno": "fianchi argentei puliti, senza bande scure marcate",
       "foto": "img/barracuda-2.jpg",
+      "credito": {"autore": "Béotien lambda", "licenza": "Pubblico dominio", "fonte": "https://commons.wikimedia.org/wiki/File:Barracuda.JPG"},
       "descrizione": "Predatore slanciato dai denti affilati, che caccia in branco vicino alla costa. Una delle prede più ambite a spinning da riva nei mesi freddi, soprattutto al tramonto e di notte.",
       "riconoscimento": [
         "Corpo lunghissimo e affusolato, come un luccio",
@@ -3309,6 +3391,7 @@
       "gruppo": "trachinotinae",
       "segno": "grande, con la linea laterale che fa una curva a S e la bocca che arriva oltre l'occhio",
       "foto": "img/leccia-amia.jpg",
+      "credito": {"autore": "NasserHalaweh", "licenza": "CC BY-SA 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Carangidae_Lichia_amia_1.1.jpg"},
       "descrizione": "Grosso carangide argenteo e potentissimo, che caccia cefali e boghe vicino alla costa. Una delle catture più difficili e ambite, col vivo e a spinning.",
       "riconoscimento": [
         "Linea laterale che fa una grande curva a S sopra la pinna pettorale",
@@ -3345,6 +3428,7 @@
       "nome": "Lampuga",
       "scientifico": "Coryphaena hippurus",
       "foto": "img/lampuga.jpg",
+      "credito": {"autore": "Brandi Noble, NOAA/NMFS/SEFSC", "licenza": "Pubblico dominio", "fonte": "https://commons.wikimedia.org/wiki/File:Dolphinfish_(Coryphaena_hippurus).jpg"},
       "descrizione": "Pesce di mare aperto dai colori splendidi, giallo e blu, che vive sotto tutto ciò che galleggia. In autunno si pesca a traina e a spinning, anche abbastanza vicino alla costa.",
       "riconoscimento": [
         "Colori vivissimi: dorso blu-verde e fianchi giallo-oro con puntini blu, che si spengono dopo la morte",
@@ -3380,6 +3464,7 @@
       "nome": "Palamita",
       "scientifico": "Sarda sarda",
       "foto": "img/palamita.jpg",
+      "credito": {"autore": "ricofish", "licenza": "CC0", "fonte": "https://commons.wikimedia.org/wiki/File:Sarda_sarda_NJ.jpg"},
       "descrizione": "Piccolo tonnide a righe oblique, veloce e combattivo, che caccia in branco i pesci azzurri. In autunno si prende a spinning e a traina quando i branchi entrano sotto costa.",
       "riconoscimento": [
         "Righe scure oblique sul dorso, che salgono verso la coda",
@@ -3419,6 +3504,7 @@
       "gruppo": "sphyraena",
       "segno": "tante bande scure verticali che scendono sotto la linea laterale e bocca giallastra",
       "foto": "img/barracuda-boccagialla.jpg",
+      "credito": {"autore": "Diego Delso", "licenza": "CC BY-SA 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Bicuda_(Sphyraena_viridensis),_franja_marina_Teno-Rasca,_Tenerife,_Espa%C3%B1a,_2022-01-08,_DD_40_(cropped).jpg"},
       "descrizione": "Il barracuda delle acque più calde, sempre più comune anche da noi. Di giorno sta in grandi branchi vicino a secche e scogliere, al tramonto si sparge a caccia.",
       "riconoscimento": [
         "Una ventina di bande scure verticali sul dorso, che scendono sotto la linea laterale",
@@ -3455,6 +3541,7 @@
       "gruppo": "muraenidae",
       "segno": "marrone uniforme, senza macchie",
       "foto": "img/murena-bruna.jpg",
+      "credito": {"autore": "Tony Gilbert", "licenza": "CC BY-SA 4.0", "fonte": "https://www.inaturalist.org/observations/261326141"},
       "descrizione": "La cugina meno comune della murena, tutta marrone. Vive negli stessi scogli, soprattutto nei mari del Sud, ed esce a caccia di notte.",
       "riconoscimento": [
         "Pelle marrone tutta uguale, senza le macchie gialle della murena comune",
@@ -3491,6 +3578,7 @@
       "gruppo": "raja",
       "segno": "dorso fitto di puntini scuri e macchiette gialle, senza grosse spine a bottone",
       "foto": "img/razza-stellata.jpg",
+      "credito": {"autore": "Ben Jobson", "licenza": "CC BY 4.0", "fonte": "https://www.inaturalist.org/observations/234710144"},
       "descrizione": "Razza piccola e comune sulle coste sabbiose italiane, spesso a pochi metri dalla riva. È quella che si prende più facilmente a surfcasting.",
       "riconoscimento": [
         "Dorso marrone-giallastro fitto di puntini scuri",
@@ -3528,6 +3616,7 @@
       "gruppo": "raja",
       "segno": "due grandi occhi blu bordati di nero e giallo, uno per ala",
       "foto": "img/razza-quattrocchi.jpg",
+      "credito": {"autore": "vtzanatos", "licenza": "CC BY-SA 4.0", "fonte": "https://www.inaturalist.org/observations/15384985"},
       "descrizione": "Piccola razza inconfondibile per i due «occhi» blu disegnati sulle ali. Vive più al largo delle altre e si prende soprattutto a bolentino.",
       "riconoscimento": [
         "Un «occhio» blu bordato di nero e giallo-arancio al centro di ogni ala: è il segno distintivo",
@@ -3564,6 +3653,7 @@
       "gruppo": "trachinotinae",
       "segno": "piccola, con 3–5 macchie scure sulla linea laterale e le punte delle pinne nere",
       "foto": "img/leccia-stella.jpg",
+      "credito": {"autore": "Albert Cardona", "licenza": "CC BY 4.0", "fonte": "https://www.inaturalist.org/observations/305321482"},
       "descrizione": "Piccolo carangide argenteo che nuota in branco nella schiuma, vicino a spiagge e scogliere. A spinning leggero tira molto più di quanto faccia pensare la taglia.",
       "riconoscimento": [
         "Da 3 a 5 macchie scure in fila sulla prima metà della linea laterale",
@@ -3601,6 +3691,7 @@
       "gruppo": "congridae",
       "segno": "piccolo e chiaro, con riflessi dorati e l'occhio grande, vive infilato nella sabbia",
       "foto": "img/grongo-delle-baleari.jpg",
+      "credito": {"autore": "Julien Renoult", "licenza": "CC BY 4.0", "fonte": "https://www.inaturalist.org/observations/73990569"},
       "descrizione": "Grongo in miniatura che di giorno sta nascosto sotto la sabbia ed esce la notte. Capita per caso, pescando a fondo con esche piccole.",
       "riconoscimento": [
         "Piccolo: di solito 20–30 cm, il comune adulto è molto più grande",
@@ -3634,6 +3725,7 @@
       "nome": "Barracuda",
       "scientifico": "Sphyraena",
       "foto": "img/barracuda-2.jpg",
+      "credito": {"autore": "Béotien lambda", "licenza": "Pubblico dominio", "fonte": "https://commons.wikimedia.org/wiki/File:Barracuda.JPG"},
       "descrizione": "Con «barracuda» si indicano due predatori quasi uguali, il comune e il boccagialla, che cacciano negli stessi posti. Se non sai quale hai preso, registralo come «non so quale»: lo puoi precisare dopo.",
       "riconoscimento": [
         "Corpo lunghissimo e affusolato, come un luccio",
@@ -3668,6 +3760,7 @@
       "nome": "Murena",
       "scientifico": "Muraenidae",
       "foto": "img/murena.jpg",
+      "credito": {"autore": "Diego Delso", "licenza": "CC BY-SA 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Morena_del_Mediterr%C3%A1neo_(Muraena_helena),_Catania,_Sicilia,_Italia,_2025-04-05,_DD_04.jpg"},
       "descrizione": "Con «murena» si indicano la murena comune, marmorizzata di giallo, e la più rara murena bruna, tutta di un colore. Se non sai quale hai preso, registrala come «non so quale»: la puoi precisare dopo.",
       "riconoscimento": [
         "Corpo a serpente senza scaglie e senza pinne pettorali",
@@ -3702,6 +3795,7 @@
       "nome": "Razza",
       "scientifico": "Raja",
       "foto": "img/razza-chiodata.jpg",
+      "credito": {"autore": "Hans Hillewaert", "licenza": "CC BY-SA 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Raja_clavata_(juv).jpg"},
       "descrizione": "Con «razza» si indicano la chiodata, la stellata e la quattrocchi: pesci piatti a forma di rombo che vivono posati sulla sabbia. Se non sai quale hai preso, registrala come «non so quale»: la puoi precisare dopo.",
       "riconoscimento": [
         "Corpo piatto a rombo, con gli occhi sul dorso e la bocca sotto",
@@ -3736,6 +3830,7 @@
       "nome": "Leccia",
       "scientifico": "Trachinotinae",
       "foto": "img/leccia-amia.jpg",
+      "credito": {"autore": "NasserHalaweh", "licenza": "CC BY-SA 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Carangidae_Lichia_amia_1.1.jpg"},
       "descrizione": "Con «leccia» si indicano due pesci argentei parenti: la leccia amia, grossa e potente, e la piccola leccia stella, che sta in branco nella schiuma. Se non sai quale hai preso, registrala come «non so quale»: la puoi precisare dopo.",
       "riconoscimento": [
         "Corpo compresso e argenteo con il dorso verde-azzurro",
@@ -3771,6 +3866,7 @@
       "nome": "Grongo",
       "scientifico": "Congridae",
       "foto": "img/grongo.jpg",
+      "credito": {"autore": "vtzanatos", "licenza": "CC BY-SA 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Conger_conger_222980675.jpg"},
       "descrizione": "Con «grongo» si indicano il grongo comune, che diventa enorme e sta fra i massi, e il piccolo grongo delle Baleari, che vive sotto la sabbia. Se non sai quale hai preso, registralo come «non so quale»: lo puoi precisare dopo.",
       "riconoscimento": [
         "Corpo a serpente, senza scaglie",
@@ -3808,6 +3904,7 @@
       "gruppo": "sciaenidae",
       "segno": "barbiglio corto sotto il mento e righe oblique dorate sui fianchi",
       "foto": "img/ombrina-comune.jpg",
+      "credito": {"autore": "Julien Renoult", "licenza": "CC BY 4.0", "fonte": "https://www.inaturalist.org/observations/74772565"},
       "descrizione": "Il pesce di sabbia più ambito dal surfcasting: vive vicino alla riva, dove l'onda rompe e smuove il fondo. Mangia di notte e con il mare mosso.",
       "riconoscimento": [
         "Un barbiglio corto e rigido sotto il mento",
@@ -3846,6 +3943,7 @@
       "gruppo": "sciaenidae",
       "segno": "grande e argentata, senza barbiglio, con l'interno della bocca giallo oro",
       "foto": "img/ombrina-bocca-d-oro.jpg",
+      "credito": {"autore": "Vsevolod Rudyi", "licenza": "CC BY 4.0", "fonte": "https://www.inaturalist.org/observations/397961016"},
       "descrizione": "Il gigante della famiglia: può superare il metro e mezzo e i 30 kg. Vive vicino alle foci e nelle lagune, dove crescono i giovani, ed è una cattura rara e preziosa.",
       "riconoscimento": [
         "Interno della bocca giallo oro, da cui il nome",
@@ -3881,6 +3979,7 @@
       "nome": "Ombrina",
       "scientifico": "Sciaenidae",
       "foto": "img/ombrina-comune.jpg",
+      "credito": {"autore": "Julien Renoult", "licenza": "CC BY 4.0", "fonte": "https://www.inaturalist.org/observations/74772565"},
       "descrizione": "Con «ombrina» si indicano l'ombrina comune, pesce di sabbia vicino a riva, e la grande ombrina bocca d'oro, che supera il metro. Se non sai quale hai preso, registrala come «non so quale»: la puoi precisare dopo.",
       "riconoscimento": [
         "Corpo allungato con il dorso arcuato e due pinne dorsali attaccate, la seconda lunga",
@@ -3918,6 +4017,7 @@
       "gruppo": "scorpaena",
       "segno": "bruno, con un grande lembo di pelle sopra l'occhio e niente lembi sotto il mento",
       "foto": "img/scorfano-nero.jpg",
+      "credito": {"autore": "Nicola Faulks", "licenza": "CC BY 4.0", "fonte": "https://www.inaturalist.org/observations/195066298"},
       "descrizione": "Lo scorfano più comune sotto costa: sta immobile fra gli scogli e i moli, mimetizzato, e aspetta che la preda gli passi davanti. Si prende di notte da riva.",
       "riconoscimento": [
         "Sopra ogni occhio un lembo di pelle grande, spesso frangiato",
@@ -3955,6 +4055,7 @@
       "gruppo": "scorpaena",
       "segno": "grande e rosso, con tanti lembi di pelle sotto il mento",
       "foto": "img/scorfano-rosso.jpg",
+      "credito": {"autore": "Biray Pinar", "licenza": "CC BY 4.0", "fonte": "https://www.inaturalist.org/observations/315272561"},
       "descrizione": "Lo scorfano grande e pregiato dei fondali più profondi: supera il chilo e mezzo ed è la cattura più bella del bolentino sulle secche.",
       "riconoscimento": [
         "Tanti lembi di pelle sotto la mandibola, e due grandi sopra gli occhi",
@@ -3992,6 +4093,7 @@
       "gruppo": "scorpaena",
       "segno": "piccolo e rossastro, con le scaglie grandi e il lembo sopra l'occhio piccolissimo o assente",
       "foto": "img/scorfanotto.jpg",
+      "credito": {"autore": "Julien Renoult", "licenza": "CC BY 4.0", "fonte": "https://www.inaturalist.org/observations/3942632"},
       "descrizione": "Il più piccolo e rosso degli scorfani: sta nelle grotte e fra gli scogli e abbocca spesso al bolentino leggero.",
       "riconoscimento": [
         "Lembo di pelle sopra l'occhio molto piccolo o assente",
@@ -4028,6 +4130,7 @@
       "gruppo": "scorpaena",
       "segno": "piccolo e slanciato, con due paia di lembi bianchi sotto il mento",
       "foto": "img/scorfano-di-madera.jpg",
+      "credito": {"autore": "Falk Viczian Solarboot-Projekte gGmbH", "licenza": "CC BY 4.0", "fonte": "https://www.inaturalist.org/observations/258040150"},
       "descrizione": "Scorfano piccolo degli scogli bassi, più comune al Sud e nelle isole. Si vede spesso facendo snorkeling e abbocca ai piccoli artificiali.",
       "riconoscimento": [
         "Due paia di piccoli lembi di pelle bianca sotto il mento",
@@ -4062,6 +4165,7 @@
       "nome": "Scorfano",
       "scientifico": "Scorpaena",
       "foto": "img/scorfano-nero.jpg",
+      "credito": {"autore": "Nicola Faulks", "licenza": "CC BY 4.0", "fonte": "https://www.inaturalist.org/observations/195066298"},
       "descrizione": "Con «scorfano» si indicano quattro pesci di scoglio con la testa piena di spine: il nero, il rosso, lo scorfanotto e lo scorfano di Madera. Hanno tutti spine velenose. Se non sai quale hai preso, registralo come «non so quale»: lo puoi precisare dopo.",
       "riconoscimento": [
         "Testa grande piena di spine, creste e lembi di pelle",
@@ -4098,6 +4202,7 @@
       "gruppo": "squalus",
       "segno": "grigio con piccole macchie bianche sui fianchi",
       "foto": "img/spinarolo-comune.jpg",
+      "credito": {"autore": "Samuel Paul Galick", "licenza": "CC0", "fonte": "https://www.inaturalist.org/observations/109252158"},
       "descrizione": "Piccolo squalo di fondale che va in branco. Un tempo comunissimo, oggi è in forte calo nel Mediterraneo: meglio rilasciarlo.",
       "riconoscimento": [
         "Una spina robusta davanti a ognuna delle due pinne dorsali",
@@ -4135,6 +4240,7 @@
       "gruppo": "squalus",
       "segno": "grigio-bruno uniforme, senza macchie bianche",
       "foto": "img/spinarolo-bruno.jpg",
+      "credito": {"autore": "Duarte Frade", "licenza": "CC BY 4.0", "fonte": "https://www.inaturalist.org/observations/2707296"},
       "descrizione": "Il cugino dei fondali profondi dello spinarolo comune, tutto grigio-bruno. Arriva a volte con il bolentino di profondità, soprattutto al Sud.",
       "riconoscimento": [
         "Una spina robusta davanti a ognuna delle due pinne dorsali, quella della prima lunga quasi come la pinna",
@@ -4169,6 +4275,7 @@
       "nome": "Spinarolo",
       "scientifico": "Squalus",
       "foto": "img/spinarolo-comune.jpg",
+      "credito": {"autore": "Samuel Paul Galick", "licenza": "CC0", "fonte": "https://www.inaturalist.org/observations/109252158"},
       "descrizione": "Con «spinarolo» si indicano due piccoli squali di fondale con una spina davanti a ogni pinna dorsale: il comune, a macchie bianche, e il bruno dei fondali più profondi. Se non sai quale hai preso, registralo come «non so quale»: lo puoi precisare dopo.",
       "riconoscimento": [
         "Una spina robusta davanti a ognuna delle due pinne dorsali",
@@ -4204,6 +4311,7 @@
       "nome": "Squalo mako",
       "scientifico": "Isurus oxyrinchus",
       "foto": "img/squalo-mako.jpg",
+      "credito": {"autore": "Fábio Olmos", "licenza": "CC BY 4.0", "fonte": "https://www.inaturalist.org/observations/47062579"},
       "descrizione": "Lo squalo più veloce del mare, che salta fuori dall'acqua quando è allamato. È specie protetta nel Mediterraneo: se abbocca va liberato subito.",
       "riconoscimento": [
         "Muso conico e appuntito, occhi grandi e neri",
@@ -4242,6 +4350,7 @@
       "gruppo": "scomber",
       "segno": "ventre argenteo pulito, senza macchie, e pinne dorsali molto distanziate",
       "foto": "img/sgombro-comune.jpg",
+      "credito": {"autore": "Ludovic Trochadero", "licenza": "CC BY 4.0", "fonte": "https://www.inaturalist.org/observations/243665861"},
       "descrizione": "Pesce azzurro di branco, velocissimo, che in primavera e autunno arriva vicino a moli e scogliere. Si prende anche più di uno alla volta.",
       "riconoscimento": [
         "Dorso blu-verde con bande scure ondulate quasi verticali",
@@ -4279,6 +4388,7 @@
       "gruppo": "scomber",
       "segno": "puntini e righine scure anche sul ventre e occhio più grande",
       "foto": "img/lanzardo.jpg",
+      "credito": {"autore": "vtzanatos", "licenza": "CC BY-SA 4.0", "fonte": "https://www.inaturalist.org/observations/131064540"},
       "descrizione": "Il cugino dello sgombro che ama le acque calde: più comune al Sud e in estate, va in branchi enormi vicino alla costa.",
       "riconoscimento": [
         "Puntini e righine scure ondulate anche sul ventre argenteo",
@@ -4314,6 +4424,7 @@
       "nome": "Sgombro",
       "scientifico": "Scomber",
       "foto": "img/sgombro-comune.jpg",
+      "credito": {"autore": "Ludovic Trochadero", "licenza": "CC BY 4.0", "fonte": "https://www.inaturalist.org/observations/243665861"},
       "descrizione": "Con «sgombro» si indicano lo sgombro comune e il lanzardo, due pesci azzurri di branco quasi uguali. Se non sai quale hai preso, registralo come «non so quale»: lo puoi precisare dopo.",
       "riconoscimento": [
         "Corpo affusolato, dorso blu-verde con righe scure ondulate",
@@ -4351,6 +4462,7 @@
       "gruppo": "scophthalmidae",
       "segno": "quasi tondo, con «chiodi» ossei sparsi sul lato con gli occhi",
       "foto": "img/rombo-chiodato.jpg",
+      "credito": {"autore": "Sylvain Montagner", "licenza": "CC BY 4.0", "fonte": "https://www.inaturalist.org/observations/170310241"},
       "descrizione": "Il pesce piatto più grande e pregiato dei nostri mari, più comune in Alto Adriatico. È un predatore: caccia pesciolini posato sulla sabbia.",
       "riconoscimento": [
         "Tubercoli ossei a forma di chiodo sparsi sul lato con gli occhi",
@@ -4387,6 +4499,7 @@
       "gruppo": "scophthalmidae",
       "segno": "ovale e liscio, senza chiodi, con i primi raggi della dorsale sfrangiati",
       "foto": "img/rombo-liscio.jpg",
+      "credito": {"autore": "Tina Ellegaard Poulsen", "licenza": "CC BY 4.0", "fonte": "https://www.inaturalist.org/observations/80276346"},
       "descrizione": "Il parente del rombo chiodato più ovale e senza chiodi, comune su sabbia e fango. In Veneto è il «soaso».",
       "riconoscimento": [
         "Pelle liscia con piccole scaglie, senza tubercoli",
@@ -4423,6 +4536,7 @@
       "gruppo": "scophthalmidae",
       "segno": "piccolo, color sabbia con anelli azzurri e occhi molto distanziati",
       "foto": "img/rombo-di-rena.jpg",
+      "credito": {"autore": "jeyre", "licenza": "CC BY 4.0", "fonte": "https://www.inaturalist.org/observations/82676283"},
       "descrizione": "Il piccolo rombo delle spiagge, comunissimo sulla sabbia a pochi metri dalla riva. Si mimetizza così bene che si vede solo quando si muove.",
       "riconoscimento": [
         "Color sabbia con tanti anelli e puntini azzurri",
@@ -4456,6 +4570,7 @@
       "nome": "Rombo",
       "scientifico": "Scophthalmidae e Bothus",
       "foto": "img/rombo-chiodato.jpg",
+      "credito": {"autore": "Sylvain Montagner", "licenza": "CC BY 4.0", "fonte": "https://www.inaturalist.org/observations/170310241"},
       "descrizione": "Con «rombo» si indicano tre pesci piatti con gli occhi sul lato sinistro: il grande rombo chiodato, il rombo liscio e il piccolo rombo di rena delle spiagge. Se non sai quale hai preso, registralo come «non so quale»: lo puoi precisare dopo.",
       "riconoscimento": [
         "Pesce piatto con tutti e due gli occhi sul lato sinistro",
@@ -4490,6 +4605,7 @@
       "nome": "Passera",
       "scientifico": "Platichthys flesus",
       "foto": "img/passera.jpg",
+      "credito": {"autore": "Ella McCausland", "licenza": "CC BY 4.0", "fonte": "https://www.inaturalist.org/observations/213236425"},
       "descrizione": "Pesce piatto delle lagune e delle foci, comune in Alto Adriatico. Sopporta l'acqua salmastra e risale anche nei fiumi.",
       "riconoscimento": [
         "Tubercoli ruvidi lungo la base delle pinne dorsale e anale e lungo la linea laterale",
@@ -4524,6 +4640,7 @@
       "nome": "Aguglia imperiale",
       "scientifico": "Tetrapturus belone",
       "foto": "img/aguglia-imperiale.jpg",
+      "credito": {"autore": "Iconographia Zoologica, Special Collections University of Amsterdam", "licenza": "Pubblico dominio", "fonte": "https://commons.wikimedia.org/wiki/File:Histiophorus_belone_-_1700-1880_-_Print_-_Iconographia_Zoologica_-_Special_Collections_University_of_Amsterdam_-_UBA01_IZ13600017.tif"},
       "descrizione": "Il piccolo marlin che vive solo nel Mediterraneo: un pesce di mare aperto con il rostro, cugino del pesce spada. Si prende di rado, a traina d'altura.",
       "riconoscimento": [
         "Mascella superiore allungata in un rostro tondo e appuntito",
@@ -4558,6 +4675,7 @@
       "nome": "Pagro",
       "scientifico": "Pagrus pagrus",
       "foto": "img/pagro.jpg",
+      "credito": {"autore": "shahar chaikin", "licenza": "CC BY 4.0", "fonte": "https://www.inaturalist.org/observations/387679340"},
       "descrizione": "Sparide rosato dei fondali rocciosi, parente di orata e dentice. È una delle prede più belle del bolentino.",
       "riconoscimento": [
         "Colore rosa-argento con tanti puntini azzurri sul dorso",
@@ -4593,6 +4711,7 @@
       "nome": "Seppiola",
       "scientifico": "Sepiola rondeletii",
       "foto": "img/seppiola.jpg",
+      "credito": {"autore": "Julien Renoult", "licenza": "CC BY 4.0", "fonte": "https://www.inaturalist.org/observations/224735758"},
       "descrizione": "Minuscolo cefalopode parente della seppia: il mantello arriva a pochi centimetri. Ci sono diverse seppiole quasi identiche, che distinguono solo gli esperti. Nelle schede la misura è quella del mantello.",
       "riconoscimento": [
         "Due pinne tonde a metà del mantello, come due orecchie",
@@ -4629,6 +4748,7 @@
       "gruppo": "epinephelidae",
       "segno": "bruna con macchie chiare irregolari e coda tonda",
       "foto": "img/cernia-bruna.jpg",
+      "credito": {"autore": "Sarah Faulwetter", "licenza": "CC BY 4.0", "fonte": "https://www.inaturalist.org/observations/130796312"},
       "descrizione": "La cernia per eccellenza: vive nelle tane fra le rocce, cresce lentissima e può superare il metro. Grazie alle aree protette sta tornando anche sotto costa.",
       "riconoscimento": [
         "Bruna scura con grandi macchie chiare irregolari, come un marmo",
@@ -4668,6 +4788,7 @@
       "gruppo": "epinephelidae",
       "segno": "più slanciata, con la coda dritta e righe scure lungo il corpo o fianchi dorati",
       "foto": "img/cernia-dorata.jpg",
+      "credito": {"autore": "Julien Renoult", "licenza": "CC BY 4.0", "fonte": "https://www.inaturalist.org/observations/321293796"},
       "descrizione": "Cernia più slanciata della bruna, che si muove di più fuori dalle tane. È più comune al Sud e si sta diffondendo con il mare più caldo.",
       "riconoscimento": [
         "Da giovane quattro o cinque righe scure lungo il corpo",
@@ -4705,6 +4826,7 @@
       "gruppo": "epinephelidae",
       "segno": "grigio-verdastra, con due o tre righe chiare oblique sulla guancia",
       "foto": "img/cernia-bianca.jpg",
+      "credito": {"autore": "Roberto Pillon", "licenza": "CC BY 3.0", "fonte": "https://commons.wikimedia.org/wiki/File:Epinephelus_aeneus_Greece.jpg"},
       "descrizione": "La cernia dei fondali di sabbia e fango vicino agli scogli, più chiara delle altre. È più comune nei mari del Sud.",
       "riconoscimento": [
         "Due o tre righe chiare oblique sulla guancia, dall'occhio verso l'opercolo",
@@ -4742,6 +4864,7 @@
       "gruppo": "epinephelidae",
       "segno": "scura e uniforme, con righe nere che partono dall'occhio",
       "foto": "img/cernia-nera.jpg",
+      "credito": {"autore": "Xavier Mas", "licenza": "CC BY 4.0", "fonte": "https://www.inaturalist.org/observations/418912634"},
       "descrizione": "Cernia scura dei fondali rocciosi profondi, rara e grande. Si prende quasi solo con il bolentino di profondità.",
       "riconoscimento": [
         "Righe scure che partono dall'occhio e scendono verso l'opercolo",
@@ -4779,6 +4902,7 @@
       "gruppo": "epinephelidae",
       "segno": "rossastra con macchie chiare e coda con gli angoli appuntiti",
       "foto": "img/cernia-rossa.jpg",
+      "credito": {"autore": "Karim Haddad", "licenza": "CC BY 4.0", "fonte": "https://www.inaturalist.org/observations/313804884"},
       "descrizione": "Cernia rossastra che nuota spesso in gruppo fuori dalle tane, a mezz'acqua sopra le secche. Un tempo rara, oggi è sempre più comune.",
       "riconoscimento": [
         "Colore bruno-rossastro con macchie chiare e scure",
@@ -4816,6 +4940,7 @@
       "gruppo": "epinephelidae",
       "segno": "grigia uniforme, con una cresta ossea ruvida sull'opercolo; vive a grande profondità",
       "foto": "img/cernia-di-fondale.jpg",
+      "credito": {"autore": "Aiken Lau", "licenza": "CC0", "fonte": "https://www.inaturalist.org/observations/295162538"},
       "descrizione": "La cernia degli abissi, parente lontana delle altre: vive fra 100 e 600 m e diventa enorme. È la cattura più ambita del bolentino di profondità.",
       "riconoscimento": [
         "Una cresta ossea ruvida e sporgente sull'opercolo",
@@ -4851,6 +4976,7 @@
       "nome": "Cernia",
       "scientifico": "Epinephelidae e Polyprion",
       "foto": "img/cernia-bruna.jpg",
+      "credito": {"autore": "Sarah Faulwetter", "licenza": "CC BY 4.0", "fonte": "https://www.inaturalist.org/observations/130796312"},
       "descrizione": "Con «cernia» si indicano la cernia bruna, quella dorata, la bianca, la nera, la rossa e la cernia di fondale degli abissi: pesci massicci con la bocca enorme che vivono vicino alle rocce. Se non sai quale hai preso, registrala come «non so quale»: la puoi precisare dopo.",
       "riconoscimento": [
         "Corpo massiccio con la testa grande e la bocca enorme, mascella inferiore sporgente",
@@ -4889,6 +5015,7 @@
       "gruppo": "scyliorhinidae",
       "segno": "piccolo, fitto di macchioline scure; i lembi del naso arrivano alla bocca",
       "foto": "img/gattuccio-comune.jpg",
+      "credito": {"autore": "Simon Colenutt", "licenza": "CC BY 4.0", "fonte": "https://www.inaturalist.org/observations/236124309"},
       "descrizione": "Il piccolo squalo più comune dei nostri fondali: abbocca spesso di notte a bolentino e a surfcasting, e si slama facilmente.",
       "riconoscimento": [
         "Color sabbia fitto di piccole macchie scure, spesso anche chiare",
@@ -4926,6 +5053,7 @@
       "gruppo": "scyliorhinidae",
       "segno": "più grande, con macchie scure grosse e rade; i lembi del naso non arrivano alla bocca",
       "foto": "img/gattopardo.jpg",
+      "credito": {"autore": "Biray Pinar", "licenza": "CC BY 4.0", "fonte": "https://www.inaturalist.org/observations/74856282"},
       "descrizione": "Il fratello grande del gattuccio, con macchie più grosse: vive sui fondali rocciosi e può superare il metro.",
       "riconoscimento": [
         "Macchie scure grosse e rade, a volte con puntini bianchi",
@@ -4962,6 +5090,7 @@
       "gruppo": "scyliorhinidae",
       "segno": "interno della bocca nero e macchie scure bordate di chiaro sul dorso",
       "foto": "img/boccanera.jpg",
+      "credito": {"autore": "Pål A. Olsvik", "licenza": "CC BY 4.0", "fonte": "https://www.inaturalist.org/observations/122930218"},
       "descrizione": "Il gattuccio delle grandi profondità, che deve il nome all'interno della bocca tutto nero. Arriva con il bolentino di profondità.",
       "riconoscimento": [
         "Interno della bocca nero",
@@ -4996,6 +5125,7 @@
       "nome": "Gattuccio",
       "scientifico": "Scyliorhinidae",
       "foto": "img/gattuccio-comune.jpg",
+      "credito": {"autore": "Simon Colenutt", "licenza": "CC BY 4.0", "fonte": "https://www.inaturalist.org/observations/236124309"},
       "descrizione": "Con «gattuccio» si indicano i piccoli squali a macchie dei fondali: il gattuccio comune, il gattopardo più grande e la boccanera delle grandi profondità. Se non sai quale hai preso, registralo come «non so quale»: lo puoi precisare dopo.",
       "riconoscimento": [
         "Corpo sottile color sabbia pieno di macchie scure",
@@ -5031,6 +5161,7 @@
       "nome": "Anguilla",
       "scientifico": "Anguilla anguilla",
       "foto": "img/anguilla.jpg",
+      "credito": {"autore": "Olly Morgan", "licenza": "CC0", "fonte": "https://www.inaturalist.org/observations/90244265"},
       "descrizione": "Pesce a serpente di lagune, foci e fiumi, che nasce nell'Atlantico e torna a riprodursi laggiù. Oggi è in pericolo critico: meglio rilasciarla.",
       "riconoscimento": [
         "Corpo a serpente, liscio e viscido, con scaglie piccolissime nascoste nella pelle",
@@ -5069,6 +5200,7 @@
       "gruppo": "dasyatidae",
       "segno": "bruno-olivastra sopra e bianca sotto",
       "foto": "img/pastinaca-comune.jpg",
+      "credito": {"autore": "Falk Viczian Solarboot-Projekte gGmbH", "licenza": "CC BY 4.0", "fonte": "https://www.inaturalist.org/observations/105003729"},
       "descrizione": "Pesce piatto a rombo con la coda a frusta e un aculeo velenoso. D'estate arriva a pochi metri dalla riva, sotto la sabbia.",
       "riconoscimento": [
         "Coda lunga e sottile a frusta, senza pinne, con un aculeo seghettato",
@@ -5105,6 +5237,7 @@
       "gruppo": "dasyatidae",
       "segno": "viola scuro sia sopra sia sotto, con il muso tondo",
       "foto": "img/pastinaca-viola.jpg",
+      "credito": {"autore": "Xavier Mas", "licenza": "CC BY 4.0", "fonte": "https://www.inaturalist.org/observations/377515956"},
       "descrizione": "L'unica pastinaca di mare aperto: nuota in superficie lontano dalla costa e abbocca spesso a chi pesca tonni e squali a drifting.",
       "riconoscimento": [
         "Viola scuro o blu-nero sia sul dorso sia sul ventre",
@@ -5139,6 +5272,7 @@
       "nome": "Pastinaca",
       "scientifico": "Dasyatidae",
       "foto": "img/pastinaca-comune.jpg",
+      "credito": {"autore": "Falk Viczian Solarboot-Projekte gGmbH", "licenza": "CC BY 4.0", "fonte": "https://www.inaturalist.org/observations/105003729"},
       "descrizione": "Con «pastinaca» si indicano i pesci piatti con la coda a frusta e l'aculeo velenoso: la pastinaca comune delle spiagge e la pastinaca viola del mare aperto. Se non sai quale hai preso, registrala come «non so quale»: la puoi precisare dopo.",
       "riconoscimento": [
         "Coda lunga e sottile a frusta, senza pinne, con uno o due aculei seghettati",
@@ -5173,6 +5307,7 @@
       "nome": "Ricciola",
       "scientifico": "Seriola dumerili",
       "foto": "img/ricciola.jpg",
+      "credito": {"autore": "Falk Viczian Solarboot-Projekte gGmbH", "licenza": "CC BY 4.0", "fonte": "https://www.inaturalist.org/observations/105394440"},
       "descrizione": "Il grande predatore delle secche, potentissimo: supera i 50 kg e tira come nessun altro pesce del Mediterraneo. Le giovani seguono i galleggianti alla deriva.",
       "riconoscimento": [
         "Banda scura obliqua dal muso all'occhio fino all'inizio della dorsale",
@@ -5211,6 +5346,7 @@
       "gruppo": "thunnini",
       "segno": "righe ondulate solo sulla parte posteriore del dorso e qualche macchia scura sotto la pettorale",
       "foto": "img/tonnetto-alletterato.jpg",
+      "credito": {"autore": "Ryan Watson", "licenza": "CC BY 4.0", "fonte": "https://www.inaturalist.org/observations/118853087"},
       "descrizione": "Il piccolo tonno che si avvicina alla costa in estate e in autunno, cacciando i pesciolini in superficie. Velocissimo e combattivo.",
       "riconoscimento": [
         "Righe scure ondulate solo nella parte posteriore del dorso, dietro la metà della prima dorsale",
@@ -5248,6 +5384,7 @@
       "gruppo": "thunnini",
       "segno": "piccolo, con le due pinne dorsali molto distanziate",
       "foto": "img/tombarello.jpg",
+      "credito": {"autore": "vtzanatos", "licenza": "CC BY-SA 4.0", "fonte": "https://www.inaturalist.org/observations/15386475"},
       "descrizione": "Il più piccolo dei tonnetti, in branchi enormi in superficie. Abbocca agli artificiali piccoli ed è un'ottima esca viva per i grandi predatori.",
       "riconoscimento": [
         "Le due pinne dorsali sono molto distanziate",
@@ -5283,6 +5420,7 @@
       "nome": "Tonnetto",
       "scientifico": "Thunnini",
       "foto": "img/tonnetto-alletterato.jpg",
+      "credito": {"autore": "Ryan Watson", "licenza": "CC BY 4.0", "fonte": "https://www.inaturalist.org/observations/118853087"},
       "descrizione": "Con «tonnetto» si indicano i piccoli tonni che arrivano sotto costa: il tonnetto alletterato e il più piccolo tombarello. Se non sai quale hai preso, registralo come «non so quale»: lo puoi precisare dopo.",
       "riconoscimento": [
         "Corpo a siluro, dorso blu-acciaio con righe scure ondulate e ventre argenteo",

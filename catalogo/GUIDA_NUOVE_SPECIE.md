@@ -94,8 +94,8 @@ Ogni specie nominata in `confusione` si apre con un tocco, se è nel catalogo. Q
 
    Poi, per la foto scelta (da qualunque fonte):
    - aggiungere una riga a `catalogo/CREDITI.md`: file, autore, licenza, link alla pagina della foto;
-   - **non** aggiungere crediti nella scheda: si citano tutti insieme in `CREDITI.md` (e nella schermata
-     Informazioni dell'app, quando ci sarà).
+   - scrivere gli stessi dati nel campo `credito` della scheda (e in quella del gruppo, se usa la stessa foto): l'app li
+     mostra nella schermata Crediti, dalle Impostazioni, **non** sotto la foto. I test controllano che coincidano.
 3. **Una foto per scheda, un pesce per foto.** Se la foto mostra più pesci (foto di gruppo), ritagliare solo quello
    della scheda. Se il pesce è in verticale, ruotarlo in orizzontale e **guardare il risultato**: dorso e pinna
    dorsale in alto, pancia in basso (la testa può stare a destra o a sinistra). Mai pubblicare una foto senza averla
@@ -120,6 +120,7 @@ altre (liste brevi su una riga, liste di frasi una per riga, indentazione di 2 s
 | `nome` | nome italiano comune, con la maiuscola | `"Orata"` |
 | `scientifico` | nome scientifico (genere maiuscolo) | `"Sparus aurata"` |
 | `foto` | percorso relativo a `catalogo/` (se c'è) | `"img/orata.jpg"` |
+| `credito` | solo per le foto prese da fuori: autore, licenza e pagina della foto, come in `CREDITI.md` (`Public domain` si scrive `Pubblico dominio`) | `{"autore": "Diego Delso", "licenza": "CC BY-SA 4.0", "fonte": "https://…"}` |
 | `descrizione` | 1–2 frasi: che pesce è, perché interessa a chi pesca | |
 | `riconoscimento` | 3–4 segni per riconoscerla, il più distintivo per primo | |
 | `confusione` | specie simili: `"Nome: come si distingue"`, con il nome scritto come nella sua scheda (punto 2) | `"Aguglia: muso a becco…"` |
