@@ -119,6 +119,12 @@ non ha foto) si usano secondo la loro licenza, che chiede di citare l'autore: lo
 | `img/ricciola.jpg` | Falk Viczian Solarboot-Projekte gGmbH | CC BY 4.0 | https://www.inaturalist.org/observations/105394440 |
 | `img/tonnetto-alletterato.jpg` | Ryan Watson | CC BY 4.0 | https://www.inaturalist.org/observations/118853087 |
 | `img/tombarello.jpg` | vtzanatos | CC BY-SA 4.0 | https://www.inaturalist.org/observations/15386475 |
+| `img/menola-2.jpg` | Citron | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Spicara_maena_aquarium.jpg |
+| `img/fragolino-2.jpg` | Julien Renoult | CC BY 4.0 | https://www.inaturalist.org/observations/160423207 |
+| `img/mormora-2.jpg` | Falk Viczian Solarboot-Projekte gGmbH | CC BY 4.0 | https://www.inaturalist.org/observations/254432439 |
+| `img/tanuta-2.jpg` | franciscodocampo | CC BY 4.0 | https://www.inaturalist.org/observations/414699152 |
+| `img/salpa-3.jpg` | Falk Viczian Solarboot-Projekte gGmbH | CC BY 4.0 | https://www.inaturalist.org/observations/105164651 |
+| `img/corvina-2.jpg` | Donald Davesne | CC BY 4.0 | https://www.inaturalist.org/observations/291247812 |
 
 Le foto sono state ridimensionate (lato lungo 980 px, o meno se l'originale era più piccolo); aguglia, verdesca, totano viola, cefali bosega, calamita e volpina, saraghi e le specie nuove di sciarrani, gallinelle, tordi, bavose, sugarelli, palombi, sogliole, pagelli, seppie, calamari, totani, menole, aguglie, dentici, spigole, la triglia di fango, il grongo, la boga, la murena, la razza chiodata, la leccia amia, la lampuga, la palamita, le ombrine, gli scorfani, gli spinaroli, lo squalo mako, gli sgombri, i rombi, la passera, l'aguglia imperiale, il pagro, la seppiola, le cernie, i gattucci, l'anguilla, le pastinache, la ricciola e i tonnetti anche ritagliate attorno al pesce; al barracuda sono stati tolti gli angoli scuri del tavolo ed è stato allungato in alto e in basso il fondo chiaro. Quelle con licenza CC BY-SA restano sotto la stessa licenza.
 

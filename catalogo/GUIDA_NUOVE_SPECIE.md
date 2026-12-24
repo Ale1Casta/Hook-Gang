@@ -69,6 +69,8 @@ Ogni specie nominata in `confusione` si apre con un tocco, se è nel catalogo. Q
 ## 3. La foto della scheda
 
 1. **Se la voce ha una foto, si usa quella** (anche se non se ne conosce l'origine). Niente crediti.
+   Eccezione, solo se l'utente la chiede: una sua foto poco chiara si cambia con una libera (menola, fragolino, mormora,
+   tanuta, salpa e corvina, il 24 dicembre 2026).
 2. **Solo se non c'è nessuna foto**, cercarne una con licenza libera: pesce intero, visto di lato, ben riconoscibile.
    L'app va sugli store con pubblicità e abbonamenti: **solo licenze che permettono l'uso commerciale**
    (CC0, CC BY, CC BY-SA, pubblico dominio). **Mai CC BY-NC o CC BY-ND**. Se non c'è una foto, va bene una
@@ -123,6 +125,9 @@ altre (liste brevi su una riga, liste di frasi una per riga, indentazione di 2 s
 | `credito` | solo per le foto prese da fuori: autore, licenza e pagina della foto, come in `CREDITI.md` (`Public domain` si scrive `Pubblico dominio`) | `{"autore": "Diego Delso", "licenza": "CC BY-SA 4.0", "fonte": "https://…"}` |
 | `descrizione` | 1–2 frasi: che pesce è, perché interessa a chi pesca | |
 | `riconoscimento` | 3–4 segni per riconoscerla, il più distintivo per primo | |
+| `segni` | i segni da guardare, da 3 a 6, **numerati sulla foto** (vedi "Schede piene") | `{"titolo": "Fascia dorata tra gli occhi", "nota": "Sbiadisce dopo la morte", "punto": [0.115, 0.3]}` |
+| `confronti` | specie simili fianco a fianco: 2–4 righe `[che cosa, questa, l'altra]` | `{"specie": "oblada-melanura", "righe": [["Coda", "senza macchia", "macchia nera bordata di bianco"]]}` |
+| `inganni` | quando i segni ingannano (da piccola, in amore, da grande, fuori dall'acqua) | `{"titolo": "Da piccola", "nota": "La fascia si vede poco"}` |
 | `confusione` | specie simili: `"Nome: come si distingue"`, con il nome scritto come nella sua scheda (punto 2) | `"Aguglia: muso a becco…"` |
 | `tagliaComuneCm` | `[min, max]` della taglia che si prende di solito | `[25, 40]` |
 | `tagliaMaxCm` | taglia massima indicativa | `70` |
@@ -135,14 +140,64 @@ altre (liste brevi su una riga, liste di frasi una per riga, indentazione di 2 s
 | `periodo` | a parole, il periodo migliore | `"Ottobre–marzo"` |
 | `mesiMigliori` | numeri dei mesi migliori, 1 = gennaio | `[9, 10, 11, 12]` |
 | `riproduzione` | quando e come (in breve) | |
+| `mesiRiproduzione` | i mesi in cui si riproduce, in ordine; ometterli se non si sanno | `[10, 11, 12]` |
+| `mesiRiva` | i mesi in cui sta più vicino a riva, solo se è certo | `[4, 5, 6, 7, 8, 9, 10]` |
+| `profondita` | una o due barre: `chi` ("Giovani" e "Adulte", o "Di solito" e "Al massimo"; si omette se è una sola), `da`, `a` in metri. Il testo di `habitat` non deve dire numeri diversi | `[{"chi": "Di solito", "da": 0, "a": 20}, {"chi": "Al massimo", "da": 0, "a": 80}]` |
+| `dieta` | che cosa mangia, 2 righe; dove si può, la nota lega il cibo alle esche ("Per questo funzionano…") | `{"titolo": "Granchi e vermi", "nota": "Per questo funziona il granchio"}` |
+| `crescita` | `eta` massima, `sessi` e `cambio` (a che età, uno o due anni) solo se cambia sesso di sicuro, `testo` | `{"eta": 11, "sessi": ["maschio", "femmina"], "cambio": [2, 3], "testo": "…"}` |
 | `tecniche` | 2–3 tecniche, con i nomi già usati nel catalogo | `["Surfcasting", "Bolentino"]` |
+| `montatura` | righe `titolo`–`nota`, solo quelle che si sanno: "Amo" (o "Totanara"), "Terminale", "Dove", "La toccata" | `{"titolo": "Amo", "nota": "n. 1–4, robusto"}` |
+| `quandoEsce` | `ore` buone (`alba`, `giorno`, `tramonto`, `notte`) e `mare` buono (`calmo`, `mosso`, `scaduta`), in quest'ordine; si omette quello che non si sa o non fa differenza | `{"ore": ["alba", "tramonto"], "mare": ["scaduta"]}` |
 | `consigli` | 3–4 consigli pratici: ami, terminali, esche, orari, posti | |
+| `consigliDetti` | quali `consigli` (contati da 0) dicono solo cose che si vedono già in `montatura` e `quandoEsce`: l'app non li ripete | `[0, 2]` |
 | `esche` | 3–5 esche, nomi brevi con la maiuscola | `["Coreano", "Cozza"]` |
 | `cucina` | 1 frase: come si cucina, o se di solito si rilascia | |
+| `avvisoCucina` | **obbligatorio se `cucina` parla di crudo o marinato** (anisakis): `Titolo: testo`, come nelle altre schede | `"Crudo o marinato: prima 96 ore in congelatore a −18 °C…"` |
 | `alias` | **altri nomi** con cui la si scrive nel diario (minuscolo, anche dialettali) | `["orada", "oratella"]` |
 | `gruppo` | solo per le **varianti** di un gruppo: l'`id` della scheda del gruppo (subito dopo `scientifico`) | `"mugilidae"` |
 | `segno` | solo per le varianti: il segno che la distingue dalle altre, in una frase breve minuscola (dopo `gruppo`) | `"grande macchia dorata sulla guancia"` |
 | `catture` | **gli uuid** delle catture di questa specie presi dal testo dello ZIP | `["addf1b86-…"]` |
+
+### Schede piene
+
+`segni`, `confronti`, `inganni`, `dieta` e `crescita` riempiono "Riconoscerla" e "Biologia"; `montatura` e `quandoEsce`
+"Pesca". Dal catalogo v28 tutte le 150 schede hanno i segni numerati sulla foto, quindi **ogni specie nuova deve averli** (il test si
+ferma se mancano). "Quanto pesa" e "Come la prendete voi" si calcolano da soli.
+
+- **Fonte dei dati**: le schede ARTFIMED della FAO,
+  `https://www.fao.org/fi/static-media/FI/CDrom/ARTFIMED/ArtFiWeb/descript/Species/CODICE.HTML` (codice = 3 lettere della
+  famiglia, 2 del genere, 3 della specie: orata = `SPASPAUR`), e gli studi sul Mediterraneo. **Solo fatti controllati**, scritti con parole
+  nostre: quello che non si trova o su cui le fonti non sono d'accordo si omette.
+- **`punto`**: larghezza e altezza della foto da 0 a 1, da sinistra e dall'alto; il numero va **accanto** al segno, non
+  sopra. Se si cambia la foto i punti vanno rifatti. Un segno che nella foto non si vede non va segnato a caso: sceglierne un altro. Guardare il risultato nella web app (`npm run dev`).
+- **`confronti` si scrive una volta sola**: nella scheda dell'altra specie si vede da solo, a colonne scambiate. Le
+  specie confrontate spariscono da "Da non confondere con"; `confusione` resta scritto per le versioni vecchie dell'app.
+- La prima colonna è stretta: una o due parole ("Coda", "Pinne ventrali"), al massimo una decina di lettere l'una.
+- Le note non hanno il punto in fondo.
+
+### Cucina e ricette
+
+La sezione `"cucina"` in fondo a `specie.json` riempie la parte "Cucina" della scheda e "Cucinala" nella cattura. Una
+ricetta si scrive una volta sola e vale per tutte le specie elencate in `specie`. Per una specie nuova che si può tenere:
+
+1. **`tipi`**: aggiungere il suo `id` a **un solo** tipo, quello dei pesci che si trattano allo stesso modo (bianchi da
+   porzione, azzurri, molluschi, squaletti e razze…). `aPersona` sono i grammi di pesce **intero** a testa, `voci` che cosa fare appena preso.
+2. **`ricette`**: aggiungere il suo `id` alle ricette che le stanno bene, di solito da 6 a 10 (la scheda ne mostra 6, le
+   altre con "Altre N ricette"): almeno un primo, una al forno, una in padella o in umido. Una ricetta nuova solo se
+   serve davvero, con le dosi controllate su almeno una fonte e scritte con parole nostre:
+   - `ingredienti` senza il pesce (lo aggiunge l'app con il peso giusto): `n` è per le `persone` della ricetta, senza `n`
+     è "quanto basta"; `unita` `g` o `ml`, oppure una che si conta, con `unitaPlurale`;
+   - `taglio` al maschile ("Intero, eviscerato e squamato"): l'app lo mette al femminile;
+   - `nome` che comincia con "Al", "Alla", "In", "Con"… se si aggiunge a quello della specie ("Orata al sale"),
+     altrimenti un nome intero ("Brodetto"); da 3 a 6 `passi`, con il punto in fondo.
+3. **Specie da liberare** (protette, vietate a chi pesca per sport, che si confondono con una protetta): niente ricette, ma la
+   parte "Cucina" c'è lo stesso. Il suo tipo ha `aPersona: 0`, `voci` che dicono come si libera e `alPosto` con due o tre
+   specie (meglio i gruppi) da cucinare invece. Quella che in pescheria si trova d'allevamento (l'anguilla) ha le ricette
+   e `comprata: true`: dosi a peso, e niente "Cucinala" nella cattura.
+4. **Crudo e marinate**: il primo passo è sempre "96 ore in congelatore a −18 °C", e tutte le specie di quella ricetta
+   hanno `avvisoCucina`.
+5. Le regole di squali, razze e anguilla cambiano spesso: controllarle ogni volta (guida LIFE European Sharks, decreti
+   MASAF). Dal 5 giugno 2027 i palombi non si possono più tenere: quel giorno diventano `protetta` e perdono le ricette.
 
 Regole:
 - **Tono**: italiano semplice e pratico, frasi brevi, niente gergo da biologi; come le schede esistenti.
