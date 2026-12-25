@@ -1,5 +1,5 @@
 {
-  "versione": 29,
+  "versione": 30,
   "badge": {
     "titoli": [
       {"id": "duca-bavose", "nome": "Duca delle bavose", "descrizione": "Più bavose prese nell'anno.", "specie": "blenniidae", "minimo": 1, "img": "img/badge/titolo-duca-bavose.png", "w": 42, "h": 56, "nastro": {"x": 10, "xt": 14, "y": 44, "colore": "#b02030", "scuro": "#6e101e", "cifre": "#ffecbe"}},
@@ -136,6 +136,7 @@
       {
         "id": "al-sale",
         "nome": "Al sale",
+        "descrizione": "Il pesce cuoce chiuso in una crosta di sale, che si rompe a tavola. La carne resta umida e non diventa salata: basta un filo d'olio.",
         "persone": 2,
         "minuti": 55,
         "difficolta": "facile",
@@ -159,6 +160,7 @@
       {
         "id": "anguilla-umido",
         "nome": "In umido alla veneta",
+        "descrizione": "Pezzi di anguilla in un sugo denso di pomodoro, da mangiare sopra la polenta. L'aceto taglia il grasso e la carne diventa così tenera che si stacca da sola dalla lisca. In Veneto è il bisato in umido.",
         "persone": 2,
         "minuti": 55,
         "difficolta": "media",
@@ -186,6 +188,7 @@
       {
         "id": "anguilla-brace",
         "nome": "Alla brace con l'alloro",
+        "descrizione": "Pezzi arrostiti finché la pelle è croccante e il grasso è colato via. Dentro la carne resta morbida, con il profumo dell'alloro e una punta di aceto. A Comacchio si fa così.",
         "persone": 2,
         "minuti": 40,
         "difficolta": "facile",
@@ -207,6 +210,7 @@
       {
         "id": "anguilla-forno",
         "nome": "Al forno sull'alloro",
+        "descrizione": "L'anguilla cuoce nel suo grasso su un letto di alloro, senza olio. Fuori si colora, dentro resta morbida e molto profumata. Viene da Murano, dove si cuoceva nei forni del vetro.",
         "persone": 2,
         "minuti": 60,
         "difficolta": "facile",
@@ -228,6 +232,7 @@
       {
         "id": "anguilla-marinata",
         "nome": "In marinata",
+        "descrizione": "Anguilla arrostita e poi coperta di aceto profumato. Si mangia fredda, a pezzi, come antipasto: saporita e aspra, meno grassa di quanto ti aspetti. È la specialità di Comacchio.",
         "persone": 2,
         "minuti": 60,
         "difficolta": "facile",
@@ -250,6 +255,7 @@
       {
         "id": "mugnaia",
         "nome": "Alla mugnaia",
+        "descrizione": "Pesce piatto dorato in padella, con una salsina di burro e limone. Ha una crosticina sottile e sotto la carne è tenera e delicata. Si mangia appena fatto, con due patate lesse.",
         "persone": 2,
         "minuti": 20,
         "difficolta": "facile",
@@ -272,6 +278,7 @@
       {
         "id": "triglie-livornese",
         "nome": "Alla livornese",
+        "descrizione": "Triglie intere in un sugo rosso semplice, che prende tutto il loro sapore. Si mangiano calde, con il pane per raccoglierlo. È un classico di Livorno, come il cacciucco.",
         "persone": 2,
         "minuti": 25,
         "difficolta": "facile",
@@ -295,6 +302,7 @@
       {
         "id": "triglie-prosciutto",
         "nome": "Con prosciutto e salvia",
+        "descrizione": "Filetti avvolti nel prosciutto, croccanti fuori e teneri dentro. Il prosciutto li sala al punto giusto e la salvia li profuma. Vanno bene come antipasto o come secondo veloce.",
         "persone": 2,
         "minuti": 20,
         "difficolta": "facile",
@@ -317,6 +325,7 @@
       {
         "id": "broccoli-arzilla",
         "nome": "Minestra di broccoli e razza",
+        "descrizione": "Una minestra densa di broccolo romanesco, pasta spezzata e polpa di razza, nel brodo del pesce. Sa di mare ma resta delicata. A Roma si mangia la sera della Vigilia.",
         "persone": 4,
         "minuti": 75,
         "difficolta": "media",
@@ -346,6 +355,7 @@
       {
         "id": "risotto-nero",
         "nome": "Risotto al nero",
+        "descrizione": "Un risotto nero e lucido, cremoso, con la seppia a striscioline. Il sapore è pieno, di mare, più dolce di quanto sembri dal colore. Macchia denti e tovaglia: fa parte del piatto.",
         "persone": 2,
         "minuti": 50,
         "difficolta": "media",
@@ -372,6 +382,7 @@
       {
         "id": "tecia-nero",
         "nome": "In tecia con il nero",
+        "descrizione": "Strisce di seppia molto tenere in un sugo nero e denso, con la polenta sotto. Il sapore è forte e un po' dolce, di cipolla e di mare. \"Tecia\" è il tegame, in Veneto, a Trieste e in Istria.",
         "persone": 2,
         "minuti": 55,
         "difficolta": "facile",
@@ -398,6 +409,7 @@
       {
         "id": "seppie-piselli",
         "nome": "In umido con i piselli",
+        "descrizione": "Uno stufato tenero e un po' dolce, con i piselli e poco pomodoro. Il sugo resta denso, da mangiare con il pane o con la polenta. Il giorno dopo è ancora più buono.",
         "persone": 2,
         "minuti": 60,
         "difficolta": "facile",
@@ -422,6 +434,7 @@
       {
         "id": "ripieni",
         "nome": "Ripieni",
+        "descrizione": "Il corpo intero, gonfio di tentacoli, pangrattato e uovo, in un sugo leggero di pomodoro. Si taglia a fette spesse e il ripieno resta compatto. È un secondo che sazia.",
         "persone": 2,
         "minuti": 65,
         "difficolta": "media",
@@ -448,6 +461,7 @@
       {
         "id": "totani-patate",
         "nome": "In umido con le patate",
+        "descrizione": "Uno stufato da cucchiaio: anelli teneri e patate che si disfano e addensano il sugo. Ha poco pomodoro ed è appena piccante. Con il pane è un piatto unico.",
         "persone": 2,
         "minuti": 55,
         "difficolta": "facile",
@@ -473,6 +487,7 @@
       {
         "id": "burrida",
         "nome": "In burrida",
+        "descrizione": "Bocconi lessati e poi coperti con una salsa di noci, aglio e aceto. Si mangia fredda, dal giorno dopo: cremosa, aspra e molto saporita. È un antipasto tipico di Cagliari.",
         "persone": 2,
         "minuti": 45,
         "difficolta": "facile",
@@ -497,6 +512,7 @@
       {
         "id": "razza-burro",
         "nome": "Con burro e capperi",
+        "descrizione": "Le ali lessate, che si sfilano in strisce morbide, sotto un burro color nocciola con i capperi. È un piatto ricco e un po' acido, di origine francese. Si serve caldo, con le patate lesse.",
         "persone": 2,
         "minuti": 30,
         "difficolta": "facile",
@@ -519,6 +535,7 @@
       {
         "id": "umido-pomodoro",
         "nome": "In umido con il pomodoro",
+        "descrizione": "Tranci sodi in un sugo di pomodoro con le olive nere. La carne non si sfalda e prende bene il sapore del sugo, che va finito con il pane. È un secondo semplice, da tutti i giorni.",
         "persone": 2,
         "minuti": 35,
         "difficolta": "facile",
@@ -543,6 +560,7 @@
       {
         "id": "cotoletta",
         "nome": "In cotoletta",
+        "descrizione": "Fette impanate e fritte, dorate e croccanti come una milanese. Dentro la carne è bianca, soda e delicata. Piace anche a chi di solito il pesce non lo mangia.",
         "persone": 2,
         "minuti": 25,
         "difficolta": "facile",
@@ -566,6 +584,7 @@
       {
         "id": "saor",
         "nome": "In saor",
+        "descrizione": "Pesce fritto a strati con cipolle morbide, aceto, uvetta e pinoli. Si mangia freddo, dal giorno dopo: dolce e aspro insieme. È un antipasto veneziano, nato per conservare il pesce.",
         "persone": 2,
         "minuti": 45,
         "difficolta": "facile",
@@ -591,6 +610,7 @@
       {
         "id": "scapece",
         "nome": "A scapece",
+        "descrizione": "Pesce fritto e poi marinato nell'aceto con aglio e menta. Si mangia freddo, come antipasto: la crosticina si ammorbidisce e il sapore è aspro e fresco. È un modo antico di conservarlo, diffuso al Sud.",
         "persone": 2,
         "minuti": 40,
         "difficolta": "facile",
@@ -614,6 +634,7 @@
       {
         "id": "spaghetti-sugo",
         "nome": "Spaghetti con il suo sugo",
+        "descrizione": "Spaghetti con un sugo rosso leggero e la polpa a pezzetti. Il pesce cuoce intero nel pomodoro e gli lascia tutto il suo sapore. È un primo ricco, che può bastare da solo.",
         "persone": 2,
         "minuti": 50,
         "difficolta": "media",
@@ -639,6 +660,7 @@
       {
         "id": "brodetto",
         "nome": "Brodetto",
+        "descrizione": "La zuppa dei pescatori dell'Adriatico: pesci diversi in un brodo rosso e denso, con una punta di aceto. Si mangia con il cucchiaio e con le mani, sul pane tostato. È un piatto unico.",
         "persone": 4,
         "minuti": 70,
         "difficolta": "media",
@@ -664,6 +686,7 @@
       {
         "id": "acqua-pazza",
         "nome": "All'acqua pazza",
+        "descrizione": "Pesce intero in un brodino chiaro di pomodorini, aglio e vino. La carne resta morbida e il sughetto, leggero e appena piccante, si finisce con il pane. È un classico della costa campana.",
         "persone": 2,
         "minuti": 30,
         "difficolta": "facile",
@@ -687,6 +710,7 @@
       {
         "id": "forno-patate",
         "nome": "Al forno con le patate",
+        "descrizione": "Una teglia con il pesce intero sopra le patate, che si bagnano del suo sugo. Le patate vengono dorate ai bordi e morbide sotto. Secondo e contorno sono già insieme.",
         "persone": 2,
         "minuti": 60,
         "difficolta": "facile",
@@ -710,6 +734,7 @@
       {
         "id": "tranci-griglia",
         "nome": "Tranci alla griglia",
+        "descrizione": "Tranci con i segni della griglia, sodi fuori e succosi dentro. La salsa di olio, limone e origano si versa alla fine e li tiene morbidi. Basta un'insalata accanto.",
         "persone": 2,
         "minuti": 20,
         "difficolta": "facile",
@@ -732,6 +757,7 @@
       {
         "id": "ghiotta",
         "nome": "Tranci alla ghiotta",
+        "descrizione": "Tranci in un sugo di pomodoro ricco, con olive verdi, capperi e sedano. È saporito, un po' dolce e un po' salato, e chiede il pane. A Messina si fa così il pesce spada.",
         "persone": 2,
         "minuti": 40,
         "difficolta": "facile",
@@ -756,6 +782,7 @@
       {
         "id": "griglia",
         "nome": "Alla griglia",
+        "descrizione": "Pesce intero con la pelle abbrustolita e il profumo della brace. Dentro resta umido e si stacca a pezzi grossi dalla lisca. Si condisce a tavola, con olio, limone e prezzemolo.",
         "persone": 2,
         "minuti": 30,
         "difficolta": "facile",
@@ -778,6 +805,7 @@
       {
         "id": "cartoccio",
         "nome": "Al cartoccio",
+        "descrizione": "Il pesce arriva a tavola chiuso nella carta e si apre nel piatto, con tutto il suo profumo. Cuoce nel vapore: viene morbido e delicato, con un sughetto di pomodorini e olive.",
         "persone": 2,
         "minuti": 40,
         "difficolta": "facile",
@@ -801,6 +829,7 @@
       {
         "id": "crosta-patate",
         "nome": "Filetti in crosta di patate",
+        "descrizione": "Filetti nascosti sotto fettine di patata messe come squame, dorate e croccanti. Il pesce sotto resta tenero e umido. Sembra un piatto da ristorante, ma si fa con quattro cose.",
         "persone": 2,
         "minuti": 45,
         "difficolta": "media",
@@ -822,6 +851,7 @@
       {
         "id": "padella-olive",
         "nome": "Filetti in padella con olive e pomodorini",
+        "descrizione": "Filetti morbidi con un sughetto veloce di pomodorini, olive e capperi. Il sapore è deciso, un po' salato. Si mangia subito, con il pane.",
         "persone": 2,
         "minuti": 20,
         "difficolta": "facile",
@@ -846,6 +876,7 @@
       {
         "id": "calamari-griglia",
         "nome": "Alla griglia con il pangrattato",
+        "descrizione": "Aperti a libro e segnati dalla griglia, con un velo di pangrattato all'aglio e prezzemolo. Vengono teneri dentro e croccanti dove il pane si è tostato. Buoni caldi, con il limone.",
         "persone": 2,
         "minuti": 25,
         "difficolta": "facile",
@@ -869,6 +900,7 @@
       {
         "id": "anelli-fritti",
         "nome": "Anelli fritti",
+        "descrizione": "Gli anelli dorati della frittura mista: croccanti fuori, teneri dentro, asciutti. Si mangiano bollenti, con il limone, anche con le mani.",
         "persone": 2,
         "minuti": 20,
         "difficolta": "facile",
@@ -890,6 +922,7 @@
       {
         "id": "spaghetti-calamari",
         "nome": "Spaghetti in bianco con il pomodorino",
+        "descrizione": "Spaghetti lucidi d'olio con i pezzi appena scottati e pochi pomodorini, giusto per il colore. Il sapore è pulito, di mare, appena piccante. È un primo leggero e veloce.",
         "persone": 2,
         "minuti": 25,
         "difficolta": "facile",
@@ -914,6 +947,7 @@
       {
         "id": "fritti",
         "nome": "Frittura",
+        "descrizione": "Pesce fritto intero o a tronchetti, con una crosta sottile di semola. Viene dorato, asciutto e croccante, e dentro resta morbido. Si mangia bollente, con il limone.",
         "persone": 2,
         "minuti": 25,
         "difficolta": "facile",
@@ -935,6 +969,7 @@
       {
         "id": "fritto-pezzi",
         "nome": "Bocconi fritti",
+        "descrizione": "Bocconi infarinati e fritti, con una crosta sottile. La carne è bianca, morbida e piuttosto grassa, e il limone la alleggerisce. Si mangiano caldi, con calma per via delle spine.",
         "persone": 2,
         "minuti": 35,
         "difficolta": "media",
@@ -956,6 +991,7 @@
       {
         "id": "polpette",
         "nome": "Polpette",
+        "descrizione": "Polpette di pesce e pane, morbide dentro e croccanti fuori. Il sapore è delicato, con il profumo del prezzemolo. Sono buone calde o tiepide, con un'insalata.",
         "persone": 2,
         "minuti": 45,
         "difficolta": "facile",
@@ -980,6 +1016,7 @@
       {
         "id": "zimino",
         "nome": "In zimino con le bietole",
+        "descrizione": "Strisce tenere in umido con le bietole e poco pomodoro: più verde che rosso, denso, un po' piccante. Si mangia caldo, con il cucchiaio. È un piatto di Liguria e Toscana.",
         "persone": 2,
         "minuti": 55,
         "difficolta": "facile",
@@ -1005,6 +1042,7 @@
       {
         "id": "insalata-tiepida",
         "nome": "In insalata tiepida con le patate",
+        "descrizione": "Un'insalata di pezzi morbidi, patate, sedano e olive, con olio e limone. È fresca senza essere fredda: si serve tiepida, come antipasto o come piatto unico d'estate.",
         "persone": 2,
         "minuti": 50,
         "difficolta": "facile",
@@ -1030,6 +1068,7 @@
       {
         "id": "gratin-strisce",
         "nome": "Al gratin",
+        "descrizione": "Una teglia dorata: sopra il pangrattato croccante, sotto le strisce tenere nel loro sughetto di vino e aglio. Si porta a tavola calda, appena esce dal forno.",
         "persone": 2,
         "minuti": 45,
         "difficolta": "facile",
@@ -1053,6 +1092,7 @@
       {
         "id": "spaghetti-nero",
         "nome": "Spaghetti al nero",
+        "descrizione": "Spaghetti neri e lucidi, con i dadini di seppia teneri e un fondo di pomodoro. Il sapore è intenso, di mare e un po' dolce. Si mangiano caldi, stando attenti alla camicia.",
         "persone": 2,
         "minuti": 45,
         "difficolta": "media",
@@ -1077,6 +1117,7 @@
       {
         "id": "risotto-mare",
         "nome": "Risotto di mare",
+        "descrizione": "Un risotto rosato e cremoso, con i pezzetti teneri in mezzo al riso. Sa di mare e di pomodoro, senza essere pesante. Niente formaggio: alla fine basta un filo d'olio.",
         "persone": 2,
         "minuti": 45,
         "difficolta": "media",
@@ -1103,6 +1144,7 @@
       {
         "id": "padella-rucola",
         "nome": "In padella con rucola e pomodorini",
+        "descrizione": "Bocconi saltati a fuoco vivo, con i pomodorini ancora sodi e la rucola fresca sopra. È un piatto caldo che sembra un'insalata: leggero, un po' amaro e un po' piccante.",
         "persone": 2,
         "minuti": 15,
         "difficolta": "facile",
@@ -1127,6 +1169,7 @@
       {
         "id": "linguine-limone",
         "nome": "Linguine in bianco con il limone",
+        "descrizione": "Linguine chiare, senza pomodoro, con dadini di pesce appena cotti e il profumo della scorza di limone. È un primo fresco e delicato, buono soprattutto d'estate.",
         "persone": 2,
         "minuti": 30,
         "difficolta": "facile",
@@ -1151,6 +1194,7 @@
       {
         "id": "risotto-brodo",
         "nome": "Risotto con il suo brodo",
+        "descrizione": "Un risotto bianco e cremoso, cotto nel brodo fatto con testa e lische e finito con il burro. La polpa si aggiunge alla fine e resta morbida. Il sapore è delicato, e del pesce non si butta niente.",
         "persone": 2,
         "minuti": 60,
         "difficolta": "media",
@@ -1178,6 +1222,7 @@
       {
         "id": "paccheri-ragu",
         "nome": "Paccheri con il ragù di pesce",
+        "descrizione": "Paccheri in un ragù rosso, con i dadini di pesce al posto della carne. Il sugo è dolce e leggero e si infila dentro la pasta. È un primo ricco, da pranzo della domenica.",
         "persone": 2,
         "minuti": 45,
         "difficolta": "facile",
@@ -1204,6 +1249,7 @@
       {
         "id": "pasta-melanzane",
         "nome": "Pasta con le melanzane",
+        "descrizione": "Pasta corta con cubetti di pesce, melanzane dorate e pomodorini. La menta alla fine la rende fresca. È un primo siciliano, che di solito si fa con il pesce spada.",
         "persone": 2,
         "minuti": 40,
         "difficolta": "facile",
@@ -1229,6 +1275,7 @@
       {
         "id": "bucatini-finocchietto",
         "nome": "Bucatini con finocchietto e uvetta",
+        "descrizione": "Un sugo denso e verde scuro, dolce di uvetta e profumato di finocchietto, con il pangrattato croccante sopra. È la pasta con le sarde siciliana, fatta con un altro pesce. Buona anche tiepida.",
         "persone": 2,
         "minuti": 45,
         "difficolta": "media",
@@ -1256,6 +1303,7 @@
       {
         "id": "cuscus",
         "nome": "Cuscus di pesce",
+        "descrizione": "Cuscus bagnato nel brodo di pesce, con la polpa sopra e altro brodo da versare a tavola. Sa di pomodoro, mandorle e alloro ed è un po' piccante. È il piatto di Trapani, da fare in compagnia.",
         "persone": 4,
         "minuti": 80,
         "difficolta": "media",
@@ -1285,6 +1333,7 @@
       {
         "id": "ciuppin",
         "nome": "Ciuppin",
+        "descrizione": "Una zuppa rossa e liscia, quasi una crema, versata sul pane tostato. Il sapore è quello di tutti i pesci di scoglio insieme, ma di pezzi non se ne vedono. È un piatto della riviera ligure.",
         "persone": 4,
         "minuti": 75,
         "difficolta": "media",
@@ -1313,6 +1362,7 @@
       {
         "id": "ligure",
         "nome": "Alla ligure",
+        "descrizione": "Pesce intero su un letto di patate sottilissime, con olive taggiasche e pinoli. Le patate vengono croccanti ai bordi e prendono il sapore del vino e della maggiorana. È un secondo con il contorno già sotto.",
         "persone": 2,
         "minuti": 55,
         "difficolta": "facile",
@@ -1337,6 +1387,7 @@
       {
         "id": "forno-zucchine",
         "nome": "Al forno con zucchine e pomodorini",
+        "descrizione": "Una teglia colorata di zucchine e pomodorini, con il pesce sopra. Le verdure fanno un sughetto dolce che lo tiene morbido. È un secondo leggero, da estate.",
         "persone": 2,
         "minuti": 45,
         "difficolta": "facile",
@@ -1360,6 +1411,7 @@
       {
         "id": "forno-arancia",
         "nome": "Al forno con arancia e finocchi",
+        "descrizione": "Pesce al forno su finocchi morbidi, bagnato con il succo d'arancia. È dolce e fresco, con il salato delle olive a fare contrasto. Un secondo d'inverno, diverso dal solito.",
         "persone": 2,
         "minuti": 45,
         "difficolta": "facile",
@@ -1382,6 +1434,7 @@
       {
         "id": "porchetta",
         "nome": "In porchetta",
+        "descrizione": "Pesce intero farcito e condito come una porchetta, con finocchietto, aglio e rosmarino. La pancetta fuori diventa croccante e lo tiene morbido. Il sapore è forte, da pane e vino rosso.",
         "persone": 2,
         "minuti": 55,
         "difficolta": "facile",
@@ -1406,6 +1459,7 @@
       {
         "id": "forno-pangrattato",
         "nome": "Al forno con il pangrattato",
+        "descrizione": "Filetti con una crosta dorata di pangrattato, aglio e origano. Croccanti sopra, morbidi sotto, con i pomodorini che li tengono umidi. Sono buoni anche tiepidi.",
         "persone": 2,
         "minuti": 30,
         "difficolta": "facile",
@@ -1430,6 +1484,7 @@
       {
         "id": "beccafico",
         "nome": "A beccafico",
+        "descrizione": "Involtini al forno con un ripieno di pangrattato, uvetta e pinoli, dolce e salato insieme. Il pesce resta morbido e prende il profumo dell'arancia e dell'alloro. È un piatto siciliano, buono anche tiepido.",
         "persone": 2,
         "minuti": 45,
         "difficolta": "media",
@@ -1455,6 +1510,7 @@
       {
         "id": "involtini",
         "nome": "In involtini",
+        "descrizione": "Fettine di pesce arrotolate attorno a un ripieno di pangrattato, capperi e uvetta, infilate sugli stecchini. Dorate fuori e morbide dentro, si mangiano in due bocconi. In Sicilia si fanno con il pesce spada.",
         "persone": 2,
         "minuti": 40,
         "difficolta": "media",
@@ -1480,6 +1536,7 @@
       {
         "id": "matalotta",
         "nome": "Alla matalotta",
+        "descrizione": "Una zuppa chiara, a metà fra un umido e un brodo, con pomodorini, olive e capperi. Il pesce resta a pezzi grossi, da mangiare con il pane tostato a bagno. È un piatto siciliano.",
         "persone": 2,
         "minuti": 35,
         "difficolta": "facile",
@@ -1505,6 +1562,7 @@
       {
         "id": "potacchio",
         "nome": "In potacchio",
+        "descrizione": "Un umido di pomodoro, vino bianco e tanto rosmarino, un po' piccante. Il sugo si stringe e resta attaccato ai pezzi. Nelle Marche si fanno così anche il pollo e il coniglio.",
         "persone": 2,
         "minuti": 40,
         "difficolta": "facile",
@@ -1529,6 +1587,7 @@
       {
         "id": "umido-alloro",
         "nome": "In umido con patate e alloro",
+        "descrizione": "Un tegame di patate e pesce in un sughetto chiaro, profumato di alloro. Le patate diventano morbide e prendono tutto il sapore. È un piatto unico semplice, di casa.",
         "persone": 2,
         "minuti": 45,
         "difficolta": "facile",
@@ -1553,6 +1612,7 @@
       {
         "id": "umido-piselli",
         "nome": "In umido con i piselli",
+        "descrizione": "Pesce e piselli in un sugo di pomodoro leggero, un po' dolce. Resta morbido e delicato, da mangiare caldo con il pane. È un secondo con il contorno già dentro.",
         "persone": 2,
         "minuti": 35,
         "difficolta": "facile",
@@ -1577,6 +1637,7 @@
       {
         "id": "pizzaiola",
         "nome": "Alla pizzaiola",
+        "descrizione": "Pesce in una salsa rossa e densa che sa di pizza: pomodoro, origano e capperi. È semplice e saporito, e il pane serve per il sugo.",
         "persone": 2,
         "minuti": 25,
         "difficolta": "facile",
@@ -1600,6 +1661,7 @@
       {
         "id": "agrodolce",
         "nome": "Con la cipolla in agrodolce",
+        "descrizione": "Pesce dorato in padella sotto uno strato di cipolle rosse morbide, dolci e aspre insieme. È buono caldo e anche freddo. In Sicilia si fa così il tonno con la cipollata.",
         "persone": 2,
         "minuti": 35,
         "difficolta": "facile",
@@ -1624,6 +1686,7 @@
       {
         "id": "al-limone",
         "nome": "Al limone",
+        "descrizione": "Filetti teneri in una salsina lucida di burro, vino e limone, come le scaloppine. Il sapore è delicato, un po' acido. Si servono subito, con le patate o il riso.",
         "persone": 2,
         "minuti": 20,
         "difficolta": "facile",
@@ -1647,6 +1710,7 @@
       {
         "id": "burro-salvia",
         "nome": "Con burro e salvia",
+        "descrizione": "Pesce dorato nel burro, con le foglie di salvia croccanti. È un piatto semplice e delicato, dove il pesce si sente bene. Si mangia caldo, appena tolto dalla padella.",
         "persone": 2,
         "minuti": 15,
         "difficolta": "facile",
@@ -1669,6 +1733,7 @@
       {
         "id": "al-vapore",
         "nome": "Al vapore con le verdure",
+        "descrizione": "Pesce morbido e leggero su bastoncini di verdure ancora sode. Non c'è niente che copra il sapore: solo olio e limone. È il piatto giusto per un pesce molto fresco.",
         "persone": 2,
         "minuti": 30,
         "difficolta": "facile",
@@ -1692,6 +1757,7 @@
       {
         "id": "in-insalata",
         "nome": "In insalata con patate e cipolla",
+        "descrizione": "Un'insalata di pesce a pezzi, patate e cipolla rossa, con i capperi. Si mangia fredda o tiepida, dopo un'ora di riposo. È buona d'estate e si può preparare prima.",
         "persone": 2,
         "minuti": 40,
         "difficolta": "facile",
@@ -1718,6 +1784,7 @@
       {
         "id": "pastella",
         "nome": "In pastella",
+        "descrizione": "Pezzi di pesce in una crosta gonfia e croccante, fatta con la birra, come nel fish and chips inglese. Dentro restano umidi e teneri. Si mangiano bollenti, con il limone o le patatine.",
         "persone": 2,
         "minuti": 30,
         "difficolta": "facile",
@@ -1740,6 +1807,7 @@
       {
         "id": "spiedini",
         "nome": "In spiedini",
+        "descrizione": "Cubetti di pesce impanati, alternati a pomodorini e alloro. Vengono dorati fuori e succosi dentro. Si mangiano caldi, anche senza posate, come antipasto o secondo.",
         "persone": 2,
         "minuti": 30,
         "difficolta": "facile",
@@ -1764,6 +1832,7 @@
       {
         "id": "panino",
         "nome": "In panino",
+        "descrizione": "Un panino caldo con il pesce alla piastra, l'insalata e la cipolla al limone. Ricorda quello con lo sgombro che si mangia a Istanbul, vicino al ponte. È un pranzo veloce, da finire subito.",
         "persone": 2,
         "minuti": 20,
         "difficolta": "facile",
@@ -1788,6 +1857,7 @@
       {
         "id": "sesamo",
         "nome": "In crosta di sesamo",
+        "descrizione": "Tranci con una crosta di sesamo tostato, scottati fuori e crudi dentro. Si servono a fette, appena tiepidi, con la salsa di soia. È un piatto in stile giapponese, da antipasto o da secondo.",
         "persone": 2,
         "minuti": 15,
         "difficolta": "facile",
@@ -1809,6 +1879,7 @@
       {
         "id": "tartare",
         "nome": "In tartare",
+        "descrizione": "Pesce crudo a dadini, condito con olio, capperi ed erba cipollina. È fresco e morbido, da mangiare freddo, appena condito. Si serve come antipasto, con il pane tostato.",
         "persone": 2,
         "minuti": 20,
         "difficolta": "facile",
@@ -1831,6 +1902,7 @@
       {
         "id": "carpaccio",
         "nome": "In carpaccio",
+        "descrizione": "Fettine sottili di pesce crudo sul finocchio tagliato a velo, con olio e agrumi. È un antipasto freddo: morbido il pesce, croccante il finocchio, un po' dolce l'arancia.",
         "persone": 2,
         "minuti": 20,
         "difficolta": "facile",
@@ -1853,6 +1925,7 @@
       {
         "id": "marinata-cruda",
         "nome": "In marinata di aceto e limone",
+        "descrizione": "Filetti che nell'aceto e nel limone diventano bianchi e sodi senza fuoco, come le alici marinate. Si mangiano freddi, con olio, aglio e prezzemolo. È un antipasto aspro e saporito.",
         "persone": 2,
         "minuti": 30,
         "difficolta": "facile",

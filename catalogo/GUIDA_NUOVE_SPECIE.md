@@ -182,14 +182,17 @@ ricetta si scrive una volta sola e vale per tutte le specie elencate in `specie`
 
 1. **`tipi`**: aggiungere il suo `id` a **un solo** tipo, quello dei pesci che si trattano allo stesso modo (bianchi da
    porzione, azzurri, molluschi, squaletti e razze…). `aPersona` sono i grammi di pesce **intero** a testa, `voci` che cosa fare appena preso.
-2. **`ricette`**: aggiungere il suo `id` alle ricette che le stanno bene, di solito da 6 a 10 (la scheda ne mostra 6, le
-   altre con "Altre N ricette"): almeno un primo, una al forno, una in padella o in umido. Una ricetta nuova solo se
+2. **`ricette`**: aggiungere il suo `id` alle ricette che le stanno bene, di solito da 6 a 10 (la scheda le
+   mostra tutte): almeno un primo, una al forno, una in padella o in umido. Una ricetta nuova solo se
    serve davvero, con le dosi controllate su almeno una fonte e scritte con parole nostre:
    - `ingredienti` senza il pesce (lo aggiunge l'app con il peso giusto): `n` è per le `persone` della ricetta, senza `n`
      è "quanto basta"; `unita` `g` o `ml`, oppure una che si conta, con `unitaPlurale`;
    - `taglio` al maschile ("Intero, eviscerato e squamato"): l'app lo mette al femminile;
    - `nome` che comincia con "Al", "Alla", "In", "Con"… se si aggiunge a quello della specie ("Orata al sale"),
-     altrimenti un nome intero ("Brodetto"); da 3 a 6 `passi`, con il punto in fondo.
+     altrimenti un nome intero ("Brodetto"); da 3 a 6 `passi`, con il punto in fondo;
+   - `descrizione`: due o tre frasi (100–230 caratteri) su com'è il piatto finito, da leggere prima degli ingredienti. Che
+     cosa arriva in tavola, che sapore e che consistenza ha, se si mangia caldo o freddo, da dove viene se è certo. Vale per
+     tutte le specie della ricetta, quindi "il pesce" o "i pezzi", e non ripete i passaggi.
 3. **Specie da liberare** (protette, vietate a chi pesca per sport, che si confondono con una protetta): niente ricette, ma la
    parte "Cucina" c'è lo stesso. Il suo tipo ha `aPersona: 0`, `voci` che dicono come si libera e `alPosto` con due o tre
    specie (meglio i gruppi) da cucinare invece. Quella che in pescheria si trova d'allevamento (l'anguilla) ha le ricette
