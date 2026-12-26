@@ -125,8 +125,53 @@ non ha foto) si usano secondo la loro licenza, che chiede di citare l'autore: lo
 | `img/tanuta-2.jpg` | franciscodocampo | CC BY 4.0 | https://www.inaturalist.org/observations/414699152 |
 | `img/salpa-3.jpg` | Falk Viczian Solarboot-Projekte gGmbH | CC BY 4.0 | https://www.inaturalist.org/observations/105164651 |
 | `img/corvina-2.jpg` | Donald Davesne | CC BY 4.0 | https://www.inaturalist.org/observations/291247812 |
+| `img/polpo.jpg` | Holger Krisp | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Gew%C3%B6hnlicher_Krake_Octopus_vulgaris_2.jpg |
+| `img/polpessa.jpg` | Michael Bommerer | CC BY 4.0 | https://www.inaturalist.org/observations/197383420 |
+| `img/moscardino.jpg` | Isabelle Cheret (Ifremer) | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:El%C3%A9done_musqu%C3%A9e_(Eledone_moschata)_(Ifremer_00634-74599_-_29797).jpg |
+| `img/moscardino-bianco.jpg` | ml_ls | CC BY 4.0 | https://www.inaturalist.org/observations/27787154 |
+| `img/ghiozzo-nero.jpg` | Etrusko25 | Public domain | https://commons.wikimedia.org/wiki/File:Gobius_niger_(Stefano_Guerrieri)_1.jpg |
+| `img/ghiozzo-testone.jpg` | Etrusko25 | Public domain | https://commons.wikimedia.org/wiki/File:Gobius_cobitis_03-01-09_DSCF6562.jpg |
+| `img/ghiozzo-paganello.jpg` | Jamie O'Neill | CC BY 4.0 | https://www.inaturalist.org/observations/265076536 |
+| `img/ghiozzo-boccarossa.jpg` | V_Nebenfuehr | CC BY 4.0 | https://www.inaturalist.org/observations/395769152 |
+| `img/ghiozzo-go.jpg` | Julien Renoult | CC BY 4.0 | https://www.inaturalist.org/observations/3583612 |
+| `img/donzella.jpg` | Diego Delso | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Doncella_(Coris_julis),_Cabo_de_Palos,_Espa%C3%B1a,_2022-07-17,_DD_69.jpg |
+| `img/donzella-pavonina.jpg` | Falk Viczian Solarboot-Projekte gGmbH | CC BY 4.0 | https://www.inaturalist.org/observations/105330336 |
+| `img/tracina-drago.jpg` | Erling Svensen/Ocean Photo | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Trachinus_draco_08-2010_11_(cropped).jpg |
+| `img/tracina-raggiata.jpg` | Roberto Pillon | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Trachinus_radiatus_Limnos.png |
+| `img/tracina-ragno.jpg` | Falk Viczian Solarboot-Projekte gGmbH | CC BY 4.0 | https://www.inaturalist.org/observations/258724270 |
+| `img/tracina-vipera.jpg` | Lee Miller | CC BY 4.0 | https://www.inaturalist.org/observations/385676134 |
+| `img/acciuga.jpg` | Ebachiller | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Engraulis_encrasicolus,_arrainak.eus.png |
+| `img/sardina.jpg` | Margherita Ferraiuolo | CC0 | https://www.inaturalist.org/observations/233963438 |
+| `img/alaccia.jpg` | Biray Pinar | CC BY 4.0 | https://www.inaturalist.org/observations/316279434 |
+| `img/papalina.jpg` | Hans Hillewaert | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Sprattus_sprattus.jpg |
+| `img/latterino-capoccione.jpg` | Roberto Pillon | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Atherina_boyeri_Sardinia_(cropped).jpg |
+| `img/latterino-sardaro.jpg` | Julien Renoult | CC BY 4.0 | https://www.inaturalist.org/observations/251081232 |
+| `img/castagnola.jpg` | Falk Viczian Solarboot-Projekte gGmbH | CC BY 4.0 | https://www.inaturalist.org/observations/137041322 |
+| `img/nasello.jpg` | Duarte Frade | CC BY 4.0 | https://www.inaturalist.org/observations/36113842 |
+| `img/merlano.jpg` | Morten Rosenvold Villadsen | CC0 | https://www.inaturalist.org/observations/389168739 |
+| `img/pesce-san-pietro.jpg` | Xavier Mas | CC BY 4.0 | https://www.inaturalist.org/observations/380054192 |
+| `img/pesce-palla-argenteo.jpg` | Julien Renoult | CC BY 4.0 | https://www.inaturalist.org/observations/320923365 |
+| `img/pesce-palla-oceanico.jpg` | Salvatore Inzerillo | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Capolepre_(Lagocephalus_lagocephalus).jpg |
+| `img/pesce-palla-liscio.jpg` | Henry de Lange | CC BY 4.0 | https://www.inaturalist.org/observations/264333271 |
+| `img/pesce-scorpione.jpg` | R Vasconcellos | CC BY 4.0 | https://www.inaturalist.org/observations/321092598 |
+| `img/pesce-coniglio-scuro.jpg` | Falk Viczian Solarboot-Projekte gGmbH | CC BY 4.0 | https://www.inaturalist.org/observations/259237877 |
+| `img/pesce-coniglio-striato.jpg` | Михаил Голомысов | CC BY 4.0 | https://www.inaturalist.org/observations/413319076 |
+| `img/torpedine-marmorata.jpg` | Daniel Benák | CC BY 4.0 | https://www.inaturalist.org/observations/131766152 |
+| `img/torpedine-ocellata.jpg` | Julien Renoult | CC BY 4.0 | https://www.inaturalist.org/observations/16138215 |
+| `img/aquila-di-mare.jpg` | Michael Bommerer | CC BY 4.0 | https://www.inaturalist.org/observations/242329631 |
+| `img/aquila-vaccarella.jpg` | Nicola Faulks | CC BY 4.0 | https://www.inaturalist.org/observations/195264463 |
+| `img/pesce-sciabola.jpg` | Josh Sutton | CC BY 4.0 | https://www.inaturalist.org/observations/112012692 |
+| `img/musdea.jpg` | Vsevolod Rudyi | CC BY 4.0 | https://www.inaturalist.org/observations/271964028 |
+| `img/musdea-bianca.jpg` | Etrusko25 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Phycis_blennoides_1.jpg |
+| `img/pesce-balestra.jpg` | Falk Viczian Solarboot-Projekte gGmbH | CC BY 4.0 | https://www.inaturalist.org/observations/254395344 |
+| `img/rana-pescatrice.jpg` | Olga1969 | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Angler_fish.jpg |
+| `img/rana-pescatrice-rossa.jpg` | Isabelle Cheret | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Baudroie_rousse_(Lophius_budegassa)_(Ifremer_00634-74612_-_29815).jpg |
+| `img/pesce-prete.jpg` | Tony Gilbert | CC BY-SA 4.0 | https://www.inaturalist.org/observations/312484902 |
+| `img/pesce-lucertola.jpg` | Julien Renoult | CC BY 4.0 | https://www.inaturalist.org/observations/49249726 |
+| `img/pesce-pilota.jpg` | Ben Jobson | CC BY 4.0 | https://www.inaturalist.org/observations/240392697 |
+| `img/granchio-blu.jpg` | Ryan Hodnett | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Atlantic_Blue_Crab_(Callinectes_sapidus)_-_Alc%C3%BAdia,_Spain_2022-04-20_(04).jpg |
 
-Le foto sono state ridimensionate (lato lungo 980 px, o meno se l'originale era più piccolo); aguglia, verdesca, totano viola, cefali bosega, calamita e volpina, saraghi e le specie nuove di sciarrani, gallinelle, tordi, bavose, sugarelli, palombi, sogliole, pagelli, seppie, calamari, totani, menole, aguglie, dentici, spigole, la triglia di fango, il grongo, la boga, la murena, la razza chiodata, la leccia amia, la lampuga, la palamita, le ombrine, gli scorfani, gli spinaroli, lo squalo mako, gli sgombri, i rombi, la passera, l'aguglia imperiale, il pagro, la seppiola, le cernie, i gattucci, l'anguilla, le pastinache, la ricciola e i tonnetti anche ritagliate attorno al pesce; al barracuda sono stati tolti gli angoli scuri del tavolo ed è stato allungato in alto e in basso il fondo chiaro. Quelle con licenza CC BY-SA restano sotto la stessa licenza.
+Le foto sono state ridimensionate (lato lungo 980 px, o meno se l'originale era più piccolo); aguglia, verdesca, totano viola, cefali bosega, calamita e volpina, saraghi e le specie nuove di sciarrani, gallinelle, tordi, bavose, sugarelli, palombi, sogliole, pagelli, seppie, calamari, totani, menole, aguglie, dentici, spigole, la triglia di fango, il grongo, la boga, la murena, la razza chiodata, la leccia amia, la lampuga, la palamita, le ombrine, gli scorfani, gli spinaroli, lo squalo mako, gli sgombri, i rombi, la passera, l'aguglia imperiale, il pagro, la seppiola, le cernie, i gattucci, l'anguilla, le pastinache, la ricciola, i tonnetti e tutte le specie da polpo a granchio blu anche ritagliate attorno al pesce (all'acciuga sono state aggiunte due strisce nere sopra e sotto; dal nasello e dal pesce coniglio striato è stato tolto un altro pesce che si vedeva sullo sfondo); al barracuda sono stati tolti gli angoli scuri del tavolo ed è stato allungato in alto e in basso il fondo chiaro. Quelle con licenza CC BY-SA restano sotto la stessa licenza.
 
 ## Parametri peso-lunghezza
 
@@ -136,10 +181,12 @@ I coefficienti `pesoLunghezza` di ogni specie (peso in grammi = a × lunghezza i
   Froese, R. e D. Pauly (a cura di), FishBase, www.fishbase.org.
   Metodo: Froese, R., J.T. Thorson e R.B. Reyes Jr. (2014), A Bayesian approach for estimating length-weight
   relationships in fishes, Journal of Applied Ichthyology 30(1): 78–85, https://doi.org/10.1111/jai.12299.
-- **Cefalopodi** (calamari, seppie, totani): relazioni peso-lunghezza del Mediterraneo raccolte da SeaLifeBase,
+- **Cefalopodi** (calamari, seppie, totani, polpi, moscardini): relazioni peso-lunghezza del Mediterraneo raccolte da SeaLifeBase,
   con la lunghezza del mantello. Palomares, M.L.D. e D. Pauly (a cura di), SeaLifeBase, www.sealifebase.org.
   La seppiola (Sepiola rondeletii) non ne ha una sua: si usa quella della seppiola atlantica (Sepiola atlantica,
-  Mare del Nord), dello stesso genere e di forma molto simile.
+  Mare del Nord), dello stesso genere e di forma molto simile. Nemmeno la polpessa (Callistoctopus macropus): si
+  usa quella del polpo comune (Octopus vulgaris), quindi il suo peso è solo indicativo.
+- **Granchio blu**: relazione peso-larghezza del guscio della Turchia mediterranea raccolta da SeaLifeBase.
 
 Le pagine di FishBase e SeaLifeBase sono sotto licenza CC BY-NC 4.0, che non copre l'uso commerciale. Dal catalogo
 se ne prendono solo questi due numeri per specie, citando la fonte: sono risultati scientifici, non testi o

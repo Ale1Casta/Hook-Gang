@@ -161,7 +161,7 @@ altre (liste brevi su una riga, liste di frasi una per riga, indentazione di 2 s
 ### Schede piene
 
 `segni`, `confronti`, `inganni`, `dieta` e `crescita` riempiono "Riconoscerla" e "Biologia"; `montatura` e `quandoEsce`
-"Pesca". Dal catalogo v28 tutte le 150 schede hanno i segni numerati sulla foto, quindi **ogni specie nuova deve averli** (il test si
+"Pesca". Dal catalogo v28 tutte le schede hanno i segni numerati sulla foto, quindi **ogni specie nuova deve averli** (il test si
 ferma se mancano). "Quanto pesa" e "Come la prendete voi" si calcolano da soli.
 
 - **Fonte dei dati**: le schede ARTFIMED della FAO,
@@ -222,7 +222,7 @@ Regole:
   scheda nuova (per uuid o per nome), senza che nessuno debba modificarle a mano.
   - In `alias` mettere il nome scritto a mano nello ZIP (se diverso da `nome`) e le varianti comuni.
   - Un alias non deve comparire in due schede diverse.
-- **Gruppi di specie simili** (cefalo, sarago, sciarrano, gallinella, tordo, bavosa, sugarello, palombo, sogliola, pagello, seppia, calamaro, totano, menola, aguglia, dentice, spigola, triglia, barracuda, murena, razza, leccia, grongo, ombrina, scorfano, spinarolo, sgombro, rombo, cernia, gattuccio, pastinaca, tonnetto): quando nel catalogo ci sono più specie che chi
+- **Gruppi di specie simili** (cefalo, sarago, sciarrano, gallinella, tordo, bavosa, sugarello, palombo, sogliola, pagello, seppia, calamaro, totano, menola, aguglia, dentice, spigola, triglia, barracuda, murena, razza, leccia, grongo, ombrina, scorfano, spinarolo, sgombro, rombo, cernia, gattuccio, pastinaca, tonnetto, polpo, moscardino, ghiozzo, donzella, tracina, sardina, latterino, pesce palla, pesce coniglio, torpedine, aquila di mare, musdea, rana pescatrice): quando nel catalogo ci sono più specie che chi
   pesca chiama con lo stesso nome, si fa una **scheda del gruppo** (`id` = famiglia o genere, `nome` **al singolare**
   come le altre schede: "Cefalo", non "Cefali"; descrizione e riconoscimento comuni, "come capire quale" nel riconoscimento) e ogni specie è una
   **variante** con `gruppo` e `segno`. Il nome generico, singolare e plurale ("cefalo", "cefali", "muggine"), va negli `alias` del gruppo, non delle
