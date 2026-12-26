@@ -228,6 +228,9 @@ Regole:
   **variante** con `gruppo` e `segno`. Il nome generico, singolare e plurale ("cefalo", "cefali", "muggine"), va negli `alias` del gruppo, non delle
   varianti; il `confusione` delle varianti non ripete le altre varianti (le mostra già "Tutte le varianti").
   La scheda del gruppo non conta come specie e raccoglie le catture "non so quale".
+  In `misuraMinimaCm` del gruppo va **la più alta** delle varianti (`null` se nessuna ne ha una); se non è uguale per tutte,
+  in `regole` si scrive quale vale per ognuna. L'app guarda le varianti: scrive il numero solo se è lo stesso per tutte, se no
+  "Con minima" (o "Una protetta"), e la misura sta accanto a ogni variante.
 
 ## 5. Il badge a livelli per specie (sempre)
 
