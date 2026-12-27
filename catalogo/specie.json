@@ -1,5 +1,5 @@
 {
-  "versione": 34,
+  "versione": 35,
   "badge": {
     "titoli": [
       {"id": "duca-bavose", "nome": "Duca delle bavose", "descrizione": "Più bavose prese nell'anno.", "specie": "blenniidae", "minimo": 1, "img": "img/badge/titolo-duca-bavose.png", "w": 42, "h": 56, "nastro": {"x": 10, "xt": 14, "y": 44, "colore": "#b02030", "scuro": "#6e101e", "cifre": "#ffecbe"}},
@@ -13460,7 +13460,7 @@
       "pesoLunghezza": {"a": 0.00095, "b": 3.17},
       "misuraMinimaCm": null,
       "protetta": true,
-      "regole": "La pesca sportiva è vietata in tutta Italia per tutto il 2026: mare, lagune e acque dolci (decreto del 4 marzo 2026). Se abbocca va liberata subito. La regola si decide ogni anno.",
+      "regole": "La pesca sportiva è vietata in tutta Italia, in mare, nelle lagune e in acque dolci: se abbocca va liberata subito. Il divieto si decide di anno in anno, quindi controlla sempre le norme in vigore.",
       "attenzione": "Si attorciglia e scivola: bloccala con uno straccio. Il sangue crudo è tossico: lava bene mani e tagliere e cuocila sempre bene.",
       "acqua": "tutte",
       "habitat": "Lagune, foci, canali, porti e fiumi; di giorno sta nel fango ed esce di notte",
@@ -17342,6 +17342,7 @@
         {"titolo": "La toccata", "nota": "secca, con una fuga veloce"}
       ],
       "quandoEsce": {"ore": ["alba", "giorno", "tramonto"], "mare": []},
+      "temperatura": [8, 25],
       "consigli": [
         "Lancia qualche bigattino a ogni passata: poco e spesso",
         "Stai lontano dalla riva e non farti vedere: ha una vista ottima",
@@ -17415,6 +17416,7 @@
         {"titolo": "La toccata", "nota": "una partenza lunga che fa cantare il mulinello"}
       ],
       "quandoEsce": {"ore": ["alba", "tramonto", "notte"], "mare": []},
+      "temperatura": [15, 32],
       "consigli": [
         "Prepara il posto con mais o boilie nei giorni prima, sempre alla stessa ora",
         "Apri la frizione quando aspetti: la partenza può portarti via la canna",
@@ -17488,6 +17490,7 @@
         {"titolo": "La toccata", "nota": "due o tre colpi, poi tira deciso"}
       ],
       "quandoEsce": {"ore": ["alba", "giorno", "tramonto"], "mare": []},
+      "temperatura": [8, 27],
       "consigli": [
         "Trovato il primo, rilancia subito nello stesso punto: il branco è lì",
         "Recupera a scatti, con pause: attacca quando l'esca si ferma",
@@ -17557,6 +17560,7 @@
         {"titolo": "La toccata", "nota": "una botta secca, spesso vicino a riva"}
       ],
       "quandoEsce": {"ore": ["alba", "giorno", "tramonto"], "mare": []},
+      "temperatura": [9, 25],
       "consigli": [
         "Recupera lento e regolare, con qualche pausa: spesso segue a lungo prima di attaccare",
         "Prima di togliere l'esca dall'acqua fai un ultimo giro largo: attacca anche ai tuoi piedi",
@@ -17698,6 +17702,7 @@
         {"titolo": "La toccata", "nota": "due o tre colpetti secchi, poi la fuga"}
       ],
       "quandoEsce": {"ore": ["alba", "tramonto"], "mare": []},
+      "temperatura": [4, 19],
       "consigli": [
         "Risali il torrente pescando verso monte: la trota ti dà le spalle",
         "In acqua un po' velata, dopo la pioggia, si muove di più e si avvicina a riva",
@@ -17821,6 +17826,7 @@
         {"titolo": "La toccata", "nota": "decisa, con subito una corsa"}
       ],
       "quandoEsce": {"ore": ["alba", "tramonto"], "mare": []},
+      "temperatura": [10, 22],
       "consigli": [
         "In laghetto cambia profondità ogni pochi lanci finché non le trovi",
         "Fai girare le camole mentre recuperi piano: la rotazione le attira",
@@ -17885,6 +17891,7 @@
         {"titolo": "La toccata", "nota": "una botta secca, poi fughe lunghe"}
       ],
       "quandoEsce": {"ore": ["alba", "tramonto"], "mare": []},
+      "temperatura": [4, 19],
       "consigli": [
         "Da riva è buona la fine dell'inverno, quando l'acqua fredda la porta in alto",
         "Lancia lungo e recupera con pause: spesso attacca quando l'esca scende",
@@ -17955,6 +17962,7 @@
         {"titolo": "La toccata", "nota": "leggera, con piccoli strappi"}
       ],
       "quandoEsce": {"ore": ["alba", "tramonto"], "mare": []},
+      "temperatura": [3, 16],
       "consigli": [
         "In montagna cercalo appena il ghiaccio si scioglie: è a pochi metri da riva",
         "D'estate con il sole alto scende: pesca più profondo o aspetta la sera",
@@ -18024,6 +18032,7 @@
         {"titolo": "La toccata", "nota": "lieve: ha la bocca tenera"}
       ],
       "quandoEsce": {"ore": ["giorno", "tramonto"], "mare": []},
+      "temperatura": [4, 18],
       "consigli": [
         "Se vedi cerchi regolari in superficie, è lui che mangia insetti",
         "Lascia scendere la mosca senza che il filo la tiri",
@@ -18159,6 +18168,7 @@
         {"titolo": "La toccata", "nota": "un «toc» o il filo che si sposta di lato"}
       ],
       "quandoEsce": {"ore": ["alba", "tramonto"], "mare": []},
+      "temperatura": [10, 32],
       "consigli": [
         "Lancia vicinissimo all'ostacolo e aspetta: spesso attacca mentre l'esca affonda",
         "Nelle ore calde cercalo all'ombra, sotto ninfee e pontili",
@@ -18279,6 +18289,7 @@
         {"titolo": "La toccata", "nota": "un «toc» netto mentre l'esca scende"}
       ],
       "quandoEsce": {"ore": ["alba", "tramonto", "notte"], "mare": []},
+      "temperatura": [12, 30],
       "consigli": [
         "Fai saltellare la gomma sul fondo e tieni il filo teso mentre ricade: attacca lì",
         "Cercalo al buio o con l'acqua velata; di giorno sta in profondità",
@@ -18347,6 +18358,7 @@
         {"titolo": "La toccata", "nota": "colpi pesanti, poi una partenza lenta e fortissima"}
       ],
       "quandoEsce": {"ore": ["tramonto", "notte"], "mare": []},
+      "temperatura": [12, 28],
       "consigli": [
         "Un mazzo di lombrichi grossi è l'esca più semplice e funziona sempre",
         "Blocca bene la canna: una partenza la porta in acqua",
@@ -18472,6 +18484,7 @@
         {"titolo": "La toccata", "nota": "lenta: il galleggiante sale o si sposta di lato"}
       ],
       "quandoEsce": {"ore": ["alba", "giorno"], "mare": []},
+      "temperatura": [16, 30],
       "consigli": [
         "Pastura poco e spesso, sempre nello stesso punto: arriva in branco",
         "Appoggia l'esca appena sul fondo",
@@ -18529,6 +18542,7 @@
         {"titolo": "La toccata", "nota": "lunga e indecisa: il galleggiante trema, poi va via"}
       ],
       "quandoEsce": {"ore": ["alba", "tramonto", "notte"], "mare": []},
+      "temperatura": [20, 26],
       "consigli": [
         "Aspetta che il galleggiante parta davvero prima di ferrare",
         "Cerca le file di bollicine piccole: è lei che fruga nel fango",
@@ -18600,6 +18614,7 @@
         {"titolo": "La toccata", "nota": "due strappi, poi una fuga che non finisce"}
       ],
       "quandoEsce": {"ore": ["alba", "tramonto", "notte"], "mare": []},
+      "temperatura": [10, 24],
       "consigli": [
         "L'esca deve strisciare sul fondo, più lenta della corrente",
         "Dopo una piena, con l'acqua che si schiarisce, mangia tutto il giorno",
@@ -18660,6 +18675,7 @@
         {"titolo": "La toccata", "nota": "rapida, spesso mentre l'esca scende"}
       ],
       "quandoEsce": {"ore": ["giorno", "tramonto"], "mare": []},
+      "temperatura": [14, 28],
       "consigli": [
         "Pochi piombi e in alto: l'esca deve scendere lenta",
         "Lancia un pizzico di bigattini ogni minuto: sale verso la superficie",
@@ -19266,6 +19282,7 @@
         {"titolo": "La toccata", "nota": "lenta: la punta si piega, o torna dritta di colpo"}
       ],
       "quandoEsce": {"ore": ["alba", "giorno", "tramonto", "notte"], "mare": []},
+      "temperatura": [8, 28],
       "consigli": [
         "Lancia il pasturatore sempre nello stesso punto: quando il branco arriva resta",
         "Un terminale lungo fa posare l'esca piano e prende di più",
@@ -19333,6 +19350,7 @@
         {"titolo": "La toccata", "nota": "leggera: il galleggiante affonda di poco"}
       ],
       "quandoEsce": {"ore": ["alba", "giorno", "tramonto"], "mare": []},
+      "temperatura": [8, 25],
       "consigli": [
         "Pastura poco e a ogni passata: il branco resta sotto",
         "D'inverno scendi con l'amo e usa un solo bigattino",
@@ -19601,6 +19619,7 @@
         {"titolo": "La toccata", "nota": "decisa, senza pensarci"}
       ],
       "quandoEsce": {"ore": ["alba", "giorno", "tramonto"], "mare": []},
+      "temperatura": [8, 20],
       "consigli": [
         "È meno furbo della trota: se c'è, abbocca ai primi passaggi",
         "Cerca le sorgenti e i ruscelli che entrano: vuole l'acqua più fredda",

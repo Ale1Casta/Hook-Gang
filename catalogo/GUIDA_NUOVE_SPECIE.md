@@ -150,6 +150,7 @@ altre (liste brevi su una riga, liste di frasi una per riga, indentazione di 2 s
 | `tecniche` | 2–3 tecniche, con i nomi già usati nel catalogo | `["Surfcasting", "Bolentino"]` |
 | `montatura` | righe `titolo`–`nota`, solo quelle che si sanno: "Amo" (o "Totanara"), "Terminale", "Dove", "La toccata" | `{"titolo": "Amo", "nota": "n. 1–4, robusto"}` |
 | `quandoEsce` | `ore` buone (`alba`, `giorno`, `tramonto`, `notte`) e `mare` buono (`calmo`, `mosso`, `scaduta`), in quest'ordine; si omette quello che non si sa o non fa differenza | `{"ore": ["alba", "tramonto"], "mare": ["scaduta"]}` |
+| `temperatura` | da quanti a quanti gradi l'acqua va bene a un adulto (si muove e mangia), da studi e non da FishBase; per ora solo nelle specie d'acqua dolce, non nei gruppi e nelle protette; si omette se non si trova | `[4, 19]` |
 | `consigli` | 3–4 consigli pratici: ami, terminali, esche, orari, posti | |
 | `consigliDetti` | quali `consigli` (contati da 0) dicono solo cose che si vedono già in `montatura` e `quandoEsce`: l'app non li ripete | `[0, 2]` |
 | `esche` | 3–5 esche, nomi brevi con la maiuscola | `["Coreano", "Cozza"]` |
