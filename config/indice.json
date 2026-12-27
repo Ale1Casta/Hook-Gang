@@ -1,6 +1,6 @@
 {
-  "versione": 2,
-  "_nota": "Pesi dell'indice di attività (0-100). Il valore del giorno viene dalla fase lunare (faseMassimo a luna nuova e piena, faseMinimo ai quarti); le ore ne prendono da oraMinima (ore morte) fino al valore pieno con transito, sorgere/tramonto della luna, alba/tramonto e cambio di marea (pesi da 0 a 1, si combinano). Dopo una modifica aumenta versione: app e web app li scaricano all'avvio.",
+  "versione": 3,
+  "_nota": "Pesi dell'indice di attività (0-100). Il valore del giorno viene dalla fase lunare (faseMassimo a luna nuova e piena, faseMinimo ai quarti); le ore ne prendono da oraMinima (ore morte) fino al valore pieno con transito, sorgere/tramonto della luna, alba/tramonto e cambio di marea (pesi da 0 a 1, si combinano). In fiumi e laghi valgono i pesi di acquaDolce al posto di quelli con lo stesso nome. Dopo una modifica aumenta versione: app e web app li scaricano all'avvio.",
   "faseMassimo": 95,
   "faseMinimo": 25,
   "esponenteFase": 1.5,
@@ -21,5 +21,15 @@
   "ondeMassimeM": 2.5,
   "malusVento": 15,
   "sogliaVentoKn": 18,
-  "ventoMassimoKn": 30
+  "ventoMassimoKn": 30,
+  "acquaDolce": {
+    "faseMassimo": 85,
+    "faseMinimo": 50,
+    "pesoTransito": 0.4,
+    "pesoSorgere": 0.3,
+    "pesoAlba": 0.9,
+    "malusPressione": 0,
+    "sogliaVentoKn": 22,
+    "ventoMassimoKn": 35
+  }
 }

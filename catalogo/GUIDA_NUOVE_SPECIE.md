@@ -133,10 +133,12 @@ altre (liste brevi su una riga, liste di frasi una per riga, indentazione di 2 s
 | `tagliaMaxCm` | taglia massima indicativa | `70` |
 | `pesoLunghezza` | coefficienti lunghezza-peso di **FishBase** (vedi sotto) | `{"a": 0.01202, "b": 3.02}` |
 | `misuraMinimaCm` | **misura minima di legge** in cm, `null` se non c'è | `20` |
+| `minimaRegionale` | `true` solo per le specie `"tutte"` che si prendono quasi solo nei fiumi (cheppia): in "Minima" l'app scrive "Regionale" invece di "Nessuna" | `true` |
 | `protetta` | `true` solo se la specie è **protetta** (non si può tenere); altrimenti ometterlo | `true` |
 | `regole` | regole speciali oltre la misura minima (protezione, limiti di numero, fermi), solo se **certe**; altrimenti ometterlo | `"Protetta dal 2026 (Convenzione di Barcellona)…"` |
 | `attenzione` | pericoli quando la si maneggia o la si mangia (spine, veleno, denti, tossine) e **cosa fare**; ometterlo se non ce ne sono di rilevanti | `"Spine velenose sulla dorsale: in caso di puntura acqua più calda possibile per 30–60 minuti"` |
 | `habitat` | fondali, profondità, dove cercarla | |
+| `acqua` | `"dolce"` se vive solo in fiumi e laghi, `"tutte"` se si pesca sia in mare sia in acqua dolce (anguilla, spigola); per le specie di mare ometterlo. Nei gruppi si scrive sulle **varianti**; sulla scheda del gruppo solo `"dolce"`, e solo se lo è per tutte (trota). Decide in quali elenchi appare la scheda scegliendo Mare o Acqua dolce, in cima al catalogo e nella cattura | `"dolce"` |
 | `periodo` | a parole, il periodo migliore | `"Ottobre–marzo"` |
 | `mesiMigliori` | numeri dei mesi migliori, 1 = gennaio | `[9, 10, 11, 12]` |
 | `riproduzione` | quando e come (in breve) | |
@@ -182,9 +184,10 @@ ricetta si scrive una volta sola e vale per tutte le specie elencate in `specie`
 
 1. **`tipi`**: aggiungere il suo `id` a **un solo** tipo, quello dei pesci che si trattano allo stesso modo (bianchi da
    porzione, azzurri, molluschi, squaletti e razze…). `aPersona` sono i grammi di pesce **intero** a testa, `voci` che cosa fare appena preso.
-2. **`ricette`**: aggiungere il suo `id` alle ricette che le stanno bene, di solito da 6 a 10 (la scheda le
-   mostra tutte): almeno un primo, una al forno, una in padella o in umido. Una ricetta nuova solo se
-   serve davvero, con le dosi controllate su almeno una fonte e scritte con parole nostre:
+2. **`ricette`**: aggiungere il suo `id` alle ricette che le stanno bene, di solito da 8 a 15 (la scheda le
+   mostra tutte): almeno un primo, una al forno, una in padella o in umido. Ogni specie o gruppo deve avere almeno un
+   piatto suo, che valga per poche altre: se non c'è si scrive, con le dosi controllate su almeno una fonte e con parole
+   nostre. Nel file le ricette vanno da quelle per poche specie a quelle per tante: la scheda le mostra in quest'ordine.
    - `ingredienti` senza il pesce (lo aggiunge l'app con il peso giusto): `n` è per le `persone` della ricetta, senza `n`
      è "quanto basta"; `unita` `g` o `ml`, oppure una che si conta, con `unitaPlurale`;
    - `taglio` al maschile ("Intero, eviscerato e squamato"): l'app lo mette al femminile;
@@ -216,13 +219,16 @@ Regole:
   commerciale). La fonte è già citata una volta per tutte in `CREDITI.md`, sezione "Parametri peso-lunghezza".
 - **Misura minima**: solo valori sicuri (Reg. UE 1967/2006 allegato III e norme italiane sulla pesca sportiva).
   Se non c'è una misura di legge, `null` (l'app mostra "Nessuna"). Nel dubbio dirlo all'utente.
+  Per le specie d'**acqua dolce** sempre `null`: misura e periodi di divieto li decide la regione, a volte il singolo lago o
+  fiume, e cambiano ogni anno. L'app mostra "Regionale" e in `regole` si scrive di guardare il regolamento del posto; restano
+  da scrivere le regole che valgono ovunque (specie protette, specie invasive dell'elenco europeo).
 - **Tecniche** già usate (riusarle se vanno bene): Bolentino, Bolentino leggero, Bolognese, Inglese, Surfcasting,
-  Beach ledgering, Pesca a fondo, Spinning, Light rockfishing, Canna fissa, Traina, Drifting, Eging.
+  Beach ledgering, Pesca a fondo, Spinning, Light rockfishing, Canna fissa, Traina, Drifting, Eging; in acqua dolce anche Pesca a mosca, Pesca al tocco, Carpfishing.
 - **`alias` + `catture` sono obbligatori**: è così che app e web app collegano da sole le catture "da schedare" alla
   scheda nuova (per uuid o per nome), senza che nessuno debba modificarle a mano.
   - In `alias` mettere il nome scritto a mano nello ZIP (se diverso da `nome`) e le varianti comuni.
   - Un alias non deve comparire in due schede diverse.
-- **Gruppi di specie simili** (cefalo, sarago, sciarrano, gallinella, tordo, bavosa, sugarello, palombo, sogliola, pagello, seppia, calamaro, totano, menola, aguglia, dentice, spigola, triglia, barracuda, murena, razza, leccia, grongo, ombrina, scorfano, spinarolo, sgombro, rombo, cernia, gattuccio, pastinaca, tonnetto, polpo, moscardino, ghiozzo, donzella, tracina, sardina, latterino, pesce palla, pesce coniglio, torpedine, aquila di mare, musdea, rana pescatrice): quando nel catalogo ci sono più specie che chi
+- **Gruppi di specie simili** (cefalo, sarago, sciarrano, gallinella, tordo, bavosa, sugarello, palombo, sogliola, pagello, seppia, calamaro, totano, menola, aguglia, dentice, spigola, triglia, barracuda, murena, razza, leccia, grongo, ombrina, scorfano, spinarolo, sgombro, rombo, cernia, gattuccio, pastinaca, tonnetto, polpo, moscardino, ghiozzo, donzella, tracina, sardina, latterino, pesce palla, pesce coniglio, torpedine, aquila di mare, musdea, rana pescatrice, trota, barbo, salmerino, gambero d'acqua dolce): quando nel catalogo ci sono più specie che chi
   pesca chiama con lo stesso nome, si fa una **scheda del gruppo** (`id` = famiglia o genere, `nome` **al singolare**
   come le altre schede: "Cefalo", non "Cefali"; descrizione e riconoscimento comuni, "come capire quale" nel riconoscimento) e ogni specie è una
   **variante** con `gruppo` e `segno`. Il nome generico, singolare e plurale ("cefalo", "cefali", "muggine"), va negli `alias` del gruppo, non delle

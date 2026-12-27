@@ -170,8 +170,48 @@ non ha foto) si usano secondo la loro licenza, che chiede di citare l'autore: lo
 | `img/pesce-lucertola.jpg` | Julien Renoult | CC BY 4.0 | https://www.inaturalist.org/observations/49249726 |
 | `img/pesce-pilota.jpg` | Ben Jobson | CC BY 4.0 | https://www.inaturalist.org/observations/240392697 |
 | `img/granchio-blu.jpg` | Ryan Hodnett | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Atlantic_Blue_Crab_(Callinectes_sapidus)_-_Alc%C3%BAdia,_Spain_2022-04-20_(04).jpg |
+| `img/cavedano.jpg` | Acrylicfree | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Squalius_squalus_adult.jpg |
+| `img/carpa.jpg` | Quinn | CC BY 4.0 | https://www.inaturalist.org/observations/248242693 |
+| `img/persico-reale.jpg` | Виктория Билоус | CC BY 4.0 | https://www.inaturalist.org/observations/71202662 |
+| `img/luccio.jpg` | Atelier Nespoulous | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Brochet_sur_fond_noir.jpg |
+| `img/trota-fario.jpg` | mehmetakyüz24 | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Alabal%C4%B1k_-_panoramio.jpg |
+| `img/trota-marmorata.jpg` | Jaz pa pojdem | Public domain | https://commons.wikimedia.org/wiki/File:Marble_trout_from_zadla%C5%A1%C4%8Dica.jpg |
+| `img/trota-iridea.jpg` | Mike Heine | CC BY 4.0 | https://www.inaturalist.org/observations/141937973 |
+| `img/trota-di-lago.jpg` | Valentin Moser | CC BY 4.0 | https://www.inaturalist.org/observations/280549778 |
+| `img/salmerino-alpino.jpg` | Bjoertvedt | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Lake_char_(Salvelinus_umbla).png |
+| `img/temolo.jpg` | Orjatar | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Harjus.JPG |
+| `img/coregone.jpg` | Andrea Battisti | CC BY 4.0 | https://www.inaturalist.org/observations/248431406 |
+| `img/persico-trota.jpg` | Kristiina Hurme | CC BY 4.0 | https://www.inaturalist.org/observations/1569261 |
+| `img/persico-sole.jpg` | Quinn | CC BY 4.0 | https://www.inaturalist.org/observations/344313885 |
+| `img/lucioperca.jpg` | bart klaessens | CC BY 4.0 | https://www.inaturalist.org/observations/136336615 |
+| `img/siluro.jpg` | Mattia Menchetti | CC BY 4.0 | https://www.inaturalist.org/observations/535275 |
+| `img/pesce-gatto.jpg` | George Chernilevsky | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Ameiurus_melas_2021_G1.jpg |
+| `img/carassio.jpg` | Roman | CC BY 4.0 | https://www.inaturalist.org/observations/181917742 |
+| `img/tinca.jpg` | Viridiflavus | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:FemaleTench1_(cropped).JPG |
+| `img/barbo.jpg` | Hectonichus | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Cyprinidae_-_Barbus_plebejus.JPG |
+| `img/scardola.jpg` | Emanuele Santarelli | CC BY-SA 4.0 | https://www.inaturalist.org/observations/179952544 |
+| `img/alborella.jpg` | Andrea Battisti | CC BY 4.0 | https://www.inaturalist.org/observations/144791388 |
+| `img/vairone.jpg` | Novaculum | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Telestes_muticellus_Latium_(cropped).jpg |
+| `img/triotto.jpg` | Andrea Battisti | CC BY 4.0 | https://www.inaturalist.org/observations/335711088 |
+| `img/lasca.jpg` | Giacomo Radi | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Protochondrostoma_genei.jpg |
+| `img/savetta.jpg` | massimilianomarcelli7 | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Chondrostoma_soetta_Ombrone_cropped.jpg |
+| `img/pigo.jpg` | cesare p. | CC0 | https://www.inaturalist.org/observations/324062310 |
+| `img/barbo-canino.jpg` | Andrea Battisti | CC BY 4.0 | https://www.inaturalist.org/observations/123699137 |
+| `img/breme.jpg` | Karelj | Public domain | https://commons.wikimedia.org/wiki/File:Abramis_brama_Prague_Vltava_1_(cropped).jpg |
+| `img/gardon.jpg` | Peter van der Sluijs | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Blankvoorn_gevangen_met_een_hengel_kan_wel_50cm_lang_worden.jpg |
+| `img/aspio.jpg` | mnauky | CC BY 4.0 | https://www.inaturalist.org/observations/247884290 |
+| `img/carpa-erbivora.jpg` | Akos Harka | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Ctenopharyngodon_idella_2.jpg |
+| `img/salmerino-di-fontana.jpg` | United States Fish and Wildlife Services | Public domain | https://commons.wikimedia.org/wiki/File:Brook_trout_01_(cropped).jpg |
+| `img/bottatrice.jpg` | USFWS Mountain-Prairie | Public domain | https://commons.wikimedia.org/wiki/File:Burbot_(Lota_lota)_(52881169184).jpg |
+| `img/storione-cobice.jpg` | Stefano Bolognini | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Acipenser_Naccarii_Acquario_Milano_20091.JPG |
+| `img/gambero-della-luisiana.jpg` | Don Loarie | CC BY 4.0 | https://www.inaturalist.org/observations/97037268 |
+| `img/gambero-americano.jpg` | Hubert | CC0 | https://www.inaturalist.org/observations/389829917 |
+| `img/gambero-di-fiume.jpg` | Lucas Benaiche | CC BY-SA 4.0 | https://www.inaturalist.org/observations/337795142 |
+| `img/pesce-pettine.jpg` | Falk Viczian Solarboot-Projekte gGmbH | CC BY 4.0 | https://www.inaturalist.org/observations/259250950 |
+| `img/agone.jpg` | Felice Supino | Public domain | https://commons.wikimedia.org/wiki/File:FMIB_35679_Alosa_finta_var_lacustris_--_Agone.jpeg |
+| `img/cheppia.jpg` | Hans Hillewaert | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Alosa_fallax_(cropped).jpg |
 
-Le foto sono state ridimensionate (lato lungo 980 px, o meno se l'originale era più piccolo); aguglia, verdesca, totano viola, cefali bosega, calamita e volpina, saraghi e le specie nuove di sciarrani, gallinelle, tordi, bavose, sugarelli, palombi, sogliole, pagelli, seppie, calamari, totani, menole, aguglie, dentici, spigole, la triglia di fango, il grongo, la boga, la murena, la razza chiodata, la leccia amia, la lampuga, la palamita, le ombrine, gli scorfani, gli spinaroli, lo squalo mako, gli sgombri, i rombi, la passera, l'aguglia imperiale, il pagro, la seppiola, le cernie, i gattucci, l'anguilla, le pastinache, la ricciola, i tonnetti e tutte le specie da polpo a granchio blu anche ritagliate attorno al pesce (all'acciuga sono state aggiunte due strisce nere sopra e sotto; dal nasello e dal pesce coniglio striato è stato tolto un altro pesce che si vedeva sullo sfondo); al barracuda sono stati tolti gli angoli scuri del tavolo ed è stato allungato in alto e in basso il fondo chiaro. Quelle con licenza CC BY-SA restano sotto la stessa licenza.
+Le foto sono state ridimensionate (lato lungo 980 px, o meno se l'originale era più piccolo); aguglia, verdesca, totano viola, cefali bosega, calamita e volpina, saraghi e le specie nuove di sciarrani, gallinelle, tordi, bavose, sugarelli, palombi, sogliole, pagelli, seppie, calamari, totani, menole, aguglie, dentici, spigole, la triglia di fango, il grongo, la boga, la murena, la razza chiodata, la leccia amia, la lampuga, la palamita, le ombrine, gli scorfani, gli spinaroli, lo squalo mako, gli sgombri, i rombi, la passera, l'aguglia imperiale, il pagro, la seppiola, le cernie, i gattucci, l'anguilla, le pastinache, la ricciola, i tonnetti e tutte le specie da polpo in poi, comprese quelle d'acqua dolce, anche ritagliate attorno al pesce (all'acciuga sono state aggiunte due strisce nere sopra e sotto; dal nasello e dal pesce coniglio striato è stato tolto un altro pesce che si vedeva sullo sfondo; la trota di lago e il gambero americano sono stati girati in orizzontale); al barracuda sono stati tolti gli angoli scuri del tavolo ed è stato allungato in alto e in basso il fondo chiaro. Quelle con licenza CC BY-SA restano sotto la stessa licenza.
 
 ## Parametri peso-lunghezza
 
@@ -187,6 +227,10 @@ I coefficienti `pesoLunghezza` di ogni specie (peso in grammi = a × lunghezza i
   Mare del Nord), dello stesso genere e di forma molto simile. Nemmeno la polpessa (Callistoctopus macropus): si
   usa quella del polpo comune (Octopus vulgaris), quindi il suo peso è solo indicativo.
 - **Granchio blu**: relazione peso-larghezza del guscio della Turchia mediterranea raccolta da SeaLifeBase.
+- **Gamberi d'acqua dolce**, con la lunghezza dalla punta del muso alla fine della coda. Gambero rosso della Luisiana: media
+  arrotondata fra maschi e femmine del lago Caohai (Journal of Applied Ichthyology 2024, https://doi.org/10.1155/jai/2793707).
+  Gambero di fiume: Mori, Salvidio e Cresta 1998 (Spixiana 21/2), convertita dalla lunghezza del guscio. Gambero americano: non ne
+  ha una nota, si usa quella del gambero turco (Acta Zoologica Bulgarica, Suppl. 8, 2017). Per questi due il peso è indicativo.
 
 Le pagine di FishBase e SeaLifeBase sono sotto licenza CC BY-NC 4.0, che non copre l'uso commerciale. Dal catalogo
 se ne prendono solo questi due numeri per specie, citando la fonte: sono risultati scientifici, non testi o
