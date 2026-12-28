@@ -6,6 +6,40 @@ da chi cura il catalogo. Serve a chi aggiorna il catalogo (Claude incluso) per l
 
 ---
 
+## 0. Il lavoro in breve
+
+Una specie nuova nasce già **piena**: tutte e quattro le parti della scheda, le ricette e il badge. Per ognuna, nell'ordine:
+
+- [ ] riconoscerla e cercare le altre varietà: scheda sola, variante o gruppo nuovo (punto 2)
+- [ ] la foto e, se viene da fuori, la riga in `catalogo/CREDITI.md` (punto 3)
+- [ ] la scheda in `catalogo/specie.json`, sezione `specie` (punto 4); per un gruppo nuovo, anche quella del gruppo
+- [ ] le schede che c'erano già: aggiungerla ai `parenti` delle specie vicine e toglierla dall'elenco `fuori` del test, se c'era
+- [ ] la sezione `cucina`: il suo `id` in **un** tipo e nelle ricette adatte, più un piatto suo
+- [ ] la sezione `pesca`, solo se usa un'esca o una tecnica che non c'è ancora
+- [ ] il codice, solo nei casi di [Quando serve anche un'app nuova](#quando-serve-anche-unapp-nuova)
+- [ ] il badge a livelli, con l'anteprima all'utente (punto 5)
+- [ ] versione, test, uno sguardo alla scheda nella web app, pubblicazione (punto 7) e che cosa dire (punto 8)
+
+**Dove finisce ogni campo**, nell'ordine in cui si legge:
+
+| Parte | Riquadri | Campi |
+|---|---|---|
+| In cima | nome, foto, Minima / Taglia / Stagione, avvisi | `nome`, `scientifico`, `alias`, `foto`, `misuraMinimaCm`, `tagliaComuneCm`, `mesiMigliori`, `protetta`, `regole`, `attenzione` |
+| Pesca | Quando esce; la lenza disegnata; Come si fa; le esche; Con la stessa lenza | `mesiMigliori`, `periodo`, `quandoEsce`, `temperatura`; `tecniche`, `lenze`; `passi`; `esche` |
+| Riconoscerla | descrizione; I segni da guardare; Confrontala con; Da non confondere con; Non farti ingannare; varianti | `descrizione`; `segni`; `confronti`; `confusione`; `inganni`; `gruppo`, `segno` |
+| Cucina | che carne è; le ricette; quanta ne serve e che cosa fare appena presa; avviso | `cucina`; `cucina.ricette`; `cucina.tipi`; `avvisoCucina` |
+| Biologia | Il suo anno; Dove vive; Lo sapevi?; Quanto pesa; Come cresce; Come vive; Cosa mangia; I parenti | `mesiRiva`, `mesiRiproduzione`, `riproduzione`; `profondita`, `habitat`; `curiosita`; `pesoLunghezza`, `tagliaMaxCm`; `crescita`; `comeVive`; `dieta`; `parenti` |
+
+Gli altri campi: `riconoscimento`, `montatura`, `consigli` e `consigliDetti` servono alle app vecchie; `acqua` e `minimaRegionale` decidono in quali elenchi
+sta la scheda e che cosa dice "Minima"; `credito` va nella schermata Crediti; `alias` e `catture` collegano le catture già registrate.
+
+**Schede da prendere come modello**: `dentex-dentex` (di mare, variante), `esox-lucius` (d'acqua dolce), `octopus-vulgaris` (non è un pesce),
+`diplodus` (gruppo), `acipenser-naccarii` (protetta). Per i nomi ammessi di tecniche (con le voci della lenza), esche e icone:
+
+```
+python -X utf8 -I -c "import json; c=json.load(open('catalogo/specie.json',encoding='utf8')); p=c['pesca']; print(*[t['nome']+': '+', '.join(t['voci']) for t in p['tecniche']],sep='\n'); print('Esche:',', '.join(e['nome'] for e in p['esche'])); print('Icone:',', '.join(sorted({x['icona'] for s in c['specie'] for x in s['curiosita']})))"
+```
+
 ## 1. Aprire lo ZIP
 
 Estrarre in una cartella nuova e vuota, **fuori dal repository** (per esempio nella cartella temporanea):
@@ -42,7 +76,7 @@ Ogni "Specie sconosciuta" è una voce a sé: ognuna è un pesce diverso.
 ### Famiglia e varietà: sempre, per ogni specie nuova
 
 **Prima di scrivere una scheda** (anche quando l'utente chiede solo "aggiungi il barracuda") si controlla se nei mari
-italiani ci sono altre specie che chi pesca chiama con lo stesso nome o che stanno nella stessa famiglia e si confondono:
+o nei fiumi e laghi italiani ci sono altre specie che chi pesca chiama con lo stesso nome o che stanno nella stessa famiglia e si confondono:
 
 1. **Cercarle**: le altre specie del genere e della famiglia presenti in Italia (FishBase, liste delle specie italiane), e
    quelle con lo stesso nome comune ("barracuda" → comune e boccagialla; "razza" → chiodata, stellata, quattrocchi;
@@ -121,58 +155,62 @@ altre (liste brevi su una riga, liste di frasi una per riga, indentazione di 2 s
 | `id` | nome scientifico in minuscolo con il trattino | `"sparus-aurata"` |
 | `nome` | nome italiano comune, con la maiuscola | `"Orata"` |
 | `scientifico` | nome scientifico (genere maiuscolo) | `"Sparus aurata"` |
+| `gruppo` | solo per le **varianti** di un gruppo: l'`id` della scheda del gruppo | `"mugilidae"` |
+| `segno` | solo per le varianti: il segno che la distingue dalle altre, in una frase breve minuscola | `"grande macchia dorata sulla guancia"` |
 | `foto` | percorso relativo a `catalogo/` (se c'è) | `"img/orata.jpg"` |
 | `credito` | solo per le foto prese da fuori: autore, licenza e pagina della foto, come in `CREDITI.md` (`Public domain` si scrive `Pubblico dominio`) | `{"autore": "Diego Delso", "licenza": "CC BY-SA 4.0", "fonte": "https://…"}` |
 | `descrizione` | 1–2 frasi: che pesce è, perché interessa a chi pesca | |
-| `riconoscimento` | 3–4 segni per riconoscerla, il più distintivo per primo | |
+| `riconoscimento` | 3–4 segni per riconoscerla, il più distintivo per primo. È per le app vecchie: quelle nuove mostrano `segni` | |
+| `confusione` | specie simili: `"Nome: come si distingue"`, con il nome scritto come nella sua scheda (punto 2) | `"Aguglia: muso a becco…"` |
 | `segni` | i segni da guardare, da 3 a 6, **numerati sulla foto** (vedi "Schede piene") | `{"titolo": "Fascia dorata tra gli occhi", "nota": "Sbiadisce dopo la morte", "punto": [0.115, 0.3]}` |
 | `confronti` | specie simili fianco a fianco: 2–4 righe `[che cosa, questa, l'altra]` | `{"specie": "oblada-melanura", "righe": [["Coda", "senza macchia", "macchia nera bordata di bianco"]]}` |
 | `inganni` | quando i segni ingannano (da piccola, in amore, da grande, fuori dall'acqua) | `{"titolo": "Da piccola", "nota": "La fascia si vede poco"}` |
-| `confusione` | specie simili: `"Nome: come si distingue"`, con il nome scritto come nella sua scheda (punto 2) | `"Aguglia: muso a becco…"` |
 | `tagliaComuneCm` | `[min, max]` della taglia che si prende di solito | `[25, 40]` |
 | `tagliaMaxCm` | taglia massima indicativa | `70` |
 | `pesoLunghezza` | coefficienti lunghezza-peso di **FishBase** (vedi sotto) | `{"a": 0.01202, "b": 3.02}` |
 | `misuraMinimaCm` | **misura minima di legge** in cm, `null` se non c'è | `20` |
-| `minimaRegionale` | `true` solo per le specie `"tutte"` che si prendono quasi solo nei fiumi (cheppia): in "Minima" l'app scrive "Regionale" invece di "Nessuna" | `true` |
 | `protetta` | `true` solo se la specie è **protetta** (non si può tenere); altrimenti ometterlo | `true` |
+| `minimaRegionale` | `true` solo per le specie `"tutte"` che si prendono quasi solo nei fiumi (cheppia): in "Minima" l'app scrive "Regionale" invece di "Nessuna" | `true` |
 | `regole` | regole speciali oltre la misura minima (protezione, limiti di numero, fermi), solo se **certe**; altrimenti ometterlo | `"Protetta dal 2026 (Convenzione di Barcellona)…"` |
 | `attenzione` | pericoli quando la si maneggia o la si mangia (spine, veleno, denti, tossine) e **cosa fare**; ometterlo se non ce ne sono di rilevanti | `"Spine velenose sulla dorsale: in caso di puntura acqua più calda possibile per 30–60 minuti"` |
 | `habitat` | fondali, profondità, dove cercarla | |
-| `acqua` | `"dolce"` se vive solo in fiumi e laghi, `"tutte"` se si pesca sia in mare sia in acqua dolce (anguilla, spigola); per le specie di mare ometterlo. Nei gruppi si scrive sulle **varianti**; sulla scheda del gruppo solo `"dolce"`, e solo se lo è per tutte (trota). Decide in quali elenchi appare la scheda scegliendo Mare o Acqua dolce, in cima al catalogo e nella cattura | `"dolce"` |
+| `acqua` | `"dolce"` se vive solo in fiumi e laghi, `"tutte"` se si pesca sia in mare sia in acqua dolce (anguilla, spigola); per le specie di mare ometterlo. Nei gruppi si scrive sulle **varianti**; sulla scheda del gruppo solo `"dolce"`, e solo se lo è per tutte (trota). Decide in quali elenchi appare la scheda scegliendo Mare o Acqua dolce, in cima al catalogo e nella cattura, e in quale premio per il pesce più grande gareggia (`"tutte"` conta come mare) | `"dolce"` |
 | `periodo` | a parole, il periodo migliore | `"Ottobre–marzo"` |
 | `mesiMigliori` | numeri dei mesi migliori, 1 = gennaio | `[9, 10, 11, 12]` |
 | `riproduzione` | quando e come (in breve) | |
 | `mesiRiproduzione` | i mesi in cui si riproduce, in ordine; ometterli se non si sanno | `[10, 11, 12]` |
 | `mesiRiva` | i mesi in cui sta più vicino a riva, solo se è certo | `[4, 5, 6, 7, 8, 9, 10]` |
 | `profondita` | una o due barre: `chi` ("Giovani" e "Adulte", o "Di solito" e "Al massimo"; si omette se è una sola), `da`, `a` in metri. Il testo di `habitat` non deve dire numeri diversi | `[{"chi": "Di solito", "da": 0, "a": 20}, {"chi": "Al massimo", "da": 0, "a": 80}]` |
-| `dieta` | che cosa mangia, 2 righe; dove si può, la nota lega il cibo alle esche ("Per questo funzionano…") | `{"titolo": "Granchi e vermi", "nota": "Per questo funziona il granchio"}` |
+| `dieta` | che cosa mangia, 1–2 righe; dove si può, la nota lega il cibo alle esche ("Per questo funzionano…") | `{"titolo": "Granchi e vermi", "nota": "Per questo funziona il granchio"}` |
 | `crescita` | `eta` massima, `sessi` e `cambio` (a che età, uno o due anni) solo se cambia sesso di sicuro, `testo` | `{"eta": 11, "sessi": ["maschio", "femmina"], "cambio": [2, 3], "testo": "…"}` |
-| `tecniche` | 2–3 tecniche, con i nomi già usati nel catalogo | `["Surfcasting", "Bolentino"]` |
+| `curiosita` | "Lo sapevi?": **tre** notizie (vedi [Biologia](#biologia)) | `{"icona": "dente", "titolo": "In Bretagna è la «bocca lastricata»", "nota": "Per i denti piatti e larghi con cui frantuma i gusci"}` |
+| `comeVive` | da 1 a 4 righe, in quest'ordine: "Posizione" (sempre), "Con chi", "Si sposta", "Chi la caccia" (o "lo", "li"); si omette quello che non si sa | `{"titolo": "Con chi", "nota": "da sola o in pochi"}` |
+| `parenti` | gli `id` di 1–3 specie imparentate, le più vicine prima. Di un gruppo si mette sempre la scheda del gruppo, mai una variante, e mai il proprio. Si omette se nel catalogo non ce ne sono | `["pagrus-pagrus", "dentex", "diplodus"]` |
+| `tecniche` | da 1 a 4 tecniche, la più usata per prima, con i nomi già usati nel catalogo e cercate sulle fonti (vedi [Pesca](#pesca)) | `["Surfcasting", "Bolentino"]` |
 | `lenze` | per ogni voce di `tecniche`, nello stesso ordine, le misure della lenza: un valore per ogni voce della tecnica (vedi [Pesca](#pesca)). Niente per le protette e per chi non si pesca apposta | `{"Surfcasting": ["4,20 m", "0,28–0,32 mm", "100–130 g", "0,25–0,30 mm, 150 cm", "n. 1–4, robusto"]}` |
 | `passi` | "Come si fa": 4 passi (da 3 a 5) dal posto giusto a quando il pesce è in mano. `tipo` sceglie l'icona: `dove`, `pastura`, `esca`, `toccata`, `ferrata`, `recupero`, `dopo`, `attenzione` | `{"tipo": "toccata", "titolo": "Lasciala mangiare", "nota": "La toccata è a scatti: non ferrare subito"}` |
-| `montatura` | per le app vecchie: con `lenze` e `passi` quelle nuove non la mostrano. Righe `titolo`–`nota`, solo quelle che si sanno: "Amo" (o "Totanara"), "Terminale", "Dove", "La toccata" | `{"titolo": "Amo", "nota": "n. 1–4, robusto"}` |
+| `montatura` | per le app vecchie (fino alla 0.47.40): con `lenze` e `passi` quelle nuove non la mostrano. Righe `titolo`–`nota`, solo quelle che si sanno: "Amo" (o "Totanara"), "Terminale", "Dove", "La toccata" | `{"titolo": "Amo", "nota": "n. 1–4, robusto"}` |
 | `quandoEsce` | `ore` buone (`alba`, `giorno`, `tramonto`, `notte`) e `mare` buono (`calmo`, `mosso`, `scaduta`), in quest'ordine; si omette quello che non si sa o non fa differenza | `{"ore": ["alba", "tramonto"], "mare": ["scaduta"]}` |
 | `temperatura` | da quanti a quanti gradi l'acqua va bene a un adulto (si muove e mangia), da studi e non da FishBase; per ora solo nelle specie d'acqua dolce, non nei gruppi e nelle protette; si omette se non si trova | `[4, 19]` |
-| `consigli` | per le app vecchie e per le specie senza `passi`: 3–4 consigli pratici: ami, terminali, esche, orari, posti | |
 | `consigliDetti` | quali `consigli` (contati da 0) dicono solo cose che si vedono già in `montatura` e `quandoEsce`: l'app non li ripete | `[0, 2]` |
-| `esche` | 3–5 esche, con i nomi di quelle spiegate in `pesca`; almeno una adatta a ogni tecnica | `["Coreano", "Cozza"]` |
+| `consigli` | per le app vecchie e per le specie senza `passi`: 3–4 consigli pratici: ami, terminali, esche, orari, posti | |
+| `esche` | 2–5 esche, la migliore per prima, con i nomi di quelle spiegate in `pesca`; almeno una adatta a ogni tecnica | `["Coreano", "Cozza"]` |
 | `cucina` | 1 frase: come si cucina, o se di solito si rilascia | |
 | `avvisoCucina` | **obbligatorio se `cucina` parla di crudo o marinato** (anisakis): `Titolo: testo`, come nelle altre schede | `"Crudo o marinato: prima 96 ore in congelatore a −18 °C…"` |
 | `alias` | **altri nomi** con cui la si scrive nel diario (minuscolo, anche dialettali) | `["orada", "oratella"]` |
-| `gruppo` | solo per le **varianti** di un gruppo: l'`id` della scheda del gruppo (subito dopo `scientifico`) | `"mugilidae"` |
-| `segno` | solo per le varianti: il segno che la distingue dalle altre, in una frase breve minuscola (dopo `gruppo`) | `"grande macchia dorata sulla guancia"` |
 | `catture` | **gli uuid** delle catture di questa specie presi dal testo dello ZIP | `["addf1b86-…"]` |
 
 ### Schede piene
 
-`segni`, `confronti`, `inganni`, `dieta` e `crescita` riempiono "Riconoscerla" e "Biologia"; `mesiMigliori`, `quandoEsce`,
-`lenze`, `passi` ed `esche` "Pesca". Dal catalogo v28 tutte le schede hanno i segni numerati sulla foto, quindi **ogni specie nuova deve averli** (il test si
-ferma se mancano). "Quanto pesa" e "Come la prendete voi" si calcolano da soli.
+`segni`, `confronti`, `inganni`, `dieta`, `crescita`, `curiosita`, `comeVive` e `parenti` riempiono "Riconoscerla" e "Biologia"; `mesiMigliori`, `quandoEsce`,
+`lenze`, `passi` ed `esche` "Pesca". Segni, curiosità, "Come vive", frase e tipo della cucina ci sono in **tutte** le schede, comprese quelle dei gruppi e
+delle varianti: se mancano il test si ferma. "Quanto pesa", "Con la stessa lenza", "Come la prendete voi" e la tabella delle catture si calcolano da soli.
 
 - **Fonte dei dati**: le schede ARTFIMED della FAO,
   `https://www.fao.org/fi/static-media/FI/CDrom/ARTFIMED/ArtFiWeb/descript/Species/CODICE.HTML` (codice = 3 lettere della
   famiglia, 2 del genere, 3 della specie: orata = `SPASPAUR`), e gli studi sul Mediterraneo. **Solo fatti controllati**, scritti con parole
-  nostre: quello che non si trova o su cui le fonti non sono d'accordo si omette.
+  nostre: quello che non si trova o su cui le fonti non sono d'accordo si omette. Il sito della FAO a volte non risponde: allora solo gli studi.
+  Per l'acqua dolce, che lì non c'è, studi e carte ittiche. Un'enciclopedia da sola non basta: rileggendo le schede ci si sono trovati diversi errori.
 - **`punto`**: larghezza e altezza della foto da 0 a 1, da sinistra e dall'alto; il numero va **accanto** al segno, non
   sopra. Se si cambia la foto i punti vanno rifatti. Un segno che nella foto non si vede non va segnato a caso: sceglierne un altro. Guardare il risultato nella web app (`npm run dev`).
 - **`confronti` si scrive una volta sola**: nella scheda dell'altra specie si vede da solo, a colonne scambiate. Le
@@ -180,15 +218,33 @@ ferma se mancano). "Quanto pesa" e "Come la prendete voi" si calcolano da soli.
 - La prima colonna è stretta: una o due parole ("Coda", "Pinne ventrali"), al massimo una decina di lettere l'una.
 - Le note non hanno il punto in fondo.
 
+### Biologia
+
+- **`curiosita`**: tre notizie da raccontare a chi sta accanto, che **non ripetono** quello che c'è già nella scheda (segni, dieta,
+  riproduzione, crescita). Vanno bene il nome, i record, i sensi, la storia, i trucchi, il corteggiamento. Il titolo è il fatto (fino a 44
+  lettere), la nota lo spiega in una riga (fino a 92), con parole nostre. Una notizia sorprendente vuole una seconda fonte; se non la trova si
+  cambia notizia. Niente orari (sono in "Quando esce"), nomi dialettali, stato di conservazione, consigli su come liberarla. La stessa notizia non può
+  stare in due schede: il gruppo ne ha tre sue, diverse da quelle delle varianti.
+- **`icona`**: uno dei nomi di `DisegniSchede.kt`, che ha gli stessi disegni di `web/src/ui.tsx` (il test controlla che siano uguali). Si sceglie
+  quella che racconta la notizia, possibilmente tre diverse. Prima di disegnarne una nuova guardare se ne va bene una che c'è.
+- **Sagoma in "Quanto pesa"**: la sceglie l'app dal genere (la prima parola di `scientifico`). Per calamari, seppie, polpi, granchi, gamberi e
+  piccione c'è la loro, per tutti gli altri un pesce. Se il genere è nuovo e non è un pesce va aggiunto a `SAGOME`, in `SchedaPiena.kt` e in
+  `web/src/dati/schedaPiena.ts`.
+- **`comeVive`**: in minuscolo, poche parole. "Posizione" è l'altezza nell'acqua o il riparo ("sul fondo", "in tana di giorno, fuori di notte").
+  Quello che dice "Come vive" non si ripete nel `testo` di `crescita`.
+- **`parenti`**: aggiungendo una specie, metterla anche tra i parenti di quelle vicine, se sono meno di tre.
+
 ### Pesca
 
 La sezione `"pesca"` di `specie.json` ha quello che è uguale per tutte le specie: le `tecniche` con il disegno della lenza e
 le `esche` spiegate. Ogni specie ci mette le sue misure e i suoi passi; "Con la stessa lenza" si calcola da solo (stessa
 tecnica, filo e piombo simili, un'esca e un mese in comune).
 
+- **I metodi si cercano sulle fonti** (riviste e siti di pesca), specie per specie, prima di scriverli: mai per somiglianza con
+  un'altra scheda. Al polpo, scritto così, mancava la polpara. Se non si trova niente di specifico lo si dice all'utente.
 - **`lenze`**: i valori vanno nell'ordine delle `voci` della tecnica (canna, filo, piombo, terminale, amo…; ogni tecnica ha le
-  sue). Le misure dipendono dalla specie **e** dalla tecnica: partire da una specie simile per peso e bocca e controllarle su
-  almeno una fonte. Intervalli con il trattino lungo e la virgola ("0,20–0,25 mm", "80–120 g"), la lunghezza del terminale
+  sue). Le misure dipendono dalla specie **e** dalla tecnica: vanno controllate su almeno una fonte, e devono tornare con
+  quelle di una specie simile per peso e bocca. Intervalli con il trattino lungo e la virgola ("0,20–0,25 mm", "80–120 g"), la lunghezza del terminale
   in centimetri; valori corti, al massimo 60 caratteri. Il filo del terminale va scritto in millimetri con due decimali, se no
   la specie resta fuori da "Con la stessa lenza" (giusto per chi ha il cavetto d'acciaio).
   Nelle lenze leggere il filo non è mai più sottile del finale: se si incaglia deve rompersi il finale (il test lo controlla; fuori
@@ -212,8 +268,9 @@ Il test `FileCatalogoTest` controlla tutto questo. I disegni si guardano nella w
 La sezione `"cucina"` in fondo a `specie.json` riempie la parte "Cucina" della scheda e "Cucinala" nella cattura. Una
 ricetta si scrive una volta sola e vale per tutte le specie elencate in `specie`. Per una specie nuova che si può tenere:
 
-1. **`tipi`**: aggiungere il suo `id` a **un solo** tipo, quello dei pesci che si trattano allo stesso modo (bianchi da
-   porzione, azzurri, molluschi, squaletti e razze…). `aPersona` sono i grammi di pesce **intero** a testa, `voci` che cosa fare appena preso.
+1. **`tipi`**: aggiungere il suo `id` (e quello del gruppo e di ogni variante) a **un solo** tipo, quello dei pesci che si trattano allo stesso modo (bianchi da
+   porzione, azzurri, molluschi, squaletti e razze…). `aPersona` sono i grammi di pesce **intero** a testa, `voci` che cosa fare appena preso;
+   l'icona di ogni voce dipende da come comincia il titolo ("Ghiaccio…", "Via…", "Mai…"): usare gli stessi inizi delle altre.
 2. **`ricette`**: aggiungere il suo `id` alle ricette che le stanno bene, di solito da 8 a 15 (la scheda le
    mostra tutte): almeno un primo, una al forno, una in padella o in umido. Ogni specie o gruppo deve avere almeno un
    piatto suo, che valga per poche altre: se non c'è si scrive, con le dosi controllate su almeno una fonte e con parole
@@ -236,7 +293,11 @@ ricetta si scrive una volta sola e vale per tutte le specie elencate in `specie`
    MASAF). Dal 5 giugno 2027 i palombi non si possono più tenere: quel giorno diventano `protetta` e perdono le ricette.
 
 Regole:
-- **Tono**: italiano semplice e pratico, frasi brevi, niente gergo da biologi; come le schede esistenti.
+- **Tono**: italiano semplice e pratico, frasi brevi, niente gergo da biologi; come le schede esistenti. Da guardare più che da leggere. Le etichette
+  non sono colloquiali ("Posizione", non "Dove sta").
+- **Per chiunque**: l'app andrà sugli store, quindi i testi devono andare bene a chi non conosce il gruppo: niente nomi di persone,
+  posti di casa o battute fra amici.
+- **Solo quello che l'app sa**: niente consigli sull'acqua torbida, perché il meteo non la conosce.
 - **`pesoLunghezza`** (obbligatorio): serve a stimare il peso dalla misura, il peso tipico della scheda, l'avviso dei
   5 kg per uscita e il record "pesce più grande". Si prende dalla pagina della specie su FishBase,
   `https://www.fishbase.se/summary/Genere-specie.html`, riga **"Bayesian length-weight: a=0.01202 (…), b=3.02 (…),
@@ -247,30 +308,46 @@ Regole:
   link "Length-weight"): scegliere una relazione del Mediterraneo; la lunghezza è quella del **mantello**, da dire nella scheda.
   Da FishBase e SeaLifeBase si prendono **solo** `a` e `b`: niente testi, foto o tabelle (sono CC BY-NC, non
   commerciale). La fonte è già citata una volta per tutte in `CREDITI.md`, sezione "Parametri peso-lunghezza".
-- **Misura minima**: solo valori sicuri (Reg. UE 1967/2006 allegato III e norme italiane sulla pesca sportiva).
+- **Misura minima**: solo valori sicuri (Reg. UE 1967/2006 allegato III e, per la pesca sportiva italiana, D.P.R. 1639/1968).
   Se non c'è una misura di legge, `null` (l'app mostra "Nessuna"). Nel dubbio dirlo all'utente.
   Per le specie d'**acqua dolce** sempre `null`: misura e periodi di divieto li decide la regione, a volte il singolo lago o
   fiume, e cambiano ogni anno. L'app mostra "Regionale" e in `regole` si scrive di guardare il regolamento del posto; restano
   da scrivere le regole che valgono ovunque (specie protette, specie invasive dell'elenco europeo).
 - **Tecniche** già usate (riusarle se vanno bene): Bolentino, Bolentino leggero, Bolognese, Inglese, Surfcasting,
-  Beach ledgering, Pesca a fondo, Spinning, Light rockfishing, Canna fissa, Traina, Drifting, Eging, Polpara da riva e Polpara dalla barca (solo per i polpi),
+  Beach ledgering, Pesca a fondo, Spinning, Light rockfishing, Canna fissa, Traina, Eging, Polpara da riva e Polpara dalla barca (solo per i polpi),
   Vertical jigging (il jig dalla barca: Spinning è solo quello che si lancia), Amettiera (con l'esca "Sabiki"), Lenza e retino (granchi e
   gamberi); in acqua dolce anche Pesca a mosca, Pesca al tocco, Tremarella, Carpfishing.
+  Drifting non ha il disegno della lenza: si scrive solo per chi non ha `lenze` (verdesca, mako, pastinaca viola). Per una specie che ci si pesca
+  apposta va prima aggiunta la tecnica in `pesca`.
 - **Regole della pesca sportiva in mare** (D.P.R. 1639/1968, art. 138 e 140) da rispettare in lenze, passi e consigli: al massimo tre ami
   con la canna e sei a bolentino; niente lampade per attirare il pesce (le luci dei porti vanno bene).
 - **`alias` + `catture` sono obbligatori**: è così che app e web app collegano da sole le catture "da schedare" alla
   scheda nuova (per uuid o per nome), senza che nessuno debba modificarle a mano.
   - In `alias` mettere il nome scritto a mano nello ZIP (se diverso da `nome`) e le varianti comuni.
   - Un alias non deve comparire in due schede diverse.
+- **Maschile o femminile**: l'app lo capisce dalla prima parola del `nome`: se finisce in "a" è femminile ("la prendete", "cucinala"). Un maschile in
+  "a" va aggiunto alle eccezioni (oggi Barracuda e Lucioperca) in `Cucina.kt` e in `web/src/dati/cucina.ts`.
 - **Gruppi di specie simili** (cefalo, sarago, sciarrano, gallinella, tordo, bavosa, sugarello, palombo, sogliola, pagello, seppia, calamaro, totano, menola, aguglia, dentice, spigola, triglia, barracuda, murena, razza, leccia, grongo, ombrina, scorfano, spinarolo, sgombro, rombo, cernia, gattuccio, pastinaca, tonnetto, polpo, moscardino, ghiozzo, donzella, tracina, sardina, latterino, pesce palla, pesce coniglio, torpedine, aquila di mare, musdea, rana pescatrice, trota, barbo, salmerino, gambero d'acqua dolce): quando nel catalogo ci sono più specie che chi
   pesca chiama con lo stesso nome, si fa una **scheda del gruppo** (`id` = famiglia o genere, `nome` **al singolare**
   come le altre schede: "Cefalo", non "Cefali"; descrizione e riconoscimento comuni, "come capire quale" nel riconoscimento) e ogni specie è una
   **variante** con `gruppo` e `segno`. Il nome generico, singolare e plurale ("cefalo", "cefali", "muggine"), va negli `alias` del gruppo, non delle
   varianti; il `confusione` delle varianti non ripete le altre varianti (le mostra già "Tutte le varianti").
-  La scheda del gruppo non conta come specie e raccoglie le catture "non so quale".
+  La scheda del gruppo non conta come specie e raccoglie le catture "non so quale". Si scrive per intero come le altre, con quello che vale per tutte
+  le varianti. Tra i `parenti` delle altre specie va messo il gruppo, non le sue varianti.
   In `misuraMinimaCm` del gruppo va **la più alta** delle varianti (`null` se nessuna ne ha una); se non è uguale per tutte,
   in `regole` si scrive quale vale per ognuna. L'app guarda le varianti: scrive il numero solo se è lo stesso per tutte, se no
   "Con minima" (o "Una protetta"), e la misura sta accanto a ogni variante.
+
+### Quando serve anche un'app nuova
+
+Di solito basta il catalogo. Serve un'app nuova, oltre alla web app, solo se si tocca il codice:
+
+- un'**icona** nuova per le curiosità (`DisegniSchede.kt` e `ui.tsx`): le app vecchie al suo posto mostrano un pesce;
+- un genere nuovo che non è un pesce (`SAGOME`): le app vecchie disegnano un pesce in "Quanto pesa";
+- un nome maschile che finisce in "a" (eccezioni di `femminile`): le app vecchie scrivono "la prendete";
+- uno **stile** nuovo nei disegni di tecniche ed esche: le app vecchie non lo sanno colorare.
+
+In questi casi dirlo all'utente: il catalogo si può pubblicare subito, il dettaglio arriva con l'app dopo.
 
 ## 5. Il badge a livelli per specie (sempre)
 
@@ -326,25 +403,28 @@ python design/badge/esporta.py
 ## 7. Versione, controllo, pubblicazione
 
 1. Aumentare di 1 `versione` **sia** in `catalogo/specie.json` **sia** in `catalogo/versione.json`
-   (le app scaricano il catalogo solo se il numero cresce).
+   (le app scaricano il catalogo solo se il numero cresce). Vale anche dopo un APK di prova: se dopo averlo mandato si cambia ancora qualcosa,
+   il numero sale di nuovo, se no quel telefono non lo scarica.
 2. Controllare:
 
 ```
 ./gradlew :shared:jvmTest
 ```
 
-   Verifica JSON valido (anche campi scritti male), id unici, foto presenti, mesi validi, versioni uguali,
-   alias e uuid non ripetuti tra schede, specie citate che si aprono (punto 2), badge con l'immagine, con la specie nel catalogo e con il nastro dentro il
-   disegno, un badge per specie per ogni specie o gruppo.
-3. Guardare il diff: devono cambiare solo la versione, le schede nuove (più eventuali alias/catture aggiunti), i badge
-   per specie nuovi e l'eventuale titolo nuovo.
-4. Commit e push, con un messaggio come `Catalogo vN: orata e bavosa gattorugine`, poi
+   Verifica JSON valido (anche campi scritti male), id unici, foto e crediti, mesi validi, versioni uguali, alias e uuid non ripetuti tra schede, specie
+   citate che si aprono (punto 2), schede piene (segni, curiosità, "Come vive", parenti), lenze e passi, ricette e tipo della cucina, badge con
+   l'immagine e uno per ogni specie o gruppo. **Non** controlla se quello che c'è scritto è vero: quello lo fanno le fonti.
+3. Aprire la scheda nella web app (`npm run dev` in `web/`), tutte e quattro le parti: numeri dei segni accanto al punto giusto, nessuna frase che ripete
+   un'altra, parenti che si aprono.
+4. Guardare il diff: devono cambiare solo la versione, le schede nuove, le aggiunte a quelle che c'erano (alias, catture, parenti), ricette e
+   tipi, i badge per specie nuovi e l'eventuale titolo nuovo.
+5. Commit e push, con un messaggio come `Catalogo vN: orata e bavosa gattorugine`, poi
    `strumenti/aggiorna-pubblico.sh "Catalogo vN: orata e bavosa gattorugine"`, che copia il catalogo nel repository
    pubblico da cui lo scaricano app e web app.
-5. Verificare che sia online (la cache di GitHub può metterci qualche minuto):
+6. Verificare che sia online (la cache di GitHub può metterci qualche minuto):
    `https://raw.githubusercontent.com/Ale1Casta/Hook-Gang/main/catalogo/versione.json`.
 
-Non serve un APK nuovo: app e web app scaricano il catalogo da sole alla prossima apertura, collegano le catture e la
+Non serve un APK nuovo (salvo i casi [qui sopra](#quando-serve-anche-unapp-nuova)): app e web app scaricano il catalogo da sole alla prossima apertura, collegano le catture e la
 voce sparisce dalle "specie da schedare".
 
 ## 8. Cosa dire all'utente
@@ -356,4 +436,6 @@ voce sparisce dalle "specie da schedare".
 - Se si è usata una foto da Wikimedia Commons o iNaturalist (solo per le voci senza foto).
 - In quale badge per specie conta (il suo, nuovo, con l'anteprima, o quello del gruppo) e in quale titolo di gruppo,
   se c'è; il titolo nuovo (nome e anteprima) solo se l'utente l'ha chiesto.
-- La nuova versione del catalogo e che è online.
+- Che cosa non si è trovato o ha una fonte sola (metodi di pesca, curiosità, misure): meglio dirlo che lasciarlo credere controllato.
+- Se per un dettaglio serve anche un'app nuova.
+- Un'immagine della scheda nuova, e poi la nuova versione del catalogo e che è online.
