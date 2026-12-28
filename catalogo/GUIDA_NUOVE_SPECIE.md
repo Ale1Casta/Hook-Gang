@@ -148,12 +148,14 @@ altre (liste brevi su una riga, liste di frasi una per riga, indentazione di 2 s
 | `dieta` | che cosa mangia, 2 righe; dove si può, la nota lega il cibo alle esche ("Per questo funzionano…") | `{"titolo": "Granchi e vermi", "nota": "Per questo funziona il granchio"}` |
 | `crescita` | `eta` massima, `sessi` e `cambio` (a che età, uno o due anni) solo se cambia sesso di sicuro, `testo` | `{"eta": 11, "sessi": ["maschio", "femmina"], "cambio": [2, 3], "testo": "…"}` |
 | `tecniche` | 2–3 tecniche, con i nomi già usati nel catalogo | `["Surfcasting", "Bolentino"]` |
-| `montatura` | righe `titolo`–`nota`, solo quelle che si sanno: "Amo" (o "Totanara"), "Terminale", "Dove", "La toccata" | `{"titolo": "Amo", "nota": "n. 1–4, robusto"}` |
+| `lenze` | per ogni voce di `tecniche`, nello stesso ordine, le misure della lenza: un valore per ogni voce della tecnica (vedi [Pesca](#pesca)). Niente per le protette e per chi non si pesca apposta | `{"Surfcasting": ["4,20 m", "0,28–0,32 mm", "100–130 g", "0,25–0,30 mm, 150 cm", "n. 1–4, robusto"]}` |
+| `passi` | "Come si fa": 4 passi (da 3 a 5) dal posto giusto a quando il pesce è in mano. `tipo` sceglie l'icona: `dove`, `pastura`, `esca`, `toccata`, `ferrata`, `recupero`, `dopo`, `attenzione` | `{"tipo": "toccata", "titolo": "Lasciala mangiare", "nota": "La toccata è a scatti: non ferrare subito"}` |
+| `montatura` | per le app vecchie: con `lenze` e `passi` quelle nuove non la mostrano. Righe `titolo`–`nota`, solo quelle che si sanno: "Amo" (o "Totanara"), "Terminale", "Dove", "La toccata" | `{"titolo": "Amo", "nota": "n. 1–4, robusto"}` |
 | `quandoEsce` | `ore` buone (`alba`, `giorno`, `tramonto`, `notte`) e `mare` buono (`calmo`, `mosso`, `scaduta`), in quest'ordine; si omette quello che non si sa o non fa differenza | `{"ore": ["alba", "tramonto"], "mare": ["scaduta"]}` |
 | `temperatura` | da quanti a quanti gradi l'acqua va bene a un adulto (si muove e mangia), da studi e non da FishBase; per ora solo nelle specie d'acqua dolce, non nei gruppi e nelle protette; si omette se non si trova | `[4, 19]` |
-| `consigli` | 3–4 consigli pratici: ami, terminali, esche, orari, posti | |
+| `consigli` | per le app vecchie e per le specie senza `passi`: 3–4 consigli pratici: ami, terminali, esche, orari, posti | |
 | `consigliDetti` | quali `consigli` (contati da 0) dicono solo cose che si vedono già in `montatura` e `quandoEsce`: l'app non li ripete | `[0, 2]` |
-| `esche` | 3–5 esche, nomi brevi con la maiuscola | `["Coreano", "Cozza"]` |
+| `esche` | 3–5 esche, con i nomi di quelle spiegate in `pesca`; almeno una adatta a ogni tecnica | `["Coreano", "Cozza"]` |
 | `cucina` | 1 frase: come si cucina, o se di solito si rilascia | |
 | `avvisoCucina` | **obbligatorio se `cucina` parla di crudo o marinato** (anisakis): `Titolo: testo`, come nelle altre schede | `"Crudo o marinato: prima 96 ore in congelatore a −18 °C…"` |
 | `alias` | **altri nomi** con cui la si scrive nel diario (minuscolo, anche dialettali) | `["orada", "oratella"]` |
@@ -163,8 +165,8 @@ altre (liste brevi su una riga, liste di frasi una per riga, indentazione di 2 s
 
 ### Schede piene
 
-`segni`, `confronti`, `inganni`, `dieta` e `crescita` riempiono "Riconoscerla" e "Biologia"; `montatura` e `quandoEsce`
-"Pesca". Dal catalogo v28 tutte le schede hanno i segni numerati sulla foto, quindi **ogni specie nuova deve averli** (il test si
+`segni`, `confronti`, `inganni`, `dieta` e `crescita` riempiono "Riconoscerla" e "Biologia"; `mesiMigliori`, `quandoEsce`,
+`lenze`, `passi` ed `esche` "Pesca". Dal catalogo v28 tutte le schede hanno i segni numerati sulla foto, quindi **ogni specie nuova deve averli** (il test si
 ferma se mancano). "Quanto pesa" e "Come la prendete voi" si calcolano da soli.
 
 - **Fonte dei dati**: le schede ARTFIMED della FAO,
@@ -177,6 +179,33 @@ ferma se mancano). "Quanto pesa" e "Come la prendete voi" si calcolano da soli.
   specie confrontate spariscono da "Da non confondere con"; `confusione` resta scritto per le versioni vecchie dell'app.
 - La prima colonna è stretta: una o due parole ("Coda", "Pinne ventrali"), al massimo una decina di lettere l'una.
 - Le note non hanno il punto in fondo.
+
+### Pesca
+
+La sezione `"pesca"` di `specie.json` ha quello che è uguale per tutte le specie: le `tecniche` con il disegno della lenza e
+le `esche` spiegate. Ogni specie ci mette le sue misure e i suoi passi; "Con la stessa lenza" si calcola da solo (stessa
+tecnica, filo e piombo simili, un'esca e un mese in comune).
+
+- **`lenze`**: i valori vanno nell'ordine delle `voci` della tecnica (canna, filo, piombo, terminale, amo…; ogni tecnica ha le
+  sue). Le misure dipendono dalla specie **e** dalla tecnica: partire da una specie simile per peso e bocca e controllarle su
+  almeno una fonte. Intervalli con il trattino lungo e la virgola ("0,20–0,25 mm", "80–120 g"), la lunghezza del terminale
+  in centimetri; valori corti, al massimo 60 caratteri. Il filo del terminale va scritto in millimetri con due decimali, se no
+  la specie resta fuori da "Con la stessa lenza" (giusto per chi ha il cavetto d'acciaio).
+  Nelle lenze leggere il filo non è mai più sottile del finale: se si incaglia deve rompersi il finale (il test lo controlla; fuori
+  traina, surfcasting, grongo e murene).
+- **`passi`**: titolo breve e una riga di nota, senza punto in fondo; niente che si veda già nella lenza. Le esche e le tecniche
+  nominate devono essere quelle della scheda, anche nei passi presi dal gruppo. Se punge, morde o ha
+  il veleno un passo è `attenzione`.
+- **Protette**: né `lenze` né `passi`. Quelle che si pescano solo per sbaglio (pastinache, spinaroli) hanno i `passi`, che dicono
+  come si slama e si libera, ma non `lenze`.
+- **Un'esca nuova** vuole la sua voce in `esche`: `id`, `nome`, `breve` (una riga), `icona` (linee in un quadrato di 34), `disegno`
+  largo 380 e alto 160, tre passi di `innesco` e tre `righe` (dove si trova, come si tiene, quanto dura); `finta: true` per gli
+  artificiali. Va aggiunta anche alle `esche` delle tecniche in cui si usa.
+- **Una tecnica nuova** vuole `nome`, `breve` (al massimo 12 lettere, per il selettore), 4 o 5 `voci`, `testo`, `esche` e il
+  `disegno`: `punti` sono i posti dei numeri, uno per voce, vuoti (`[]`) se nel disegno la voce non ha un posto; `tratti` sono
+  coppie stile–linee, e gli stili sono quelli che le app sanno colorare (`Lenza.kt` e `.disegno-pesca` in `stile.css`).
+
+Il test `FileCatalogoTest` controlla tutto questo. I disegni si guardano nella web app (`npm run dev`).
 
 ### Cucina e ricette
 
@@ -224,7 +253,11 @@ Regole:
   fiume, e cambiano ogni anno. L'app mostra "Regionale" e in `regole` si scrive di guardare il regolamento del posto; restano
   da scrivere le regole che valgono ovunque (specie protette, specie invasive dell'elenco europeo).
 - **Tecniche** già usate (riusarle se vanno bene): Bolentino, Bolentino leggero, Bolognese, Inglese, Surfcasting,
-  Beach ledgering, Pesca a fondo, Spinning, Light rockfishing, Canna fissa, Traina, Drifting, Eging; in acqua dolce anche Pesca a mosca, Pesca al tocco, Carpfishing.
+  Beach ledgering, Pesca a fondo, Spinning, Light rockfishing, Canna fissa, Traina, Drifting, Eging, Polpara da riva e Polpara dalla barca (solo per i polpi),
+  Vertical jigging (il jig dalla barca: Spinning è solo quello che si lancia), Amettiera (con l'esca "Sabiki"), Lenza e retino (granchi e
+  gamberi); in acqua dolce anche Pesca a mosca, Pesca al tocco, Tremarella, Carpfishing.
+- **Regole della pesca sportiva in mare** (D.P.R. 1639/1968, art. 138 e 140) da rispettare in lenze, passi e consigli: al massimo tre ami
+  con la canna e sei a bolentino; niente lampade per attirare il pesce (le luci dei porti vanno bene).
 - **`alias` + `catture` sono obbligatori**: è così che app e web app collegano da sole le catture "da schedare" alla
   scheda nuova (per uuid o per nome), senza che nessuno debba modificarle a mano.
   - In `alias` mettere il nome scritto a mano nello ZIP (se diverso da `nome`) e le varianti comuni.
