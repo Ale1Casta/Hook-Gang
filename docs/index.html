@@ -4,13 +4,18 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <meta name="theme-color" content="#f3f7f5" />
-    <!-- Il tema scelto (Impostazioni) va messo prima del primo disegno, altrimenti la pagina lampeggia. -->
+    <!-- Il tema e i colori scelti (Impostazioni) vanno messi prima del primo disegno, altrimenti la pagina lampeggia. -->
     <script>
       (function () {
         var s = localStorage.getItem('tema')
         var scuro = s === 'scuro' || (s !== 'chiaro' && matchMedia('(prefers-color-scheme: dark)').matches)
+        // Lo sfondo di ogni palette, chiaro e scuro: --fondo in stile.css.
+        var fondi = { laguna: ['#f3f7f5', '#0b1311'], abisso: ['#f3f6fb', '#0d1119'], tramonto: ['#faf5f2', '#170f0b'], porpora: ['#f8f5f9', '#140f16'], ardesia: ['#f5f6f7', '#0f1114'], canneto: ['#f6f6f1', '#111208'] }
+        var colori = localStorage.getItem('colori')
+        if (!Object.prototype.hasOwnProperty.call(fondi, colori)) colori = 'laguna'
         document.documentElement.dataset.tema = scuro ? 'scuro' : 'chiaro'
-        document.querySelector('meta[name="theme-color"]').setAttribute('content', scuro ? '#0b1311' : '#f3f7f5')
+        document.documentElement.dataset.colori = colori
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', fondi[colori][scuro ? 1 : 0])
       })()
     </script>
     <!-- iPhone: si installa da Safari con Condividi → Aggiungi alla schermata Home -->
@@ -21,10 +26,10 @@
     <link rel="icon" type="image/png" sizes="64x64" href="icona-64.png" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <title>Hook Gang</title>
-    <script type="module" crossorigin src="/Hook-Gang/assets/index-BtnXDi7z.js"></script>
-    <link rel="stylesheet" crossorigin href="/Hook-Gang/assets/index-Caf9MFPE.css">
+    <script type="module" crossorigin src="/Hook-Gang/assets/index-v1DDhYe5.js"></script>
+    <link rel="stylesheet" crossorigin href="/Hook-Gang/assets/index-VosWNN4_.css">
   <link rel="manifest" href="/Hook-Gang/manifest.webmanifest"></head>
   <body>
-    <div id="app"></div>
+    <div id="app"></div>
   </body>
 </html>
