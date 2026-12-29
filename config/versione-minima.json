@@ -1,0 +1,5 @@
+{
+  "_nota": "Versioni più vecchie di queste devono aggiornarsi: compare «Aggiorna l'app per continuare», senza «Più tardi». android è il versionCode, web la data della build della web app (la versione scritta in versione.json del sito). 0 e vuoto: nessuna bloccata. Istruzioni nel README, «Aggiornamento obbligatorio».",
+  "android": 0,
+  "web": ""
+}
