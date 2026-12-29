@@ -260,6 +260,8 @@ tecnica, filo e piombo simili, un'esca e un mese in comune).
 - **Una tecnica nuova** vuole `nome`, `breve` (al massimo 12 lettere, per il selettore), 4 o 5 `voci`, `testo`, `esche` e il
   `disegno`: `punti` sono i posti dei numeri, uno per voce, vuoti (`[]`) se nel disegno la voce non ha un posto; `tratti` sono
   coppie stile–linee, e gli stili sono quelli che le app sanno colorare (`Lenza.kt` e `.disegno-pesca` in `stile.css`).
+  Per il filtro del catalogo va messa anche fra "Dalla riva", "Dalla barca" o "Fiumi e laghi" in `FiltriCatalogo.kt` e
+  `filtriCatalogo.ts` (nelle app già installate finisce sotto "Altre"); lo controlla `FiltriCatalogoTest`.
 
 Il test `FileCatalogoTest` controlla tutto questo. I disegni si guardano nella web app (`npm run dev`).
 
