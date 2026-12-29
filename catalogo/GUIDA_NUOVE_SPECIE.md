@@ -300,7 +300,8 @@ Regole:
 - **Per chiunque**: l'app andrà sugli store, quindi i testi devono andare bene a chi non conosce il gruppo: niente nomi di persone,
   posti di casa o battute fra amici.
 - **Solo quello che l'app sa**: niente consigli sull'acqua torbida, perché il meteo non la conosce.
-- **`pesoLunghezza`** (obbligatorio): serve a stimare il peso dalla misura, il peso tipico della scheda, l'avviso dei
+- **`pesoLunghezza`** (obbligatorio): serve a stimare il peso dalla misura (e nel dettaglio di una cattura la
+  lunghezza dal peso, se manca), il peso tipico della scheda, l'avviso dei
   5 kg per uscita e il record "pesce più grande". Si prende dalla pagina della specie su FishBase,
   `https://www.fishbase.se/summary/Genere-specie.html`, riga **"Bayesian length-weight: a=0.01202 (…), b=3.02 (…),
   in cm total length"**: copiare `a` (5 decimali) e `b` (2 decimali), senza gli intervalli. FishBase la dà per tutte
