@@ -1,0 +1,4 @@
+{
+  "_nota": "Da dove l'app scarica i corsi d'acqua quando l'indirizzo scritto dentro (acque.url in gradle.properties) non risponde. Con la barra finale. Vuoto: nessuna riserva.",
+  "acque": "https://ale1casta.github.io/mappe-acque/"
+}

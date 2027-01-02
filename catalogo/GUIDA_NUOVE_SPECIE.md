@@ -51,9 +51,10 @@ python -I -c "import zipfile,sys; z=zipfile.ZipFile(sys.argv[1]); z.extractall(s
 Dentro ci sono:
 - `specie-da-schedare.txt`: una voce per specie, con
   - il **nome scritto a mano** (fra virgolette) oppure **"Specie sconosciuta (da riconoscere dalla foto)"**;
-  - quante catture, quanti pesci, chi, ultima data;
+  - quante catture e l'ultima data;
   - `catture:` gli **identificativi (uuid)** delle catture → servono al punto 4;
-  - `foto:` i nomi dei file allegati (`1-1.jpg`, `2-1.jpg`…) oppure `nessuna`.
+  - `foto:` i nomi dei file allegati (`1-1.jpg`, `2-1.jpg`…) oppure `nessuna` (con il nome scritto a mano è solo consigliata).
+  Servono **solo a riconoscere il pesce**, mai per la scheda (punto 3).
 - le foto numerate: `N-M.jpg` = voce N, foto M.
 
 Le voci con lo stesso nome (anche scritto con maiuscole o spazi diversi) sono già unite in una sola.
@@ -102,14 +103,14 @@ Ogni specie nominata in `confusione` si apre con un tocco, se è nel catalogo. Q
 
 ## 3. La foto della scheda
 
-1. **Se la voce ha una foto, si usa quella** (anche se non se ne conosce l'origine). Niente crediti.
-   Eccezione, solo se l'utente la chiede: una sua foto poco chiara si cambia con una libera (menola, fragolino, mormora,
-   tanuta, salpa e corvina, il 24 dicembre 2026).
-2. **Solo se non c'è nessuna foto**, cercarne una con licenza libera: pesce intero, visto di lato, ben riconoscibile.
+1. **Mai la foto di chi ha preso il pesce** (deciso dall'utente il 1 gennaio 2027): quella della voce serve solo a
+   riconoscerlo. Lo promettono anche i termini d'uso. Unica eccezione, mai di propria iniziativa: se l'utente vuole una foto
+   molto bella, prima la chiede a chi l'ha scattata; con il suo sì scritto va in `CREDITI.md` con il nome che vuole lui.
+2. **Si cerca sempre online** una foto con licenza libera: pesce intero, visto di lato, ben riconoscibile.
    L'app va sugli store con pubblicità e abbonamenti: **solo licenze che permettono l'uso commerciale**
    (CC0, CC BY, CC BY-SA, pubblico dominio). **Mai CC BY-NC o CC BY-ND**. Se non c'è una foto, va bene una
    tavola antica in pubblico dominio (Bloch, Merculiano, Cunningham…).
-   Per tutte e due le fonti: User-Agent generico (per esempio `HookGangCatalogo/1.0`), anteprime scaricate in una
+   Per tutte e due le fonti: User-Agent generico (per esempio `CatalogoPesci/1.0`), anteprime scaricate in una
    cartella nuova, guardarle e sceglierne una.
 
    **Prima scelta: Wikimedia Commons** (licenze CC0, CC BY, CC BY-SA).

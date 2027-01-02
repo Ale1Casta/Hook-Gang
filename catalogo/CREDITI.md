@@ -2,8 +2,9 @@
 
 ## Foto
 
-Le foto inviate con le catture da schedare sono del gruppo. Quelle prese da fuori (solo quando la cattura
-non ha foto) si usano secondo la loro licenza, che chiede di citare l'autore: lo si fa qui.
+Le foto delle schede si prendono da fuori, secondo la loro licenza, che chiede di citare l'autore: lo si fa qui. Quelle
+inviate con le catture servono solo a riconoscere il pesce. Il piccione è un disegno fatto per l'app e il
+tordo nero una foto di chi la gestisce.
 
 | Foto | Autore | Licenza | Fonte (Wikimedia Commons o iNaturalist) |
 |---|---|---|---|
@@ -71,6 +72,8 @@ non ha foto) si usano secondo la loro licenza, che chiede di citare l'autore: lo
 | `img/spigola-puntata.jpg` | Anatolij Michailov | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Dicentrarchus_punctatus_1_(cropped).jpg |
 | `img/triglia-di-fango-2.jpg` | Julien Renoult | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Mullus_barbatus,_34250_Palavas-les-Flots,_France_imported_from_iNaturalist_photo_80627847.jpg |
 | `img/triglia-di-scoglio.jpg` | Luisa Metral, Isabelle Cheret (Ifremer) | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Rouget_de_roche_(Mullus_Surmuletus)_(Ifremer_00682-79418_-_32194).jpg |
+| `img/orata-2.jpg` | Jessy138 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Daurade-royale,_Surfcasting_2017_Marseille-France.jpg |
+| `img/tordo.jpg` | Julien Renoult | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Labrus_merula,_Pyr%C3%A9n%C3%A9es-Orientales,_Languedoc-Roussillon,_FR_imported_from_iNaturalist_photo_131803023_(cropped).jpg |
 | `img/piccione-2.png` | Hook Gang (disegno in pixel art fatto per l'app) | — | — |
 | `img/grongo.jpg` | vtzanatos | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Conger_conger_222980675.jpg |
 | `img/boga.jpg` | Diego Delso | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Boga_(Boops_boops),_franja_marina_Teno-Rasca,_Tenerife,_Espa%C3%B1a,_2022-01-08,_DD_99.jpg |
@@ -211,7 +214,7 @@ non ha foto) si usano secondo la loro licenza, che chiede di citare l'autore: lo
 | `img/agone.jpg` | Felice Supino | Public domain | https://commons.wikimedia.org/wiki/File:FMIB_35679_Alosa_finta_var_lacustris_--_Agone.jpeg |
 | `img/cheppia.jpg` | Hans Hillewaert | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Alosa_fallax_(cropped).jpg |
 
-Le foto sono state ridimensionate (lato lungo 980 px, o meno se l'originale era più piccolo); aguglia, verdesca, totano viola, cefali bosega, calamita e volpina, saraghi e le specie nuove di sciarrani, gallinelle, tordi, bavose, sugarelli, palombi, sogliole, pagelli, seppie, calamari, totani, menole, aguglie, dentici, spigole, la triglia di fango, il grongo, la boga, la murena, la razza chiodata, la leccia amia, la lampuga, la palamita, le ombrine, gli scorfani, gli spinaroli, lo squalo mako, gli sgombri, i rombi, la passera, l'aguglia imperiale, il pagro, la seppiola, le cernie, i gattucci, l'anguilla, le pastinache, la ricciola, i tonnetti e tutte le specie da polpo in poi, comprese quelle d'acqua dolce, anche ritagliate attorno al pesce (all'acciuga sono state aggiunte due strisce nere sopra e sotto; dal nasello e dal pesce coniglio striato è stato tolto un altro pesce che si vedeva sullo sfondo; la trota di lago e il gambero americano sono stati girati in orizzontale); al barracuda sono stati tolti gli angoli scuri del tavolo ed è stato allungato in alto e in basso il fondo chiaro. Quelle con licenza CC BY-SA restano sotto la stessa licenza.
+Le foto sono state ridimensionate (lato lungo 980 px, o meno se l'originale era più piccolo); orata, aguglia, verdesca, totano viola, cefali bosega, calamita e volpina, saraghi e le specie nuove di sciarrani, gallinelle, tordi, bavose, sugarelli, palombi, sogliole, pagelli, seppie, calamari, totani, menole, aguglie, dentici, spigole, la triglia di fango, il grongo, la boga, la murena, la razza chiodata, la leccia amia, la lampuga, la palamita, le ombrine, gli scorfani, gli spinaroli, lo squalo mako, gli sgombri, i rombi, la passera, l'aguglia imperiale, il pagro, la seppiola, le cernie, i gattucci, l'anguilla, le pastinache, la ricciola, i tonnetti e tutte le specie da polpo in poi, comprese quelle d'acqua dolce, anche ritagliate attorno al pesce (all'acciuga sono state aggiunte due strisce nere sopra e sotto; dal nasello e dal pesce coniglio striato è stato tolto un altro pesce che si vedeva sullo sfondo; la trota di lago e il gambero americano sono stati girati in orizzontale); al barracuda sono stati tolti gli angoli scuri del tavolo ed è stato allungato in alto e in basso il fondo chiaro. Quelle con licenza CC BY-SA restano sotto la stessa licenza.
 
 ## Parametri peso-lunghezza
 

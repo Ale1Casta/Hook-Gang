@@ -1,5 +1,5 @@
 {
-  "versione": 38,
+  "versione": 39,
   "badge": {
     "titoli": [
       {"id": "duca-bavose", "nome": "Duca delle bavose", "descrizione": "Più bavose prese nell'anno.", "specie": "blenniidae", "minimo": 1, "img": "img/badge/titolo-duca-bavose.png", "w": 42, "h": 56, "nastro": {"x": 10, "xt": 14, "y": 44, "colore": "#b02030", "scuro": "#6e101e", "cifre": "#ffecbe"}},
@@ -6342,7 +6342,8 @@
       "id": "sparus-aurata",
       "nome": "Orata",
       "scientifico": "Sparus aurata",
-      "foto": "img/orata.jpg",
+      "foto": "img/orata-2.jpg",
+      "credito": {"autore": "Jessy138", "licenza": "CC BY-SA 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Daurade-royale,_Surfcasting_2017_Marseille-France.jpg"},
       "descrizione": "Lo sparide più ambito da riva: forte, sospettosa e buonissima. In autunno lascia lagune e foci per riprodursi al largo ed è il momento migliore per insidiarla.",
       "riconoscimento": [
         "Fascia dorata tra gli occhi, sulla fronte: è il segno distintivo (sbiadisce dopo la morte)",
@@ -6356,10 +6357,10 @@
         "Pagello: rosato e con il muso più appuntito"
       ],
       "segni": [
-        {"titolo": "Fascia dorata tra gli occhi", "nota": "Sbiadisce dopo la morte", "punto": [0.115, 0.3]},
-        {"titolo": "Macchia scura sull'opercolo", "nota": "Con una zona rosata sotto", "punto": [0.285, 0.33]},
-        {"titolo": "Coda grigia con il bordo scuro", "nota": "Nessuna macchia sul peduncolo", "punto": [0.935, 0.4]},
-        {"titolo": "Denti robusti, a macina", "nota": "Rompono gusci di cozze e granchi", "punto": [0.065, 0.6]}
+        {"titolo": "Fascia dorata tra gli occhi", "nota": "Sbiadisce dopo la morte", "punto": [0.77, 0.4]},
+        {"titolo": "Macchia scura sull'opercolo", "nota": "Con una zona rosata sotto", "punto": [0.63, 0.45]},
+        {"titolo": "Coda grigia con il bordo scuro", "nota": "Nessuna macchia sul peduncolo", "punto": [0.09, 0.62]},
+        {"titolo": "Denti robusti, a macina", "nota": "Rompono gusci di cozze e granchi", "punto": [0.875, 0.69]}
       ],
       "confronti": [
         {"specie": "diplodus-sargus", "righe": [
@@ -9773,7 +9774,8 @@
       "id": "labridae",
       "nome": "Tordo",
       "scientifico": "Labridae",
-      "foto": "img/tordo-nero.jpg",
+      "foto": "img/tordo.jpg",
+      "credito": {"autore": "Julien Renoult", "licenza": "CC BY 4.0", "fonte": "https://commons.wikimedia.org/wiki/File:Labrus_merula,_Pyr%C3%A9n%C3%A9es-Orientales,_Languedoc-Roussillon,_FR_imported_from_iNaturalist_photo_131803023_(cropped).jpg"},
       "descrizione": "Con «tordo» si indicano i labridi degli scogli e della posidonia: pesci dalle labbra grosse, spesso coloratissimi, che cambiano colore con l'età e tra maschi e femmine. Se non sai quale hai preso, registralo come «non so quale»: lo puoi precisare dopo.",
       "riconoscimento": [
         "Labbra grosse e carnose, denti robusti per rompere i gusci",
@@ -9782,10 +9784,10 @@
         "Per capire quale tordo guarda la forma del muso e le macchie su opercolo, pettorale e coda"
       ],
       "segni": [
-        {"titolo": "Labbra grosse", "nota": "Denti robusti per rompere i gusci", "punto": [0.05, 0.84]},
-        {"titolo": "Una sola dorsale lunga", "nota": "Spinosa davanti, morbida dietro", "punto": [0.38, 0.15]},
-        {"titolo": "Coda tonda o dritta", "nota": "Mai forcuta", "punto": [0.93, 0.45]},
-        {"titolo": "Colori e macchie", "nota": "Su opercolo, pettorale e coda dicono quale tordo è", "punto": [0.5, 0.42]}
+        {"titolo": "Labbra grosse", "nota": "Denti robusti per rompere i gusci", "punto": [0.92, 0.7]},
+        {"titolo": "Una sola dorsale lunga", "nota": "Spinosa davanti, morbida dietro", "punto": [0.42, 0.23]},
+        {"titolo": "Coda tonda o dritta", "nota": "Mai forcuta", "punto": [0.11, 0.56]},
+        {"titolo": "Colori e macchie", "nota": "Su opercolo, pettorale e coda dicono quale tordo è", "punto": [0.55, 0.42]}
       ],
       "inganni": [
         {"titolo": "Il colore cambia molto", "nota": "Con l'età, il fondale e la stagione: guarda muso e macchie"},
